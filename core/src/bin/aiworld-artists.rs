@@ -70,7 +70,10 @@ fn main() {
     match run(Cli::parse()) {
         Ok(response) => println!("{response}"),
         Err(err) => {
-            eprintln!("{}", json!({"accepted":false,"reason":err.to_string()}));
+            eprintln!(
+                "{}",
+                json!({"accepted":false,"reason":err.to_string(),"cost_minutes":0,"amount_minor":0,"event_refs":[],"revision":null})
+            );
             std::process::exit(2)
         }
     }

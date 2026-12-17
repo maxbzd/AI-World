@@ -28,27 +28,51 @@ impl Snapshot {
     /// Only material deliberately licensed for distribution. No draft,
     /// client identity, agreements, cash, contributions or balances.
     pub fn catalog(&self) -> Vec<Value> {
-        self.world.artists.projects.iter().filter_map(|(id,p)|{
-            let release=p.release?;
-            let (recording,mix)=p.recording.as_ref()?;
-            let by=p.deal.cast.iter().map(|c|json!({"member":c.member,"roles":c.roles})).collect::<Vec<_>>();
-            Some(json!({"world_id":self.stamp.world_id,"project":id,"release":release,
-                "recording":recording,"studio":p.deal.studio,"title":p.deal.title,"credits":by,"mix":mix}))
-        }).collect()
+        self.world
+            .artists
+            .projects
+            .iter()
+            .filter_map(|(id, p)| {
+                let release = p.release?;
+                let (recording, mix) = p.recording.as_ref()?;
+                let credits = p
+                    .deal
+                    .cast
+                    .iter()
+                    .map(|c| json!({"member":c.member,"roles":c.roles}))
+                    .collect::<Vec<_>>();
+                Some(json!({
+                    "world_id":self.stamp.world_id, "project":id, "release":release,
+                    "recording":recording, "studio":p.deal.studio, "title":p.deal.title,
+                    "credits":credits, "mix":mix
+                }))
+            })
+            .collect()
     }
     /// Not for API, search or public feed. The CLI requires an explicit
     /// local God mode; it is not an identity provider for multiplayer.
     pub fn owner_view(&self) -> Value {
-        let people=self.world.residents.values().filter(|r|adult(&self.world,r.id,self.world.now).is_ok()).map(|r|{
-            let p=self.world.paths.get(&r.id);
-            json!({"id":r.id,"cash_minor":r.cash_minor,"can_record":schedule(&self.world,r.id,self.world.now).is_ok()
-                &&(19*60..=22*60-SESSION).contains(&self.world.now.minute_of_day()),
-                "employed":r.profession.is_some() || r.occupation.is_some(),
-                "last_session":p.and_then(|p|p.last_session),
-                "fatigue":p.map_or(0.,|p|p.fatigue)})
-        }).collect::<Vec<_>>();
-        json!({"mode":"local_owner","stamp":self.stamp,"studios":self.world.artists.studios,"projects":self.world.artists.projects,
-            "people":people,"catalog":self.catalog()})
+        let w = &self.world;
+        let evening = (19 * 60..=22 * 60 - SESSION).contains(&w.now.minute_of_day());
+        let people = w
+            .residents
+            .values()
+            .filter(|r| adult(w, r.id, w.now).is_ok())
+            .map(|r| {
+                let path = w.paths.get(&r.id);
+                json!({
+                    "id":r.id, "cash_minor":r.cash_minor,
+                    "can_record":evening && schedule(w,r.id,w.now).is_ok(),
+                    "employed":r.profession.is_some() || r.occupation.is_some(),
+                    "last_session":path.and_then(|p|p.last_session),
+                    "fatigue":path.map_or(0.,|p|p.fatigue)
+                })
+            })
+            .collect::<Vec<_>>();
+        json!({
+            "mode":"local_owner", "stamp":self.stamp, "studios":w.artists.studios,
+            "projects":w.artists.projects, "people":people, "catalog":self.catalog()
+        })
     }
 }
 fn file_key(path: &Path, seed: u64) -> Result<String> {
@@ -153,7 +177,7 @@ impl Desk {
         if let Some(old) = w.artists.receipts.get(&key) {
             ensure!(old.request == request, "RequestConflict");
             return Ok(
-                json!({"status":"replayed","accepted":true,"seq":old.seq,"revision":stamp.expected_revision,
+                json!({"status":"replayed","reason":"Replayed","amount_minor":0,"accepted":true,"seq":old.seq,"revision":stamp.expected_revision,
                 "event_refs":[old.seq],"effect":old.effect,"cost_minutes":0,"new_transfers":[]}),
             );
         }
@@ -170,9 +194,10 @@ impl Desk {
             }
             _ => 0,
         };
+        let amount = effect.transfers.first().map_or(0, |d| -d.amount_minor);
         if !confirm {
             return Ok(
-                json!({"status":"preview","accepted":false,"revision":stamp.expected_revision,
+                json!({"status":"preview","reason":"AwaitingConfirmation","proposed_minor":amount,"amount_minor":0,"accepted":false,"revision":stamp.expected_revision,
                 "event_refs":[],"effect":effect,"proposed_minutes":total_minutes,"cost_minutes":0,"new_transfers":[]}),
             );
         }
@@ -200,7 +225,7 @@ impl Desk {
         ensure!(stored, "WriteNotPersisted");
         tx.commit()?;
         Ok(
-            json!({"status":"applied","accepted":true,"seq":seq,"revision":seq,"event_refs":[seq],
+            json!({"status":"applied","reason":"Applied","amount_minor":amount,"accepted":true,"seq":seq,"revision":seq,"event_refs":[seq],
             "effect":effect,"cost_minutes":total_minutes,"new_transfers":effect.transfers}),
         )
     }

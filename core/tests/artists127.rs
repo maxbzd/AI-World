@@ -395,3 +395,112 @@ fn rollback_then_reopen_respects_world_stamp_and_rejects_a_forged_receipt() {
     assert!(f.desk().read().is_err());
     assert!(Sim::open_saved(&f.db, pack(), brain()).is_err());
 }
+
+#[test]
+fn five_people_have_unique_roles_and_one_share_each() {
+    let f = Fixture::new();
+    let state = f.desk().read().unwrap().owner_view();
+    let mut ids = vec![f.a, f.b];
+    for p in state["people"].as_array().unwrap() {
+        let id = p["id"].as_u64().unwrap() as u32;
+        if p["can_record"] == true && !ids.contains(&id) && id != f.buyer && ids.len() < 5 {
+            f.ok(f.a, json!({"kind":"invite","studio":f.studio,"member":id}));
+            f.ok(id, json!({"kind":"join","studio":f.studio}));
+            ids.push(id);
+        }
+    }
+    assert_eq!(ids.len(), 5);
+    let parts = [
+        json!({"role":"organizer","repeats":4}),
+        json!({"role":"performer","accents":[3,2,4,2,3,2,9,1]}),
+        json!({"role":"author","notes":[1,2,3,5,3,5,1,0]}),
+        json!({"role":"director","bpm":120}),
+        json!({"role":"editor","rotate":7}),
+    ];
+    let mut action = f.plan(12345);
+    let cast = ids
+        .iter()
+        .zip(&parts)
+        .map(|(id, part)| json!({"member":id,"roles":[part["role"]],"bps":2000}))
+        .collect::<Vec<_>>();
+    action["deal"]["cast"] = json!(cast);
+    let p = f.ok(f.a, action)["seq"].as_i64().unwrap();
+    for (&id, part) in ids.iter().zip(&parts) {
+        f.ok(
+            id,
+            json!({"kind":"sign","project":p,"after_exit":true,"parts":[part]}),
+        );
+    }
+    f.at(f.slot);
+    let record = f.ok(f.a, json!({"kind":"record","project":p}));
+    assert_eq!(record["cost_minutes"], 225);
+    f.at(f.slot + 45);
+    let release = f.ok(f.buyer, json!({"kind":"release","project":p}));
+    let tx = release["effect"]["transfers"].as_array().unwrap();
+    assert_eq!(tx.len(), 6);
+    for id in ids {
+        assert_eq!(
+            tx.iter()
+                .filter(|t| t["member"] == id && t["amount_minor"] == 2469)
+                .count(),
+            1
+        );
+    }
+}
+
+#[test]
+fn a_committed_ordinary_action_can_block_recording_without_a_life_session() {
+    use aiworld_core::{
+        events::Event,
+        model::{Primitive, ResolvedAction},
+    };
+    let f = Fixture::new();
+    let p = f.signed(0, true);
+    let mut action = ResolvedAction::new(Primitive::Meet {
+        who: f.buyer,
+        place: "park".into(),
+    });
+    action.ok = true;
+    action.minutes = 30;
+    let ev = Event::ActionResolved {
+        id: f.b,
+        intent: "Встреча".into(),
+        actions: vec![action],
+    };
+    let sim = Sim::open_saved(&f.db, pack(), brain()).unwrap();
+    sim.store.append(sim.world.now, &ev).unwrap();
+    drop(sim);
+    f.at(f.slot);
+    f.refuse(f.a, json!({"kind":"record","project":p}), "Busy");
+}
+
+#[test]
+fn old_invitations_expire_and_non_cash_changes_have_a_fingerprint() {
+    let f = Fixture::new();
+    let before = f.desk().read().unwrap().world.digest();
+    f.refuse(
+        f.b,
+        json!({"kind":"invite","studio":f.studio,"member":f.buyer}),
+        "NotProducer",
+    );
+    f.refuse(
+        f.b,
+        json!({"kind":"found","title":"A\u{202e}B"}),
+        "BadTitle",
+    );
+    f.ok(
+        f.a,
+        json!({"kind":"invite","studio":f.studio,"member":f.buyer}),
+    );
+    assert_ne!(f.desk().read().unwrap().world.digest(), before);
+    f.ok(f.a, json!({"kind":"leave","studio":f.studio}));
+    f.refuse(
+        f.buyer,
+        json!({"kind":"join","studio":f.studio}),
+        "NoInvitation",
+    );
+    f.ok(
+        f.b,
+        json!({"kind":"invite","studio":f.studio,"member":f.buyer}),
+    );
+}
