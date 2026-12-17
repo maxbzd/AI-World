@@ -1,0 +1,40 @@
+{
+  "scope": "offline lab, open synthetic and pinned historical files; not a model comparison",
+  "platform": "Linux, Python 3.12.16",
+  "tests": {
+    "passed": 37,
+    "failed": 0
+  },
+  "staged_controls": {
+    "bad_plan_digest_exit": 2,
+    "good_bundle_exit": 0,
+    "missing": 1,
+    "planned": 2,
+    "primary_ok": 1,
+    "expected_mutation_failures": 3,
+    "initial_gap": "First seed-check mutant survived; added direct regression plus related boundary tests, now 3/3 mutations detected."
+  },
+  "bounded_load": {
+    "kind": "in-memory join only; not whole game, not disk parse, not a timing guarantee",
+    "planned": 10000,
+    "originals": 9999,
+    "missing": 1,
+    "seconds": 0.1873,
+    "peak_kib": 24576
+  },
+  "legacy": {
+    "observations_203": 16,
+    "rows_204": 6,
+    "invalid_tiny_model_rows_204": 4,
+    "smoke_rules_207": 3,
+    "new_model_runs": 0
+  },
+  "money_spent": 0,
+  "remote_runs": 0,
+  "notes": [
+    "No private final, scoring benchmark or new comparable outputs.",
+    "No externally verified signing service; trust independent commit/plan digest provenance.",
+    "No Windows, remote provider, game engine or production event-log trial.",
+    "Red controls intentionally modify synthetic in-memory rows or private disposable code copies, not shared work."
+  ]
+}

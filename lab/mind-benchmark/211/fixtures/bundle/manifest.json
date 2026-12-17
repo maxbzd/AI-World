@@ -1,0 +1,72 @@
+{
+  "schema_version": "2.0.0",
+  "producer": "AI World agent 211",
+  "created_at": "2026-12-17T21:25:00+00:00",
+  "inputs": [
+    {
+      "source": "benchmark brief",
+      "sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3"
+    },
+    {
+      "source": "pilot 202",
+      "sha": "3ea7ee13f0ee1651f95268ff6c7475030a2e990a"
+    },
+    {
+      "source": "pilot 203",
+      "sha": "522d9169de703aadf66ebd86b2e2e42409e6036b"
+    },
+    {
+      "source": "pilot 204",
+      "sha": "30d1d95ea8cacd3e07ecbe86d30795d5837b4e5f"
+    },
+    {
+      "source": "pilot 207",
+      "sha": "5e2e90e67acb47e11261de082512ad96957df174"
+    }
+  ],
+  "files": [
+    {
+      "path": "attempts.jsonl",
+      "sha256": "a6ec0e395165828bd7549bb2b555823414ca3a8534d6be734d3abf431bcd3130",
+      "bytes": 607
+    },
+    {
+      "path": "coverage.jsonl",
+      "sha256": "dfc1334ec4fe47a7b8c421ed1ec130d133772ad64225370379a78c03c1c799b9",
+      "bytes": 206
+    },
+    {
+      "path": "dev-key.jsonl",
+      "sha256": "a6b9c523f612f276c6d1f3d2270a15215a397ab39efc5c80275e725eb04b723f",
+      "bytes": 750
+    },
+    {
+      "path": "plan.jsonl",
+      "sha256": "c11311b0d774182d81f5c8c5ad4ef816d580c4e4c87b4580698505b344f48549",
+      "bytes": 380
+    },
+    {
+      "path": "public.jsonl",
+      "sha256": "c7eb47221116daf90bc43314b9bc796f225ac655151d9f0115ba16af29735b4b",
+      "bytes": 359
+    },
+    {
+      "path": "scores.jsonl",
+      "sha256": "4a59ce30de86f1df190533b8e36fe97b4eace70a92a28bf4933241ec1704d68a",
+      "bytes": 254
+    },
+    {
+      "path": "worlds.jsonl",
+      "sha256": "d4c438b2d3719c8d066a4195e6f42b77bf635095324c15a0fe8241017a7f339d",
+      "bytes": 254
+    }
+  ],
+  "stage": "public-fixture",
+  "limits": "8 MiB/file, 20k rows/file, offline CPU",
+  "environment": "lab",
+  "command": "python3 -B -m unittest -v test211",
+  "scope": "Format evidence on open synthetic data only",
+  "blockers": [
+    "No private final, model evaluation, game integration or remote launch."
+  ]
+}
