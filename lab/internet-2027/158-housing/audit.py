@@ -45,6 +45,10 @@ def verify(d, seeds):
     for c in cli:
         a=c["actors"]
         rev=c["booking"]
+        need(a == next(r["actors"] for r in cases if r["seed"] == c["seed"]), (c["seed"], "CLI identity"))
+        # Legacy pilot evidence lacks the field. New holdouts must link actual SQL records.
+        if "boundary_booking_ids" in c or seeds != [158001,158002]:
+            need(c.get("boundary_booking_ids") == [rev,rev], (c["seed"], "CLI source booking"))
         arr, dep = c["trace"]
         need(c["events"] == 7 and rev < arr[0] < dep[0] and arr[1] < dep[1], (c["seed"], "CLI ordering"))
         need(arr[2:] == ["arrive", 12000, a["owner"]] and dep[2:] == ["depart", 345, a["guest"]],
