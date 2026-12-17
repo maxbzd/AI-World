@@ -35,7 +35,7 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
         // Private owner intervention: expose only a placeholder so HTTP and WS cursors advance.
         if kind == "ride_v1" || payload["type"] == "ride_v1" {
-            out.push(json!({"seq":seq, "kind":"private", "payload":{}}));
+            out.push(json!({"seq":seq, "t":null, "date":null, "kind":"private", "subject":null, "payload":{"type":"private"}}));
             last = seq;
             continue;
         }
@@ -98,7 +98,7 @@ mod tests {
         let (rows,last)=events_after(&db,0,3).unwrap();
         assert_eq!((rows.len(),last),(3,3));
         for (i,row) in rows.iter().enumerate(){
-            assert_eq!(row,&json!({"seq":i+1,"kind":"private","payload":{}}));
+            assert_eq!(row,&json!({"seq":i+1,"t":null,"date":null,"kind":"private","subject":null,"payload":{"type":"private"}}));
         }
         std::fs::remove_file(db).unwrap();
     }

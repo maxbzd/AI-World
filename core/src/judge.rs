@@ -172,6 +172,12 @@ impl Judge<'_> {
                 continue;
             }
             match &p {
+                Primitive::Meet { who, .. } | Primitive::Say { to: who, .. }
+                | Primitive::Date { who } | Primitive::Propose { who }
+                    if world.rides.busy(*who, at) => {
+                        // Do not disclose another resident's route or their driver.
+                        a.note = "Собеседник недоступен для встречи".into();
+                    }
                 Primitive::Society { action } => {
                     use crate::society::{Action, Change};
                     match world.society.validate(world, who, at, cash, action) {

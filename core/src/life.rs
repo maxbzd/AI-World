@@ -825,6 +825,7 @@ pub fn resolve(w: &World, r: &Resident, t: SimTime, cash: i64, c: &Choice, a: &m
             } else {
                 let guests = w.residents.values().filter(|b| {
                     together(r, b, t)
+                        && !w.rides.busy(b.id, t)
                         && b.age(t) >= 18
                         && r.age(t) >= 18
                         && b.body.energy > 25.
