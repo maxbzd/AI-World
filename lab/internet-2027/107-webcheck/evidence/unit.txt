@@ -1,0 +1,35 @@
+✔ stable chronology distinguishes author and owner; never redirect (40.113984ms)
+✔ bounded pagination across 128 editions (1.335045ms)
+✔ withdrawn link has no title or alternate (0.281667ms)
+✔ no path from re-published issue to withdrawn predecessors (0.57961ms)
+✔ reject malformed deep links (1.213587ms)
+✔ reject wrong visibility (0.248339ms)
+✔ reject wrong state (0.221366ms)
+✔ reject wrong version (0.176888ms)
+✔ reject wrong world_id (0.186164ms)
+✔ reject wrong site_id (0.303175ms)
+✔ reject wrong page_id (0.221754ms)
+✔ reject wrong published_seq (0.213482ms)
+✔ reject wrong source_seq (0.221695ms)
+✔ reject wrong at_minute (0.133024ms)
+✔ reject wrong author (0.117756ms)
+✔ reject wrong editors (0.123058ms)
+✔ reject wrong title (0.111159ms)
+✔ reject late transition after successful read (0.280449ms)
+✔ unknown or private block fields fail closed (0.594356ms)
+✔ never expose private card metadata (0.149828ms)
+✔ unrelated page/post references do not navigate to a public edition (7.43203ms)
+✔ reject regressions in edition time even with increasing seq (0.353905ms)
+✔ require identical content for repeated latest edition at one revision (0.261926ms)
+✔ ID of a real site is allocated no later than its page (0.465977ms)
+✔ boundary date is derived from the actual R6 epoch (0.411958ms)
+✔ the entire schedule must fit the R6 calendar (0.596281ms)
+✔ enforce the 32 KiB content limit in UTF-8, not characters (7.83067ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 316.255419

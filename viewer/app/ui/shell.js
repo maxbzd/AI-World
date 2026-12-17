@@ -22,6 +22,7 @@ export const NAV = [
   { id: 'news', label: 'Новости', icon: 'news', badge: () => newsBadge() },
   { id: 'social', label: 'Соцсеть', icon: 'social' },
   { id: 'chats', label: 'Переписки', icon: 'chats' },
+  ...(new URLSearchParams(location.search).get('webcheck') === '1' ? [{ id:'webcheck', label:'Интернет-архив', icon:'world', get url() { return '/webcheck.html?world_id=' + encodeURIComponent(R.world.value?.world_id ?? ''); }, local:true }] : []),
   { id: 'stats', label: 'Статистика', icon: 'stats' },
   { spacer: true },
   { id: 'gamemenu', label: 'Меню игры', icon: 'menu', url: '/menu/', local: true },
