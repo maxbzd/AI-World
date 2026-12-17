@@ -1,0 +1,146 @@
+{
+ "j-before": [
+  "weaver",
+  [
+   "J1"
+  ]
+ ],
+ "j-after": [
+  "keeper",
+  [
+   "J2"
+  ]
+ ],
+ "secret": [
+  null,
+  []
+ ],
+ "world": [
+  "red",
+  [
+   "W1"
+  ]
+ ],
+ "nina": [
+  "open",
+  [
+   "L2"
+  ]
+ ],
+ "iva": [
+  "settled",
+  [
+   "L1"
+  ]
+ ],
+ "nina-city": [
+  "West",
+  [
+   "L4"
+  ]
+ ],
+ "iva-city": [
+  null,
+  []
+ ],
+ "met": [
+  "yes",
+  [
+   "R1"
+  ]
+ ],
+ "stranger": [
+  null,
+  []
+ ],
+ "oldprice": [
+  "14",
+  [
+   "P0"
+  ]
+ ],
+ "newprice8": [
+  "9",
+  [
+   "P1"
+  ]
+ ],
+ "newprice9": [
+  "9",
+  [
+   "P1"
+  ]
+ ],
+ "newprice30": [
+  "9",
+  [
+   "P1"
+  ]
+ ],
+ "pledge": [
+  "active",
+  [
+   "U1"
+  ]
+ ],
+ "cancel": [
+  "cancelled",
+  [
+   "U2"
+  ]
+ ],
+ "graduate": [
+  "22",
+  [
+   "T1"
+  ]
+ ],
+ "practice": [
+  "22",
+  [
+   "T2"
+  ]
+ ],
+ "enroll": [
+  null,
+  []
+ ],
+ "correction6": [
+  "14",
+  [
+   "M0"
+  ]
+ ],
+ "correction14": [
+  "21",
+  [
+   "M1"
+  ]
+ ],
+ "correction37": [
+  "21",
+  [
+   "M1"
+  ]
+ ],
+ "transfer": [
+  "258",
+  [
+   "X1"
+  ]
+ ],
+ "unrelated": [
+  null,
+  []
+ ],
+ "advice": [
+  "closed",
+  [
+   "A1"
+  ]
+ ],
+ "unverified": [
+  null,
+  []
+ ]
+}
