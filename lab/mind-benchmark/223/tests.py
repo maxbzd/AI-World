@@ -1,0 +1,43 @@
+import copy, tempfile, unittest
+from pathlib import Path
+from run import clone,sha
+from audit import load,validate
+class Tests(unittest.TestCase):
+    def setUp(self):self.data=load(Path(__file__).resolve().parent/'evidence')
+    def audit(self):return validate(*self.data,list(range(223001,223009)),100,30)
+    def test_valid(self):self.assertEqual(self.audit()['equal_replay_arms'],24)
+    def test_duplicate(self):
+        self.data[0].append(self.data[0][0])
+        with self.assertRaisesRegex(ValueError,"changed planned"):self.audit()
+    def test_drop_world(self):
+        self.data[0].pop()
+        with self.assertRaisesRegex(ValueError,"changed planned"):self.audit()
+    def test_altered_source(self):
+        self.data[2][0]['source_sha256_post']='x'
+        with self.assertRaisesRegex(ValueError,'source changed'):self.audit()
+    def test_rerun_not_replay(self):
+        next(x for x in self.data[1] if x['world_id'].endswith('-resume'))['core']['calls']=1
+        with self.assertRaisesRegex(ValueError,'unrecorded call'):self.audit()
+    def test_wrong_clock(self):
+        self.data[1][-1]['now']-=1
+        with self.assertRaisesRegex(ValueError,'clock'):self.audit()
+    def test_wrong_parent(self):
+        self.data[0][2]['parent_id']=None
+        with self.assertRaisesRegex(ValueError,'ancestry'):self.audit()
+    def test_state_drift(self):
+        next(x for x in self.data[1] if x['world_id'].endswith('-observe'))['sha256']='0'*64
+        with self.assertRaisesRegex(ValueError,'replay event'):self.audit()
+    def test_mislabeled_seed(self):
+        self.data[1][0]['core']['game_seed']+=1
+        with self.assertRaisesRegex(ValueError,'stream mismatch'):self.audit()
+    def test_missing_intervention(self):
+        next(x for x in self.data[1] if x['world_id'].endswith('-housing'))['first_divergence']=None
+        with self.assertRaisesRegex(ValueError,'divergence'):self.audit()
+    def test_protect_original(self):
+        with tempfile.TemporaryDirectory() as t:
+            f=Path(t)/'src';f.write_bytes(b'x');d=Path(t)/'dst'
+            with self.assertRaisesRegex(ValueError,'fresh destination'):clone(f,f,sha(f))
+            with self.assertRaisesRegex(ValueError,'source hash'):clone(f,d,'aa')
+            Path(str(f)+'-wal').touch()
+            with self.assertRaisesRegex(ValueError,'quiescent'):clone(f,d,sha(f))
+if __name__=='__main__':unittest.main()
