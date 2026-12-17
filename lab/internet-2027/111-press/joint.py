@@ -75,6 +75,8 @@ if __name__ == "__main__":
         with sp.Popen(["git", "archive", "HEAD", "Cargo.toml", "Cargo.lock", "app/Cargo.toml",
                        "core", "server", "data/world/kyiv-2019", "data/world/cities",
                        "data/taxonomy", "data/initiative-needs", "data/initiative-needs-atlas",
+                       "lab/idea_diversity", "lab/initiatives/weights.json",
+                       "lab/study-v1.json", "lab/fixtures.json", "lab/world-v6/80-social/run.rs",
                        str(LAB)], stdout=sp.PIPE) as archive:
             sp.run(["tar", "-x", "-C", tmp], stdin=archive.stdout, check=True)
             if archive.wait():
