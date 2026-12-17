@@ -81,3 +81,23 @@ mod tests {
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
     }
 }
+
+#[cfg(test)]
+#[test]
+fn restaurant_receipt_is_not_a_public_event_or_a_pagination_barrier() {
+    let path = std::env::temp_dir().join(format!("private-food-{}.db", std::process::id()));
+    assert!(!path.exists());
+    let conn = Connection::open(&path).unwrap();
+    conn.execute_batch(r#"CREATE TABLE events(seq INTEGER,t INTEGER,kind TEXT,subject INTEGER,payload TEXT);
+        INSERT INTO events VALUES(1,720,'food_v1',NULL,'{"type":"food_v1","request_id":"private"}');
+        INSERT INTO events VALUES(2,730,'payday',3,'{"type":"payday"}');"#).unwrap();
+    let (rows,last) = events_after(&path, 0, 1).unwrap();
+    assert_eq!(last, 2);
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0]["kind"], "payday");
+    assert!(!json!(rows).to_string().contains("private"));
+    conn.execute("UPDATE events SET kind='born' WHERE seq=1",[]).unwrap();
+    assert!(events_after(&path, 0, 1).is_err());
+    drop(conn);
+    std::fs::remove_file(path).unwrap();
+}
