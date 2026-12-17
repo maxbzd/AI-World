@@ -161,7 +161,7 @@ def exercise(args,seed,root):
         assert subject is None and entry["seq"]==seq
         if entry["posting"]:
             posts.append(entry["posting"])
-    assert len(posts)==7
+    assert len(posts)==6
     normal=lambda xs:[x[1:] for x in xs if x[2]!="support_v1"]
     out={"seed":seed,"actors":[author,free,member,patron],"initial_events":len(saved),"baseline_records":len(control),
       "base_sha256":digest(control),"off_and_aa":True,"base_activity":personal(control),"active_activity":personal(observed),
@@ -180,4 +180,3 @@ if __name__=="__main__":
     for seed in [129001] if args.pilot else range(129011,129019):
         with tempfile.TemporaryDirectory(prefix="support129-") as folder:
             print(json.dumps(exercise(args,seed,Path(folder)),ensure_ascii=False,separators=(",",":")),flush=True)
-

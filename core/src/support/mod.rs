@@ -187,6 +187,17 @@ impl Book {
         self.processed.is_empty()
     }
 }
+impl Issue {
+    fn fulfilled(&self, w: &World, channel: &Channel, at: SimTime, until: i64) -> bool {
+        !self.withdrawn
+            && self.published.as_ref().is_some_and(|x| {
+                x.minute < until
+                    && x.document
+                        .as_ref()
+                        .is_none_or(|d| reusable(w, channel, d, at))
+            })
+    }
+}
 impl Channel {
     fn price(&self, t: Tier) -> i64 {
         match t {
@@ -206,7 +217,7 @@ impl Channel {
     fn active(&self, r: Person, t: i64) -> Option<&Period> {
         self.latest(r).map(|(_, p)| p).filter(|p| p.until > t)
     }
-    fn promised(&self, tier: Tier, now: i64, end: i64) -> Result<Seq> {
+    fn promised(&self, w: &World, tier: Tier, now: i64, end: i64) -> Result<Seq> {
         // A missing paid release is not a permission to keep selling it.
         ensure!(
             !self.payments.values().any(|p| p.refunded.is_none()
@@ -214,10 +225,8 @@ impl Channel {
                     .as_ref()
                     .is_some_and(|m| m.promised.iter().any(|id| {
                         let i = &self.issues[id];
-                        i.withdrawn
-                            || i.published
-                                .as_ref()
-                                .map_or(i.due <= now, |x| x.minute >= m.until)
+                        (i.due <= now || i.published.is_some())
+                            && !i.fulfilled(w, self, SimTime(now), m.until)
                     }))),
             "unresolved obligation"
         );
@@ -399,7 +408,7 @@ fn prepare(w: &World, t: SimTime, seq: Seq, r: &Request) -> Result<Record> {
                 };
                 amount = c.price(tier);
                 if amount > 0 {
-                    promise = Some(c.promised(tier, t.0, t.0 + PERIOD)?);
+                    promise = Some(c.promised(w, tier, t.0, t.0 + PERIOD)?);
                 }
             }
             Upgrade { period, tier } => {
@@ -410,7 +419,7 @@ fn prepare(w: &World, t: SimTime, seq: Seq, r: &Request) -> Result<Record> {
                 );
                 amount = difference(c.price(m.tier), c.price(*tier), m.until - t.0)
                     .ok_or_else(|| anyhow::anyhow!("invalid quote"))?;
-                promise = Some(c.promised(*tier, t.0, m.until)?);
+                promise = Some(c.promised(w, *tier, t.0, m.until)?);
                 basis = *period;
             }
             Next { period, tier } => {

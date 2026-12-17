@@ -88,4 +88,3 @@ change("support/mod.rs","""fn reusable(_w: &World, _channel: &Channel, _document
 }""")
 shutil.copyfile(Path(__file__).with_name("joint129.rs"),out/"core/tests/joint129.rs")
 print("Temporary core ready:",out)
-

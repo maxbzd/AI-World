@@ -16,12 +16,24 @@ impl Desk {
             Access::Observer => None,
             _ => bail!("unavailable"),
         };
-        let mut v = json!({"simulation":"AI World","world_id":self.world_id,"revision":self.rev,"minute":t,"period_minutes":PERIOD,"currency":"UAH","limit":32});
+        let mut v = json!({
+            "simulation":"AI World", "world_id":self.world_id, "revision":self.rev,
+            "minute":t, "period_minutes":PERIOD, "currency":"UAH", "limit":32
+        });
         if let Some(a) = reader {
             v["actor"] = json!(a);
             v["cash_minor"] = json!(w.residents[&a].cash_minor);
         }
-        let info = |id: Seq, c: &Channel| json!({"id":id,"author":c.author,"service_key":c.service,"service":match c.service{Service::Patreon=>"Patreon",Service::Substack=>"Substack"},"name":c.name,"member_minor":c.member_minor,"patron_minor":c.patron_minor});
+        let info = |id: Seq, c: &Channel| {
+            let name = match c.service {
+                Service::Patreon => "Patreon",
+                Service::Substack => "Substack",
+            };
+            json!({
+                "id":id, "author":c.author, "service_key":c.service, "service":name,
+                "name":c.name, "member_minor":c.member_minor, "patron_minor":c.patron_minor
+            })
+        };
         if let Some(id) = channel {
             let c = w
                 .support
@@ -80,13 +92,28 @@ impl Desk {
                 v["inbox"] = json!(mail);
             }
             if let Some(a) = reader {
-                let payments=c.payments.range((Excluded(after),Unbounded)).filter(|(_,p)|owner||p.reader==a).take(32).map(|(&seq,p)|{
-                    let unresolved=p.period.iter().flat_map(|m|m.promised.iter().filter(move |id| {
-                        let issue=&c.issues[id];
-                        p.refunded.is_none() && (issue.withdrawn || issue.published.as_ref().is_none_or(|x|x.minute>=m.until))
-                    })).collect::<Vec<_>>();
-                    json!({"payment":seq,"amount_minor":p.total,"refunded":p.refunded,"reader":p.reader,"outstanding":unresolved,"period":p.period})
-                }).collect::<Vec<_>>();
+                let payments = c
+                    .payments
+                    .range((Excluded(after), Unbounded))
+                    .filter(|(_, p)| owner || p.reader == a)
+                    .take(32)
+                    .map(|(&seq, p)| {
+                        let mut unresolved = Vec::new();
+                        if p.refunded.is_none()
+                            && let Some(m) = &p.period
+                        {
+                            for &issue in &m.promised {
+                                if !c.issues[&issue].fulfilled(w, c, w.now, m.until) {
+                                    unresolved.push(issue);
+                                }
+                            }
+                        }
+                        json!({
+                            "payment":seq, "amount_minor":p.total, "refunded":p.refunded,
+                            "reader":p.reader, "outstanding":unresolved, "period":p.period
+                        })
+                    })
+                    .collect::<Vec<_>>();
                 v["payments"] = json!(payments);
             }
         } else {

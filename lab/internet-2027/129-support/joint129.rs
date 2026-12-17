@@ -194,6 +194,12 @@ fn joined_clock_wallet_and_withdrawal() {
         v["archive"].as_array().unwrap().is_empty() && v["inbox"].as_array().unwrap().is_empty()
     );
     assert!(!v.to_string().contains("support content"));
+    assert_eq!(g.view(1, c)["payments"][0]["outstanding"][0], i);
+    g.promise(c, Member);
+    assert_eq!(
+        g.no(3, c, 101, Join { tier: Member }),
+        "unresolved obligation"
+    );
     let reversed = g.ok(1, c, 101, Refund { payment: p });
     assert_eq!(g.balance(2), before);
     let sim = g.sim();
