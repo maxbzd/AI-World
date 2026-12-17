@@ -85,3 +85,24 @@ mod tests {
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
     }
 }
+
+#[cfg(test)]
+#[test]
+fn freelance_cursor_is_preserved_but_bids_are_not_public() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("private.db");
+    let c = Connection::open(&path).unwrap();
+    c.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT)").unwrap();
+    for (kind, ty) in [("freelance_v1","freelance_v1"),("god","freelance_v1"),("freelance_v1","god")] {
+        let raw = json!({"type":ty,"record":{"private":"hidden"}}).to_string();
+        c.execute("INSERT INTO events(t,kind,subject,payload) VALUES(100,?,42,?)", params![kind, raw]).unwrap();
+    }
+    let (rows, last) = events_after(&path, 0, 3).unwrap();
+    assert_eq!((rows.len(), last), (3,3));
+    for (index,row) in rows.iter().enumerate() {
+        assert_eq!(row["seq"],index+1);
+        assert_eq!(row["subject"],Value::Null);
+        assert_eq!(row["kind"],"private");
+        assert_eq!(row["payload"],json!({"type":"private"}));
+    }
+}
