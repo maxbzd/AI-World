@@ -15,7 +15,7 @@ use std::{
     time::Instant,
 };
 
-const HOST: &str = "food.demo";
+const HOST: &str = "food-159";
 const LUNCH: i64 = 720;
 struct CopyDir(PathBuf);
 impl Drop for CopyDir {
@@ -500,5 +500,144 @@ fn reject_tampered_price_actor_time_and_seal() -> Result<()> {
     assert!(open(&d.db()).is_ok());
     db.execute("delete from meta where key='food.v1.seal'", [])?;
     assert!(open(&d.db()).is_err());
+    Ok(())
+}
+
+fn meetings(s: &Sim) -> Result<usize> {
+    Ok(s.store
+        .load_events()?
+        .iter()
+        .map(|(_, e)| match e {
+            Event::ActionResolved { actions, .. } => actions
+                .iter()
+                .filter(|a| a.ok && matches!(a.primitive, Primitive::Meet { .. }))
+                .count(),
+            _ => 0,
+        })
+        .sum())
+}
+fn end_week(s: &mut Sim) -> Result<(usize, usize, u128)> {
+    let timer = Instant::now();
+    s.run_until(SimTime(7 * 1440))?;
+    let elapsed = timer.elapsed().as_micros();
+    Ok((s.store.load_events()?.len(), meetings(s)?, elapsed))
+}
+
+fn route(path: &Path, split: bool) -> Result<(Sim, Value)> {
+    let mut s = open(path)?;
+    let start = menu(&s, 3);
+    let balances = (cash(&s, 3), cash(&s, 6), sale(&s));
+    let l = stock(&mut s, 2)?;
+    let a = reserve(&mut s, 3, l, Platform::Glovo, Method::Pickup)?;
+    let b = reserve(&mut s, 6, l, Platform::Glovo, Method::Pickup)?;
+    assert_eq!(menu(&s, 3)["menu"][0]["stock"], 0);
+    advance(&mut s, 2)?;
+    let cmd_a = cmd(&s, 3, pay(&s, a));
+    let paid = s.food_command(god(3), cmd_a.clone())?;
+    ensure!(paid.accepted, "{:?}", paid);
+    if split {
+        drop(s);
+        s = open(path)?;
+    }
+    let replay = s.food_command(god(3), cmd_a)?;
+    assert_eq!(replay.reason, "replayed");
+    let next = pay(&s, b);
+    let second = apply(&mut s, 6, next)?;
+    if split {
+        drop(s);
+        s = open(path)?;
+    }
+    advance(&mut s, 70)?;
+    let before = menu(&s, 3);
+    let eat = apply(&mut s, 3, Action::Eat { order: a })?;
+    let other = apply(&mut s, 6, Action::Eat { order: b })?;
+    let end = menu(&s, 3);
+    let deltas = [
+        balances.0 - cash(&s, 3),
+        balances.1 - cash(&s, 6),
+        sale(&s)[0] - balances.2[0],
+        sale(&s)[1] - balances.2[1],
+    ];
+    assert_eq!(deltas, [12345, 12345, 24690, 24690]);
+    assert_eq!((eat.cold, other.cold), (Some(true), Some(false)));
+    assert_eq!(
+        (before["hunger"].as_i64(), end["hunger"].as_i64()),
+        (Some(100), Some(0))
+    );
+    let event_refs = s
+        .world
+        .food
+        .receipts
+        .values()
+        .map(|r| r.request.expected_revision + 1)
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(event_refs.len(), 7);
+    let minutes: i64 = s
+        .world
+        .food
+        .receipts
+        .values()
+        .map(|r| r.receipt.cost_minutes)
+        .sum();
+    assert_eq!(minutes, 159);
+    let summary = json!({"seq":event_refs,"lot":l,"orders":[a,b],"payments":[paid.event_refs[0],second.payment_ref.unwrap()],
+        "ready":[paid.receipt.as_ref().unwrap().ready_minute,second.ready_minute],
+        "arrival":[paid.receipt.as_ref().unwrap().arrival_minute,second.arrival_minute],
+        "nominal_person_minutes":minutes,"paid_and_sales":deltas,
+        "hunger":[start["hunger"],before["hunger"],end["hunger"]],
+        "energy":[before["energy"],end["energy"]],"mood":[before["mood"],end["mood"]],
+        "replay_extra":replay.amount_minor,"cold":[eat.cold,other.cold]});
+    Ok((s, summary))
+}
+
+#[test]
+fn registered_controls_and_replayed_lunch() -> Result<()> {
+    let range = std::env::var("FOOD159_SEEDS").unwrap_or_else(|_| "159001,159002".into());
+    for token in range.split(',') {
+        let seed = token.parse::<u64>()?;
+        let (d, mut control) = sample(seed)?;
+        let paths = ["a", "b", "order", "restart"].map(|n| d.0.join(n));
+        for p in &paths {
+            control.fork(p, None)?;
+        }
+        // A: stock Buy has no receipt key. A lost answer is two intentions.
+        let mut a = open(&paths[0])?;
+        let duplicate = [normal(&mut a, 3)?, normal(&mut a, 3)?];
+        assert_eq!(duplicate[0], duplicate[1]);
+        assert_eq!(sale(&a)[1], duplicate.iter().sum::<i64>());
+        // B: even without a retry, two customers get both effects immediately.
+        let mut b = open(&paths[1])?;
+        let simultaneous = [normal(&mut b, 3)?, normal(&mut b, 6)?];
+        assert_eq!(b.world.now, SimTime(LUNCH));
+        assert_eq!(sale(&b)[1], simultaneous.iter().sum::<i64>());
+        assert_eq!(sale(&control)[1], 0);
+        let (mut on, trace) = route(&paths[2], false)?;
+        let (mut recovered, rtrace) = route(&paths[3], true)?;
+        assert_eq!(trace, rtrace);
+        let base = end_week(&mut control)?;
+        let change = end_week(&mut on)?;
+        let again = end_week(&mut recovered)?;
+        assert_eq!((change.0, change.1), (again.0, again.1));
+        assert_eq!(on.store.load_events()?, recovered.store.load_events()?);
+        assert_eq!(on.world.digest(), open(&paths[2])?.world.digest());
+        println!(
+            "FOOD159 {}",
+            json!({"seed":seed,"host":HOST,"normal_retry":duplicate,
+            "normal_simultaneous":simultaneous,"trace":trace,"control":base,"order":change,
+            "restored":again,"digest":format!("{:016x}",on.world.digest())})
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn export_fictional_cli_example() -> Result<()> {
+    let (_d, s) = sample(159001)?;
+    if let Some(path) = std::env::var_os("FOOD159_EXAMPLE") {
+        let path = Path::new(&path);
+        ensure!(!path.exists(), "Укажите новый файл");
+        s.fork(path, None)?;
+        assert_eq!(menu(&s, 1), menu(&open(path)?, 1));
+    }
     Ok(())
 }
