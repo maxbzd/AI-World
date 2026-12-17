@@ -22,6 +22,7 @@
 
 ```sh
 L=lab/internet-2027/148-composer
+python3 -B "$L/audit.py"  # проверить сохранённые данные без запуска игры
 cargo test --locked -p aiworld-core --test composer148
 cargo test --locked -p aiworld-server --lib
 cargo build --locked -p aiworld-core --bins --example composer148_matrix
@@ -85,6 +86,7 @@ git worktree add --detach ../baseline148 "$BASE"
 cargo build --manifest-path ../baseline148/Cargo.toml --target-dir ../base148-out \
   --locked -p aiworld-core --bin aiworld
 python3 "$L/campaign.py" --base ../base148-out/debug/aiworld --bin "$BIN" > run.jsonl
+python3 -B "$L/audit.py" run.jsonl
 ```
 
 Для сокращённого пилота добавьте `--seeds 148001 148002`. За один запуск
@@ -93,3 +95,10 @@ python3 "$L/campaign.py" --base ../base148-out/debug/aiworld --bin "$BIN" > run.
 для одного **заранее назначенного** вмешательства №1. Никакого подбора
 выгодного мира или замены отказа успешным случаем. Проверки командной
 строки с покомандным перезапуском выполняются в первом мире каждого запуска.
+
+Сохранённые [пилот](pilot.jsonl) и [чистая выборка](holdout.jsonl)
+сняты отдельными запусками. Для повтора того же разбиения вместо одного
+запуска передайте сначала `--seeds 148001 148002`, затем отдельно
+`--seeds 148011 148012 148013 148014 148015 148016`. Не перезаписывайте
+исходные файлы отчёта. На отдельной цели сборки для полной проверки
+библиотеки ядра: `cargo test --locked -p aiworld-core --lib -- --test-threads=1`.
