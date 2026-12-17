@@ -71,6 +71,7 @@ python3 "$lab/check.py" "$stock" "$app" > "$tmp/pilot.jsonl"
 python3 "$lab/check.py" "$stock" "$app" --holdout > "$tmp/holdout.jsonl"
 python3 "$lab/analyse.py" "$tmp"
 python3 "$lab/ui.py" "$app" "$tmp/screens" 13661
+python3 "$lab/archives.py" "$app" 13667
 git fetch --no-tags origin 2ea6f52b3ceb0e9dc3ea063aa905c236d8b0559e bf4ae7232d5b95d4fd15c5825f887fa0f31043e6
 python3 "$lab/join.py" "$tmp/joint"
 (cd "$tmp/joint" && CARGO_TARGET_DIR="$tmp/go-joint" cargo test --locked -p aiworld-core --test joint136 -- --nocapture --test-threads=1)
@@ -98,7 +99,8 @@ python3 "$lab/join.py" "$tmp/joint"
   `app/Cargo.toml` и `Cargo.lock` подключают уже имеющийся getrandom.
   `app/ui/menu.js`, `creative.{html,css,js}` — экран и переходы.
   `server/src/events_db.rs` — скрытие частного содержания в общей ленте.
-  Регистрация и общая схема выделены в коммит `9186db4`.
+  Регистрация и общая схема выделены в коммит `9186db4`, предупреждение
+  общей выгрузки в `8f10d49`.
 * Одна доска — один кейс. ID — номер события создания; профиль, фрагмент,
   приглашение ссылаются на этот ID. Публикация не клонирует работу. Доска
   после публикации неизменна. Отзыв окончателен и проверяется при чтении.
