@@ -16,6 +16,7 @@ pub mod dossier;
 pub mod education;
 pub mod events;
 pub mod exchange;
+pub mod freelance;
 pub mod news;
 pub mod health;
 pub mod history;

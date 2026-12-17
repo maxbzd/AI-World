@@ -1,0 +1,103 @@
+{
+  "seed": 133001,
+  "before": [
+    {
+      "free_now": true,
+      "price_minor": 12345,
+      "reviews": 0,
+      "score": 320,
+      "skill": 32,
+      "worker": 10
+    },
+    {
+      "free_now": true,
+      "price_minor": 12345,
+      "reviews": 0,
+      "score": 320,
+      "skill": 32,
+      "worker": 12
+    }
+  ],
+  "payment": {
+    "seq": 68,
+    "at": 2685,
+    "actor": 14,
+    "action": {
+      "op": "accept",
+      "order": 37
+    },
+    "transfer": {
+      "buyer": 14,
+      "fee_minor": 345,
+      "gross_minor": 12345,
+      "service": 1,
+      "worker": 12
+    },
+    "cost": 0,
+    "retry": true,
+    "before": [
+      23553557,
+      584339,
+      3292983
+    ],
+    "after": [
+      23541212,
+      596339,
+      3293328
+    ]
+  },
+  "without_review": {
+    "minute": 6960,
+    "bids": [
+      {
+        "free_now": true,
+        "price_minor": 12345,
+        "reviews": 0,
+        "score": 320,
+        "skill": 32,
+        "worker": 10
+      },
+      {
+        "free_now": true,
+        "price_minor": 12345,
+        "reviews": 0,
+        "score": 320,
+        "skill": 32,
+        "worker": 12
+      }
+    ],
+    "cash": [
+      33179081,
+      1224201,
+      1155826,
+      4928883
+    ]
+  },
+  "five_stars": {
+    "minute": 6960,
+    "bids": [
+      {
+        "free_now": true,
+        "price_minor": 12345,
+        "reviews": 1,
+        "score": 380,
+        "skill": 32,
+        "worker": 12
+      },
+      {
+        "free_now": true,
+        "price_minor": 12345,
+        "reviews": 0,
+        "score": 320,
+        "skill": 32,
+        "worker": 10
+      }
+    ],
+    "cash": [
+      33179081,
+      1224201,
+      1155826,
+      4928883
+    ]
+  }
+}

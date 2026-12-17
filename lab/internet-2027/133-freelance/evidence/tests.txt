@@ -1,0 +1,18 @@
+Clean library / freelance133
+running 113 tests
+test result: ok. 111 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 118.46s
+running 10 tests
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.08s
+
+Clean server library
+running 5 tests
+test events_db::freelance_cursor_is_preserved_but_bids_are_not_public ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+Disposable pinned joint build
+Inputs: fcbfb5f47d3427d334651da644578e45bef1453d 301e55c94ed8b87bad9bcc0131b243a8e9abe7d8
+running 11 tests
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.10s
+running 11 tests
+test joint_read_actual_routine_and_form_then_settle_once ... joint #68 total=5400 uah; #104 published=37 submitted=38 0 minor; #133 listing=39 order=40 paid=68 deltas=[-12345,12000,345]
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 40.14s
