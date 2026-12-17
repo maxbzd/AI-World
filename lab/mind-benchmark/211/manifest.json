@@ -1,0 +1,187 @@
+{
+  "schema_version": "2.0.0",
+  "producer": "AI World agent 211",
+  "created_at": "2026-12-17T21:25:00+00:00",
+  "inputs": [
+    {
+      "source": "benchmark brief",
+      "sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3"
+    },
+    {
+      "source": "pilot 202",
+      "sha": "3ea7ee13f0ee1651f95268ff6c7475030a2e990a"
+    },
+    {
+      "source": "pilot 203",
+      "sha": "522d9169de703aadf66ebd86b2e2e42409e6036b"
+    },
+    {
+      "source": "pilot 204",
+      "sha": "30d1d95ea8cacd3e07ecbe86d30795d5837b4e5f"
+    },
+    {
+      "source": "pilot 207",
+      "sha": "5e2e90e67acb47e11261de082512ad96957df174"
+    }
+  ],
+  "files": [
+    {
+      "path": "QA_PLAN.md",
+      "sha256": "2b143275fa1856247ea32d4d085309ba82a8753c051198fc0088e02fb2d84a9f",
+      "bytes": 1504
+    },
+    {
+      "path": "README.md",
+      "sha256": "b7e14d508ef79482b1604604f6687cfccd2926edff9f892fc5188e5e9a212f65",
+      "bytes": 8924
+    },
+    {
+      "path": "audit_mutants.py",
+      "sha256": "bcf4806634a6150146e7e09777a76de85e7f4b57670b653ea144ecb174b3299b",
+      "bytes": 1242
+    },
+    {
+      "path": "bench211.py",
+      "sha256": "8db425ef6a55ef1eae327d39fd5d5c5e209457e055c53c7ec741dba1bad18223",
+      "bytes": 9850
+    },
+    {
+      "path": "build_manifest.py",
+      "sha256": "77f5b8fd6e9470894133e0d99122a67e46c36530620b9097b0a0978af1b6d09e",
+      "bytes": 1525
+    },
+    {
+      "path": "evidence.json",
+      "sha256": "c556c469ebd3fc47521c06f1b622f99b9bf629403583c6061053572457eafa2d",
+      "bytes": 1302
+    },
+    {
+      "path": "fixtures/bundle/attempts.jsonl",
+      "sha256": "a6ec0e395165828bd7549bb2b555823414ca3a8534d6be734d3abf431bcd3130",
+      "bytes": 607
+    },
+    {
+      "path": "fixtures/bundle/coverage.jsonl",
+      "sha256": "dfc1334ec4fe47a7b8c421ed1ec130d133772ad64225370379a78c03c1c799b9",
+      "bytes": 206
+    },
+    {
+      "path": "fixtures/bundle/dev-key.jsonl",
+      "sha256": "a6b9c523f612f276c6d1f3d2270a15215a397ab39efc5c80275e725eb04b723f",
+      "bytes": 750
+    },
+    {
+      "path": "fixtures/bundle/manifest.json",
+      "sha256": "bcd025a51a637059a29f06ff55cc0616b9516667cd66b665e728a3eec1f2cfab",
+      "bytes": 1982
+    },
+    {
+      "path": "fixtures/bundle/plan.jsonl",
+      "sha256": "c11311b0d774182d81f5c8c5ad4ef816d580c4e4c87b4580698505b344f48549",
+      "bytes": 380
+    },
+    {
+      "path": "fixtures/bundle/public.jsonl",
+      "sha256": "c7eb47221116daf90bc43314b9bc796f225ac655151d9f0115ba16af29735b4b",
+      "bytes": 359
+    },
+    {
+      "path": "fixtures/bundle/scores.jsonl",
+      "sha256": "4a59ce30de86f1df190533b8e36fe97b4eace70a92a28bf4933241ec1704d68a",
+      "bytes": 254
+    },
+    {
+      "path": "fixtures/bundle/worlds.jsonl",
+      "sha256": "d4c438b2d3719c8d066a4195e6f42b77bf635095324c15a0fe8241017a7f339d",
+      "bytes": 254
+    },
+    {
+      "path": "fixtures/legacy/203/quick.jsonl",
+      "sha256": "529aa71671e4457a8480ffb018d19d8aee7a4800f183d368342db0923db08a13",
+      "bytes": 40392
+    },
+    {
+      "path": "fixtures/legacy/204/evidence.json",
+      "sha256": "2e1f52ed2e8993250f1e109acb05effa231ce7bb276684477cced5d588ef076d",
+      "bytes": 2950
+    },
+    {
+      "path": "fixtures/legacy/207/report.json",
+      "sha256": "dd488e4cc39f7dd6e06e18f2aeca529eabe1937a1748dd3ec1e2f4d2faf6ace6",
+      "bytes": 3136
+    },
+    {
+      "path": "fixtures/legacy/207/summary.csv",
+      "sha256": "1f781ad8d7054cf87fba3189c33295dcc7867ae0d60713fafc0dc1a6094b068c",
+      "bytes": 31
+    },
+    {
+      "path": "legacy-pins.json",
+      "sha256": "50e17bdf2ac53c1111b808e39519a9e100ef7c63a5c3824adae87cac02167895",
+      "bytes": 955
+    },
+    {
+      "path": "legacy.py",
+      "sha256": "27ddef2953a3a3ed2a9fa03f03903220d80f93906799ac50dd25e5d4d7d39acf",
+      "bytes": 4028
+    },
+    {
+      "path": "schemas/attempts.json",
+      "sha256": "87ae733ea8c2ccd8eb3b877eadc5b79f5224384ec9fdcdea3a43f5a857a35902",
+      "bytes": 6585
+    },
+    {
+      "path": "schemas/coverage.json",
+      "sha256": "5291901f6646f3fbb381514b914fa722eab599631037969beaf1028e850c45f7",
+      "bytes": 1608
+    },
+    {
+      "path": "schemas/dev-key.json",
+      "sha256": "f98a2980173bb81504e953d038b4184228a3b1d8d33e74b9a65aadb2f4d1f7b3",
+      "bytes": 1550
+    },
+    {
+      "path": "schemas/manifest.json",
+      "sha256": "92f47210592d57a8cf4933baf0529a14bdfe82210cf57e8f9cfe1563539aa5a7",
+      "bytes": 2559
+    },
+    {
+      "path": "schemas/plan.json",
+      "sha256": "fbd88909b677b477631d03bd69613076578354e3e2da9e461f60a5bd4ecbe987",
+      "bytes": 1660
+    },
+    {
+      "path": "schemas/public.json",
+      "sha256": "2e374c10b0765ee2c86392233c6c467adfd6161c85015ebf289f7ddec6abe7d4",
+      "bytes": 1322
+    },
+    {
+      "path": "schemas/scores.json",
+      "sha256": "f7bbdf8b48337cbe2689e14d236a7bb6a85372809060e83c14ccde5d0aeffa0e",
+      "bytes": 1565
+    },
+    {
+      "path": "schemas/worlds.json",
+      "sha256": "a1f304aa9898c57c0da380330c68151ff1601ed54177a633a64e56c67a8628be",
+      "bytes": 1882
+    },
+    {
+      "path": "test211.py",
+      "sha256": "6ca2a1808f0fb1ff2fb207e249f1f2199c137e8e559a56516a7e95af24fbc3ff",
+      "bytes": 6698
+    },
+    {
+      "path": "validate",
+      "sha256": "e220840044dd15c6d78120b0b042550d3b5c1b70b2e51720a091bb4c5eb001d8",
+      "bytes": 56
+    }
+  ],
+  "stage": "lab",
+  "limits": "8 MiB/file, 20k rows/file, offline CPU",
+  "environment": "lab",
+  "command": "python3 -B -m unittest -v test211",
+  "scope": "Format evidence on open synthetic data only",
+  "blockers": [
+    "No private final, model evaluation, game integration or remote launch."
+  ]
+}

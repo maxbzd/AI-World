@@ -1,0 +1,2 @@
+{"case_id":"c1","method_id":"m","run_id":"synthetic","repeat":0,"seed":5,"world_id":"w1","budget_id":"b","revision":"fixture-v1","actor":"fixture","environment":"lab","adapter_sha256":null}
+{"case_id":"c2","method_id":"m","run_id":"synthetic","repeat":0,"seed":5,"world_id":"w1","budget_id":"b","revision":"fixture-v1","actor":"fixture","environment":"lab","adapter_sha256":null}
