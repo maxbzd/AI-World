@@ -1,5 +1,7 @@
 # №156 · Карта мест в Desktop R6
 
+[Измерения и скриншоты](RESULTS.md) · [Условия проверки](PROTOCOL.md).
+
 Доработка для [приёмки №163](../../../docs/internet-2027/09/163.md). Не выпуск.
 Google Maps здесь название внутриигрового сценария. Работают только игровые фирмы и
 полигоны из поставляемых атласов Киева и Варшавы. Нет геолокации, сетевых карт,
@@ -95,8 +97,9 @@ git worktree add --detach "$OUT/stock" 5f3e190d7498f94ad6a0635a7e2181822f46b224
 BASE="$OUT/stock/target/debug/AIWorld"
 cargo build --locked -p aiworld-app
 BIN="$PWD/target/debug/AIWorld"
-cargo test --locked -p aiworld-core --lib --test maps156 -- --test-threads=1
+cargo test --locked -p aiworld-core --lib --test maps156 --test studio_next -- --test-threads=1
 cargo test --locked -p aiworld-server --lib -- --test-threads=1
+cargo test --locked -p aiworld-app -- --test-threads=1
 node --test "$D/areas.test.mjs"
 python3 "$D/desktop.py" "$BASE"
 python3 "$D/verify.py" "$BASE" "$BIN"
@@ -104,6 +107,8 @@ python3 "$D/smoke.py" "$BIN" "$OUT/screens"
 # В чистой копии кандидата после сборки:
 python3 "$D/verify.py" "$BASE" "$BIN" --clean
 python3 "$D/smoke.py" "$BIN" "$OUT/holdout" --clean --flight
+python3 "$D/natural.py" "$BIN"
+python3 "$D/summarize.py"
 git fetch --no-tags origin refs/pull/66/head refs/pull/102/head
 python3 "$D/join.py" "$OUT/joint"
 mkdir "$OUT/journals"
@@ -111,7 +116,7 @@ mkdir "$OUT/journals"
 git diff --check
 ```
 
-Если используется общий CARGO_TARGET_DIR, скопировать базовый бинарник в отдельный файл до сборки кандидата.
+Не делить CARGO_TARGET_DIR между разными копиями или стыком. В командах выше предполагаются отдельные локальные target. Для shared-кэша хранить старый бинарник отдельно и принудительно пересобирать пакет при смене исходников.
 Стенд `desktop.py` добавляет известные эффекты FoundBusiness в **закрытую временную**
 копию; `verify.py` запускает игру локально и сверяет исход, повтор, выключение и изменение;
 `smoke.py` открывает тот же Desktop в Chromium, подменяет только транспорт при
