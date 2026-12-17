@@ -128,14 +128,28 @@ def main():
         raise ValueError("Expected a full batch")
     shots=phase/"screens"
     shots.mkdir(exist_ok=True)
+    if len(sys.argv) not in (2,3) or (len(sys.argv)==3 and sys.argv[2]!='--fresh-process'):
+        raise SystemExit('browser.py PHASE_DIR [--fresh-process]')
+    fresh=len(sys.argv)==3
     with sync_playwright() as p:
-        browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--no-sandbox','--disable-dev-shm-usage'])
+        def launch():
+            return p.chromium.launch(executable_path=os.environ.get('CHROMIUM'),
+                     args=['--no-sandbox','--disable-dev-shm-usage'])
+        shared=None if fresh else launch()
         try:
             for i,width in enumerate(WIDTHS):
                 for j in range(i,len(dirs),3):
-                    print(json.dumps(browser_case(browser,dirs[j],width,shots if i==j else None)),flush=True)
+                    browser=launch() if fresh else shared
+                    try:
+                        row=browser_case(browser,dirs[j],width,shots if i==j else None)
+                        row["process_mode"]="fresh" if fresh else "shared"
+                        print(json.dumps(row),flush=True)
+                    finally:
+                        if fresh:
+                            browser.close()
         finally:
-            browser.close()
+            if shared is not None:
+                shared.close()
 
 
 if __name__ == "__main__":
