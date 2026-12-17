@@ -122,12 +122,23 @@ struct Duty {
     until: i64,
 }
 
+/// A district-level observation, not a home address or a permanent move.
+/// The first pickup and the start of a shift are declared by the owner.
+#[derive(Clone, Debug, Serialize)]
+pub struct Stop {
+    pub source_seq: i64,
+    pub at_minute: i64,
+    pub city: String,
+    pub district: String,
+}
+
 /// Active projection, not another log. Completed requests keep a key → event reference only.
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct Index {
     pub(crate) revision: i64,
     services: BTreeMap<u32, Platform>,
     drivers: BTreeMap<u32, Duty>,
+    stops: BTreeMap<u32, Stop>,
     pending: BTreeMap<i64, Quote>,
     slots: BTreeMap<u32, i64>,
     participants: std::collections::BTreeSet<u32>,
@@ -145,6 +156,30 @@ impl Index {
 
     pub fn pending(&self) -> impl Iterator<Item = (i64, &Quote)> {
         self.pending.iter().map(|(&id, q)| (id, q))
+    }
+
+    /// Host only. Past observation, not a claim that the person is still there.
+    pub fn last_stop(&self, id: u32) -> Option<&Stop> {
+        self.stops.get(&id)
+    }
+
+    fn reachable(&self, id: u32, t: SimTime, city: &str, district: &str) -> Result<()> {
+        if let Some(last) = self.last_stop(id)
+            && last.city == city
+            && last.district != district
+        {
+            // No instant re-dispatch from another district, including Leave + Duty.
+            let minutes = if rush(SimTime(last.at_minute)) {
+                40
+            } else {
+                24
+            };
+            ensure!(
+                t.0 - last.at_minute >= minutes,
+                "Недостаточно времени для смены района"
+            );
+        }
+        Ok(())
     }
 
     pub(crate) fn participated(&self, id: u32) -> bool {
@@ -260,6 +295,10 @@ fn free(w: &World, r: &Resident, t: SimTime, end: i64) -> bool {
         && (work + study == 0 || stop <= 540 || start >= 540 + work + study)
 }
 
+fn rush(t: SimTime) -> bool {
+    matches!(t.minute_of_day(),420..=539|1020..=1139)
+}
+
 fn meeting(w: &World, id: u32, start: i64, end: i64) -> Option<i64> {
     w.paths
         .get(&id)?
@@ -312,6 +351,7 @@ fn quote(w: &World, pack: Option<&Pack>, t: SimTime, actor: u32, route: &Route) 
         .context("Платформа не подключена")?;
     ensure!(company.city == r.city && present(r, t), "Пассажир вне зоны");
     district(pack, &r.city, &route.from)?;
+    index.reachable(actor, t, &r.city, &route.from)?;
     district(pack, &r.city, &route.to)?;
     ensure!(
         (t.0..=t.0 + 1440).contains(&route.deadline),
@@ -319,7 +359,7 @@ fn quote(w: &World, pack: Option<&Pack>, t: SimTime, actor: u32, route: &Route) 
     );
     let cross = route.from != route.to;
     let drive = if cross { 24 } else { 10 };
-    let traffic = if matches!(t.minute_of_day(),420..=539|1020..=1139) {
+    let traffic = if rush(t) {
         if cross { 16 } else { 6 }
     } else {
         0
@@ -430,7 +470,8 @@ pub(crate) fn validate(
                 "Открыть сервис может местный владелец один раз"
             );
             ensure!(
-                pack.is_none_or(|p| p.city(&b.city).is_some_and(|city| city.country == "UA")),
+                pack.is_none_or(|p| p.world.currency == "UAH"
+                    && p.city(&b.city).is_some_and(|city| city.country == "UA")),
                 "Нужна расчётная зона UAH"
             );
         }
@@ -449,6 +490,7 @@ pub(crate) fn validate(
                 "Недоступная смена"
             );
             district(pack, &r.city, area)?;
+            x.reachable(actor, t, &r.city, area)?;
         }
         Action::Leave => {
             ensure!(
@@ -530,6 +572,15 @@ pub(crate) fn apply(w: &mut World, t: SimTime, e: &Entry) {
                     district,
                     until,
                 } => {
+                    x.stops.insert(
+                        actor,
+                        Stop {
+                            source_seq: x.revision,
+                            at_minute: t.0,
+                            city: w.residents[&actor].city.clone(),
+                            district: district.clone(),
+                        },
+                    );
                     x.drivers.insert(
                         actor,
                         Duty {
@@ -543,6 +594,15 @@ pub(crate) fn apply(w: &mut World, t: SimTime, e: &Entry) {
                     x.drivers.remove(&actor);
                 }
                 Action::Book { quote: q, .. } => {
+                    x.stops.insert(
+                        actor,
+                        Stop {
+                            source_seq: x.revision,
+                            at_minute: t.0,
+                            city: q.city.clone(),
+                            district: q.route.from.clone(),
+                        },
+                    );
                     x.pending.insert(x.revision, q.clone());
                     for id in [q.passenger, q.driver] {
                         x.slots.insert(id, x.revision);
@@ -558,6 +618,15 @@ pub(crate) fn apply(w: &mut World, t: SimTime, e: &Entry) {
             let q = x.release(a.ride);
             if a.outcome != Outcome::Interrupted {
                 for id in [q.passenger, q.driver] {
+                    x.stops.insert(
+                        id,
+                        Stop {
+                            source_seq: x.revision,
+                            at_minute: t.0,
+                            city: q.city.clone(),
+                            district: q.route.to.clone(),
+                        },
+                    );
                     if let Some(d) = x.drivers.get_mut(&id) {
                         d.district = q.route.to.clone();
                     }

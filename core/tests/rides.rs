@@ -395,3 +395,54 @@ fn old_action_watermark_then_clear_road_and_end_of_shift() {
     s.run_until(SimTime(q.arrival)).unwrap();
     assert_eq!(s.ride_arrivals().unwrap()[0].2.late_minutes, Some(0));
 }
+
+#[test]
+fn arrival_changes_both_positions_not_their_homes() {
+    if !enabled("arrival_changes_both_positions_not_their_homes") {
+        return;
+    }
+    let (p, mut s, a) = File::setup();
+    let mut q = s.ride_quote(a.rider, &a.route).unwrap();
+    submit(&mut s, a.rider, "trip", terms(&q)).unwrap();
+    let homes = [a.driver, a.rider].map(|id| s.world.residents[&id].district.clone());
+    s.run_until(SimTime(q.arrival)).unwrap();
+    drop(s);
+    let mut s = open(&p.0).unwrap();
+    let seq = s.ride_arrivals().unwrap()[0].0;
+    for id in [a.driver, a.rider] {
+        let last = s.world.rides.last_stop(id).unwrap();
+        assert_eq!(last.source_seq, seq);
+        assert_eq!(last.at_minute, q.arrival);
+        assert_eq!(last.district, q.route.to);
+    }
+    assert_eq!(
+        homes,
+        [a.driver, a.rider].map(|id| s.world.residents[&id].district.clone())
+    );
+    q.route.deadline = q.arrival + 55;
+    assert!(
+        s.ride_quote(a.rider, &q.route)
+            .unwrap_err()
+            .to_string()
+            .contains("района")
+    );
+    std::mem::swap(&mut q.route.from, &mut q.route.to);
+    assert_eq!(
+        s.ride_quote(a.rider, &q.route).unwrap().pickup,
+        q.arrival + 4
+    );
+    submit(&mut s, a.driver, "leave", Action::Leave).unwrap();
+    assert!(
+        submit(
+            &mut s,
+            a.driver,
+            "teleport",
+            Action::Duty {
+                service: a.service,
+                district: q.route.to,
+                until: q.arrival + 60
+            }
+        )
+        .is_err()
+    );
+}
