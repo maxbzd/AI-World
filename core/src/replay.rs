@@ -56,6 +56,7 @@ impl SavedReplay {
             "Дата мира отстаёт от журнала в записи №{seq}"
         );
         match ev {
+            Event::ArtistsV1 { record } => crate::artists::check(world, at, seq, record)?,
             Event::WorldCreated {
                 residents, start, ..
             } => {

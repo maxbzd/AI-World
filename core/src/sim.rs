@@ -167,6 +167,9 @@ impl Sim {
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }
+            if let Event::ArtistsV1 { record } = &ev {
+                crate::artists::check(&sim.world, t, seq, record)?;
+            }
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
