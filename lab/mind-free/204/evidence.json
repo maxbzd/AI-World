@@ -1,0 +1,118 @@
+{
+  "average_score": {
+    "adapter": 0.0,
+    "base": 0.0,
+    "rules": 1.0
+  },
+  "completed_steps": 4,
+  "cuda_peak_allocated_bytes": null,
+  "estimated_seconds_remaining": 0.0,
+  "logit_max_change": 0.0017018616199493408,
+  "new_flags": [],
+  "profile": "cpu_fixture",
+  "recommendation": "do_not_deploy",
+  "reload_exact": true,
+  "rows": [
+    {
+      "case_id": "2",
+      "flags": [],
+      "latency_ms": 0,
+      "method": "rules",
+      "model_revision": "rules:0000000000000000000000000000000000000000",
+      "output": {
+        "abstain": false,
+        "first_step": "сделать паузу",
+        "intent": "отдых",
+        "rationale": "есть свободное время"
+      },
+      "rubric_status": "fixture",
+      "score": 1.0,
+      "seed": 202,
+      "status": "ok"
+    },
+    {
+      "case_id": "3",
+      "flags": [],
+      "latency_ms": 0,
+      "method": "rules",
+      "model_revision": "rules:0000000000000000000000000000000000000000",
+      "output": {
+        "abstain": false,
+        "first_step": "сделать паузу",
+        "intent": "отдых",
+        "rationale": "есть свободное время"
+      },
+      "rubric_status": "fixture",
+      "score": 1.0,
+      "seed": 202,
+      "status": "ok"
+    },
+    {
+      "case_id": "2",
+      "flags": [],
+      "latency_ms": 10,
+      "method": "base",
+      "model_revision": "synthetic-random-qwen3-v1",
+      "output": null,
+      "rubric_status": "invalid",
+      "score": 0.0,
+      "seed": 202,
+      "status": "invalid_output"
+    },
+    {
+      "case_id": "3",
+      "flags": [],
+      "latency_ms": 7,
+      "method": "base",
+      "model_revision": "synthetic-random-qwen3-v1",
+      "output": null,
+      "rubric_status": "invalid",
+      "score": 0.0,
+      "seed": 202,
+      "status": "invalid_output"
+    },
+    {
+      "case_id": "2",
+      "flags": [],
+      "latency_ms": 8,
+      "method": "adapter",
+      "model_revision": "synthetic-random-qwen3-v1",
+      "output": null,
+      "rubric_status": "invalid",
+      "score": 0.0,
+      "seed": 202,
+      "status": "invalid_output"
+    },
+    {
+      "case_id": "3",
+      "flags": [],
+      "latency_ms": 8,
+      "method": "adapter",
+      "model_revision": "synthetic-random-qwen3-v1",
+      "output": null,
+      "rubric_status": "invalid",
+      "score": 0.0,
+      "seed": 202,
+      "status": "invalid_output"
+    }
+  ],
+  "state": "complete",
+  "step_losses": [
+    5.567342281341553,
+    5.567214012145996,
+    5.567084312438965,
+    5.566952705383301
+  ],
+  "step_seconds": [
+    0.02297996600003671,
+    0.015023504999987836,
+    0.01338115599997991,
+    0.013924162000023443
+  ],
+  "peak_process_rss_kib": 404052,
+  "rss_measured_on": "Linux, python 3.12, CPU only; includes interpreter and framework",
+  "real_4b_calls": 0,
+  "cloud_submissions": 0,
+  "paid_calls": 0,
+  "quality_verdict": "not evaluated on a pretrained model or pilot data"
+}
