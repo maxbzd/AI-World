@@ -68,6 +68,19 @@ python3 "$L/walk.py" "$EXE" "$D/base.awv" "$TTS" --shots "$D/base"
 python3 "$L/walk.py" "$EXE" "$D/small.awv" "$TTS" --plain --shots "$D/small"
 ```
 
+Ограниченный профиль для этой проверки (включая отдельно собранный Desktop; не оценка скорости движка в оптимизированном выпуске):
+
+```bash
+export CARGO_TARGET_DIR="$D/target" CARGO_NET_OFFLINE=true
+export CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_PROFILE_RELEASE_DEBUG=0
+export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 CARGO_PROFILE_RELEASE_LTO=false
+export CARGO_PROFILE_RELEASE_OPT_LEVEL=0 MALLOC_ARENA_MAX=2 MALLOC_TRIM_THRESHOLD_=131072
+cargo --config 'profile.release.package.aiworld-core.codegen-units=256' build --offline --locked --release -j1 -p aiworld-app
+EXE="$CARGO_TARGET_DIR/release/AIWorld"
+```
+
+Для воспроизведения проверок интерфейса выше используйте этот `EXE` или стандартный debug. Офлайн-вариант требует заранее загруженного Cargo registry.
+
 Здесь нужен локальный адрес 127.0.0.1; в сценариях используются временные миры. `smoke_studio_voice.py` имитирует облачную передачу на локальном стенде и не определяет качество распознавания Deepgram. Подготовку полного профиля на машине без ограничений заканчивают `cargo test --release --workspace`. Проверенные команды и отличия от стандартного профиля приведены в [отчёте](REPORT.md).
 
-[Остановка и откат](README.md). При отказе модели или невозможности подтвердить хеш продолжайте вручную; запись не направляйте в другую службу.
+[Остановка и откат](README.md). Для полного возврата к исходному клиенту используйте отдельную копию, не сбрасывая правки в текущей: `git worktree add --detach ../AI-World-before-74 13a2553e9200ca425020320f0fe857c15ab9b79b`. Закройте вкладку новой версии, соберите старый клиент в той копии и укажите её как `AIWORLD_HOME`. При отказе модели или невозможности подтвердить хеш продолжайте вручную; запись не направляйте в другую службу.
