@@ -11,7 +11,7 @@ use crate::{
 };
 use anyhow::{Result, ensure};
 pub use journal::{Access, Receipt};
-pub use read::{Article, Edition, FactGroup, Snapshot};
+pub use read::{Article, Edition, FactGroup, Link, Snapshot};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -156,7 +156,7 @@ fn text(s: &str, max: usize) -> bool {
 fn key(s: &str) -> bool {
     (1..=96).contains(&s.len())
         && s.bytes()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b':'))
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b':' | b'.'))
 }
 fn free(w: &World, id: u32, t: SimTime) -> bool {
     w.paths.get(&id).is_none_or(|p| {

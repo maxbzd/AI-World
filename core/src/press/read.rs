@@ -47,7 +47,7 @@ impl Snapshot {
     /// Join only onto EXISTING №46 cards. No fabricated card, replacement text,
     /// copied private fields, inferred identity, new rank, or changed comparison period.
     /// Host supplies a current same-snapshot digest, never arbitrary client JSON.
-    pub fn for_digest(&self, d: &Value) -> Result<Vec<Value>> {
+    fn for_digest(&self, d: &Value) -> Result<Vec<Value>> {
         ensure!(
             d["world_id"] == self.world_id
                 && d["seed"] == self.seed
@@ -166,4 +166,51 @@ pub(super) fn snapshot(
         groups: groups.into_values().collect(),
         desk,
     })
+}
+
+/// Reference suitable for a №102 block. Store this, never a duplicate article body.
+#[derive(Debug, Serialize, Deserialize, PartialEq, Eq, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Link {
+    pub world_id: String,
+    pub source: Source,
+    pub article: i64,
+    pub version: u32,
+    pub published_seq: i64,
+}
+impl Article {
+    pub fn link(&self, world_id: &str, source: Source) -> Link {
+        Link {
+            world_id: world_id.to_owned(),
+            source,
+            article: self.article,
+            version: self.current.version,
+            published_seq: self.current.published_seq,
+        }
+    }
+}
+impl crate::sim::Sim {
+    /// Visibility is checked again even if the calling page remains published.
+    pub fn press_open(&self, access: Access<'_>, link: &Link) -> Result<Option<Article>> {
+        let current = self.press_snapshot(access, None)?;
+        if current.world_id != link.world_id {
+            return Ok(None);
+        }
+        Ok(current
+            .groups
+            .into_iter()
+            .find(|g| g.source == link.source)
+            .and_then(|g| {
+                g.articles.into_iter().find(|a| {
+                    a.article == link.article
+                        && a.current.version == link.version
+                        && a.current.published_seq == link.published_seq
+                })
+            }))
+    }
+
+    /// №46 passes only its existing public summary. Always recheck current claims.
+    pub fn press_coverage(&self, access: Access<'_>, digest: &Value) -> Result<Vec<Value>> {
+        self.press_snapshot(access, None)?.for_digest(digest)
+    }
 }
