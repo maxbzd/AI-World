@@ -11,6 +11,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import time
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -141,7 +142,7 @@ def hold_price(s, ui, target, seq, guest):
     return p,old
 
 
-def demo(bw, root, seed, width, shots):
+def demo(bw, root, seed, width, shots, browser_native=False):
     with desktop(root,BINARY) as app:
         wid=app.create(seed)
         w=app.api('/api/world')
@@ -182,13 +183,38 @@ def demo(bw, root, seed, width, shots):
         a1=attach(ui,s,founder,application,ref1,[application['page_id']])
         assert len(link(s)['linked_forms']['forms'])==2 and not eligible(s,founder,ref1)
         snapshot=app.snapshot()
-        stock,_=browser(ui,1,stock=True)
-        assert not stock.locator('button[data-b101=form]').count() and app.snapshot()==snapshot
-        stock.close()
+        if not browser_native:
+            stock,_=browser(ui,1,stock=True)
+            assert not stock.locator('button[data-b101=form]').count() and app.snapshot()==snapshot
+            stock.close()
         p,open_ms=browser(ui,1)
         assert p.locator('button[data-b101=form]').count()==2
         ui.capture(p,'site-linked')
+        followed, checked, opened, flow = [], [], [], []
+        def watch(req):
+            u=urlsplit(req.url)
+            if u.path=='/api/browser' and req.method=='POST':
+                data=req.post_data_json
+                if data.get('op')=='follow':
+                    followed.append(data['link'])
+                    flow.append('follow')
+            if u.path=='/api/forms' and req.method=='GET':
+                checked.append((parse_qs(u.query), bool(req.headers.get('x-form-actor'))))
+                flow.append('card')
+            if u.path=='/forms.html' and req.is_navigation_request():
+                opened.append(parse_qs(u.query))
+                flow.append('navigation')
+        p.on('request',watch)
         form_ms=go_form(p,wid,a1,seq1,'Заявка')
+        p.remove_listener('request',watch)
+        if browser_native:
+            query={k:[str(v)] for k,v in dict(world_id=wid,page_id=a1['page_id'],
+                                            version=a1['version'],source_seq=seq1).items()}
+            # Need a read of the precise unauthenticated card before opening it.
+            # Record order on the actual request stream below, not a mocked reply.
+            assert len(followed)>=2 and all(v==first_link for v in followed)
+            assert checked and all(q==query and not actor for q,actor in checked) and opened == [query]
+            assert flow[0]=='follow' and flow.index('card') < flow.index('navigation')
         assert app.snapshot()==snapshot
         participant(p,reader)
         p.get_by_label('Роль').select_option('volunteer')
@@ -308,10 +334,11 @@ def demo(bw, root, seed, width, shots):
     return dict(seed=seed,width=width,world_id=wid,begin=start,end=end,site=site['id'],page=pid,lease=lease,
                 pub1=seq1,pub2=seq2,bind1=bind1,bind2=bind2,attach=[b1['published_seq'],a1['published_seq'],
                 b2['published_seq'],a2['published_seq']],receipts=[applicant,booking],
-                hidden=hidden['seq'],restored=restored['seq'],withdrawn=withdrawn,stock_buttons=0,
+                hidden=hidden['seq'],restored=restored['seq'],withdrawn=withdrawn,stock_buttons=None if browser_native else 0,
                 mounted_buttons=2,price_minor=[EARLIER,LATER],refused=['stale','unavailable','price'],
                 replayed_attach=True,reused_application_denied=True,preserved_original_receipt=True,
                 cross=cross,open_ms=open_ms,form_ms=form_ms,trace=trace,
+                **(dict(browser_client='pinned-native',click_flow=flow) if browser_native else {}),
                 sha256=hashlib.sha256(json.dumps(records,ensure_ascii=False).encode()).hexdigest())
 
 
@@ -320,14 +347,19 @@ if __name__=='__main__':
     ap.add_argument('--seed',type=int,required=True)
     ap.add_argument('--widths',type=int,nargs='+',default=[390,1440])
     ap.add_argument('--shots',type=Path)
+    ap.add_argument('--browser-native',action='store_true')
     opt=ap.parse_args()
     assert __debug__ and BINARY.is_file() and opt.widths
-    assert Path('pins.json').read_bytes()==(LAB/'manifest-native.json').read_bytes()
+    pin='manifest-browser-native.json' if opt.browser_native else 'manifest-native.json'
+    assert Path('pins.json').read_bytes()==(LAB/pin).read_bytes()
+    if opt.browser_native:
+        assert not Path('lab/107-stock-browser').exists()
+        assert Path('viewer/app/browser/form-links.js').is_file()
     with sync_playwright() as p:
         b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
         for i,width in enumerate(opt.widths):
             with tempfile.TemporaryDirectory(prefix='net107-native-') as td:
-                r=demo(b,Path(td),opt.seed+i,width,opt.shots)
+                r=demo(b,Path(td),opt.seed+i,width,opt.shots,opt.browser_native)
                 public(r)
                 print(json.dumps(r,ensure_ascii=False),flush=True)
         b.close()

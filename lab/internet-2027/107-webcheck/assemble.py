@@ -18,10 +18,11 @@ def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT)
 
 
-def assemble(dst, follow_up=False, native=False):
-    manifest = LAB / ('manifest-native.json' if native else
+def assemble(dst, follow_up=False, native=False, browser_native=False):
+    manifest = LAB / ('manifest-browser-native.json' if browser_native else
+                      'manifest-native.json' if native else
                       'manifest-followup.json' if follow_up else 'manifest.json')
-    follow_up = follow_up or native
+    follow_up = follow_up or native or browser_native
     pins = {int(n): v['sha'] for n, v in json.loads(manifest.read_text()).items()}
 
     def source(n, path):
@@ -188,10 +189,11 @@ def assemble(dst, follow_up=False, native=False):
         targets = {'browser': 'server/src/browser/mod.rs', 'page': 'viewer/app/browser/page.js'}
         expected = {'core/src/builder/forms_link.rs': 1, 'server/src/forms.rs': 1, 'server/src/lib.rs': 1,
                     'server/src/browser/mod.rs': 2, 'viewer/app/browser/page.js': 4, 'viewer/app/browser/view.js': 1}
-        for name in ('page.js','view.js'):
-            copy = dst/'lab/107-stock-browser'/name
-            copy.parent.mkdir(exist_ok=True, parents=True)
-            shutil.copyfile(dst/'viewer/app/browser'/name,copy)
+        if not browser_native:
+            for name in ('page.js','view.js'):
+                copy = dst/'lab/107-stock-browser'/name
+                copy.parent.mkdir(exist_ok=True, parents=True)
+                shutil.copyfile(dst/'viewer/app/browser'/name,copy)
         for node in sorted((x for x in ast.walk(recipe) if isinstance(x, ast.Call)
                             and isinstance(x.func, ast.Name) and x.func.id == 'swap'), key=lambda n:n.lineno):
             target, old, new = node.args
@@ -205,6 +207,10 @@ def assemble(dst, follow_up=False, native=False):
             else:
                 raise ValueError('Unexpected #104 mount expression')
             expected[file] -= 1
+            if browser_native and file.startswith('viewer/app/browser/'):
+                # The pinned #101 contains these responsibilities itself.
+                # Mount only the read-only server and runtime policy seam.
+                continue
             patch(file, ast.literal_eval(old), ast.literal_eval(new))
         if any(expected.values()):
             raise ValueError('Incomplete #104 mount')
@@ -216,5 +222,6 @@ if __name__ == '__main__':
     parser.add_argument('directory', type=Path)
     parser.add_argument('--follow-up', action='store_true')
     parser.add_argument('--native', action='store_true')
+    parser.add_argument('--browser-native', action='store_true')
     args = parser.parse_args()
-    assemble(args.directory.resolve(),args.follow_up,args.native)
+    assemble(args.directory.resolve(),args.follow_up,args.native,args.browser_native)
