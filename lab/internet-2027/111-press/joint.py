@@ -62,8 +62,8 @@ def mount(root):
     server = "server/src/events_db.rs"
     inject(root, server, "fn open(db:", "pub(super) fn open(db:")
     feed = read(SITE, server)
-    inject(root, server, "        public_effects(&mut payload);",
-           feed[feed.index("        // Neither a private edit"):feed.index("        out.push(json!")])
+    inject(root, server, "        public_effects(&mut payload);\n        out.push(json!",
+           feed[feed.index("        // Neither a private edit"):feed.index("        out.push(json!")] + "        out.push(json!")
     before("server/src/lib.rs", "mod events_db;", "#[cfg(test)] mod digest;\n#[cfg(test)] mod press_joint;")
     shutil.copyfile(root / LAB / "joint.rs", root / "server/src/press_joint.rs")
 
