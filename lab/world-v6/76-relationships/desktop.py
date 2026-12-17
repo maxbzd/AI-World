@@ -168,6 +168,11 @@ def exercise(browser, url, data, out, seed, pace):
     r = requests.post('/api/run', data={'days': 60}, headers=H, timeout=120000)
     assert r.ok, r.text()
     before = history(data, identifier)
+    # The world advanced via a separate API client. Reopen the list as an
+    # owner does after playing; a menu left open can still show the old day.
+    page.reload(wait_until='domcontentloaded')
+    details = page.locator('#wl .slot.open .caption .muted').inner_text()
+    assert f'·{before[0]}событ' in ''.join(details.split()), details
     page.locator('button[data-a=relationships]').click()
     assert frequency.input_value() == mode
     assert other.is_checked()
