@@ -34,6 +34,9 @@
       check(p && same(t, p.target));
       return p;
     }
+    // One native R6 ActionResolved can carry up to four primitives. A batch
+    // shares its sequence, actor and minute; the post ID distinguishes its targets.
+    const batches = new Map();
     for (const p of d.posts) {
       fields(p, 'target text topic link');
       const t = p.target;
@@ -42,8 +45,20 @@
         && t.version === 1 && t.world_id === d.world_id
         && typeof p.text === 'string' && p.text.length <= 1024
         && typeof p.topic === 'string' && p.topic.length <= 128);
-      mark(t.source_seq, t.at_minute);
+      const group=batches.get(t.source_seq);
+      if (!group) {
+        mark(t.source_seq, t.at_minute);
+        batches.set(t.source_seq, {author:t.author, at:t.at_minute, ids:[t.id]});
+      } else {
+        check(group.author===t.author && group.at===t.at_minute && group.ids.length<4);
+        group.ids.push(t.id);
+      }
       posts.set(t.id, p);
+    }
+    for (const {ids} of batches.values()) {
+      // Judge allocates consecutive IDs, even if other primitives intervene;
+      // the public retention window may clip the start of a batch.
+      check(Math.max(...ids)-Math.min(...ids)===ids.length-1);
     }
     const linked = d.posts.filter(p => p.link !== null)
       .sort((a,b) => a.link.attributed_seq - b.link.attributed_seq);
