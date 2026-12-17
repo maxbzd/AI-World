@@ -39,6 +39,7 @@ pub mod pricing;
 pub mod projects;
 mod recall;
 pub mod replay;
+pub mod rides;
 pub mod rng;
 pub mod sim;
 pub mod stats;

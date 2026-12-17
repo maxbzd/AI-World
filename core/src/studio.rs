@@ -679,8 +679,10 @@ impl Sim {
         }
         roster.extend(initial);
         self.store.begin()?;
+        let mut ride_retained = 0;
         let result = (|| -> Result<()> {
             self.store.replace_draft(t, &roster)?;
+            ride_retained = self.store.ride_db().last_insert_rowid() - roster.len() as i64;
             self.store.meta_set("studio", "started")?;
             self.store.commit()
         })();
@@ -688,6 +690,7 @@ impl Sim {
             let _ = self.store.rollback();
             return Err(e);
         }
+        self.world.rides.revision = ride_retained;
         self.world.residents.clear();
         for event in &roster {
             self.world.apply(t, event);

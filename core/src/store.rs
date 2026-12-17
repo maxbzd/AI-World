@@ -17,6 +17,7 @@ struct LlmRow {
 }
 
 pub struct Store {
+    pub(crate) ride_key: Option<u64>,
     conn: Connection,
     in_tx: Cell<bool>,
     /// Model answers received but not yet written. They are written at commit, and also after a
@@ -63,8 +64,10 @@ impl Store {
     fn connect(path: &Path) -> Result<Store> {
         let conn = Connection::open(path).with_context(|| format!("opening {}", path.display()))?;
         conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;")?;
-        Ok(Store { conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
+        Ok(Store { ride_key: crate::rides::file_key(path), conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
     }
+
+    pub(crate) fn ride_db(&self) -> &Connection { &self.conn }
 
     pub fn begin(&self) -> Result<()> {
         if !self.in_tx.get() {
