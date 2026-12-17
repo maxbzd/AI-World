@@ -61,7 +61,7 @@ def instrument(call,world,db):
         for n,(city,district,label) in enumerate([
             ('kyiv','pecherskyi','Лист и кофе'),('kyiv','podilskyi','Лист и кофе'),
             ('warsaw','wola','Kawa i list'),('warsaw','other','Тихий двор')]):
-            d=dict(type='found_business',id=start+n,name=label,archetype='cafe',pitch='Вымышленное место',
+            d=dict(type='found_business',id=start+n,name=label,archetype='food_venue',pitch='Вымышленное место',
                 fit=.6,capital_minor=100000,city=city,district=district,target_staff=2,wage_minor=1300000)
             event=dict(type='effects',id=owner,cause='map156_control',effects=[[owner,d]])
             c.execute("insert into events(t,kind,subject,payload) values(?,?,?,?)",(state['now_minutes'],'effects',owner,json.dumps(event)))

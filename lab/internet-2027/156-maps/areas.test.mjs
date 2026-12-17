@@ -45,3 +45,10 @@ test('часы закрытия не заменяют отсутствие ра�
   assert.equal(hoursLabel({start:0,end:1440}),'00:00–24:00');
   assert.equal(hoursLabel({start:1380,end:120}),'23:00–02:00 · до утра');
 });
+test('повреждённая геометрия не даёт ложного перехода и не ломает список',()=>{
+  const id='pecherskyi', relation=zonesFor('kyiv').get(id).relation;
+  for(const parts of [null,{},[null],[[0,1,2,3,4]],[[0,0,1,1,2,2]],[[0,0,0,2,NaN,1]]]){
+    assert.equal(area('kyiv',id,{districts:[null,[relation,'Печерск',parts,1,1]]}),null);
+  }
+  assert.equal(area('kyiv',id,{districts:[[relation,'',[[0,0,0,3,3,3]],1,2]]}),null);
+});

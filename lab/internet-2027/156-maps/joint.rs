@@ -156,7 +156,7 @@ fn main() -> Result<()> {
                 Delta::FoundBusiness {
                     id: business,
                     name: name.into(),
-                    archetype: "cafe".into(),
+                    archetype: "food_venue".into(),
                     pitch: "".into(),
                     fit: 0.5,
                     capital_minor: 5000,

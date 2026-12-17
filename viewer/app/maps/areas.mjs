@@ -3,15 +3,15 @@
 import { zonesFor, insideDistrict } from '../../kyiv/venues.js';
 
 export const cities = new Map([['kyiv', 'Киев'], ['warsaw', 'Варшава']]);
-const flat = pair => pair.length >= 6 && pair.length % 2 === 0 && pair.every(Number.isFinite);
+const flat = pair => Array.isArray(pair) && pair.length >= 6 && pair.length <= 100000 && pair.length % 2 === 0 && pair.every(Number.isFinite);
 export function area(city, district, atlas) {
   if (!cities.has(city) || district === 'other' || !Array.isArray(atlas?.districts)) return null;
   const rel = zonesFor(city)?.get(district)?.relation;
-  const rows = atlas.districts.filter(row => row[0] === rel);
+  const rows = atlas.districts.filter(row => Array.isArray(row) && row[0] === rel);
   if (!rel || rows.length !== 1) return null;
   const [, name, parts, x, z] = rows[0];
-  if (!parts?.length || !parts.every(flat)) return null;
-  const inside = (u, v) => Number.isFinite(u) && Number.isFinite(v) && insideDistrict(atlas.districts, rel, u, v);
+  if (typeof name!=='string' || !name.trim() || !Array.isArray(parts) || !parts.length || !parts.every(flat)) return null;
+  const inside = (u, v) => Number.isFinite(u) && Number.isFinite(v) && insideDistrict(rows, rel, u, v);
   let center = inside(x, z) ? [x,z] : null;
   if (!center) {
     // Concave districts can have their arithmetic mean in a different district.

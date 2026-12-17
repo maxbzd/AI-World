@@ -50,7 +50,7 @@ fn setup() -> (Temp, Sim, u32, u32) {
                 Delta::FoundBusiness {
                     id,
                     name: "Атлас".into(),
-                    archetype: "cafe".into(),
+                    archetype: "food_venue".into(),
                     pitch: "".into(),
                     fit: 0.5,
                     capital_minor: 5000,
