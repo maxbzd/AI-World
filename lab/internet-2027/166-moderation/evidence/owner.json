@@ -1,0 +1,43 @@
+{
+  "seed": 16631,
+  "console_case_without_text": {
+    "appeal": 62,
+    "can_appeal": false,
+    "can_cancel": false,
+    "can_decide": false,
+    "can_review": false,
+    "case": 60,
+    "complaint": "off_topic",
+    "first": {
+      "event": 61,
+      "explanation": "По оценке модератора материал не относится к теме клуба.",
+      "finding": "outside_topic",
+      "removed": true,
+      "team_version": 52
+    },
+    "item": {
+      "author": 3,
+      "event": 59,
+      "group": 3,
+      "minute": 394,
+      "policy": "cited_welcome",
+      "rules_version": 52,
+      "source": {
+        "author": 2,
+        "event": 58,
+        "group": 1
+      }
+    },
+    "review": {
+      "event": 63,
+      "explanation": "По оценке модератора материал относится к теме клуба.",
+      "finding": "on_topic",
+      "removed": false,
+      "team_version": 52
+    }
+  },
+  "reopened": {
+    "moderation_v1": 23,
+    "state_digest": "ca79ba89d283b29e"
+  }
+}
