@@ -298,3 +298,164 @@ fn pending_studio_is_never_implicitly_activated() {
     assert!(h.status().is_err());
     assert_eq!(s.meta_get("studio").unwrap().as_deref(), Some("pending"));
 }
+
+#[test]
+fn a_false_report_cannot_shield_another_ground_or_open_its_private_removal() {
+    let (_d, mut t) = elected();
+    let item = t.write(2, 1, note());
+    let false_alarm = t.write(
+        3,
+        1,
+        Report {
+            item,
+            complaint: Complaint::Repost,
+        },
+    );
+    t.write(
+        5,
+        1,
+        Decide {
+            case: false_alarm,
+            finding: Finding::Original,
+        },
+    );
+    t.deny(
+        4,
+        1,
+        Report {
+            item,
+            complaint: Complaint::Repost,
+        },
+    );
+    let case = t.write(
+        4,
+        1,
+        Report {
+            item,
+            complaint: Complaint::OffTopic,
+        },
+    );
+    t.write(
+        5,
+        1,
+        Decide {
+            case,
+            finding: Finding::OutsideTopic,
+        },
+    );
+    assert!(!t.see(3, 1, item));
+    assert!(
+        t.read(
+            3,
+            View::Case {
+                group: 1,
+                case: false_alarm
+            }
+        )
+        .is_none()
+    );
+    assert!(t.read(3, View::Case { group: 1, case }).is_none());
+    t.write(2, 1, Appeal { case });
+    t.write(
+        6,
+        1,
+        Review {
+            case,
+            finding: Finding::OnTopic,
+        },
+    );
+    assert!(t.see(3, 1, item));
+    t.deny(2, 1, Appeal { case });
+    // The losing reporter may request an independent review of a dismissal.
+    t.write(3, 1, Appeal { case: false_alarm });
+    t.write(
+        6,
+        1,
+        Review {
+            case: false_alarm,
+            finding: Finding::Original,
+        },
+    );
+    assert!(t.see(7, 1, item));
+}
+
+#[test]
+fn scheduled_join_never_becomes_an_early_grant() {
+    let (_d, mut t) = elected();
+    let mut sim = Sim::open_saved(&t.db, pack(), brain()).unwrap();
+    let at = sim.world.now.plus_minutes(30);
+    let joined = sim
+        .act_now(
+            9,
+            "Запланированное вступление",
+            vec![Primitive::JoinGroup { group: 1 }],
+            at,
+        )
+        .unwrap();
+    assert!(joined[0].ok);
+    drop(sim);
+    assert!(t.read(9, View::Wall { group: 1, after: 0 }).is_none());
+    assert!(
+        !t.read(1, View::Clubs { after: 0 }).unwrap()["clubs"][0]["members"]
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!(9))
+    );
+    let old = t.write(2, 1, note());
+    t.advance(30);
+    let new = t.write(2, 1, note());
+    assert!(t.see(9, 1, new));
+    assert!(!t.see(9, 1, old));
+}
+
+#[test]
+fn closed_original_cannot_be_reopened_by_review_of_its_quote() {
+    let (_d, mut t) = stage();
+    t.prepare();
+    let source = t.write(2, 1, note());
+    let quote = t.write(3, 3, Quote { source });
+    let case = t.write(
+        4,
+        3,
+        Report {
+            item: quote,
+            complaint: Complaint::OffTopic,
+        },
+    );
+    t.write(
+        5,
+        3,
+        Decide {
+            case,
+            finding: Finding::OutsideTopic,
+        },
+    );
+    t.write(3, 3, Appeal { case });
+    t.write(2, 1, Withdraw { item: source });
+    t.deny(
+        6,
+        3,
+        Review {
+            case,
+            finding: Finding::OnTopic,
+        },
+    );
+    for viewer in 1..=8 {
+        assert!(!t.see(viewer, 3, quote));
+        assert!(t.read(viewer, View::Case { group: 3, case }).is_none());
+    }
+}
+
+#[test]
+fn daily_cap_rejects_without_extra_receipt() {
+    let (_d, mut t) = elected();
+    // One 1-minute ballot + eleven 5-minute notes = 56. Next would be 61.
+    for _ in 0..11 {
+        t.write(2, 1, note());
+    }
+    assert_eq!(
+        t.read(2, View::Wall { group: 1, after: 0 }).unwrap()["minutes_today"],
+        56
+    );
+    assert_eq!(t.deny(2, 1, note()).reason, "daily_limit");
+}

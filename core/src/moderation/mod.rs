@@ -26,7 +26,7 @@ pub enum Policy {
     OriginalOnly,
     CitedWelcome,
 }
-#[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Complaint {
     Repost,
@@ -163,7 +163,7 @@ struct Item {
     policy: Policy,
     audience: Set<Member>,
     withdrawn: bool,
-    case: Option<Seq>,
+    cases: Map<Complaint, Seq>,
 }
 #[derive(Clone, Copy, Debug)]
 struct Ruling {
@@ -197,6 +197,7 @@ struct Slot {
 
 #[derive(Clone, Default, Debug)]
 pub struct Board {
+    joined_at: Map<(Club, Member), SimTime>,
     current: Map<Club, Charter>,
     proposals: Map<Club, Proposal>,
     items: Map<Seq, Item>,
@@ -221,22 +222,33 @@ fn adult(w: &World, id: Member, t: SimTime) -> bool {
 }
 fn member(w: &World, group: Club, id: Member, t: SimTime) -> bool {
     adult(w, id, t)
-        && w.groups
-            .get(&group)
-            .is_some_and(|g| g.founded <= t && g.members.contains(&id))
+        && w.groups.get(&group).is_some_and(|g| {
+            g.founded <= t
+                && g.members.contains(&id)
+                && w.moderation
+                    .joined_at
+                    .get(&(group, id))
+                    .is_none_or(|at| *at <= t)
+        })
 }
 fn electorate(w: &World, group: Club, t: SimTime) -> Set<Member> {
     w.groups[&group]
         .members
         .iter()
         .copied()
-        .filter(|&x| adult(w, x, t))
+        .filter(|&x| member(w, group, x, t))
         .collect()
 }
 
 impl Board {
+    /// R6 may have *recorded* an action whose scheduled time is still
+    /// ahead of the saved clock. Do not grant access at journal insertion.
+    pub(crate) fn joined(&mut self, group: Club, id: Member, at: SimTime) {
+        self.joined_at.insert((group, id), at);
+    }
     /// Rejoining is not a revival of old roles, grants or ballots.
     pub(crate) fn left(&mut self, group: Club, id: Member) {
+        self.joined_at.remove(&(group, id));
         self.proposals.remove(&group);
         if let Some(c) = self.current.get_mut(&group) {
             c.moderators.remove(&id);
@@ -256,11 +268,6 @@ impl Board {
             .get(&group)
             .is_some_and(|s| s.moderators.contains(&id))
     }
-    fn removed(&self, item: &Item) -> bool {
-        item.case
-            .and_then(|c| self.cases.get(&c))
-            .is_some_and(Case::removed)
-    }
     // Reviewers and participants can read a contested placement even if
     // taken down, but never override the original's access or their own mute.
     fn accessible<'a>(
@@ -269,7 +276,7 @@ impl Board {
         id: Member,
         seq: Seq,
         t: SimTime,
-        case_file: bool,
+        reviewing: Option<Seq>,
     ) -> Option<&'a Item> {
         let item = self.items.get(&seq)?;
         if item.withdrawn
@@ -277,7 +284,9 @@ impl Board {
             || !item.audience.contains(&id)
             || self.hidden.contains(&(id, seq))
             || item.at > t
-            || (!case_file && self.removed(item))
+            // Only this case can bypass its own removal, never a
+            // different case, including a dismissed earlier complaint.
+            || item.cases.values().any(|&seq| Some(seq)!=reviewing && self.cases[&seq].removed())
         {
             return None;
         }
@@ -287,7 +296,7 @@ impl Board {
             if !matches!(origin.body, Body::Note(_))
                 || !origin.audience.contains(&item.author)
                 || !member(w, origin.group, item.author, t)
-                || self.accessible(w, id, source, t, false).is_none()
+                || self.accessible(w, id, source, t, None).is_none()
             {
                 return None;
             }
@@ -303,7 +312,7 @@ impl Board {
         t: SimTime,
     ) -> Check<(&'a Case, &'a Item)> {
         let c = self.cases.get(&case).ok_or(DENY)?;
-        let item = self.accessible(w, id, c.item, t, true).ok_or(DENY)?;
+        let item = self.accessible(w, id, c.item, t, Some(case)).ok_or(DENY)?;
         require(
             item.group == group
                 && (c.reporter == id || item.author == id || self.moderator(group, id)),
@@ -317,7 +326,7 @@ impl Board {
         let g = r.group;
         require(member(w, g, a, t), DENY)?;
         let visible = |seq| {
-            self.accessible(w, a, seq, t, false)
+            self.accessible(w, a, seq, t, None)
                 .filter(|x| x.group == g)
                 .ok_or(DENY)
         };
@@ -353,7 +362,7 @@ impl Board {
             }
             Quote { source } => {
                 require(self.current.contains_key(&g), "no_charter")?;
-                let x = self.accessible(w, a, *source, t, false).ok_or(DENY)?;
+                let x = self.accessible(w, a, *source, t, None).ok_or(DENY)?;
                 require(matches!(x.body, Body::Note(_)) && x.group != g, DENY)?;
                 require(
                     !self.items.values().any(|i| {
@@ -380,9 +389,12 @@ impl Board {
                     )?;
                 }
             }
-            Report { item, .. } => {
+            Report { item, complaint } => {
                 let x = visible(*item)?;
-                require(x.author != a && x.case.is_none(), "not_reportable")?;
+                require(
+                    x.author != a && !x.cases.contains_key(complaint),
+                    "not_reportable",
+                )?;
             }
             Cancel { case } => {
                 let (c, _) = case_for(*case)?;
@@ -567,7 +579,7 @@ impl Record {
                         policy: c.policy,
                         audience,
                         withdrawn: false,
-                        case: None,
+                        cases: Map::new(),
                     },
                 );
             }
@@ -580,7 +592,7 @@ impl Record {
                 }
             }
             Report { item, complaint } => {
-                b.items.get_mut(item).unwrap().case = Some(seq);
+                b.items.get_mut(item).unwrap().cases.insert(*complaint, seq);
                 b.cases.insert(
                     seq,
                     Case {
@@ -595,7 +607,7 @@ impl Record {
             }
             Cancel { case } => {
                 let c = b.cases.remove(case).unwrap();
-                b.items.get_mut(&c.item).unwrap().case = None;
+                b.items.get_mut(&c.item).unwrap().cases.remove(&c.complaint);
             }
             Decide { case, finding } | Review { case, finding } => {
                 let ruling = Ruling {

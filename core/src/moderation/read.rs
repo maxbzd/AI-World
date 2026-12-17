@@ -36,7 +36,7 @@ fn ruling(r: Ruling) -> Value {
         "explanation":r.finding.explanation()})
 }
 impl Board {
-    fn card(&self, w: &World, id: Member, g: Club, n: Seq, review: bool) -> Option<Value> {
+    fn card(&self, w: &World, id: Member, g: Club, n: Seq, review: Option<Seq>) -> Option<Value> {
         let item = self.accessible(w, id, n, w.now, review)?;
         if item.group != g {
             return None;
@@ -75,7 +75,7 @@ impl Board {
             }
         });
         Some(
-            json!({"case":seq,"item":self.card(w,id,g,c.item,true)?,"complaint":c.complaint,
+            json!({"case":seq,"item":self.card(w,id,g,c.item,Some(seq))?,"complaint":c.complaint,
           "first":c.first.map(ruling),"appeal":c.appeal,"review":c.review.map(ruling),
           "can_decide":neutral && c.first.is_none(),"can_review":neutral && c.appeal.is_some() && c.review.is_none(),
           "can_appeal":challenge && c.appeal.is_none(),"can_cancel":c.reporter==id && c.first.is_none()}),
@@ -87,7 +87,7 @@ impl Board {
         match view {
             View::Clubs { after } => {
                 let clubs:Vec<_>=w.groups.values().filter(|g|g.id>after && member(w,g.id,id,w.now)).take(PAGE)
-                    .map(|g|json!({"group":g.id,"name":g.name,"chair":g.chair(),"members":g.members})).collect();
+                    .map(|g|json!({"group":g.id,"name":g.name,"chair":g.chair().filter(|&c|member(w,g.id,c,w.now)), "members":electorate(w,g.id,w.now)})).collect();
                 Ok(json!({"clubs":clubs}))
             }
             View::Wall { group: g, after } => {
@@ -95,7 +95,7 @@ impl Board {
                 let items: Vec<_> = self
                     .items
                     .range((std::ops::Bound::Excluded(after), std::ops::Bound::Unbounded))
-                    .filter_map(|(&seq, _)| self.card(w, id, g, seq, false))
+                    .filter_map(|(&seq, _)| self.card(w, id, g, seq, None))
                     .take(PAGE)
                     .collect();
                 let current = self.current.get(&g).map(
@@ -109,7 +109,7 @@ impl Board {
                     "minutes_today":self.used(id,w.now)}),
                 )
             }
-            View::Item { group, item } => self.card(w, id, group, item, false).ok_or(DENY),
+            View::Item { group, item } => self.card(w, id, group, item, None).ok_or(DENY),
             View::Desk { group, after } => {
                 inside(group)?;
                 let cases: Vec<_> = self

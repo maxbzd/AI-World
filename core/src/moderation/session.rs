@@ -120,6 +120,9 @@ impl Host {
             .receipts
             .get(&(self.key.clone(), r.request_id.clone()))
         {
+            if submitted.actor != principal {
+                return Ok(Receipt::refuse(last, DENY));
+            }
             return Ok(if submitted == r {
                 // A receipt carries no original text or current grant.
                 Receipt::acknowledged(*seq, last, 0, true)
