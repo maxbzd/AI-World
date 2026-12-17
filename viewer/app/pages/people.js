@@ -1,4 +1,4 @@
-// «Жители»: работа только с текущим снимком. Подборки не меняют подписки в игре.
+// «Жители»: поиск по снимку, открытая хроника только по запросу. Подборки не меняют подписки в игре.
 import { esc, nf, uahc, count, ls } from '../core/util.js';
 import { R, bus } from '../core/store.js';
 import { lifeTerms } from '../ui/resident-terms.js';
@@ -11,6 +11,7 @@ import { openResident, route } from '../core/router.js';
 import { openGod } from '../ui/god.js';
 import { byText, rowsOf, filter, picker } from './people-search.js';
 import { MAX_LISTS, scope, shelf, validName } from './people-shelf.js';
+import { mountFollow } from './people-follow.js';
 
 const css = document.createElement('link');
 css.rel = 'stylesheet';
@@ -37,6 +38,7 @@ export default function mount(host) {
   const page = createPage(host, { fill: true });
   const $ = s => host.querySelector(s);
   const picked = new Set();
+  const follow = mountFollow(page);
   let F, id, lists, draw, all = [], shown = [], max, vt, cardsN = 60, returning;
   const member = () => lists.lists.find(g => g.label === F.group);
 
@@ -156,6 +158,7 @@ export default function mount(host) {
         </form>
       </dialog>
     </div>`;
+    follow.attach($('#pp-group'));
     const dialog = $('.people-dialog');
     dialog.onkeydown = e => e.stopPropagation();
     $('#pp-cancel').onclick = () => dialog.close();
@@ -220,6 +223,7 @@ export default function mount(host) {
     saveBtn.textContent = picked.size ? `Сохранить выбор · ${nf(picked.size)}` : `Сохранить список · ${nf(shown.length)}`;
     $('#pp-unpick').hidden = !picked.size;
     $('#pp-delete').hidden = !member();
+    follow.sync(id, picked, member(), shown);
   }
 
   function groups() {
@@ -259,6 +263,7 @@ export default function mount(host) {
       if (error.textContent) return;
       dialog.close();
       if (!remove) picked.clear();
+      else follow.deleted(id, current);
       Object.assign(F, CLEAR, { group: remove ? '' : label });
       groups();
       change();
@@ -434,6 +439,7 @@ export default function mount(host) {
   page.watch([R.world], () => {
     const w = R.world.value;
     if (!w) {
+      follow.close();
       vt?.destroy();
       vt = null;
       host.innerHTML = `<div class="page">${pageHead('Жители', 'Загружаю…')}${R.world.error ? errorBox(R.world, 'список жителей') : skeletonRows(10)}</div>`;
