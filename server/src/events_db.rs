@@ -33,7 +33,14 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
-        public_effects(&mut payload);
+        let hidden = kind == "artists_v1" || payload.get("type").and_then(Value::as_str) == Some("artists_v1");
+        let (kind, subject) = if hidden {
+            payload = json!({"type":"artists_v1"});
+            ("artists_v1".to_owned(), None)
+        } else {
+            public_effects(&mut payload);
+            (kind, subject)
+        };
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
     }
@@ -76,5 +83,28 @@ mod tests {
         assert_eq!(payload["actions"][0]["effects"][0][1]["amount"],-2000);
         assert_eq!(payload["actions"][0]["effects"][1][1],json!({"type":"discovery"}));
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
+    }
+}
+
+#[cfg(test)]
+mod artists127 {
+    use super::*;
+    #[test]
+    fn no_draft_or_payments_even_with_a_mismatching_envelope() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("private.db");
+        let db = Connection::open(&file).unwrap();
+        db.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT)").unwrap();
+        for (kind, ty) in [("artists_v1", "artists_v1"), ("artists_v1", "born"), ("born", "artists_v1")] {
+            let payload = json!({"type":ty,"record":{"parts":[1],"payment":2435,"actor":7}});
+            db.execute("INSERT INTO events(t,kind,subject,payload) VALUES(0,?1,7,?2)",params![kind,payload.to_string()]).unwrap();
+        }
+        let (page, last) = events_after(&file,0,10).unwrap();
+        assert_eq!((page.len(), last), (3, 3));
+        for row in page {
+            assert_eq!(row["kind"], "artists_v1");
+            assert_eq!(row["payload"], json!({"type":"artists_v1"}));
+            assert!(row["subject"].is_null());
+        }
     }
 }
