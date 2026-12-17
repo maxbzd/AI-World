@@ -1,0 +1,64 @@
+{
+  "schema_version": "229.1",
+  "producer": "AI World #229 internal independent auditor",
+  "inputs": {
+    "brief": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+    "plan": "a5ddc1eae3bbbbc609b1f5f568c5fa6f64ebaa1c",
+    "audit206": "8ad3e67239b739ba214ff3d4bbf7e57974d1e786",
+    "smoke202": "3ea7ee13f0ee1651f95268ff6c7475030a2e990a",
+    "old207": "414b78909a92be0dc4cfa7fcf4e21de2f53c41a0",
+    "fixed207": "5e2e90e67acb47e11261de082512ad96957df174"
+  },
+  "stage": "phase-one public method; not candidate audit",
+  "limits": {
+    "bytes_per_json": 1048576,
+    "rows": 4096,
+    "dev_families": 256,
+    "network_jobs": 0,
+    "paid_budget": 0
+  },
+  "environment": "Linux, CPython 3.12.16, CPU; no third-party packages",
+  "command": [
+    "python3 -B audit229.py suite",
+    "python3 -B audit229.py example empty_success",
+    "python3 -B -m unittest -v test_regression",
+    "python3 -B replay207.py"
+  ],
+  "scope": "evidence overlay and historical regression; 29.2,29.4,30.1 public only",
+  "blockers": [
+    "candidate #233 absent",
+    "independent final custody unestablished",
+    "no authenticated independent live event journal",
+    "no operator or cloud approval"
+  ],
+  "files": {
+    "README.md": {
+      "bytes": 10984,
+      "sha256": "59559667305fca2c999f0558887687fd67582d2ee3c99480600f358631daba4d"
+    },
+    "audit-plan.json": {
+      "bytes": 3373,
+      "sha256": "dc415e0d10c0f00309e0fe2e085ced61ef86e3984e1ee6e91020e281eb994e20"
+    },
+    "audit229.py": {
+      "bytes": 6898,
+      "sha256": "50500edb448ab6f9c7f4442be5580b1fb44b372e070f0cca43464cfd7b32df93"
+    },
+    "controls229.py": {
+      "bytes": 5969,
+      "sha256": "1c8b80e7143837e49603e0e33e181d0d9230183fe8ccfa10dd30e6203bba932b"
+    },
+    "evidence.json": {
+      "bytes": 3198,
+      "sha256": "4a1a217ed0441b968aabbf9081b72a6833406bf572f635c492fb4fdea2d69291"
+    },
+    "replay207.py": {
+      "bytes": 2680,
+      "sha256": "32a80d07bdc4376f00bc0ec156a650ef778b27493895367d3d02a9a36aa222b8"
+    },
+    "test_regression.py": {
+      "bytes": 1834,
+      "sha256": "a75db57afd6c2f939bdb268664cc0c8f80fffbe3dc0a55953d3f5b0d28d2d0a3"
+    }
+  }
+}
