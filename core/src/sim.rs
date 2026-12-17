@@ -155,6 +155,9 @@ impl Sim {
         let mut sim = Sim::new(store, pack, brain);
         let mut check = saved.then(|| sim.store.saved_replay()).transpose()?;
         sim.store.visit_events(|seq, t, ev| {
+            if let Event::MapV1 { entry } = &ev {
+                crate::maps::validate(&sim.world, &sim.pack, t, seq, entry)?;
+            }
             if let Event::WorldCreated { pack_hash, pack, .. } = &ev {
                 if *pack_hash != sim.pack.hash {
                     bail!(

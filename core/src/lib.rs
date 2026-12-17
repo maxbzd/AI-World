@@ -30,6 +30,7 @@ pub mod lab;
 pub mod legal;
 pub mod life;
 pub mod llm;
+pub mod maps;
 pub mod market;
 pub mod mind;
 pub mod mock;

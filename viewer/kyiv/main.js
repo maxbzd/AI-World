@@ -941,7 +941,14 @@ async function start() {
     time = 18;
     $('#hour').value = '18';
   }
-  document.getElementById(selected).click();
+  const requestedArea = new URLSearchParams(location.search).get('area');
+  const region = requestedArea ? (await import('../app/maps/areas.mjs')).area(city, requestedArea, idx) : null;
+  if (region) {
+    fly(...region.center, 1900, 0.54, 0.86, region.name + ' · район, не адрес');
+    api.area = requestedArea;
+  } else {
+    document.getElementById(selected).click();
+  }
   requestAnimationFrame(frame);
 }
 start().catch(error);

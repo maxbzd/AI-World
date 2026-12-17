@@ -11,6 +11,7 @@ use std::sync::Arc;
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Call {
+    Check { world_id: String },
     View { world_id: String, city: String },
     Desk { world_id: String, business: u32 },
     Apply { request: Request },
@@ -26,7 +27,9 @@ pub async fn handle(
     let conflict = || ApiError(StatusCode::CONFLICT, "Мир изменился или занят".into());
     let (id, _, state) = app.current_state().ok_or_else(conflict)?;
     let target = match &call {
-        Call::View { world_id, .. } | Call::Desk { world_id, .. } => world_id,
+        Call::Check { world_id } | Call::View { world_id, .. } | Call::Desk { world_id, .. } => {
+            world_id
+        }
         Call::Apply { request } => &request.world_id,
     };
     if target != &id || state.is_running() || crate::studio::pending(&state).await {
@@ -35,6 +38,11 @@ pub async fn handle(
     state
         .query(Box::new(move |sim| {
             match call {
+                Call::Check { .. } => sim.store.map_revision().map(|revision| {
+                    serde_json::json!({
+                        "world_id":id, "revision":revision, "now_minute":sim.world.now.0
+                    })
+                }),
                 Call::View { city, .. } => maps::snapshot(sim, &id, &city),
                 Call::Desk { business, .. } => maps::desk(sim, &id, business),
                 Call::Apply { request } => maps::execute(sim, &id, request),

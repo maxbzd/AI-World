@@ -111,7 +111,10 @@ impl AppState {
         let (r, rx) = oneshot::channel();
         self.tx.send(Cmd::Snapshot(r)).map_err(|_| internal("simulation thread is gone"))?;
         let mut world = rx.await.map_err(|_| internal("simulation thread is gone"))?;
-        if let Some(id) = &self.world_id { world["world_id"] = json!(id); }
+        if let Some(id) = &self.world_id {
+            world["world_id"] = json!(id);
+            if std::env::var("AIWORLD_MAPS").as_deref() == Ok("1") { world["maps_available"] = json!(true); }
+        }
         Ok(world)
     }
 

@@ -105,6 +105,20 @@ impl Store {
         self.commit() // writes the pending model answers in their own transaction
     }
 
+    pub fn map_revision(&self) -> Result<i64> {
+        Ok(self.conn.query_row("SELECT COALESCE(MAX(seq),0) FROM events", [], |row| row.get(0))?)
+    }
+
+    pub(crate) fn append_map(&self, now: SimTime, ev: &Event, seq: i64) -> Result<()> {
+        if self.in_tx.get() || !matches!(ev, Event::MapV1 { .. }) { bail!("Занято"); }
+        let tx = self.conn.unchecked_transaction()?;
+        if self.map_revision()? != seq - 1 || self.append(now, ev)? != seq {
+            bail!("Изменилась граница журнала");
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
     pub fn append(&self, t: SimTime, ev: &Event) -> Result<i64> {
         self.conn.execute(
             "INSERT INTO events (t, kind, subject, payload) VALUES (?1, ?2, ?3, ?4)",

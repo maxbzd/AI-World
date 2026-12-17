@@ -81,6 +81,7 @@ pub fn router(app: Arc<App>) -> Router {
     let art = ServeDir::new(app.data.join("art"));
     let api = Router::new()
         .route("/ping", get(ping))
+        .route("/maps", post(crate::maps::handle).layer(axum::extract::DefaultBodyLimit::max(4096)))
         .route("/heartbeat", post(heartbeat))
         .route("/state", get(state))
         .route("/settings", get(get_settings).post(post_settings))

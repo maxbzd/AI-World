@@ -72,7 +72,8 @@ export default function mount(host) {
     const profit=taken.reduce((s,b)=>s+b.profit_last_uah,0);
     const seeking=taken.filter(b=>b.seeking_funding).length;
     const position=$('.tbl-wrap,.cards-scroll')?.scrollTop||0;
-    const act=`<button class="btn" data-go="exchange">${icon('exchange')} Биржа</button>`;
+    const maps = w.maps_available && w.world_id ? `<a class="btn" href="./maps.html?world=${encodeURIComponent(w.world_id)}">Карта мест</a>` : '';
+    const act=`${maps}<button class="btn" data-go="exchange">${icon('exchange')} Биржа</button>`;
     host.innerHTML=`<div class="page fit ec ec-business">
       ${pageHead('Бизнес',ruDate(w.date)+' · Сводка по действующим компаниям',act)}
       <div id="bz-notices"></div>
