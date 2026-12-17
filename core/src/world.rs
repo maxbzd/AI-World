@@ -700,7 +700,7 @@ impl World {
             }
             Delta::GroupJoin { id } => {
                 let name = self.groups.get_mut(id).map(|g| {
-                    g.members.insert(rid);
+                    if g.members.insert(rid) { self.moderation.joined(*id, rid, t); }
                     g.name.clone()
                 });
                 if let (Some(n), Some(r)) = (name, self.residents.get_mut(&rid)) {
