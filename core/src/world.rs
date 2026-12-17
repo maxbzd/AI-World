@@ -1312,6 +1312,8 @@ impl World {
                 }
                 self.push_diary(*id, format!("{}: died ({cause})", t.date_string()));
             }
+            // The ordinary paired ActionResolved applies the only resident effect.
+            Event::ComposerV1 { .. } => {}
             Event::Reseeded { seed } => self.seed = *seed,
             Event::Quotes { .. } => {}
             Event::GroupMonthly { group, pairs } => {

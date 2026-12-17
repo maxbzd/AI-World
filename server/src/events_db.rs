@@ -33,6 +33,14 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        // A commitment is not a public post. Suppress both private input
+        // and the associated native action, including the subject.
+        let private = kind == "composer_v1" || payload["type"] == "composer_v1"
+            || payload["intent"] == "AI World · личный шаг сервиса №148";
+        let subject = if private {
+            payload = json!({"type":"composer_v1"});
+            None
+        } else { subject };
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
