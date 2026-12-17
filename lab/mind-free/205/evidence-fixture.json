@@ -1,0 +1,15 @@
+{
+  "profile": "tiny random Qwen3, not 4B",
+  "local_real_generations": 2,
+  "game_schema": {
+    "base": "rejected",
+    "adapter": "rejected"
+  },
+  "max_logit_delta": 0.004002712666988373,
+  "negative_controls": [
+    "wrong archive hash",
+    "fixture as real 4B",
+    "tokenizer mismatch"
+  ],
+  "external_calls": 0
+}

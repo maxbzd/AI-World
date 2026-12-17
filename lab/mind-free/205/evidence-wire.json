@@ -1,0 +1,92 @@
+{
+  "cli": {
+    "success": {
+      "accepted_attempts": 1,
+      "parsed": true,
+      "wire": {
+        "model": "mind205-mock",
+        "roles": [
+          "system",
+          "user"
+        ],
+        "temperature": 0.8,
+        "max_tokens": 256,
+        "json_mode": true
+      }
+    },
+    "429": {
+      "accepted_attempts": 1,
+      "parsed": false,
+      "wire": {
+        "model": "mind205-mock",
+        "roles": [
+          "system",
+          "user"
+        ],
+        "temperature": 0.8,
+        "max_tokens": 256,
+        "json_mode": true
+      }
+    },
+    "cold": {
+      "accepted_attempts": 1,
+      "parsed": false,
+      "wire": {
+        "model": "mind205-mock",
+        "roles": [
+          "system",
+          "user"
+        ],
+        "temperature": 0.8,
+        "max_tokens": 256,
+        "json_mode": true
+      }
+    },
+    "partial": {
+      "accepted_attempts": 1,
+      "parsed": false,
+      "wire": {
+        "model": "mind205-mock",
+        "roles": [
+          "system",
+          "user"
+        ],
+        "temperature": 0.8,
+        "max_tokens": 256,
+        "json_mode": true
+      }
+    },
+    "timeout": {
+      "accepted_attempts": 1,
+      "parsed": false,
+      "wire": {
+        "model": "mind205-mock",
+        "roles": [
+          "system",
+          "user"
+        ],
+        "temperature": 0.8,
+        "max_tokens": 256,
+        "json_mode": true
+      }
+    }
+  },
+  "desktop": {
+    "wire": {
+      "model": "mind205-mock",
+      "roles": [
+        "system",
+        "user"
+      ],
+      "temperature": 0.8,
+      "max_tokens": 3000,
+      "json_mode": true
+    },
+    "returned_to_rules": true,
+    "session_settings": true,
+    "worlds": 0,
+    "thought_matches": true,
+    "intents_match": true,
+    "settings_file": false
+  }
+}
