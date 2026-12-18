@@ -77,10 +77,18 @@
     "damage": {
       "double": {
         "edges": 12,
-        "ms": 27.796,
+        "ms": 46.295,
         "reasons": [
           {
             "code": "duplicate_or_excess_refund",
+            "seq": 2735
+          },
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2735
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
             "seq": 2735
           }
         ],
@@ -90,7 +98,7 @@
       },
       "double+unit+round": {
         "edges": 12,
-        "ms": 27.537,
+        "ms": 47.634,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
@@ -98,6 +106,14 @@
           },
           {
             "code": "duplicate_or_excess_refund",
+            "seq": 2735
+          },
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2735
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
             "seq": 2735
           },
           {
@@ -111,7 +127,7 @@
       },
       "paired": {
         "edges": 12,
-        "ms": 27.392,
+        "ms": 50.206,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
@@ -120,6 +136,10 @@
           {
             "code": "payment_leg_or_rounding",
             "seq": 46
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2734
           }
         ],
         "role_totals_differ": false,
@@ -128,11 +148,15 @@
       },
       "round": {
         "edges": 12,
-        "ms": 27.011,
+        "ms": 50.813,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
             "seq": 46
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2734
           }
         ],
         "role_totals_differ": true,
@@ -141,7 +165,7 @@
       },
       "undamaged": {
         "edges": 12,
-        "ms": 28.549,
+        "ms": 50.235,
         "reasons": [],
         "role_totals_differ": false,
         "rows": 2734,
@@ -149,7 +173,7 @@
       },
       "unit": {
         "edges": 12,
-        "ms": 28.502,
+        "ms": 54.243,
         "reasons": [
           {
             "code": "missing_unit",
@@ -163,6 +187,64 @@
     },
     "digest": "4c99b3a7cf06f9c92c030bc9dc50b14686409116d8c5f7342e91a8b6d3e75a55",
     "duration_minutes": 259200,
+    "evidence_binding": {
+      "absolute": {
+        "edges": 12,
+        "ms": 48.848,
+        "reasons": [
+          {
+            "code": "absolute_stock_at_window",
+            "seq": 2727
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2734,
+        "total_only_minor": 0
+      },
+      "clock": {
+        "edges": 12,
+        "ms": 43.232,
+        "reasons": [
+          {
+            "code": "native_clock_mismatch",
+            "seq": 0
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2734,
+        "total_only_minor": 0
+      },
+      "rewrite": {
+        "edges": 12,
+        "ms": 39.886,
+        "reasons": [
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2734
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2734,
+        "total_only_minor": 0
+      },
+      "tail": {
+        "edges": 12,
+        "ms": 48.963,
+        "reasons": [
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2727
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2727
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2727,
+        "total_only_minor": 0
+      }
+    },
     "expired_old_items_removed": 1,
     "outcomes": {
       "applied": 8
@@ -256,10 +338,18 @@
     "damage": {
       "double": {
         "edges": 12,
-        "ms": 27.569,
+        "ms": 40.319,
         "reasons": [
           {
             "code": "duplicate_or_excess_refund",
+            "seq": 2693
+          },
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2693
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
             "seq": 2693
           }
         ],
@@ -269,7 +359,7 @@
       },
       "double+unit+round": {
         "edges": 12,
-        "ms": 33.685,
+        "ms": 38.587,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
@@ -277,6 +367,14 @@
           },
           {
             "code": "duplicate_or_excess_refund",
+            "seq": 2693
+          },
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2693
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
             "seq": 2693
           },
           {
@@ -290,7 +388,7 @@
       },
       "paired": {
         "edges": 12,
-        "ms": 31.527,
+        "ms": 39.616,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
@@ -299,6 +397,10 @@
           {
             "code": "payment_leg_or_rounding",
             "seq": 46
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2692
           }
         ],
         "role_totals_differ": false,
@@ -307,11 +409,15 @@
       },
       "round": {
         "edges": 12,
-        "ms": 27.53,
+        "ms": 41.561,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
             "seq": 46
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2692
           }
         ],
         "role_totals_differ": true,
@@ -320,7 +426,7 @@
       },
       "undamaged": {
         "edges": 12,
-        "ms": 34.073,
+        "ms": 40.309,
         "reasons": [],
         "role_totals_differ": false,
         "rows": 2692,
@@ -328,7 +434,7 @@
       },
       "unit": {
         "edges": 12,
-        "ms": 26.766,
+        "ms": 42.22,
         "reasons": [
           {
             "code": "missing_unit",
@@ -342,6 +448,64 @@
     },
     "digest": "a23f9cafa4f8de158b60688bf98e722c7acd7e569c9be2a84a37f3499c0d90e1",
     "duration_minutes": 259200,
+    "evidence_binding": {
+      "absolute": {
+        "edges": 12,
+        "ms": 45.804,
+        "reasons": [
+          {
+            "code": "absolute_stock_at_window",
+            "seq": 2686
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2692,
+        "total_only_minor": 0
+      },
+      "clock": {
+        "edges": 12,
+        "ms": 38.0,
+        "reasons": [
+          {
+            "code": "native_clock_mismatch",
+            "seq": 0
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2692,
+        "total_only_minor": 0
+      },
+      "rewrite": {
+        "edges": 12,
+        "ms": 40.847,
+        "reasons": [
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2692
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2692,
+        "total_only_minor": 0
+      },
+      "tail": {
+        "edges": 12,
+        "ms": 39.58,
+        "reasons": [
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2686
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2686
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2686,
+        "total_only_minor": 0
+      }
+    },
     "expired_old_items_removed": 1,
     "outcomes": {
       "applied": 8
@@ -435,10 +599,18 @@
     "damage": {
       "double": {
         "edges": 11,
-        "ms": 30.613,
+        "ms": 45.34,
         "reasons": [
           {
             "code": "duplicate_or_excess_refund",
+            "seq": 2729
+          },
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2729
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
             "seq": 2729
           }
         ],
@@ -448,7 +620,7 @@
       },
       "double+unit+round": {
         "edges": 11,
-        "ms": 27.57,
+        "ms": 49.258,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
@@ -456,6 +628,14 @@
           },
           {
             "code": "duplicate_or_excess_refund",
+            "seq": 2729
+          },
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2729
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
             "seq": 2729
           },
           {
@@ -469,7 +649,7 @@
       },
       "paired": {
         "edges": 11,
-        "ms": 27.826,
+        "ms": 43.463,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
@@ -478,6 +658,10 @@
           {
             "code": "payment_leg_or_rounding",
             "seq": 46
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2728
           }
         ],
         "role_totals_differ": false,
@@ -486,11 +670,15 @@
       },
       "round": {
         "edges": 11,
-        "ms": 27.5,
+        "ms": 42.002,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
             "seq": 46
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2728
           }
         ],
         "role_totals_differ": true,
@@ -499,7 +687,7 @@
       },
       "undamaged": {
         "edges": 11,
-        "ms": 30.597,
+        "ms": 39.705,
         "reasons": [],
         "role_totals_differ": false,
         "rows": 2728,
@@ -507,7 +695,7 @@
       },
       "unit": {
         "edges": 11,
-        "ms": 29.802,
+        "ms": 38.998,
         "reasons": [
           {
             "code": "missing_unit",
@@ -521,6 +709,64 @@
     },
     "digest": "3daa16dc75e5afeb303f0a2c1c4441e80e33eef3f0ccf9da2a00468f07cd1626",
     "duration_minutes": 259200,
+    "evidence_binding": {
+      "absolute": {
+        "edges": 11,
+        "ms": 61.286,
+        "reasons": [
+          {
+            "code": "absolute_stock_at_window",
+            "seq": 2294
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2728,
+        "total_only_minor": 0
+      },
+      "clock": {
+        "edges": 11,
+        "ms": 39.548,
+        "reasons": [
+          {
+            "code": "native_clock_mismatch",
+            "seq": 0
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2728,
+        "total_only_minor": 0
+      },
+      "rewrite": {
+        "edges": 11,
+        "ms": 40.134,
+        "reasons": [
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2728
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2728,
+        "total_only_minor": 0
+      },
+      "tail": {
+        "edges": 11,
+        "ms": 57.949,
+        "reasons": [
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2722
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2722
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2722,
+        "total_only_minor": 0
+      }
+    },
     "expired_old_items_removed": 1,
     "outcomes": {
       "applied": 7,
@@ -615,10 +861,18 @@
     "damage": {
       "double": {
         "edges": 11,
-        "ms": 30.157,
+        "ms": 37.08,
         "reasons": [
           {
             "code": "duplicate_or_excess_refund",
+            "seq": 2604
+          },
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2604
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
             "seq": 2604
           }
         ],
@@ -628,7 +882,7 @@
       },
       "double+unit+round": {
         "edges": 11,
-        "ms": 29.714,
+        "ms": 37.862,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
@@ -636,6 +890,14 @@
           },
           {
             "code": "duplicate_or_excess_refund",
+            "seq": 2604
+          },
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2604
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
             "seq": 2604
           },
           {
@@ -649,7 +911,7 @@
       },
       "paired": {
         "edges": 11,
-        "ms": 27.333,
+        "ms": 37.309,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
@@ -658,6 +920,10 @@
           {
             "code": "payment_leg_or_rounding",
             "seq": 46
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2603
           }
         ],
         "role_totals_differ": false,
@@ -666,11 +932,15 @@
       },
       "round": {
         "edges": 11,
-        "ms": 27.205,
+        "ms": 38.023,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
             "seq": 46
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2603
           }
         ],
         "role_totals_differ": true,
@@ -679,7 +949,7 @@
       },
       "undamaged": {
         "edges": 11,
-        "ms": 30.973,
+        "ms": 37.63,
         "reasons": [],
         "role_totals_differ": false,
         "rows": 2603,
@@ -687,7 +957,7 @@
       },
       "unit": {
         "edges": 11,
-        "ms": 26.625,
+        "ms": 39.018,
         "reasons": [
           {
             "code": "missing_unit",
@@ -701,6 +971,64 @@
     },
     "digest": "b47c11e979d45669e400bd98c5fa0662b1963ec795c9b7cd3c6563662b7005bd",
     "duration_minutes": 259200,
+    "evidence_binding": {
+      "absolute": {
+        "edges": 11,
+        "ms": 38.009,
+        "reasons": [
+          {
+            "code": "absolute_stock_at_window",
+            "seq": 2595
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2603,
+        "total_only_minor": 0
+      },
+      "clock": {
+        "edges": 11,
+        "ms": 38.831,
+        "reasons": [
+          {
+            "code": "native_clock_mismatch",
+            "seq": 0
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2603,
+        "total_only_minor": 0
+      },
+      "rewrite": {
+        "edges": 11,
+        "ms": 63.962,
+        "reasons": [
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2603
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2603,
+        "total_only_minor": 0
+      },
+      "tail": {
+        "edges": 11,
+        "ms": 55.875,
+        "reasons": [
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2595
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2595
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2595,
+        "total_only_minor": 0
+      }
+    },
     "expired_old_items_removed": 2,
     "outcomes": {
       "applied": 7,
@@ -795,10 +1123,18 @@
     "damage": {
       "double": {
         "edges": 12,
-        "ms": 27.161,
+        "ms": 38.328,
         "reasons": [
           {
             "code": "duplicate_or_excess_refund",
+            "seq": 2687
+          },
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2687
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
             "seq": 2687
           }
         ],
@@ -808,7 +1144,7 @@
       },
       "double+unit+round": {
         "edges": 12,
-        "ms": 30.285,
+        "ms": 39.527,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
@@ -816,6 +1152,14 @@
           },
           {
             "code": "duplicate_or_excess_refund",
+            "seq": 2687
+          },
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2687
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
             "seq": 2687
           },
           {
@@ -829,7 +1173,7 @@
       },
       "paired": {
         "edges": 12,
-        "ms": 34.09,
+        "ms": 40.57,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
@@ -838,6 +1182,10 @@
           {
             "code": "payment_leg_or_rounding",
             "seq": 46
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2686
           }
         ],
         "role_totals_differ": false,
@@ -846,11 +1194,15 @@
       },
       "round": {
         "edges": 12,
-        "ms": 31.314,
+        "ms": 37.802,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
             "seq": 46
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2686
           }
         ],
         "role_totals_differ": true,
@@ -859,7 +1211,7 @@
       },
       "undamaged": {
         "edges": 12,
-        "ms": 32.392,
+        "ms": 38.869,
         "reasons": [],
         "role_totals_differ": false,
         "rows": 2686,
@@ -867,7 +1219,7 @@
       },
       "unit": {
         "edges": 12,
-        "ms": 30.766,
+        "ms": 40.638,
         "reasons": [
           {
             "code": "missing_unit",
@@ -881,6 +1233,64 @@
     },
     "digest": "f54f8d419454bc448319baff19cfbf4ca06cf40c9cb61a6c5d52f86be4d5e05d",
     "duration_minutes": 259200,
+    "evidence_binding": {
+      "absolute": {
+        "edges": 12,
+        "ms": 41.395,
+        "reasons": [
+          {
+            "code": "absolute_stock_at_window",
+            "seq": 2681
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2686,
+        "total_only_minor": 0
+      },
+      "clock": {
+        "edges": 12,
+        "ms": 39.892,
+        "reasons": [
+          {
+            "code": "native_clock_mismatch",
+            "seq": 0
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2686,
+        "total_only_minor": 0
+      },
+      "rewrite": {
+        "edges": 12,
+        "ms": 44.319,
+        "reasons": [
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2686
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2686,
+        "total_only_minor": 0
+      },
+      "tail": {
+        "edges": 12,
+        "ms": 47.298,
+        "reasons": [
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2681
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2681
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2681,
+        "total_only_minor": 0
+      }
+    },
     "expired_old_items_removed": 2,
     "outcomes": {
       "applied": 8
@@ -974,10 +1384,18 @@
     "damage": {
       "double": {
         "edges": 12,
-        "ms": 28.924,
+        "ms": 40.872,
         "reasons": [
           {
             "code": "duplicate_or_excess_refund",
+            "seq": 2710
+          },
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2710
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
             "seq": 2710
           }
         ],
@@ -987,7 +1405,7 @@
       },
       "double+unit+round": {
         "edges": 12,
-        "ms": 30.434,
+        "ms": 39.727,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
@@ -995,6 +1413,14 @@
           },
           {
             "code": "duplicate_or_excess_refund",
+            "seq": 2710
+          },
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2710
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
             "seq": 2710
           },
           {
@@ -1008,7 +1434,7 @@
       },
       "paired": {
         "edges": 12,
-        "ms": 33.046,
+        "ms": 40.835,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
@@ -1017,6 +1443,10 @@
           {
             "code": "payment_leg_or_rounding",
             "seq": 46
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2709
           }
         ],
         "role_totals_differ": false,
@@ -1025,11 +1455,15 @@
       },
       "round": {
         "edges": 12,
-        "ms": 32.074,
+        "ms": 41.123,
         "reasons": [
           {
             "code": "payment_leg_or_rounding",
             "seq": 46
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2709
           }
         ],
         "role_totals_differ": true,
@@ -1038,7 +1472,7 @@
       },
       "undamaged": {
         "edges": 12,
-        "ms": 34.486,
+        "ms": 40.702,
         "reasons": [],
         "role_totals_differ": false,
         "rows": 2709,
@@ -1046,7 +1480,7 @@
       },
       "unit": {
         "edges": 12,
-        "ms": 29.152,
+        "ms": 41.251,
         "reasons": [
           {
             "code": "missing_unit",
@@ -1060,6 +1494,64 @@
     },
     "digest": "fdb28b071c81363e2f4ea38e0b1dab6ee789615ce26a0533d59799f93d9a575c",
     "duration_minutes": 259200,
+    "evidence_binding": {
+      "absolute": {
+        "edges": 12,
+        "ms": 44.083,
+        "reasons": [
+          {
+            "code": "absolute_stock_at_window",
+            "seq": 2704
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2709,
+        "total_only_minor": 0
+      },
+      "clock": {
+        "edges": 12,
+        "ms": 39.874,
+        "reasons": [
+          {
+            "code": "native_clock_mismatch",
+            "seq": 0
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2709,
+        "total_only_minor": 0
+      },
+      "rewrite": {
+        "edges": 12,
+        "ms": 46.636,
+        "reasons": [
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2709
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2709,
+        "total_only_minor": 0
+      },
+      "tail": {
+        "edges": 12,
+        "ms": 50.461,
+        "reasons": [
+          {
+            "code": "final_revision_mismatch",
+            "seq": 2704
+          },
+          {
+            "code": "journal_fingerprint_mismatch",
+            "seq": 2704
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2704,
+        "total_only_minor": 0
+      }
+    },
     "expired_old_items_removed": 2,
     "outcomes": {
       "applied": 8

@@ -1,0 +1,7 @@
+{"case": "unaltered", "returncode": 0, "failures": [], "input_error": null}
+{"case": "qa_visible_shift_only", "returncode": 1, "failures": [{"code": "visible_stock_at_window", "seq": 2727}, {"code": "visible_stock_at_window", "seq": 2727}], "input_error": null}
+{"case": "qa_visible_and_physical_shift", "returncode": 1, "failures": [{"code": "absolute_stock_at_window", "seq": 2727}], "input_error": null}
+{"case": "closing_stock_shift", "returncode": 1, "failures": [{"code": "absolute_closing_stock", "seq": 2734}], "input_error": null}
+{"case": "qa_truncate_exactly_seven", "returncode": 1, "failures": [{"code": "final_revision_mismatch", "seq": 2727}, {"code": "journal_fingerprint_mismatch", "seq": 2727}], "input_error": null}
+{"case": "stock_shift_on_refusal", "returncode": 1, "failures": [{"code": "absolute_stock_at_window", "seq": 2722}], "input_error": null}
+{"case": "old_v1_missing_binding", "returncode": 2, "failures": [], "input_error": "unbound mixed observation: regenerate with joint.py"}
