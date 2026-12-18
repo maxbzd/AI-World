@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Основания · AI World</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="evidence.js" defer></script>
+  <script src="page.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="mark" aria-hidden="true">AW</div>
+    <div><b>AI World</b><div class="sub">Симуляция · Владелец</div></div>
+    <div class="tools">
+      <label class="file"><input id="file" type="file" accept=".json,application/json">Открыть снимок</label>
+      <button id="clear" hidden>Закрыть</button>
+    </div>
+  </header>
+  <main>
+    <div class="top"><div><span class="eyebrow">Журнал мира / Поиск</span><h1>Основания</h1></div>
+      <div class="scope" id="scope"></div>
+    </div>
+    <p class="note">Снимок, не прямой эфир. Просмотр не меняет мир и не означает чтение жителем.</p>
+    <p id="state" role="status" tabindex="-1"></p>
+    <section id="guide" class="card">
+      <h2>От публикации до решения</h2>
+      <p>Откройте локальный JSON, созданный инструментом <code>knowledgecheck</code> из вымышленного сохранения R6.</p>
+      <p>По умолчанию видны только публикации. Личные основания одного жителя доступны владельцу, если он выбрал его при выгрузке. Не передавайте личный файл другим.</p>
+    </section>
+    <div id="work" hidden>
+      <nav aria-label="Сведения">
+        <button id="public" aria-pressed="true">Общедоступное</button>
+        <button id="private" aria-pressed="false">Личные основания</button>
+      </nav>
+      <div id="list">
+        <div class="filters"><label>Найти в снимке<input id="query" type="search" maxlength="120" placeholder="Тема, текст или № записи"></label>
+          <small id="count" role="status"></small></div>
+        <div id="rows"></div>
+      </div>
+      <section id="detail" hidden></section>
+    </div>
+  </main>
+</body>
+</html>

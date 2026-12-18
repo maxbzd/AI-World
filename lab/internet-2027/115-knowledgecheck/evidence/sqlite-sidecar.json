@@ -1,0 +1,30 @@
+{
+  "dir_755_file_444": {
+    "exit": 0,
+    "stdout_bytes": 633,
+    "stderr": "",
+    "main_unchanged": true,
+    "sidecars": [
+      "frozen.db-shm",
+      "frozen.db-wal"
+    ]
+  },
+  "dir_555_file_444": {
+    "exit": 1,
+    "stdout_bytes": 0,
+    "stderr": "Error: SQLite не может открыть или подготовить файлы WAL/SHM рядом с сохранением. Остановите игру и используйте согласованную копию в каталоге, доступном для записи. Не удаляйте действующий WAL. Снимок не создан.",
+    "main_unchanged": true,
+    "sidecars": []
+  },
+  "missing": {
+    "exit": 1,
+    "created_db": false
+  },
+  "committed_wal": {
+    "pending_exit": 1,
+    "pending_stdout_bytes": 0,
+    "restored_post_count": 2,
+    "main_unchanged": true,
+    "wal_unchanged_by_exporter": true
+  }
+}

@@ -1,0 +1,325 @@
+{
+  "january": {
+    "archived": 4,
+    "gate": "blocked"
+  },
+  "february": {
+    "archived": 2,
+    "gate": "blocked"
+  },
+  "wiki": {
+    "archived": 3,
+    "sameMinuteDifferentEdition": 3
+  },
+  "discovery": {
+    "archived": 12,
+    "authors": [
+      130,
+      392
+    ],
+    "read_new": [
+      949,
+      904
+    ],
+    "later": [
+      34,
+      40
+    ]
+  },
+  "localization": {
+    "archived": 6,
+    "B": 38,
+    "C": 52,
+    "posts": 70
+  },
+  "press": [
+    {
+      "seed": 111011,
+      "world": "r6-953cd181056858ba",
+      "first": {
+        "target": {
+          "world_id": "r6-953cd181056858ba",
+          "kind": "page",
+          "id": 21,
+          "version": 1
+        },
+        "source_seq": 26,
+        "author": 1
+      },
+      "other": {
+        "target": {
+          "world_id": "r6-953cd181056858ba",
+          "kind": "page",
+          "id": 42,
+          "version": 1
+        },
+        "source_seq": 47,
+        "author": 4
+      },
+      "future": {
+        "target": {
+          "world_id": "r6-953cd181056858ba",
+          "kind": "page",
+          "id": 21,
+          "version": 2
+        },
+        "source_seq": 63,
+        "author": 1
+      },
+      "idOnly": [
+        false,
+        true,
+        true
+      ],
+      "full": [
+        false,
+        false,
+        false
+      ],
+      "closed": [
+        28,
+        35
+      ]
+    },
+    {
+      "seed": 111012,
+      "world": "r6-ac76a124d3fbd77c",
+      "first": {
+        "target": {
+          "world_id": "r6-ac76a124d3fbd77c",
+          "kind": "page",
+          "id": 21,
+          "version": 1
+        },
+        "source_seq": 26,
+        "author": 2
+      },
+      "other": {
+        "target": {
+          "world_id": "r6-ac76a124d3fbd77c",
+          "kind": "page",
+          "id": 42,
+          "version": 1
+        },
+        "source_seq": 47,
+        "author": 5
+      },
+      "future": {
+        "target": {
+          "world_id": "r6-ac76a124d3fbd77c",
+          "kind": "page",
+          "id": 21,
+          "version": 2
+        },
+        "source_seq": 62,
+        "author": 2
+      },
+      "idOnly": [
+        false,
+        true,
+        true
+      ],
+      "full": [
+        false,
+        false,
+        false
+      ],
+      "closed": [
+        28,
+        35
+      ]
+    },
+    {
+      "seed": 111013,
+      "world": "r6-3bba266240b6d8bc",
+      "first": {
+        "target": {
+          "world_id": "r6-3bba266240b6d8bc",
+          "kind": "page",
+          "id": 21,
+          "version": 1
+        },
+        "source_seq": 26,
+        "author": 1
+      },
+      "other": {
+        "target": {
+          "world_id": "r6-3bba266240b6d8bc",
+          "kind": "page",
+          "id": 42,
+          "version": 1
+        },
+        "source_seq": 47,
+        "author": 4
+      },
+      "future": {
+        "target": {
+          "world_id": "r6-3bba266240b6d8bc",
+          "kind": "page",
+          "id": 21,
+          "version": 2
+        },
+        "source_seq": 64,
+        "author": 1
+      },
+      "idOnly": [
+        false,
+        true,
+        true
+      ],
+      "full": [
+        false,
+        false,
+        false
+      ],
+      "closed": [
+        28,
+        35
+      ]
+    },
+    {
+      "seed": 111014,
+      "world": "r6-8517dcde3235e9d1",
+      "first": {
+        "target": {
+          "world_id": "r6-8517dcde3235e9d1",
+          "kind": "page",
+          "id": 21,
+          "version": 1
+        },
+        "source_seq": 26,
+        "author": 1
+      },
+      "other": {
+        "target": {
+          "world_id": "r6-8517dcde3235e9d1",
+          "kind": "page",
+          "id": 42,
+          "version": 1
+        },
+        "source_seq": 47,
+        "author": 4
+      },
+      "future": {
+        "target": {
+          "world_id": "r6-8517dcde3235e9d1",
+          "kind": "page",
+          "id": 21,
+          "version": 2
+        },
+        "source_seq": 63,
+        "author": 1
+      },
+      "idOnly": [
+        false,
+        true,
+        true
+      ],
+      "full": [
+        false,
+        false,
+        false
+      ],
+      "closed": [
+        28,
+        35
+      ]
+    },
+    {
+      "seed": 111015,
+      "world": "r6-0fd4d93bce07b926",
+      "first": {
+        "target": {
+          "world_id": "r6-0fd4d93bce07b926",
+          "kind": "page",
+          "id": 21,
+          "version": 1
+        },
+        "source_seq": 26,
+        "author": 1
+      },
+      "other": {
+        "target": {
+          "world_id": "r6-0fd4d93bce07b926",
+          "kind": "page",
+          "id": 42,
+          "version": 1
+        },
+        "source_seq": 47,
+        "author": 5
+      },
+      "future": {
+        "target": {
+          "world_id": "r6-0fd4d93bce07b926",
+          "kind": "page",
+          "id": 21,
+          "version": 2
+        },
+        "source_seq": 63,
+        "author": 1
+      },
+      "idOnly": [
+        false,
+        true,
+        true
+      ],
+      "full": [
+        false,
+        false,
+        false
+      ],
+      "closed": [
+        28,
+        35
+      ]
+    },
+    {
+      "seed": 111016,
+      "world": "r6-4183a361469e6c0d",
+      "first": {
+        "target": {
+          "world_id": "r6-4183a361469e6c0d",
+          "kind": "page",
+          "id": 21,
+          "version": 1
+        },
+        "source_seq": 26,
+        "author": 1
+      },
+      "other": {
+        "target": {
+          "world_id": "r6-4183a361469e6c0d",
+          "kind": "page",
+          "id": 42,
+          "version": 1
+        },
+        "source_seq": 47,
+        "author": 4
+      },
+      "future": {
+        "target": {
+          "world_id": "r6-4183a361469e6c0d",
+          "kind": "page",
+          "id": 21,
+          "version": 2
+        },
+        "source_seq": 64,
+        "author": 1
+      },
+      "idOnly": [
+        false,
+        true,
+        true
+      ],
+      "full": [
+        false,
+        false,
+        false
+      ],
+      "closed": [
+        28,
+        35
+      ]
+    }
+  ]
+}

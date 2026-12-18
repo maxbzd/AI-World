@@ -1,0 +1,53 @@
+:root {
+  color-scheme: dark; --ground:#10171e; --ink:#f2f0e8; --muted:#a9b9c6; --edge:#33414c;
+  --paper:#19242e; --accent:#efc97d; --mint:#8bdbbf;
+  font: 16px/1.55 system-ui, sans-serif;
+}
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { background:radial-gradient(ellipse at 90% 0,#213440,transparent 50%),var(--ground);
+  color:var(--ink); min-height:100vh; margin:0; overflow-wrap:anywhere }
+header,main { max-width:1030px; padding:1.3rem 2rem; margin:auto }
+header,.tools,.top,.filters,nav,.heading { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap }
+header { border-bottom:1px solid var(--edge) }
+.mark { border:1px solid #806b46; border-radius:14px; width:46px; height:46px; display:grid;
+  place-items:center; color:var(--accent); font:bold 1.15rem Georgia,serif }
+.sub,.note,small,.scope,.eyebrow,.meta,.filters { color:var(--muted); font-size:.88rem }
+.eyebrow,.tag { letter-spacing:.085em; font-weight:bold; text-transform:uppercase; font-size:.75rem; color:var(--accent) }
+.tag { color:var(--mint) }
+.tools { margin-left:auto }
+.top,.heading,.filters { justify-content:space-between }
+h1,h2,p { margin:.35em 0 }
+h1 { font:400 clamp(2.5rem,5vw,3.8rem)/1.1 Georgia,serif; margin:.4rem 0 0 }
+h2 { font-size:1.14rem }
+p { max-width:70ch }
+.scope { font-variant-numeric:tabular-nums }
+input,button,.file { border:1px solid var(--edge); background:#1f2d39; color:var(--ink);
+  border-radius:.65rem; padding:.68rem 1rem; font:inherit; min-height:44px }
+button,.file { cursor:pointer; font-size:.93rem; font-weight:600 }
+button:hover,.file:hover { border-color:var(--accent) }
+.file,button[aria-pressed="true"] { background:var(--accent); color:#171a1f }
+.file { position:relative; overflow:hidden }
+.file input { opacity:0; position:absolute; inset:0; width:100%; height:100%; padding:0; cursor:pointer }
+button:focus-visible,input:focus-visible,.file:focus-within,[tabindex="-1"]:focus-visible {
+  outline:3px solid var(--mint); outline-offset:3px }
+button:disabled { opacity:.6; cursor:default }
+nav { margin:1.25rem 0 }
+.filters { padding:.35rem 0 .75rem }
+.filters label { flex:1 1 20rem }
+.filters input { display:block; width:min(100%,31rem); margin-top:.3rem }
+.card { margin:.8rem 0; padding:1.25rem; border:1px solid var(--edge); background:var(--paper);
+  border-radius:1rem; box-shadow:0 8px 20px #0001 }
+.card p { margin:.75rem 0 }
+.card.decision { border-left:4px solid var(--accent) }
+.meta { font-variant-numeric:tabular-nums; margin:.45rem 0 }
+.link { color:var(--accent); border:0; padding:0 .2rem; background:none; text-align:left }
+#state:not(:empty) { color:var(--accent); margin:1.5rem 0 }
+@media(max-width:600px) {
+  header,main { padding:1rem }
+  .card { padding:1rem }
+  .tools { margin:0; width:100% }
+  nav { gap:.35rem }
+  nav button { padding:.62rem .45rem; flex:1; font-size:.86rem }
+  .filters label { flex-basis:100% }
+}

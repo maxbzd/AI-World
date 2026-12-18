@@ -1,0 +1,1 @@
+{"local_load_only":true,"rows":400,"bytes":983010,"trials_per_mode":48,"prior":{"p50_ms":1.959,"p95_ms":3.302},"candidate":{"p50_ms":2.408,"p95_ms":2.878},"grouped":{"rows":400,"events":100,"prior":"reject","candidate":"accept"},"node":"v24.24.0"}
