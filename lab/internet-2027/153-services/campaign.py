@@ -2,6 +2,8 @@
 import argparse, concurrent.futures, hashlib, json, os, pathlib, shutil, sqlite3, subprocess, tempfile, time
 from contextlib import closing
 
+if not __debug__:
+    raise SystemExit("Assertions must be enabled")
 parser=argparse.ArgumentParser()
 for o in ['stock','engine','services']: parser.add_argument('--'+o,required=True,type=pathlib.Path)
 parser.add_argument('--seeds',nargs='+',type=int,default=[153001,153002])
@@ -64,12 +66,15 @@ def setup(db):
     no(2,deliver(l2,first),'NotPermitted')
     put(1,grant(o,e3)); leaf=put(2,deliver(l2,first)); assert desk(3)['cards'][0]['id']==leaf
     cycle=put(2,dict(op='link',**specs(e2,e1,'calendar','page')));put(1,role(cycle));no(2,deliver(cycle,first),'CycleOrDepth')
+    cached_title=desk(2)['cards'][0]['title']
+    naive_copies=[cached_title,cached_title]  # comparison: copy each confirmed delivery including retry
     put(1,grant(o,e2,False));assert not desk(2)['cards'] and not desk(3)['cards']
+    assert naive_copies==[fact['title']]*2 and cached_title==fact['title']  # copy-once also leaks after revoke
     put(1,grant(o,e2));assert not desk(2)['cards'] and not desk(3)['cards']
     fresh=put(1,deliver(l1,o));assert desk(2)['cards'][0]['id']==fresh
     put(2,role(l1,False));assert not desk(2)['cards'];put(2,role(l1));assert not desk(2)['cards']
     v2=put(1,dict(op='revise',link=l1,version=1,**s1));no(1,deliver(l1,o),'StaleOrRetired')
-    no(1,deliver(l1,o,2),'NotAccepted');put(2,role(l1,v=2));fresh2=put(1,deliver(l1,o,2))
+    no(3,role(l1,False,1),'Unavailable');no(1,deliver(l1,o,2),'NotAccepted');put(2,role(l1,v=2));fresh2=put(1,deliver(l1,o,2))
     assert desk(2)['cards'][0]['id']==fresh2
     no(2,dict(op='close',object=o),'Unavailable');put(1,dict(op='close',object=o));assert not desk(2)['cards']
     no(1,deliver(l1,o,2),'Unavailable')
@@ -83,7 +88,12 @@ def setup(db):
         seq,payload=c.execute("select seq,payload from events where kind='service_transfer_v1' order by seq limit 1").fetchone()
         v=json.loads(payload);v['record']['op']['label']='замена';c.execute('update events set payload=? where seq=?',(json.dumps(v),seq));c.commit()
     bad=call(args.services,['--db',other,'--actor',1,'desk']);assert bad.returncode!=0 and 'mismatch' in bad.stderr
-    return dict(rejections=len(neg),race_winners=sum(r['status']=='Applied' for r in accepted),refs=[o,l1,first,l2,leaf,v2,fresh2])
+    for sql in ("update events set subject=1 where seq=?", "update events set kind='god' where seq=?"):
+        shutil.copyfile(db,other)
+        with closing(sqlite3.connect(other)) as c:
+            c.execute(sql,(e1,));c.commit()
+        bad=call(args.services,['--db',other,'--actor',1,'desk']);assert bad.returncode and 'header mismatch' in bad.stderr
+    return dict(naive_duplicate=len(naive_copies),cached_title_after_revoke=bool(cached_title),live_titles_after_revoke=0,rejections=len(neg),race_winners=sum(r['status']=='Applied' for r in accepted),refs=[o,l1,first,l2,leaf,v2,fresh2])
 def run(seed):
     with tempfile.TemporaryDirectory(prefix='world153-') as td:
         root=pathlib.Path(td);base=root/'base.db';good(call(args.stock,['new','--db',base,'--seed',seed,'--residents',16]))

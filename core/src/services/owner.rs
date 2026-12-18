@@ -37,6 +37,8 @@ pub struct Desk {
     pub endpoints: Vec<(i64, String)>,
     pub links: Vec<(i64, u32, Spec, bool, bool)>,
     pub cards: Vec<Card>,
+    /// Owner's live native source references, never the contents of another resident's agenda.
+    pub sources: Vec<Source>,
 }
 pub struct Owner<'a> {
     db: PathBuf,
@@ -143,7 +145,33 @@ impl<'a> Owner<'a> {
                 })
                 .take(32)
                 .collect();
+            let mut sources = Vec::new();
+            if let Some(agenda) = w.agendas.get(&self.actor) {
+                for p in &agenda.active {
+                    let source = Source::Plan {
+                        plan: p.id,
+                        due: p.due.0,
+                        steps: p.steps,
+                    };
+                    if source.fields(w, self.actor, w.now).is_some() {
+                        sources.push(source);
+                    }
+                }
+            }
+            for work in w.residents[&self.actor]
+                .works
+                .iter()
+                .filter(|x| x.published.is_some_and(|t| t <= w.now))
+                .rev()
+                .take(32)
+            {
+                sources.push(Source::Work {
+                    work: work.id,
+                    published: work.published.unwrap().0,
+                });
+            }
             Ok(Desk {
+                sources,
                 world_id: self.scope.clone(),
                 actor: self.actor,
                 revision,

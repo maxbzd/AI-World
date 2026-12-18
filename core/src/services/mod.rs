@@ -183,8 +183,12 @@ impl Book {
         );
         Ok(())
     }
-    fn route(&self, id: Id, v: u32) -> Result<&Route> {
+    fn route(&self, id: Id, v: u32, actor: u32, destination: bool) -> Result<&Route> {
         let r = self.links.get(&id).context("Unavailable")?;
+        ensure!(
+            self.who(if destination { r.spec.to } else { r.spec.from })? == actor,
+            "Unavailable"
+        );
         ensure!(!r.retired && r.version == v, "StaleOrRetired");
         Ok(r)
     }
@@ -262,7 +266,7 @@ impl Book {
                 version,
                 spec,
             } => {
-                let old = self.route(*link, *version)?;
+                let old = self.route(*link, *version, a, false)?;
                 ensure!(
                     self.who(old.spec.from)? == a
                         && old.spec.from == spec.from
@@ -276,12 +280,12 @@ impl Book {
                 version,
                 accept,
             } => {
-                let route = self.route(*link, *version)?;
+                let route = self.route(*link, *version, a, true)?;
                 ensure!(self.who(route.spec.to)? == a, "Unavailable");
                 ensure!(route.last != Some(*accept), "Unchanged");
             }
             Op::Retire { link, version } => ensure!(
-                self.who(self.route(*link, *version)?.spec.from)? == a,
+                self.who(self.route(*link, *version, a, false)?.spec.from)? == a,
                 "Unavailable"
             ),
             Op::Object {
@@ -321,7 +325,7 @@ impl Book {
                 version,
                 object,
             } => {
-                let route = self.route(*link, *version)?;
+                let route = self.route(*link, *version, a, false)?;
                 let o = self.objects.get(object).context("Unavailable")?;
                 ensure!(
                     self.who(route.spec.from)? == a
