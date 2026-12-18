@@ -1,0 +1,527 @@
+//! Author-owned fictional licences. The sole accounting source is the native R6 journal;
+//! no extra currency or scheduler. Clients never submit amounts, ticks or payees for a use/refund.
+use crate::{
+    events::Event,
+    mind::{Brain, CacheMode},
+    mock::MockMind,
+    pack::Pack,
+    sim::Sim,
+    time::SimTime,
+    world::World,
+};
+use anyhow::{Context, Result, bail, ensure};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, params};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    path::Path,
+};
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, Eq, PartialEq, Ord, PartialOrd)]
+#[serde(rename_all = "snake_case")]
+pub enum Right {
+    Show,
+    Translate,
+    Adapt,
+    Distribute,
+}
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, Eq, PartialEq, Ord, PartialOrd)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum Account {
+    Resident(u32),
+    Company(u32),
+}
+#[derive(Clone, Debug, Serialize, Deserialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Service {
+    pub operator: u32,
+    pub key: String,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Member {
+    pub resident: u32,
+    pub bp: u16,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Publisher {
+    pub account: Account,
+    pub bp: u16,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Grant {
+    pub work: u32,
+    pub service: Service,
+    pub rights: Vec<Right>,
+    pub start: i64,
+    pub end: i64,
+    pub price_minor: i64,
+    pub author_bp: u16,
+    pub team: Vec<Member>,
+    pub publisher: Option<Publisher>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, Eq, PartialEq)]
+#[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Op {
+    Grant {
+        terms: Grant,
+    },
+    Revoke {
+        grant: i64,
+    },
+    Use {
+        grant: i64,
+        service: Service,
+        right: Right,
+    },
+    Refund {
+        sale: i64,
+    },
+}
+#[derive(Clone, Debug, Serialize, Deserialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Request {
+    pub world: String,
+    pub key: String,
+    pub expected: i64,
+    pub minute: i64,
+    pub op: Op,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Amount {
+    pub account: Account,
+    pub minor: i64,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Record {
+    schema: u8,
+    pub seq: i64,
+    pub actor: u32,
+    pub input: Request,
+    pub transfers: Vec<Amount>,
+    /// Number of units awarded after exact integer floors, not a fee.
+    pub rounding: u8,
+    checksum: u64,
+}
+#[derive(Clone, Debug, Default)]
+pub struct Book {
+    rows: BTreeMap<i64, Record>,
+    keys: BTreeMap<(u32, String), i64>,
+    revoked: BTreeSet<i64>,
+    refunded: BTreeSet<i64>,
+}
+impl Book {
+    fn row(&self, id: i64) -> Result<&Record> {
+        self.rows.get(&id).context("unknown record")
+    }
+    pub fn grant(&self, id: i64) -> Result<(u32, &Grant)> {
+        let r = self.row(id)?;
+        if let Op::Grant { terms } = &r.input.op {
+            Ok((r.actor, terms))
+        } else {
+            bail!("not a grant")
+        }
+    }
+    fn insert(&mut self, r: &Record) {
+        match r.input.op {
+            Op::Revoke { grant } => {
+                self.revoked.insert(grant);
+            }
+            Op::Refund { sale } => {
+                self.refunded.insert(sale);
+            }
+            _ => {}
+        }
+        self.keys.insert((r.actor, r.input.key.clone()), r.seq);
+        self.rows.insert(r.seq, r.clone());
+    }
+}
+fn key(s: &str) -> bool {
+    (1..=64).contains(&s.len())
+        && s.bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_'))
+}
+fn person(w: &World, id: u32) -> Result<&crate::world::Resident> {
+    w.residents
+        .get(&id)
+        .filter(|r| r.alive && !r.real)
+        .context("unknown or ineligible fictional resident")
+}
+fn title(w: &World, author: u32, id: u32, now: i64) -> Result<&str> {
+    w.residents
+        .get(&author)
+        .filter(|r| !r.real)
+        .and_then(|r| {
+            r.works
+                .iter()
+                .find(|x| x.id == id && x.published.is_some_and(|t| t.0 <= now))
+        })
+        .map(|x| x.title.as_str())
+        .context("no such published original by this author")
+}
+fn balance(w: &World, a: Account) -> Result<i64> {
+    match a {
+        Account::Resident(id) => Ok(w
+            .residents
+            .get(&id)
+            .filter(|r| !r.real)
+            .context("missing fictional beneficiary")?
+            .cash_minor),
+        Account::Company(id) => Ok(w.businesses.get(&id).context("missing company")?.cash_minor),
+    }
+}
+fn interests(g: &Grant, author: u32) -> Result<Vec<(Account, u16)>> {
+    ensure!(g.team.len() <= 16, "too many beneficiaries");
+    let mut rows = vec![(Account::Resident(author), g.author_bp)];
+    let mut prior = 0;
+    for m in &g.team {
+        ensure!(
+            m.resident > prior,
+            "team must have stable ascending unique IDs"
+        );
+        prior = m.resident;
+        rows.push((Account::Resident(m.resident), m.bp));
+    }
+    if let Some(p) = &g.publisher {
+        rows.push((p.account, p.bp));
+    }
+    let accts: BTreeSet<_> = rows.iter().map(|r| r.0).collect();
+    ensure!(
+        accts.len() == rows.len() && !accts.contains(&Account::Resident(g.service.operator)),
+        "duplicate wallets or self-payment"
+    );
+    ensure!(
+        rows.iter().all(|r| r.1 > 0) && rows.iter().map(|r| u32::from(r.1)).sum::<u32>() == 10_000,
+        "shares must total 10000 bp"
+    );
+    Ok(rows)
+}
+/// Largest remainder, using immutable role order as the tie-break: author, sorted team, publisher.
+pub fn split(price: i64, shares: &[(Account, u16)]) -> Result<(Vec<Amount>, u8)> {
+    ensure!(
+        (0..=1_000_000_000_000).contains(&price)
+            && !shares.is_empty()
+            && shares.len() <= 18
+            && shares.iter().all(|x| x.1 > 0)
+            && shares.iter().map(|x| u32::from(x.1)).sum::<u32>() == 10_000,
+        "invalid price or shares"
+    );
+    let nums: Vec<_> = shares
+        .iter()
+        .map(|x| i128::from(price) * i128::from(x.1))
+        .collect();
+    let mut out: Vec<_> = shares
+        .iter()
+        .zip(&nums)
+        .map(|(s, n)| Amount {
+            account: s.0,
+            minor: (n / 10_000) as i64,
+        })
+        .collect();
+    let left = price - out.iter().map(|x| x.minor).sum::<i64>();
+    let mut ord: Vec<_> = (0..out.len()).collect();
+    ord.sort_by_key(|&i| (-(nums[i] % 10_000), i));
+    for i in ord.into_iter().take(left as usize) {
+        out[i].minor += 1;
+    }
+    Ok((out, left as u8))
+}
+pub fn permitted<'a>(
+    w: &'a World,
+    actor: u32,
+    grant: i64,
+    service: &Service,
+    right: Right,
+    now: SimTime,
+) -> Result<&'a str> {
+    person(w, actor)?;
+    let (author, g) = w.licensing170.grant(grant)?;
+    ensure!(
+        g.service == *service
+            && service.operator == actor
+            && !w.licensing170.revoked.contains(&grant)
+            && g.start <= now.0
+            && now.0 < g.end
+            && g.rights.contains(&right),
+        "no active permission on this service"
+    );
+    title(w, author, g.work, now.0)
+}
+fn effects(w: &World, actor: u32, input: &Request, at: SimTime) -> Result<(Vec<Amount>, u8)> {
+    person(w, actor)?;
+    ensure!(
+        key(&input.key) && key(&input.world) && input.minute == at.0 && input.expected > 0,
+        "invalid command envelope"
+    );
+    let b = &w.licensing170;
+    let (legs, round) = match &input.op {
+        Op::Grant { terms: g } => {
+            title(w, actor, g.work, at.0)?;
+            person(w, g.service.operator)?;
+            ensure!(
+                key(&g.service.key)
+                    && g.start >= at.0
+                    && g.start < g.end
+                    && g.end <= SimTime::from_ymd(9999, 12, 31).0,
+                "invalid service or term"
+            );
+            ensure!(
+                !g.rights.is_empty()
+                    && g.rights.len() <= 4
+                    && g.rights.iter().copied().collect::<BTreeSet<_>>().len() == g.rights.len(),
+                "invalid permissions"
+            );
+            let v = interests(g, actor)?;
+            split(g.price_minor, &v)?;
+            for (a, _) in v {
+                match a {
+                    Account::Resident(id) => {
+                        person(w, id)?;
+                    }
+                    Account::Company(id) => {
+                        let company = w
+                            .businesses
+                            .get(&id)
+                            .filter(|x| x.open)
+                            .context("unknown or closed publisher")?;
+                        person(w, company.owner)?;
+                    }
+                }
+            }
+            // Do not allow two contradictory tariffs for the same original/surface/right/time.
+            for (id, r) in &b.rows {
+                if r.actor == actor && !b.revoked.contains(id) {
+                    if let Op::Grant { terms: o } = &r.input.op {
+                        ensure!(
+                            !(g.service == o.service
+                                && g.work == o.work
+                                && g.start < o.end
+                                && o.start < g.end
+                                && g.rights.iter().any(|x| o.rights.contains(x))),
+                            "overlapping permission"
+                        );
+                    }
+                }
+            }
+            (vec![], 0)
+        }
+        Op::Revoke { grant } => {
+            let (author, _) = b.grant(*grant)?;
+            ensure!(
+                author == actor && !b.revoked.contains(grant),
+                "not the author or already revoked"
+            );
+            (vec![], 0)
+        }
+        Op::Use {
+            grant,
+            service,
+            right,
+        } => {
+            permitted(w, actor, *grant, service, *right, at)?;
+            let (author, g) = b.grant(*grant)?;
+            let (mut legs, rem) = split(g.price_minor, &interests(g, author)?)?;
+            legs.insert(
+                0,
+                Amount {
+                    account: Account::Resident(actor),
+                    minor: -g.price_minor,
+                },
+            );
+            (legs, rem)
+        }
+        Op::Refund { sale } => {
+            let s = b.row(*sale)?;
+            ensure!(
+                matches!(s.input.op, Op::Use { .. })
+                    && s.actor == actor
+                    && !b.refunded.contains(sale),
+                "not your outstanding paid use"
+            );
+            (
+                s.transfers
+                    .iter()
+                    .map(|x| Amount {
+                        account: x.account,
+                        minor: -x.minor,
+                    })
+                    .collect(),
+                s.rounding,
+            )
+        }
+    };
+    for x in &legs {
+        let old = balance(w, x.account)?;
+        let next = old.checked_add(x.minor).context("wallet overflow")?;
+        ensure!(
+            x.minor >= 0 || next >= 0,
+            "insufficient original wallet; no partial transfer"
+        )
+    }
+    Ok((legs, round))
+}
+fn checksum(r: &Record) -> Result<u64> {
+    let bytes =
+        serde_json::to_vec(&(r.schema, r.seq, r.actor, &r.input, &r.transfers, r.rounding))?;
+    Ok(bytes.into_iter().fold(0xcbf29ce484222325u64, |v, b| {
+        (v ^ u64::from(b)).wrapping_mul(0x100000001b3)
+    }))
+}
+fn record(w: &World, seq: i64, actor: u32, input: Request, at: SimTime) -> Result<Record> {
+    ensure!(
+        input.expected.checked_add(1) == Some(seq)
+            && !w
+                .licensing170
+                .keys
+                .contains_key(&(actor, input.key.clone())),
+        "stale or duplicate request"
+    );
+    let (transfers, rounding) = effects(w, actor, &input, at)?;
+    let mut r = Record {
+        schema: 1,
+        seq,
+        actor,
+        input,
+        transfers,
+        rounding,
+        checksum: 0,
+    };
+    r.checksum = checksum(&r)?;
+    Ok(r)
+}
+pub(crate) fn replay(w: &World, seq: i64, at: SimTime, r: &Record) -> Result<()> {
+    ensure!(
+        record(w, seq, r.actor, r.input.clone(), at)? == *r,
+        "invalid licensing receipt or altered payment"
+    );
+    Ok(())
+}
+pub(crate) fn fold(w: &mut World, r: &Record) {
+    for x in &r.transfers {
+        match x.account {
+            Account::Resident(id) => {
+                w.residents
+                    .get_mut(&id)
+                    .expect("validated resident")
+                    .cash_minor += x.minor
+            }
+            Account::Company(id) => {
+                w.businesses
+                    .get_mut(&id)
+                    .expect("validated publisher")
+                    .cash_minor += x.minor
+            }
+        }
+    }
+    w.licensing170.insert(r);
+}
+#[derive(Clone, Debug, Deserialize)]
+#[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Mode {
+    Init,
+    Desk,
+    View {
+        grant: i64,
+        service: Service,
+        right: Right,
+    },
+    Submit {
+        request: Request,
+    },
+}
+/// Local, trusted owner intervention; actor is selected by the host, not parsed from a command body.
+/// BEGIN IMMEDIATE prevents two independent CLI processes validating the same balance/revision.
+pub fn local(db: &Path, pack: &Path, actor: u32, mode: Mode, enable: bool) -> Result<Value> {
+    ensure!(enable, "licensing is OFF; explicit owner --enable required");
+    let p = db.canonicalize().context("select existing save")?;
+    let mut conn = Connection::open_with_flags(&p, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
+    let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    let sim = Sim::open_saved(
+        &p,
+        Pack::load(pack)?,
+        Brain::new(Box::new(MockMind), CacheMode::Record),
+    )?;
+    ensure!(
+        sim.store.meta_get("studio")?.as_deref() != Some("pending"),
+        "finish the roster first"
+    );
+    let w = &sim.world;
+    let me = person(w, actor)?;
+    let mut nonce: Option<String> = tx
+        .query_row(
+            "select value from meta where key='licensing170-instance'",
+            [],
+            |r| r.get(0),
+        )
+        .optional()?;
+    if nonce.is_none() && matches!(mode, Mode::Init) {
+        tx.execute("insert into meta(key,value) values ('licensing170-instance',lower(hex(randomblob(16))))",[])?;
+        nonce = Some(tx.query_row(
+            "select value from meta where key='licensing170-instance'",
+            [],
+            |r| r.get(0),
+        )?);
+    }
+    let nonce = nonce.context("initialise this copied world explicitly first")?;
+    ensure!(
+        nonce.len() == 32 && nonce.bytes().all(|b| b.is_ascii_hexdigit()),
+        "invalid world identity"
+    );
+    // The local file location distinguishes a fork made by the stock copy primitive.
+    // It is not an access secret. No path is stored in the journal.
+    let file_id = p
+        .as_os_str()
+        .as_encoded_bytes()
+        .iter()
+        .fold(0xcbf29ce484222325u64, |n, &b| {
+            (n ^ u64::from(b)).wrapping_mul(0x100000001b3)
+        });
+    let scope = format!("{nonce}-{file_id:016x}");
+    let revision: i64 = tx.query_row("select max(seq) from events", [], |r| r.get(0))?;
+    let result = match mode {
+        Mode::Init | Mode::Desk => {
+            json!({"world":scope,"revision":revision,"minute":w.now.0,"actor":actor,"balance_minor":me.cash_minor,"currency":"UAH","works":me.works.iter().filter(|x|x.published.is_some_and(|t|t<=w.now)).map(|x|json!({"id":x.id,"title":x.title})).collect::<Vec<_>>(),
+        "grants":w.licensing170.rows.values().filter_map(|r|if let Op::Grant{terms:g}=&r.input.op{(actor==r.actor||actor==g.service.operator).then(||json!({"id":r.seq,"author":r.actor,"terms":g,"revoked":w.licensing170.revoked.contains(&r.seq)}))}else{None}).collect::<Vec<_>>() })
+        }
+        Mode::View {
+            grant,
+            service,
+            right,
+        } => match permitted(w, actor, grant, &service, right, w.now) {
+            Ok(title) => json!({"allowed":true,"title":title}),
+            Err(_) => json!({"allowed":false}),
+        },
+        Mode::Submit { request: q } => {
+            ensure!(q.world == scope, "wrong or replaced world");
+            if let Some(id) = w.licensing170.keys.get(&(actor, q.key.clone())) {
+                let old = w.licensing170.row(*id)?;
+                ensure!(old.input == q, "request key used for different command");
+                json!({"duplicate":true,"receipt":old})
+            } else {
+                ensure!(
+                    revision == q.expected && q.minute == w.now.0,
+                    "stale world; reread desk"
+                );
+                let seq = revision.checked_add(1).context("journal limit")?;
+                let r = record(w, seq, actor, q, w.now)?;
+                let ev = Event::Licensing170 {
+                    record: Box::new(r.clone()),
+                };
+                tx.execute(
+                    "insert into events(t,kind,subject,payload) values(?1,?2,NULL,?3)",
+                    params![w.now.0, ev.kind(), serde_json::to_string(&ev)?],
+                )?;
+                ensure!(tx.last_insert_rowid() == seq, "journal mismatch");
+                json!({"duplicate":false,"receipt":r})
+            }
+        }
+    };
+    drop(sim);
+    tx.commit()?;
+    Ok(result)
+}
