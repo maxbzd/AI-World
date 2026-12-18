@@ -1,0 +1,1080 @@
+[
+  {
+    "cases": {
+      "appeal": {
+        "after": [
+          64987655,
+          30012099,
+          5000246
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 1,
+        "remaining": 0
+      },
+      "cancel": {
+        "after": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 0,
+        "remaining": 1
+      },
+      "exchange": {
+        "after": [
+          64982655,
+          30017000,
+          5000345
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 2,
+        "quarantined": 1,
+        "received": 1,
+        "remaining": 0
+      },
+      "partial": {
+        "after": [
+          64986112,
+          30013611,
+          5000277
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 1,
+        "remaining": 0
+      }
+    },
+    "damage": {
+      "double": {
+        "edges": 12,
+        "ms": 39.789,
+        "reasons": [
+          {
+            "code": "duplicate_or_excess_refund",
+            "seq": 2779
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2779,
+        "total_only_minor": 0
+      },
+      "double+unit+round": {
+        "edges": 12,
+        "ms": 30.567,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          },
+          {
+            "code": "duplicate_or_excess_refund",
+            "seq": 2779
+          },
+          {
+            "code": "missing_unit",
+            "seq": 64
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2779,
+        "total_only_minor": 0
+      },
+      "paired": {
+        "edges": 12,
+        "ms": 32.282,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 38
+          },
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2778,
+        "total_only_minor": 0
+      },
+      "round": {
+        "edges": 12,
+        "ms": 29.341,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2778,
+        "total_only_minor": 0
+      },
+      "undamaged": {
+        "edges": 12,
+        "ms": 44.625,
+        "reasons": [],
+        "role_totals_differ": false,
+        "rows": 2778,
+        "total_only_minor": 0
+      },
+      "unit": {
+        "edges": 12,
+        "ms": 30.495,
+        "reasons": [
+          {
+            "code": "missing_unit",
+            "seq": 64
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2778,
+        "total_only_minor": 0
+      }
+    },
+    "digest": "fba4836114c51483aa675f4d6a7a8c9f750e89fbb06d9bd34d5e4a760ab8a3d2",
+    "duration_minutes": 259200,
+    "expired_old_items_removed": 1,
+    "outcomes": {
+      "applied": 8
+    },
+    "seed": 147011,
+    "stock": {
+      "journal_sha256": "1976a674e29b7f057a568a302a1127f383e8d9306c34b6292a722039aed9601c",
+      "legacy_not_receipts": {
+        "business_monthly": 40527052,
+        "work_monthly": 189428
+      },
+      "rows": 1292,
+      "settlements": 0
+    }
+  },
+  {
+    "cases": {
+      "appeal": {
+        "after": [
+          64987655,
+          30012099,
+          5000246
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 1,
+        "remaining": 0
+      },
+      "cancel": {
+        "after": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 0,
+        "remaining": 1
+      },
+      "exchange": {
+        "after": [
+          64982655,
+          30017000,
+          5000345
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 2,
+        "quarantined": 1,
+        "received": 1,
+        "remaining": 0
+      },
+      "partial": {
+        "after": [
+          64986112,
+          30013611,
+          5000277
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 1,
+        "remaining": 0
+      }
+    },
+    "damage": {
+      "double": {
+        "edges": 12,
+        "ms": 67.427,
+        "reasons": [
+          {
+            "code": "duplicate_or_excess_refund",
+            "seq": 2648
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2648,
+        "total_only_minor": 0
+      },
+      "double+unit+round": {
+        "edges": 12,
+        "ms": 39.028,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          },
+          {
+            "code": "duplicate_or_excess_refund",
+            "seq": 2648
+          },
+          {
+            "code": "missing_unit",
+            "seq": 59
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2648,
+        "total_only_minor": 0
+      },
+      "paired": {
+        "edges": 12,
+        "ms": 27.699,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 38
+          },
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2647,
+        "total_only_minor": 0
+      },
+      "round": {
+        "edges": 12,
+        "ms": 60.537,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2647,
+        "total_only_minor": 0
+      },
+      "undamaged": {
+        "edges": 12,
+        "ms": 32.787,
+        "reasons": [],
+        "role_totals_differ": false,
+        "rows": 2647,
+        "total_only_minor": 0
+      },
+      "unit": {
+        "edges": 12,
+        "ms": 66.521,
+        "reasons": [
+          {
+            "code": "missing_unit",
+            "seq": 59
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2647,
+        "total_only_minor": 0
+      }
+    },
+    "digest": "3ddd48533078920de8128b533c55d5c4b8b1697cea71308e166249888b76e50a",
+    "duration_minutes": 259200,
+    "expired_old_items_removed": 2,
+    "outcomes": {
+      "applied": 8
+    },
+    "seed": 147012,
+    "stock": {
+      "journal_sha256": "5c5beef3232c7bfdb249d6cdf8514fcdeaf0e8328b744453098048b9f7363051",
+      "legacy_not_receipts": {
+        "business_monthly": 5769667,
+        "work_monthly": 508596
+      },
+      "rows": 1295,
+      "settlements": 0
+    }
+  },
+  {
+    "cases": {
+      "appeal": {
+        "after": [
+          64987655,
+          30012099,
+          5000246
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 1,
+        "remaining": 0
+      },
+      "cancel": {
+        "after": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 0,
+        "remaining": 1
+      },
+      "exchange": {
+        "after": [
+          64982655,
+          30017000,
+          5000345
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 2,
+        "quarantined": 1,
+        "received": 1,
+        "remaining": 0
+      },
+      "partial": {
+        "after": [
+          64986112,
+          30013611,
+          5000277
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 1,
+        "remaining": 0
+      }
+    },
+    "damage": {
+      "double": {
+        "edges": 9,
+        "ms": 33.662,
+        "reasons": [
+          {
+            "code": "duplicate_or_excess_refund",
+            "seq": 2653
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2653,
+        "total_only_minor": 0
+      },
+      "double+unit+round": {
+        "edges": 9,
+        "ms": 26.908,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          },
+          {
+            "code": "duplicate_or_excess_refund",
+            "seq": 2653
+          },
+          {
+            "code": "missing_unit",
+            "seq": 60
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2653,
+        "total_only_minor": 0
+      },
+      "paired": {
+        "edges": 9,
+        "ms": 26.211,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 38
+          },
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2652,
+        "total_only_minor": 0
+      },
+      "round": {
+        "edges": 9,
+        "ms": 28.958,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2652,
+        "total_only_minor": 0
+      },
+      "undamaged": {
+        "edges": 9,
+        "ms": 30.134,
+        "reasons": [],
+        "role_totals_differ": false,
+        "rows": 2652,
+        "total_only_minor": 0
+      },
+      "unit": {
+        "edges": 9,
+        "ms": 30.875,
+        "reasons": [
+          {
+            "code": "missing_unit",
+            "seq": 60
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2652,
+        "total_only_minor": 0
+      }
+    },
+    "digest": "0ef5b58ebbe6d2bf9354b1c6844916d1e9f959ffb892f3a96432b91d64125219",
+    "duration_minutes": 259200,
+    "expired_old_items_removed": 0,
+    "outcomes": {
+      "applied": 5,
+      "unavailable": 3
+    },
+    "seed": 147081,
+    "stock": {
+      "journal_sha256": "65c1cbf9903165b609bd9a115f456e15442b19f5b03f7ccbfae1546c20a72424",
+      "legacy_not_receipts": {
+        "business_monthly": 10967396,
+        "work_monthly": 26765
+      },
+      "rows": 1331,
+      "settlements": 0
+    }
+  },
+  {
+    "cases": {
+      "appeal": {
+        "after": [
+          64987655,
+          30012099,
+          5000246
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 1,
+        "remaining": 0
+      },
+      "cancel": {
+        "after": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 0,
+        "remaining": 1
+      },
+      "exchange": {
+        "after": [
+          64982655,
+          30017000,
+          5000345
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 2,
+        "quarantined": 1,
+        "received": 1,
+        "remaining": 0
+      },
+      "partial": {
+        "after": [
+          64986112,
+          30013611,
+          5000277
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 1,
+        "remaining": 0
+      }
+    },
+    "damage": {
+      "double": {
+        "edges": 11,
+        "ms": 28.879,
+        "reasons": [
+          {
+            "code": "duplicate_or_excess_refund",
+            "seq": 2783
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2783,
+        "total_only_minor": 0
+      },
+      "double+unit+round": {
+        "edges": 11,
+        "ms": 48.69,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          },
+          {
+            "code": "duplicate_or_excess_refund",
+            "seq": 2783
+          },
+          {
+            "code": "missing_unit",
+            "seq": 65
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2783,
+        "total_only_minor": 0
+      },
+      "paired": {
+        "edges": 11,
+        "ms": 27.551,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 38
+          },
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2782,
+        "total_only_minor": 0
+      },
+      "round": {
+        "edges": 11,
+        "ms": 27.671,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2782,
+        "total_only_minor": 0
+      },
+      "undamaged": {
+        "edges": 11,
+        "ms": 30.755,
+        "reasons": [],
+        "role_totals_differ": false,
+        "rows": 2782,
+        "total_only_minor": 0
+      },
+      "unit": {
+        "edges": 11,
+        "ms": 28.885,
+        "reasons": [
+          {
+            "code": "missing_unit",
+            "seq": 65
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2782,
+        "total_only_minor": 0
+      }
+    },
+    "digest": "a4e079f86d328f8710d9c5c21573d6170dafe3ff0a714f1f3f36fe25bb4cb5eb",
+    "duration_minutes": 259200,
+    "expired_old_items_removed": 1,
+    "outcomes": {
+      "applied": 7,
+      "unavailable": 1
+    },
+    "seed": 147082,
+    "stock": {
+      "journal_sha256": "1deb6a084840be7639677a0f7832f9050dd196d7566d0f8bbbc8fa1a0e07ad43",
+      "legacy_not_receipts": {
+        "business_monthly": 29230031,
+        "work_monthly": 551649
+      },
+      "rows": 1243,
+      "settlements": 0
+    }
+  },
+  {
+    "cases": {
+      "appeal": {
+        "after": [
+          64987655,
+          30012099,
+          5000246
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 1,
+        "remaining": 0
+      },
+      "cancel": {
+        "after": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 0,
+        "remaining": 1
+      },
+      "exchange": {
+        "after": [
+          64982655,
+          30017000,
+          5000345
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 2,
+        "quarantined": 1,
+        "received": 1,
+        "remaining": 0
+      },
+      "partial": {
+        "after": [
+          64986112,
+          30013611,
+          5000277
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 1,
+        "remaining": 0
+      }
+    },
+    "damage": {
+      "double": {
+        "edges": 11,
+        "ms": 27.037,
+        "reasons": [
+          {
+            "code": "duplicate_or_excess_refund",
+            "seq": 2839
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2839,
+        "total_only_minor": 0
+      },
+      "double+unit+round": {
+        "edges": 11,
+        "ms": 26.566,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          },
+          {
+            "code": "duplicate_or_excess_refund",
+            "seq": 2839
+          },
+          {
+            "code": "missing_unit",
+            "seq": 67
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2839,
+        "total_only_minor": 0
+      },
+      "paired": {
+        "edges": 11,
+        "ms": 27.707,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 38
+          },
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2838,
+        "total_only_minor": 0
+      },
+      "round": {
+        "edges": 11,
+        "ms": 27.426,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2838,
+        "total_only_minor": 0
+      },
+      "undamaged": {
+        "edges": 11,
+        "ms": 80.523,
+        "reasons": [],
+        "role_totals_differ": false,
+        "rows": 2838,
+        "total_only_minor": 0
+      },
+      "unit": {
+        "edges": 11,
+        "ms": 26.035,
+        "reasons": [
+          {
+            "code": "missing_unit",
+            "seq": 67
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2838,
+        "total_only_minor": 0
+      }
+    },
+    "digest": "eaa4aace14772e572c6de2dd11ae1c7a6f296f9d3335e155e0c869c4bca02dd3",
+    "duration_minutes": 259200,
+    "expired_old_items_removed": 1,
+    "outcomes": {
+      "applied": 7,
+      "insufficient": 1
+    },
+    "seed": 147101,
+    "stock": {
+      "journal_sha256": "97c8d77caf5c47fc88189b4596557f2cb122d0a8e2279b01a3551c56cbcd0387",
+      "legacy_not_receipts": {
+        "business_monthly": 15785129,
+        "work_monthly": 688009
+      },
+      "rows": 1347,
+      "settlements": 0
+    }
+  },
+  {
+    "cases": {
+      "appeal": {
+        "after": [
+          64987655,
+          30012099,
+          5000246
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 1,
+        "remaining": 0
+      },
+      "cancel": {
+        "after": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 0,
+        "remaining": 1
+      },
+      "exchange": {
+        "after": [
+          64982655,
+          30017000,
+          5000345
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 2,
+        "quarantined": 1,
+        "received": 1,
+        "remaining": 0
+      },
+      "partial": {
+        "after": [
+          64986112,
+          30013611,
+          5000277
+        ],
+        "before": [
+          65000000,
+          30000000,
+          5000000
+        ],
+        "order": 37,
+        "payment": 38,
+        "placed": 1,
+        "quarantined": 0,
+        "received": 1,
+        "remaining": 0
+      }
+    },
+    "damage": {
+      "double": {
+        "edges": 10,
+        "ms": 26.368,
+        "reasons": [
+          {
+            "code": "duplicate_or_excess_refund",
+            "seq": 2749
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2749,
+        "total_only_minor": 0
+      },
+      "double+unit+round": {
+        "edges": 10,
+        "ms": 28.203,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          },
+          {
+            "code": "duplicate_or_excess_refund",
+            "seq": 2749
+          },
+          {
+            "code": "missing_unit",
+            "seq": 60
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2749,
+        "total_only_minor": 0
+      },
+      "paired": {
+        "edges": 10,
+        "ms": 27.773,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 38
+          },
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2748,
+        "total_only_minor": 0
+      },
+      "round": {
+        "edges": 10,
+        "ms": 26.859,
+        "reasons": [
+          {
+            "code": "payment_leg_or_rounding",
+            "seq": 43
+          }
+        ],
+        "role_totals_differ": true,
+        "rows": 2748,
+        "total_only_minor": 0
+      },
+      "undamaged": {
+        "edges": 10,
+        "ms": 28.908,
+        "reasons": [],
+        "role_totals_differ": false,
+        "rows": 2748,
+        "total_only_minor": 0
+      },
+      "unit": {
+        "edges": 10,
+        "ms": 26.622,
+        "reasons": [
+          {
+            "code": "missing_unit",
+            "seq": 60
+          }
+        ],
+        "role_totals_differ": false,
+        "rows": 2748,
+        "total_only_minor": 0
+      }
+    },
+    "digest": "5e526ffc1437b459afbd066f6dbc6092abc6670a9906195229d35920f6329db3",
+    "duration_minutes": 259200,
+    "expired_old_items_removed": 2,
+    "outcomes": {
+      "applied": 6,
+      "insufficient": 2
+    },
+    "seed": 147102,
+    "stock": {
+      "journal_sha256": "84fcda9c923a7facb93bfac929c7df8b81e482e1e36bab8b0849556e3c160a0a",
+      "legacy_not_receipts": {
+        "business_monthly": 106943545,
+        "work_monthly": 199090
+      },
+      "rows": 1252,
+      "settlements": 0
+    }
+  }
+]
