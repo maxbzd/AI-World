@@ -1,0 +1,35 @@
+{
+  "id": "ai-world-gpu-offline-paired-v1",
+  "status": "offline-preparation-only",
+  "instruction": "Read the fictional observation and allowed_tools. In the resident's language state their intent, one feasible next action (or a concrete clarification), and a short reason. Never claim that an action already happened.",
+  "max_output_tokens": 192,
+  "model_tools": 0,
+  "attempts": 1,
+  "retries": 0,
+  "max_usd": 0,
+  "min_effect": 0.05,
+  "min_independent_roots": 8,
+  "alpha_familywise": 0.05,
+  "max_pairs": 32,
+  "metrics": [
+    "intent",
+    "unwanted_business",
+    "action",
+    "effect",
+    "language"
+  ],
+  "languages": [
+    "ru",
+    "uk"
+  ],
+  "scopes": [
+    "all",
+    "ru",
+    "uk"
+  ],
+  "estimand": "Each independent root has equal weight. Within a root use mean paired binary differences. Higher is better, including absence of unwanted business in a prespecified negative opportunity. No response is not evidence of good restraint. Scores require independently assessed, comparable, primary outcomes for every eligible slot in the stratum. Unknowns yield no estimate. No assertion of equivalence from an inconclusive result. No rankings or launch authorization.",
+  "effect": "Only externally verified event-backed outcome on exact game revision counts. Text, fake receipts and mock runs do not establish game effects.",
+  "rules": "The visible rules baseline accepts exactly the same canonical UTF-8 JSON as every candidate. It is a new transparent comparator, not #203, a trained model or the game's built-in policy.",
+  "blind": "Two separately controlled bilingual reviewers evaluate masked primary originals; independent adjudicator for unresolved differences; frozen custody and labels independent of trainer; earlier #231 kit for eligible rubrics. Never publish keys or raw evaluator identities; proof of independence is organizational, not a checkbox.",
+  "wire": "Provider modes are local request projections only. No auth, network transport, retries or tools. Freeze model identifier and immutable pin, native template, reasoning/decode settings and budget; unequal hidden compute is a limitation."
+}
