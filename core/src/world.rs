@@ -2124,6 +2124,7 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = self.disputes.fingerprint().map_or(original, |d| mix(original,d));
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }
