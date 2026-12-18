@@ -170,6 +170,9 @@ impl Sim {
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
+            if let Event::HousingV1 { record } = &ev {
+                crate::housing::check(&sim.world, seq, t, record)?;
+            }
             sim.world.apply(t, &ev);
             Ok(())
         })?;
@@ -178,9 +181,20 @@ impl Sim {
             sim.store.commit()?;
         } else if let Some(now) = sim.store.meta_get("now")?.and_then(|s| s.parse::<i64>().ok()) {
             sim.world.now = SimTime(now);
+            if sim.world.housing.next(&sim.world, sim.world.now)?.is_some() {
+                bail!("Пропущено событие жилья");
+            }
         }
+        sim.check_housing_snapshot()?;
         sim.rebuild_queue();
         Ok(sim)
+    }
+
+    fn check_housing_snapshot(&self) -> Result<()> {
+        if self.store.meta_get(crate::housing::SEAL)? != self.world.housing.seal.map(|n| n.to_string()) {
+            bail!("История жилья изменилась: откройте мир заново");
+        }
+        Ok(())
     }
 
     /// Copies the world to a new file, optionally changing the seed so the future diverges.
@@ -220,6 +234,9 @@ impl Sim {
     fn emit(&mut self, t: SimTime, ev: Event) -> Result<()> {
         self.store.append(t, &ev)?;
         self.world.apply(t, &ev);
+        if matches!(ev, Event::HousingV1 { .. }) {
+            self.store.meta_set(crate::housing::SEAL, &self.world.housing.seal.expect("validated boundary").to_string())?;
+        }
         if let Event::ActionResolved { id, actions, .. } = &ev {
             for a in actions.iter().filter(|a| a.ok) {
                 if let Primitive::Plan { days, .. }
@@ -356,7 +373,9 @@ impl Sim {
         }
         let t = self.world.now;
         self.store.begin()?;
-        let res = self.emit(t, Event::God { targets: targets.clone(), ops, note: note.to_string() });
+        let res = self.check_housing_snapshot().and_then(|_| {
+            self.emit(t, Event::God { targets: targets.clone(), ops, note: note.to_string() })
+        });
         match res {
             Ok(()) => self.store.commit()?,
             Err(e) => {
@@ -487,12 +506,23 @@ impl Sim {
         self.brain.usage()
     }
 
+    // Honour existing contracts even with new commands disabled. Process
+    // checkouts before arrivals and before the ordinary month-start rent.
+    fn housing_until(&mut self, until: SimTime) -> Result<()> {
+        while let Some((at, record)) = self.world.housing.next(&self.world, until)? {
+            self.emit(at, Event::HousingV1 { record: Box::new(record) })?;
+        }
+        Ok(())
+    }
+
     fn run_inner(&mut self, until: SimTime) -> Result<()> {
+        self.check_housing_snapshot()?;
         while let Some(Reverse(task)) = self.queue.peek().copied() {
             if task.at > until {
                 break;
             }
             self.queue.pop();
+            self.housing_until(task.at)?;
             self.world.now = task.at;
             match task.kind {
                 TaskKind::MonthStart => {
@@ -522,6 +552,7 @@ impl Sim {
                 }
             }
         }
+        self.housing_until(until)?;
         self.world.now = until;
         Ok(())
     }
@@ -587,7 +618,7 @@ impl Sim {
         let mut housing = 0i64;
         let mut food = 0i64;
         let mut prov = Provenance::Real;
-        if !owns_home {
+        if !owns_home && !self.world.housing.replaces_rent(r, t) {
             if let Some(it) = self.pack.item_or_standard("rent_1br_month", lifestyle) {
                 let q = self.pack.quote(it, &district, t, &mut crng);
                 let mut rent = (q.minor as f64 * rent_f).round() as i64;
@@ -1106,6 +1137,10 @@ impl Sim {
             judge.resolve(&self.world, id, intent, &prims, t, &context)?
         };
         self.store.begin()?;
+        if let Err(e) = self.check_housing_snapshot() {
+            self.store.rollback()?;
+            return Err(e);
+        }
         self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })?;
         self.store.commit()?;
         Ok(actions)
