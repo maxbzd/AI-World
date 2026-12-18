@@ -16,6 +16,8 @@ from decimal import Decimal
 CAPS = {"adapter_config.json": 1 << 20, "metrics.json": 1 << 20,
         "adapter_model.safetensors": 256 << 20}
 META = "artifact_manifest.json"
+SYNTHETIC_STATUS = "synthetic_fixture"
+LEGACY_SYNTHETIC_STATUS = "synthetic"
 BASE = "0c489d9a5208e2b533baa528bb492a052d0966ab"
 EXAMPLE = {"base_model": {"repo_id": "fixture/tiny", "revision": "1" * 40},
            "data": {"train_sha256": "2" * 64, "validation_sha256": "3" * 64},
@@ -70,7 +72,7 @@ def plan():
     gpu, cpu, ram = D(".000206") * 1800, D(".0000131") * 2 * 1800, D(".00000222") * 8 * 1800
     storage, egress = D(".09") * 2, D(".04") * 1
     return {"provider": "modal", "mode": "live", "state": "NO_SUBMIT",
-            "private": True, "intent_id": None, "remote_job_id": None, "remote_session_id": None,
+            "private": None, "required_private": True, "intent_id": None, "remote_job_id": None, "remote_session_id": None,
             "result_sha256": None, "actual_cost": None, "job_spec_sha256": None,
             "account_credit_remaining": None, "account_credit_expiry": None, "account_net_spend_cap": None,
             "forecast_gross_usd": {k: str(v) for k, v in [("gpu", gpu), ("cpu", cpu), ("ram", ram),
@@ -125,7 +127,10 @@ def validate_manifest(m, req):
            "unexpected manifest schema")
     for key in [*EXAMPLE, "run_id"]:
         insist(m[key] == req[key], "manifest/job binding: " + key)
-    insist(m["measurements"] == {"status": "synthetic", "cost_status": "not_measured"},
+    # Accept the canonical marker and the original offline marker only. Keep mode on
+    # the provider receipt separate: neither status permits a live or verified result.
+    insist(m["measurements"] in ({"status": SYNTHETIC_STATUS, "cost_status": "not_measured"},
+                                  {"status": LEGACY_SYNTHETIC_STATUS, "cost_status": "not_measured"}),
            "fixture may not claim measured training or spend")
     rows = m["files"]
     insist(type(rows) is list and len(rows) == len(CAPS), "wrong number of artifact files")
