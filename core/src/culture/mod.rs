@@ -62,6 +62,12 @@ pub enum Receipt {
     Origin {
         form: Form,
     },
+    Published {
+        seq: u64,
+        post: u32,
+        carrier: u64,
+        form: Form,
+    },
     Heard {
         seq: u64,
         contact: Exposure,
@@ -82,6 +88,7 @@ pub struct ChoiceKey {
 #[derive(Clone, Debug, Default)]
 pub struct State {
     seq: u64,
+    published: BTreeMap<u32, (u32, u64, SimTime, Form)>,
     /// One maintained practice and at most four recent distinct offers per resident.
     pub carriers: BTreeMap<u32, (u64, SimTime, Form)>,
     pub offers: BTreeMap<u32, Vec<(u64, SimTime, Exposure)>>,
@@ -192,6 +199,13 @@ pub(crate) fn choose(
     original: &ResolvedAction,
 ) -> Option<(ResolvedAction, String)> {
     let r = resident(w, r.id, t)?;
+    if !w.culture.offers.contains_key(&r.id) {
+        return None;
+    }
+    let base = life::culture_habit(w, r, t);
+    if original.primitive != base.primitive() {
+        return None;
+    }
     let (mut a, receipt) = propose(w, r, t, original)?;
     if t.plus_minutes(a.minutes) > end {
         return None;
@@ -302,10 +316,63 @@ fn passive(w: &World, id: u32, t: SimTime, a: &ResolvedAction) -> Option<Receipt
                 .map_or(Channel::Meeting, |g| Channel::GroupMeeting { group: g.id });
             contact(w, id, *who, t, ch.clone()).or_else(|| contact(w, *who, id, t, ch))
         }
+        Primitive::Post { text, topic } => {
+            let (carrier, since, form) = w.culture.carriers.get(&id)?;
+            if *since >= t
+                || text != form.register.phrase()
+                || topic != &form.subject
+                || a.minutes != 15 + text.chars().count() as i64 / 12
+                || a.price.is_some()
+                || a.follow_origin.is_some()
+            {
+                return None;
+            }
+            let [
+                (
+                    actor,
+                    Delta::Post {
+                        id: post,
+                        text: actual,
+                        topic: key,
+                        likes,
+                        ..
+                    },
+                ),
+                (
+                    m,
+                    Delta::Stat {
+                        stat: crate::model::Stat::Mood,
+                        d,
+                    },
+                ),
+            ] = a.effects.as_slice()
+            else {
+                return None;
+            };
+            if *actor != id
+                || *m != id
+                || *post != w.next_post_id()
+                || actual != text
+                || key != topic
+                || *d != (*likes as f32 / 10.).min(6.) - if *likes == 0 { 1. } else { 0. }
+            {
+                return None;
+            }
+            Some(Receipt::Published {
+                seq: w.culture.seq + 1,
+                post: *post,
+                carrier: *carrier,
+                form: form.clone(),
+            })
+        }
         Primitive::Follow { who } => {
             let origin = a.follow_origin.as_ref()?;
             crate::social::reading::check(w, id, t, std::slice::from_ref(a)).ok()?;
-            let (_, since, form) = w.culture.carriers.get(who)?;
+            let (carrier, since, form) = w.culture.carriers.get(who)?;
+            let (publisher, pinned, ready, printed) = w.culture.published.get(&origin.post)?;
+            if publisher != who || pinned != carrier || *ready > origin.week || printed != form {
+                return None;
+            }
             let p = w.posts.iter().find(|p| {
                 p.id == origin.post
                     && p.author == *who
@@ -327,6 +394,9 @@ fn passive(w: &World, id: u32, t: SimTime, a: &ResolvedAction) -> Option<Receipt
         }
         _ => None,
     }
+}
+pub(crate) fn marked(e: &Event) -> bool {
+    matches!(e,Event::ActionResolved{actions,..} if actions.iter().any(|a|a.culture.is_some()))
 }
 pub(crate) fn stamp(w: &World, t: SimTime, ev: &mut Event) {
     if let Event::ActionResolved { id, actions, .. } = ev
@@ -355,7 +425,16 @@ pub(crate) fn check(w: &World, t: SimTime, ev: &Event) -> Result<()> {
     let expected = if matches!(a.culture, Some(Receipt::Adopt { .. })) {
         ensure!(intent == INTENT, "№175: подмена намерения");
         let r = resident(w, *id, t).ok_or_else(|| anyhow::anyhow!("№175: нет участника"))?;
-        let base = enact(w, r, t, &life::habit(w, r, t));
+        let week = w
+            .paths
+            .get(id)
+            .and_then(|p| p.last_week)
+            .ok_or_else(|| anyhow::anyhow!("№175: нет недельного решения"))?;
+        ensure!(
+            week <= t && t.plus_minutes(a.minutes) <= week.plus_days(1),
+            "№175: выход за свободный интервал"
+        );
+        let base = enact(w, r, t, &life::culture_habit(w, r, t));
         let (mut native, tag) = propose(w, r, t, &base)
             .ok_or_else(|| anyhow::anyhow!("№175: нет доступного выбора"))?;
         native.culture = Some(tag.clone());
@@ -371,6 +450,33 @@ pub(crate) fn check(w: &World, t: SimTime, ev: &Event) -> Result<()> {
     Ok(())
 }
 impl State {
+    /// Studio atomically replaces its unplayed draft (including its sequences).
+    pub(crate) fn draft_revision(&mut self, n: u64) {
+        *self = Self {
+            seq: n,
+            ..Self::default()
+        };
+    }
+    pub(crate) fn fingerprint(&self) -> Option<u64> {
+        if self.carriers.is_empty() && self.offers.is_empty() {
+            return None;
+        }
+        Some(crate::rng::fnv1a(
+            &serde_json::to_vec(&(self.seq, &self.carriers, &self.offers, &self.published))
+                .expect("serializable culture"),
+        ))
+    }
+    pub fn view(&self, id: u32, now: SimTime) -> serde_json::Value {
+        let carrier=self.carriers.get(&id).filter(|(_,ready,_)|*ready<=now).map(|(seq,ready,form)|serde_json::json!({"source_seq":seq,"ready":ready,"phrase":form.register.phrase(),"form":form}));
+        let offers: Vec<_> = self
+            .offers
+            .get(&id)
+            .into_iter()
+            .flatten()
+            .filter(|(_, ready, _)| *ready <= now && *ready >= now.plus_days(-DAYS))
+            .collect();
+        serde_json::json!({"actor":id,"minute":now,"carrier":carrier,"heard_not_enacted":offers})
+    }
     pub(crate) fn record(&mut self, t: SimTime, ev: &Event) {
         self.seq += 1;
         let Event::ActionResolved { id, actions, .. } = ev else {
@@ -382,6 +488,20 @@ impl State {
                 self.carriers
                     .insert(*id, (self.seq, t.plus_minutes(a.minutes), form.clone()));
                 self.offers.remove(id);
+            }
+            Some(Receipt::Published {
+                post,
+                carrier,
+                form,
+                ..
+            }) => {
+                self.published.insert(
+                    *post,
+                    (*id, *carrier, t.plus_minutes(a.minutes), form.clone()),
+                );
+                while self.published.len() > 400 {
+                    self.published.pop_first();
+                }
             }
             Some(Receipt::Heard { contact, .. }) => {
                 let row = self.offers.entry(contact.to).or_default();

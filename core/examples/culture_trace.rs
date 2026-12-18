@@ -29,41 +29,37 @@ fn main() -> Result<()> {
     ensure!(args.len() == 3, "usage: culture_trace NEW_DB SEED");
     let db = Path::new(&args[1]);
     let seed = args[2].parse::<u64>()?;
-    let mut s = Sim::create(db, pack()?, seed, 10, brain())?;
-    s.culture_enabled = true;
+    let mut s = Sim::create_studio(db, pack()?, seed, 10, brain())?;
     let start = s.world.now;
-    s.god(
-        (1..=10).collect(),
-        vec![
-            GodOp::MoveCity {
-                city: "kyiv".into(),
-                district: "podilskyi".into(),
-            },
-            GodOp::SetTrait {
-                name: "openness".into(),
-                value: 0.9,
-            },
-            GodOp::SetTrait {
-                name: "agreeableness".into(),
-                value: 0.45,
-            },
-            GodOp::SetStat {
-                stat: "energy".into(),
-                value: 88.,
-            },
-        ],
-        "№175: управляемый контроль",
-    )?;
-    s.god(
-        vec![1, 4],
-        vec![GodOp::SetAge { years: 61 }],
-        "Старшая когорта",
-    )?;
-    s.god(
-        vec![2, 5],
-        vec![GodOp::SetAge { years: 21 }],
-        "Младшая когорта",
-    )?;
+    let rev = format!("{:016x}", s.world.digest());
+    let mut cast: Vec<_> = s
+        .world
+        .residents
+        .values()
+        .map(|r| aiworld_core::studio::Founder::from_resident(r, start))
+        .collect();
+    for p in &mut cast {
+        p.age = match p.id {
+            1 | 4 => 61,
+            2 | 5 => 21,
+            _ => 32,
+        };
+        p.city = "kyiv".into();
+        p.district = "podilskyi".into();
+        p.traits.openness = 0.9;
+        p.traits.agreeableness = 0.45;
+        p.body.energy = 88.;
+    }
+    let scenario = serde_json::from_value(json!({"links":[
+        {"from":2,"to":1,"kind":"родитель","story":"","scores":[0,0,0,0,0,0]},
+        {"from":5,"to":4,"kind":"родитель","story":"","scores":[0,0,0,0,0,0]}]}))?;
+    s.start_scenario(cast, &rev, scenario)?;
+    s.culture_enabled = true;
+    for (child, parent) in [(2, 1), (5, 4)] {
+        let r = &s.world.residents[&child];
+        ensure!(r.mother == Some(parent) || r.father == Some(parent));
+        ensure!(s.world.residents[&parent].children.contains(&child));
+    }
     let mut groups = vec![];
     for (i, j) in [(1, 2), (4, 5)] {
         ensure!(act(
@@ -75,8 +71,10 @@ fn main() -> Result<()> {
             },
             "создать группу"
         )?);
-        let g = s.world.last_group;
-        groups.push(g);
+        groups.push(s.world.last_group);
+    }
+    s.run_until(start.plus_minutes(125))?;
+    for ((i, j), g) in [(1, 2), (4, 5)].into_iter().zip(groups.iter().copied()) {
         ensure!(act(
             &mut s,
             j,
@@ -116,7 +114,7 @@ fn main() -> Result<()> {
     };
     ensure!(act(&mut s, 7, p, "повтор фразы посторонним")?);
     // Give the founders time to finish the practice. A contact during it is not a source.
-    s.run_until(start.plus_minutes(121))?;
+    s.run_until(start.plus_minutes(246))?;
     for tries in 0..10 {
         for (from, to) in [(1, 2), (4, 5)] {
             if s.world
@@ -184,6 +182,7 @@ fn main() -> Result<()> {
                         adoptions.push(json!({"seq":n+1,"at":t.0,"actor":id,"founder":new.founder,"contact_seq":heard,"carrier_seq":old.carrier,"root":new.root,"old_meaning":old.form.register,"new_meaning":new.register,"instead":instead,"subject":new.subject,"minutes":a.minutes,"cash_delta":a.cash_delta_for(*id)}))
                     }
                     Some(Receipt::Heard { .. }) => *marks.entry("heard").or_insert(0) += 1,
+                    Some(Receipt::Published { .. }) => *marks.entry("published").or_insert(0) += 1,
                     Some(Receipt::Origin { .. }) => *marks.entry("origin").or_insert(0) += 1,
                     None => {}
                 }
@@ -192,7 +191,7 @@ fn main() -> Result<()> {
     }
     println!(
         "{}",
-        json!({"seed":seed,"groups":groups,"origins":[x,y],"contacts":contacts,"outside_repeated_words_without_practice":7,"died":[1,4],"active_months":3,"marks":marks,"adoptions":adoptions})
+        json!({"seed":seed,"families":[{"parent":1,"child":2},{"parent":4,"child":5}],"groups":groups,"origins":[x,y],"contacts":contacts,"outside_repeated_words_without_practice":7,"died":[1,4],"active_months":3,"marks":marks,"adoptions":adoptions})
     );
     Ok(())
 }

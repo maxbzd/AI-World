@@ -136,6 +136,15 @@ enum Cmd {
         #[arg(long)]
         reseed: Option<u64>,
     },
+    /// Язык и практика одного вымышленного жителя: отделяет услышанное от выполненного. Только локальный просмотр.
+    Culture {
+        #[arg(long)]
+        db: PathBuf,
+        #[arg(long, default_value = "data/world/kyiv-2019")]
+        pack: PathBuf,
+        #[arg(long)]
+        resident: u32,
+    },
     /// Показать состояние мира
     Report {
         #[arg(long)]
@@ -283,6 +292,11 @@ fn main() -> Result<()> {
             let sim = Sim::open(&db, Pack::load(&pack)?, brain())?;
             sim.fork(&out, reseed)?;
             println!("Мир на {} скопирован в {}{}", sim.world.now.date_string(), out.display(), reseed.map(|s| format!(" (новое зерно случайности {s})")).unwrap_or_default());
+        }
+        Cmd::Culture { db, pack, resident } => {
+            let sim=Sim::open_saved(&db,Pack::load(&pack)?,brain())?;
+            anyhow::ensure!(sim.world.residents.get(&resident).is_some_and(|r|!r.real),"Нет вымышленного жителя");
+            println!("{}",serde_json::to_string_pretty(&sim.world.culture.view(resident,sim.world.now))?);
         }
         Cmd::Report { db, pack, sample } => {
             let sim = Sim::open(&db, Pack::load(&pack)?, brain())?;
