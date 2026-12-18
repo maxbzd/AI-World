@@ -291,6 +291,27 @@ fn paid_upstream_one_actor_two_frontends_and_recall() -> Result<()> {
     assert_eq!(cmd(p, 2, z::Intent::OpenWeb {}, 0)?["page"], web["page"]);
     market(p, Publisher, M::Refund { payment: pay_rev })?;
     assert!(cmd(p, 2, z::Intent::OpenWeb {}, 0).is_err());
+    market(
+        p,
+        Publisher,
+        M::Transfer {
+            team: vec![a::Share {
+                owner: a::Owner::Resident(3),
+                bps: 10000,
+            }],
+        },
+    )?;
+    assert!(
+        cmd(
+            p,
+            1,
+            z::Intent::PublishNote {
+                text: "Нет прав прежнего издателя".into()
+            },
+            0
+        )
+        .is_err()
+    );
     let after = open(p)?;
     assert_eq!(month(&after), cash);
     assert_eq!(a::catalog(&after.world)[0].active_7d, 1);

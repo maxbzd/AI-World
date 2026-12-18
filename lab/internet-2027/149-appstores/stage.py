@@ -34,13 +34,15 @@ if __name__=="__main__":
     # The only unsupported upstream price mode is per-use commission. Deny rather
     # than replace subscription, charge again, or convert a receipt into authority.
     ad=Path("core/src/adoption/mod.rs");ad.write_text(ad.read_text()+'''
-pub fn permit149(w:&World,at:i64,source:crate::appstores::Product,who:u32)->Option<bool>{
+pub fn permit149(w:&World,at:i64,source:crate::appstores::Product,who:u32)->Option<(bool,bool)>{
  let p=w.market.products.values().find(|p|p.founder==Some(source.owner)&&p.work==Some(source.work))?;
- Some(p.status(w,at)==Status::Live && p.users.get(&who).is_some_and(|u|u.installed&&u.registered&&match p.edition().map(|v|v.price){Some(Price::Free)=>true,Some(Price::Subscription{..})=>u.paid_through>at,_=>false}))
+ let single_owner=p.team.len()==1 && p.team[0].owner==Owner::Resident(source.owner) && p.team[0].bps==10000;
+ Some((single_owner && p.status(w,at)==Status::Live, p.users.get(&who).is_some_and(|u|u.installed&&u.registered&&match p.edition().map(|v|v.price){Some(Price::Free)=>true,Some(Price::Subscription{..})=>u.paid_through>at,_=>false})))
 }
 ''')
     marker="        let owner = person(w, r.product.owner)?;"
-    gate='''        if let Some(allowed)=crate::adoption::permit149(w,at.0,r.product,r.actor){
+    gate='''        if let Some((live_owner,allowed))=crate::adoption::permit149(w,at.0,r.product,r.actor){
+          ensure!(live_owner,"upstream publisher changed or paused");
           ensure!(!matches!(r.intent,Intent::OpenShop{price_minor} if price_minor!=0),"upstream handles payment");
           if matches!(r.intent,Intent::Install{..}|Intent::Switch{..}|Intent::OpenWeb{}|Intent::OpenClient{}|Intent::Reminder{}){
              ensure!(allowed,"upstream denies access");
