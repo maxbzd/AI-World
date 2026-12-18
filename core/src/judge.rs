@@ -15,7 +15,7 @@ use crate::social;
 use crate::store::Store;
 use crate::time::{MIN_PER_DAY, SimTime};
 use crate::world::{Resident, World};
-use anyhow::Result;
+use anyhow::{Context, Result, ensure};
 
 const MAX_PRIMITIVES: usize = 4;
 
@@ -90,11 +90,19 @@ fn stat(s: Stat, d: f32) -> Delta {
     Delta::Stat { stat: s, d }
 }
 
+/// Admission is based on the actor in the current world, never the proposed time or recipient.
+/// Historical events and system settlements do not call this.
+pub(crate) fn living_actor(world: &World, who: ResidentId) -> Result<&Resident> {
+    let me = world.residents.get(&who).with_context(|| format!("Unknown resident {who}"))?;
+    ensure!(me.alive, "Resident {who} is dead");
+    Ok(me)
+}
+
 impl Judge<'_> {
     /// `context` is what the resident had in front of them when they decided (their mail, the places
     /// they could go): a wish like "reply to Ihor" can only be carried out knowing what Ihor wrote.
     pub fn resolve(&self, world: &World, who: ResidentId, intent: &str, planned: &[Primitive], at: SimTime, context: &DecisionContext) -> Result<Vec<ResolvedAction>> {
-        let me = &world.residents[&who];
+        let me = living_actor(world, who)?;
         if me.deployed {
             let mut a = ResolvedAction::new(Primitive::Noop);
             a.note = "is serving in the army".into();
