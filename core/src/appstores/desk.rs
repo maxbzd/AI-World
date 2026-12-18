@@ -106,7 +106,11 @@ pub fn act(path: &Path, pack: &Pack, principal: u32, r: Request, confirm: bool) 
             json!({"accepted":true,"reason":"replayed","event_ref":r.revision+1,"paid_minor":old.paid_minor,"new_charge_minor":0,"revision":rev}),
         );
     }
-    let cost = Catalog::check(&w, &r, rev, w.now)?;
+    let cost = if confirm {
+        Catalog::check(&w, &r, rev, w.now)?
+    } else {
+        Catalog::quote(&w, &r, rev, w.now)?
+    };
     if !confirm {
         return Ok(
             json!({"accepted":false,"reason":"preview","paid_minor":0,"quoted_minor":cost,"revision":rev}),
@@ -114,7 +118,7 @@ pub fn act(path: &Path, pack: &Pack, principal: u32, r: Request, confirm: bool) 
     }
     // The web address and the installed client resolve the same edition of
     // the SAME page. Listing/preview/retry do not expose its contents.
-    let page = if matches!(r.intent, Intent::OpenWeb | Intent::OpenClient) {
+    let page = if matches!(r.intent, Intent::OpenWeb {} | Intent::OpenClient {}) {
         let work = w.residents[&r.product.owner]
             .works
             .iter()

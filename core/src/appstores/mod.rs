@@ -92,10 +92,10 @@ pub enum Intent {
     PublishNote {
         text: String,
     },
-    Remove,
-    OpenWeb,
-    OpenClient,
-    Reminder,
+    Remove {},
+    OpenWeb {},
+    OpenClient {},
+    Reminder {},
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -103,6 +103,7 @@ pub struct Request {
     pub actor: u32,
     pub product: Product,
     pub request_id: String,
+    pub approved_minor: i64,
     pub world_id: String,
     pub revision: i64,
     pub now: i64,
@@ -153,6 +154,14 @@ fn key(k: &str) -> bool {
 }
 impl Catalog {
     pub fn check(w: &World, r: &Request, rev: i64, at: SimTime) -> Result<i64> {
+        let cost = Self::quote(w, r, rev, at)?;
+        ensure!(
+            r.approved_minor == cost,
+            "Подтвердите точную сумму лицензии"
+        );
+        Ok(cost)
+    }
+    pub(super) fn quote(w: &World, r: &Request, rev: i64, at: SimTime) -> Result<i64> {
         let a = person(w, r.actor)?;
         ensure!(
             r.revision == rev && (0..i64::MAX).contains(&rev) && r.now == at.0,
@@ -172,7 +181,7 @@ impl Catalog {
         );
         // Uninstall belongs to the resident even if a publisher dies. It neither
         // licenses new access nor edits historical receipts.
-        if matches!(r.intent, Intent::Remove) {
+        if matches!(r.intent, Intent::Remove {}) {
             ensure!(
                 w.appstores
                     .shops
@@ -296,18 +305,18 @@ impl Catalog {
                 );
                 acquire = true;
             }
-            Intent::Remove => ensure!(client.is_some(), "Клиент не установлен"),
-            Intent::OpenWeb => {
+            Intent::Remove {} => ensure!(client.is_some(), "Клиент не установлен"),
+            Intent::OpenWeb {} => {
                 ensure!(r.actor != owner.id, "Владелец не является покупателем");
                 acquire = true;
             }
-            Intent::OpenClient | Intent::Reminder => {
+            Intent::OpenClient {} | Intent::Reminder {} => {
                 let cl = client.context("Клиент не установлен")?;
                 ensure!(
                     s.licenses.contains(&r.actor) && !s.recalled.contains(&cl.version),
                     "Этот выпуск отозван"
                 );
-                if matches!(r.intent, Intent::Reminder) {
+                if matches!(r.intent, Intent::Reminder {}) {
                     ensure!(cl.allow_reminders, "Нет разрешения на напоминание");
                 }
             }
@@ -380,17 +389,17 @@ impl Catalog {
                         },
                     );
                 }
-                Intent::Remove => {
+                Intent::Remove {} => {
                     s.clients.remove(&r.actor);
                 }
-                Intent::OpenWeb => {
+                Intent::OpenWeb {} => {
                     s.licenses.insert(r.actor);
                     s.readers.insert(r.actor);
                 }
-                Intent::OpenClient => {
+                Intent::OpenClient {} => {
                     s.readers.insert(r.actor);
                 }
-                Intent::Reminder => {
+                Intent::Reminder {} => {
                     s.reminders.insert(r.actor, t.0);
                 }
             }

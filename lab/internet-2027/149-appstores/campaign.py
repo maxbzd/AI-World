@@ -45,8 +45,9 @@ class Owner:
         if actor is not None:cmd+=["--my",actor]
         return json.loads(run(cmd,env=self.env).stdout)
     def request(self,actor,k,**opts):
-        v=self.view(); self.n+=1
-        return dict(actor=actor,product=PRODUCT,request_id=f"k{self.n}",world_id=v["world_id"],revision=v["revision"],now=v["now"],intent=dict(kind=k,**opts))
+        v=self.view(actor); self.n+=1
+        price=v["shop"]["price_minor"] if k in ("open_web","install","switch") and v["shop"] and not v["mine"]["licensed"] else 0
+        return dict(actor=actor,approved_minor=price,product=PRODUCT,request_id=f"k{self.n}",world_id=v["world_id"],revision=v["revision"],now=v["now"],intent=dict(kind=k,**opts))
     def send(self,r,*,who=None,write=True,ok=True):
         cmd=[self.exe,"--db",self.path,"god","--actor",r["actor"] if who is None else who]+(["--confirm"] if write else [])
         x=run(cmd,env=self.env,body=json.dumps(r),ok=ok)
@@ -70,7 +71,7 @@ def route(exe,path):
     s.do(1,"release",**E(1))
     for ch in (c1,c2,"google_play"):s.do(1,"list",channel=ch,version=1)
     s.do(2,"device",device=dict(os="orchard",level=3));s.do(3,"device",device=dict(os="droid",level=2))
-    q=s.request(2,"open_web");s.reject(q,who=3)
+    q=s.request(2,"open_web");s.reject(q,who=3);s.reject(dict(q,approved_minor=0))
     before=rows(path);assert s.send(q,write=False)["quoted_minor"]==price and rows(path)==before
     # Concurrent first access with identical key: atomic receipt even after response loss.
     with concurrent.futures.ThreadPoolExecutor(2) as pool:replies=list(pool.map(s.send,[q,q]))
