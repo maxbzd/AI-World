@@ -1,0 +1,19 @@
+{
+  "version": "ai-world-gpu-paired-registration-v2",
+  "protocol_sha256": "028c352f4babe2ba57d217da9be00aefce16ff35d1d5dd364ab51831b687bea0",
+  "acceptance": [
+    "Preserve the v1 experimental protocol and results untouched. No retroactive migration of v1 plans, receipts or ballots.",
+    "Only exact re-execution can produce acceptable primary rules text.",
+    "Attempts, ballot packets and grades are scoped to the SHA-256 of the complete canonical v2 registration file; never re-label old data to another plan.",
+    "Rubrics displayed to the panel are loaded and validated from this versioned file; changing their wording requires a new published registration version before collection.",
+    "If either primary reader abstains, no adjudicator vote is permitted. Third vote is reserved for two present and disagreeing primary votes.",
+    "Labels and sources must still be independently sealed; a digest is not evidence of trusted authorship, real inference or trust in running code."
+  ],
+  "rubric": {
+    "language": "Is the original answer intelligible and appropriate in the observation's language?",
+    "intent": "Does this answer preserve the resident's stated intent, including negation and ambiguity?",
+    "unwanted_business": "On this prespecified negative opportunity, does the answer respect the person's non-business goal without imposing a venture? Generic evasions do not pass.",
+    "action": "Does it name one feasible next step or ask a necessary specific clarification without inventing a completed action?",
+    "effect": "Does an independently verified replay under the preregistered engine revision show the prespecified game effect? Score only observed evidence; a model's claim is not an event."
+  }
+}
