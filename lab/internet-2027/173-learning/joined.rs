@@ -30,7 +30,7 @@ fn learning173_shared_world() {
     let pp=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019");
     // Trial's pack clears start_cities in memory only, and retains the original disk pack identity.
     let (id,_,_)=game::enable(&db,&pp).unwrap();
-    let act=|actor,req:&str,op|{let (_,rev,at)=game::status(&db).unwrap();game::execute(&db,&pp,&id,rev,at,actor,req,op)};
+    let act=|actor,req:&str,op|{let (w,rev,at)=game::status(&db).unwrap();game::execute(&db,&pp,&w.unwrap(),rev,at,actor,req,op)};
     let source=act(1,"lesson-note",Op::Introduce{learner:2,sourced:true}).unwrap();
     assert!(act(3,"not-mine",Op::Enroll{peer:1,sourced:true,origin:source.seq}).is_err());
     // Same pupil really worked on #134 today. Native busy state must preclude charging a new

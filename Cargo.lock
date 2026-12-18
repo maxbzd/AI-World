@@ -34,6 +34,7 @@ name = "aiworld-core"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "aws-lc-rs",
  "clap",
  "libm",
  "rusqlite",

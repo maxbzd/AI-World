@@ -58,8 +58,17 @@ impl Lab {
         }
     }
     fn act(&self, n: u32, id: &str, op: Op) -> anyhow::Result<aiworld_core::learning::Receipt> {
-        let (_, rev, t) = game::status(&self.db)?;
-        game::execute(&self.db, &self.pack, &self.key, rev, t, n, id, op)
+        let (ticket, rev, t) = game::status(&self.db)?;
+        game::execute(
+            &self.db,
+            &self.pack,
+            &ticket.unwrap_or_default(),
+            rev,
+            t,
+            n,
+            id,
+            op,
+        )
     }
     fn course(&self) -> i64 {
         let origin = self
@@ -408,5 +417,67 @@ fn rejection_of_report_cannot_revoke_private_practice_and_retry_is_idempotent() 
             .unwrap()
             .iter()
             .any(|r| r["receipt"]["seq"] == correct.seq)
+    );
+}
+
+#[test]
+fn restoring_different_valid_continuation_same_path_tip_and_minute_rejects_old_ticket() {
+    let l = Lab::new();
+    let other = l.dir.join("other.db");
+    {
+        let sim = Sim::open_saved(&l.db, Pack::load(&l.pack).unwrap(), brain()).unwrap();
+        sim.fork(&other, None).unwrap();
+    }
+    let intro = Op::Introduce {
+        learner: l.a,
+        sourced: true,
+    };
+    let received = l.act(l.b, "history-A", intro.clone()).unwrap();
+    let (w, r, t) = game::status(&other).unwrap();
+    let distinct =
+        game::execute(&other, &l.pack, &w.unwrap(), r, t, l.b, "history-B", intro).unwrap();
+    assert_eq!(received, distinct);
+    let (stale, r, t) = game::status(&l.db).unwrap();
+    // All DB handles are closed; use SQLite's own backup snapshot, not WAL file copying.
+    let file = l.dir.join("restore.db");
+    {
+        let sim = Sim::open_saved(&other, Pack::load(&l.pack).unwrap(), brain()).unwrap();
+        sim.fork(&file, None).unwrap();
+    }
+    std::fs::rename(file, &l.db).unwrap();
+    let (current, r2, t2) = game::status(&l.db).unwrap();
+    assert_eq!((r, t), (r2, t2));
+    assert_ne!(stale, current);
+    let op = Op::Enroll {
+        origin: received.seq,
+        peer: l.b,
+        sourced: true,
+    };
+    assert!(
+        game::execute(
+            &l.db,
+            &l.pack,
+            &stale.unwrap(),
+            r,
+            t,
+            l.a,
+            "from-old-branch",
+            op.clone()
+        )
+        .is_err()
+    );
+    assert_eq!(l.tip(), r);
+    assert!(
+        game::execute(
+            &l.db,
+            &l.pack,
+            &current.unwrap(),
+            r,
+            t,
+            l.a,
+            "fresh-choice",
+            op
+        )
+        .is_ok()
     );
 }

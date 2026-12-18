@@ -44,6 +44,47 @@ fn id(c: &Connection, db: &Path) -> Result<String> {
         crate::rng::fnv1a(db.canonicalize()?.as_os_str().as_encoded_bytes())
     ))
 }
+// Optimistic concurrency for offline restores: path, stamp, tip and clock can all be
+// identical for two valid continuations. Bind the command to its exact journal prefix.
+// This fingerprint is NOT a bearer credential; the API remains owner-local.
+fn ticket(c: &Connection, db: &Path, revision: i64) -> Result<String> {
+    use aws_lc_rs::digest::{Context as Hash, SHA256};
+    use std::fmt::Write;
+    ensure!((0..=tip(c)?).contains(&revision), "unknown revision");
+    let mut h = Hash::new(&SHA256);
+    h.update(b"learning173-prefix-v1");
+    let mut q =
+        c.prepare("SELECT seq,t,kind,subject,payload FROM events WHERE seq<=?1 ORDER BY seq")?;
+    let mut rows = q.query([revision])?;
+    while let Some(r) = rows.next()? {
+        h.update(&r.get::<_, i64>(0)?.to_be_bytes());
+        h.update(&r.get::<_, i64>(1)?.to_be_bytes());
+        match r.get::<_, Option<i64>>(3)? {
+            None => h.update(&[0]),
+            Some(n) => {
+                h.update(&[1]);
+                h.update(&n.to_be_bytes())
+            }
+        }
+        for i in [2, 4] {
+            let bytes = r.get_ref(i)?.as_str()?.as_bytes();
+            h.update(&(bytes.len() as u64).to_be_bytes());
+            h.update(bytes);
+        }
+    }
+    let mut result = id(c, db)?;
+    result.push(':');
+    for b in h.finish().as_ref() {
+        write!(result, "{b:02x}")?;
+    }
+    Ok(result)
+}
+fn scope_matches(c: &Connection, db: &Path, world: &str) -> Result<bool> {
+    let Some((scope, tip)) = world.rsplit_once(':') else {
+        return Ok(false);
+    };
+    Ok(tip.len() == 64 && tip.bytes().all(|b| b.is_ascii_hexdigit()) && scope == id(c, db)?)
+}
 fn tip(c: &Connection) -> Result<i64> {
     Ok(c.query_row("SELECT coalesce(max(seq),0) FROM events", [], |r| r.get(0))?)
 }
@@ -66,7 +107,8 @@ pub fn enable(db: &Path, pack: &Path) -> Result<(String, i64, i64)> {
             [],
         )?;
     }
-    let ret = (id(&tx, db)?, tip(&tx)?, clock(&tx)?);
+    let rev = tip(&tx)?;
+    let ret = (ticket(&tx, db, rev)?, rev, clock(&tx)?);
     tx.commit()?;
     Ok(ret)
 }
@@ -514,7 +556,10 @@ fn clock(c: &Connection) -> Result<i64> {
 pub fn disable(db: &Path, world: &str) -> Result<()> {
     let mut c = existing(db)?;
     let tx = c.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
-    ensure!(enabled(&tx)? && id(&tx, db)? == world, "off or wrong world");
+    ensure!(
+        enabled(&tx)? && scope_matches(&tx, db, world)?,
+        "off or wrong world"
+    );
     tx.execute(
         "UPDATE meta SET value='0' WHERE key='learning173.enabled'",
         [],
@@ -532,7 +577,7 @@ pub fn status(db: &Path) -> Result<(Option<String>, i64, i64)> {
     Ok((
         exists
             .filter(|_| is_enabled)
-            .map(|_| id(&tx, db))
+            .map(|_| ticket(&tx, db, tip(&tx)?))
             .transpose()?,
         tip(&tx)?,
         clock(&tx)?,
@@ -543,7 +588,7 @@ pub fn view(db: &Path, pack: &Path, world: &str, viewer: u32) -> Result<Vec<serd
     let mut c = Connection::open_with_flags(db, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     let tx = c.transaction()?;
     ensure!(
-        enabled(&tx)? && id(&tx, db)? == world,
+        enabled(&tx)? && scope_matches(&tx, db, world)?,
         "experiment off or wrong world"
     );
     let (records, w) = verified(&tx, db, &Pack::load(pack)?)?;
@@ -579,8 +624,12 @@ pub fn execute(
     let mut c = existing(db)?;
     let tx = c.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     ensure!(
-        enabled(&tx)? && id(&tx, db)? == world,
+        enabled(&tx)? && scope_matches(&tx, db, world)?,
         "experiment off or wrong world"
+    );
+    ensure!(
+        world == ticket(&tx, db, revision)?,
+        "different journal continuation"
     );
     let pack = Pack::load(pack)?;
     let (rows, mut w) = verified(&tx, db, &pack)?;
