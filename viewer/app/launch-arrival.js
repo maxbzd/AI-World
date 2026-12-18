@@ -1,5 +1,5 @@
 // The shutter only opens into a real, matching world. Continue, reload and deep links go straight in.
-import { R } from './core/store.js';
+import { R, bus } from './core/store.js';
 import { cityName } from './core/dict.js';
 import { esc, ruDate, plural } from './core/util.js';
 
@@ -15,7 +15,8 @@ function expose(bridge) {
   const watch = new MutationObserver(ready);
   watch.observe(host, {subtree:true,childList:true});
   const unsubscribe = R.world.subscribe(ready);
-  signal.addEventListener('abort', () => { unsubscribe(); watch.disconnect(); });
+  const off = bus.on('world-reset', release);
+  signal.addEventListener('abort', () => { off(); unsubscribe(); watch.disconnect(); });
   css.addEventListener('load',ready,{signal});
   Promise.all([import('/menu/overture.js'), import('/menu/launch.js')]).then(modules => {
     [motion,shared] = modules;
@@ -69,6 +70,9 @@ function arrive(world,seed,project,{facts,framing}) {
     document.body.append(panel);
     panel.showModal();
     const stop = project(panel.querySelector('canvas'),world.residents.length,null,close);
+    if (events.signal.aborted) return; // The first frame can cancel synchronously.
+    const off = bus.on('world-reset', stop);
+    events.signal.addEventListener('abort', off, {once:true});
     panel.addEventListener('click',stop,opts);
     panel.addEventListener('cancel',stop,opts);
     window.addEventListener('hashchange',stop,opts);

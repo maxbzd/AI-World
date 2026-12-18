@@ -4,7 +4,7 @@ import { api } from './api.js';
 import { bus, state as appState, world } from './store.js';
 import { median, sleep } from './util.js';
 
-export const SX = {
+const fresh = () => ({
   trail: new PublicTrail(),
   posts: new Map(),          // id -> пост
   msgs: [],                  // сообщения по возрастанию seq
@@ -15,7 +15,8 @@ export const SX = {
   threads: [], threadMap: new Map(), dirty: true,
   history: { state: 'idle', pages: 0, total: 0, loaded: 0 }, // idle | loading | done | error
   version: 0,
-};
+});
+export const SX = fresh();
 
 let notifyT = 0;
 function changed() {
@@ -108,26 +109,43 @@ export function viralityIndex() {
 
 /** Прогрузить историю событий (сообщения/посты). Вызывается лениво при открытии страниц «Соцсеть»/«Переписки»/«Бизнесы». */
 let histP = null;
+bus.on('world-reset', () => {
+  clearTimeout(notifyT);
+  notifyT = 0;
+  histP = null;
+  Object.assign(SX, fresh());
+});
 export function loadHistory(pages = 12) {
   if (SX.history.state === 'done') return Promise.resolve();
   if (histP) return histP;
+  const history = SX.history;
   histP = (async () => {
     SX.history.state = 'loading'; bus.emit('social');
     try {
       const head = (await api.events(0, 1)).head_seq;
+      if (history !== SX.history) return;
       SX.history.total = head;
       SX.history.pages = SX.history.loaded = 0;
       for (const {after,limit,needed} of historyWindows(head, pages, SX.seen)) {
-        if (needed) ingest((await api.events(after, limit)).events);
+        if (needed) {
+          const { events } = await api.events(after, limit);
+          if (history !== SX.history) return;
+          ingest(events);
+        }
         SX.history.loaded = head - after;
         SX.history.pages = Math.ceil(SX.history.loaded / 5000);
         if (after && SX.history.loaded % 5000 === 0) {
           bus.emit('social');
           await sleep(40);
+          if (history !== SX.history) return;
         }
       }
       SX.history.state = 'done';
-    } catch (e) { console.warn('[social] история недоступна', e); SX.history.state = 'error'; }
+    } catch (e) {
+      if (history !== SX.history) return;
+      console.warn('[social] история недоступна', e);
+      SX.history.state = 'error';
+    }
     histP = null; changed(); bus.emit('social');
   })();
   return histP;

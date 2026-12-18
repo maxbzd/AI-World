@@ -1,0 +1,72 @@
+{
+  "type": "action_resolved",
+  "id": 1,
+  "intent": "scripted laboratory post-death boundary",
+  "actions": [
+    {
+      "primitive": {
+        "kind": "message",
+        "to": 2,
+        "text": "bench216 synthetic boundary"
+      },
+      "ok": true,
+      "note": "wrote to James Smith: \"bench216 synthetic boundary\"",
+      "minutes": 3,
+      "price": null,
+      "effects": [
+        [
+          1,
+          {
+            "type": "message",
+            "to": 2,
+            "text": "bench216 synthetic boundary"
+          }
+        ],
+        [
+          1,
+          {
+            "type": "relation",
+            "with": 2,
+            "d": 0.02
+          }
+        ],
+        [
+          2,
+          {
+            "type": "relation",
+            "with": 1,
+            "d": 0.02
+          }
+        ],
+        [
+          1,
+          {
+            "type": "life",
+            "record": {
+              "change": "tie",
+              "other": 2,
+              "trust": 0.009,
+              "affection": 0.016,
+              "respect": 0.006,
+              "hurt": -0.01
+            }
+          }
+        ],
+        [
+          2,
+          {
+            "type": "life",
+            "record": {
+              "change": "tie",
+              "other": 1,
+              "trust": 0.009,
+              "affection": 0.016,
+              "respect": 0.006,
+              "hurt": -0.01
+            }
+          }
+        ]
+      ]
+    }
+  ]
+}

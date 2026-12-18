@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "base": "0c489d9a5208e2b533baa528bb492a052d0966ab",
+  "inputs": {
+    "237": {
+      "pr": "https://github.com/maxbzd/AI-World/pull/182",
+      "sha": "a220ea895c71d059760e172f83116e41819419f8",
+      "source_tree": "f9f8162ba3c492b58fb551ebf13e0dce366de742",
+      "scope": "new actor admission; historical replay unchanged",
+      "product_and_test_paths": [
+        "core/src/judge.rs",
+        "core/src/sim.rs",
+        "core/src/sim/living_actor_tests.rs",
+        "core/tests/living_actor.rs"
+      ]
+    },
+    "238": {
+      "pr": "https://github.com/maxbzd/AI-World/pull/184",
+      "sha": "c6055e8e882075f261d412f9670ce9a2cd9ec3e8",
+      "source_tree": "b4caedb8b2da5f9234fbf619b6679df9e316f9cc",
+      "scope": "versioned integer closure/dividends and legacy replay",
+      "product_and_test_paths": [
+        "core/examples/initiative_dataset.rs",
+        "core/src/business.rs",
+        "core/src/events.rs",
+        "core/src/judge.rs",
+        "core/src/model.rs",
+        "core/src/news.rs",
+        "core/src/sim.rs",
+        "core/src/world.rs",
+        "core/tests/settlement238.rs"
+      ]
+    },
+    "239": {
+      "pr": "https://github.com/maxbzd/AI-World/pull/186",
+      "sha": "c124135a3bd0ab3247cdae566bd179c5c7386427",
+      "source_tree": "ad12a72aa50a0c39697f74068c39317fd025fdfe",
+      "scope": "ordinary keyed CLI transfer on paused SQLite worlds",
+      "product_and_test_paths": [
+        "core/src/main.rs",
+        "core/src/sim.rs",
+        "core/src/sim/transfer.rs",
+        "core/src/store.rs",
+        "core/src/store/transfer.rs"
+      ]
+    },
+    "240": {
+      "pr": "https://github.com/maxbzd/AI-World/pull/185",
+      "sha": "b6d538e362786b87fa40cefd6401c86f43a8c30d",
+      "source_tree": "6116825b735255357f66d30504d8d491ae96a8a2",
+      "scope": "control only: unchanged direct sale, no marketplace/refund imported",
+      "product_and_test_paths": []
+    },
+    "241": {
+      "pr": "https://github.com/maxbzd/AI-World/pull/189",
+      "sha": "280545b96b44ccacdd4d0ec5cb680f0da2eba48e",
+      "source_tree": "dc6d9d797afb46a2b23d5e34bfcdbb6ced496eee",
+      "scope": "God confirmation + Desktop switch and selection guards",
+      "product_and_test_paths": [
+        "app/src/api.rs",
+        "app/src/app.rs",
+        "core/src/sim.rs",
+        "core/src/sim/god_confirmation.rs",
+        "core/src/store.rs",
+        "core/tests/god_confirmation.rs",
+        "server/src/adapter.rs",
+        "server/src/god_confirmation.rs",
+        "server/src/lib.rs",
+        "viewer/app/core/api.js",
+        "viewer/app/core/dict.js",
+        "viewer/app/core/live.js",
+        "viewer/app/core/photos.js",
+        "viewer/app/core/router.js",
+        "viewer/app/core/social.js",
+        "viewer/app/core/store.js",
+        "viewer/app/core/util.js",
+        "viewer/app/core/view.js",
+        "viewer/app/desktop.js",
+        "viewer/app/launch-arrival.js",
+        "viewer/app/main.js",
+        "viewer/app/pages/chronicle.js",
+        "viewer/app/pages/overview.js",
+        "viewer/app/pages/world.js",
+        "viewer/app/ui/drawers.js",
+        "viewer/app/ui/god-confirmation.js",
+        "viewer/app/ui/god.js",
+        "viewer/app/ui/palette.js",
+        "viewer/app/ui/resident.js",
+        "viewer/app/ui/shell.js",
+        "viewer/app/ui/tooltip.js",
+        "viewer/app/ui/turn.js",
+        "viewer/app/ui/world-motion.js"
+      ]
+    }
+  },
+  "helper_sha": {
+    "218": "2fe314955f0405b5f81cbdafad201d9d32138780",
+    "196": "eaa11d08dfc8d720d1219d7a4319d592c604e6a3"
+  },
+  "Cargo.lock.sha256": "c7c50f2c0399b1e374344249ea27868a9d26fadce6afe0adcb703250db4789fb",
+  "branch": "ai/run-243",
+  "target": "ai/mind-first-run",
+  "operations": "localized patches; no merge commits"
+}

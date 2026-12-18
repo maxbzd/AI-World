@@ -1,0 +1,45 @@
+{
+  "after_transfer": [
+    8682097,
+    9343827
+  ],
+  "before_transfer": [
+    8669752,
+    9356172
+  ],
+  "close_pool": 2224690,
+  "death_seq": 22,
+  "foreign_rows": 5,
+  "god_seq": 20,
+  "ordinary_seq": 21,
+  "payouts": [
+    1668518,
+    556172
+  ],
+  "post_death": {
+    "alive": false,
+    "balances": [
+      8682097,
+      9343827
+    ],
+    "digest": "73aad92195586eac",
+    "rights": [
+      1,
+      {
+        "2": 0.25
+      },
+      0.0,
+      false,
+      0
+    ]
+  },
+  "refund": "not in direct-sale contract",
+  "rows_after_death_and_retries": 22,
+  "rows_after_ordinary": 21,
+  "rows_before_ordinary": 20,
+  "sale_minor": [
+    -12345,
+    12345
+  ],
+  "sales": 2
+}
