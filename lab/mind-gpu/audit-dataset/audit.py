@@ -15,7 +15,11 @@ def pairsbad(a,b):
  return bool(a['target']['abstain']!=b['target']['abstain'] or digits(a['observation'])!=digits(b['observation']) or digits(a['target']['rationale'])!=digits(b['target']['rationale']) or pattern(a)!=pattern(b))
 def pattern(r):
  o=r['observation'];s=r['target']['first_step'];q=quote.findall(o)
- return tuple(sorted((int(t),int(c)) for a,t,c in q if s==a+'.' or '«'+a+'»' in s)) or ('defer' if r['target']['abstain'] else ('receipt' if s.startswith(('Посмотреть срок','Переглянути строк')) else 'verify'))
+ return tuple(sorted((int(t),int(c)) for a,t,c in q if s==a+'.' or '«'+a+'»' in s)) or ('defer' if r['target']['abstain'] and s.startswith(('Отложить выбор','Відкласти вибір')) else ('receipt' if s.startswith(('Посмотреть срок','Переглянути строк')) else verify_type(s)))
+def verify_type(s):
+ for i,words in enumerate((('Узнать в журнале','З’ясувати в журналі','Сверить журнал','Звірити журнал'),('Проверить состояние инструмента','Перевірити стан інструмента'),('Уточнить разрешённую аудиторию','Уточнити дозволену аудиторію'),('Сверить черновик','Звірити чернетку'),('Уточнить допуск','Уточнити допуск'),('Сверить договорённость','Звірити домовленість'),('Уточнить фактическое наличие','Уточнити фактичну наявність'),('Сверить обратный маршрут','Звірити зворотний маршрут'),('Уточнить сумму удержания','Уточнити суму утримання'))):
+  if s.startswith(words):return 'verify-'+str(i)
+ return 'UNRECOGNIZED:'+s
 def audit_export(root):
  splitsets={}; props={}; selected={}; summary={}; counters=C(); shape=collections.defaultdict(set); families=C(); allgroups={}; cls=collections.defaultdict(dict); goaltypes={}
  for sp in ('train','validation'):
@@ -33,6 +37,8 @@ def audit_export(root):
     res=solve(r)
     if res['mis']:counters['oracle_mismatch']+=1
     if res['clarify_with_certain_alternative']:counters['clarify_with_certain_alternative']+=1
+    if res['overclaim_safe']:counters['verify_implies_no_feasible_choice']+=1
+    if res['missing_hold']:counters['fallback_missing_relevant_hold']+=1
     if res['assumes_receipt']:counters['unconfirmed_receipt_suggested']+=1
     if res['unpriced_purchase']:counters['zero_quoted_purchase']+=1
     if res['explicitly_not_favorite']:counters['fallback_labeled_current_choice']+=1
@@ -111,7 +117,7 @@ def solve(r):
  elif len(set(chosen))>1:expected='verify'
  elif not chosen[0]:expected='defer'
  else:expected=chosen[0]
- if s.startswith('Сверить') and s.rstrip('.') not in menu or s.startswith(('Уточнить','Проверить')) and s.rstrip('.') not in menu:actual='verify'
+ if s.startswith('Сверить') and s.rstrip('.') not in menu or s.startswith(('Уточнить','Проверить','Узнать в журнале')) and s.rstrip('.') not in menu:actual='verify'
  elif s.startswith('Посмотреть срок'):actual='receipt'
  elif t['abstain']:actual='defer' if s.startswith('Отложить выбор') else 'abstain-flag-error'
  elif s.startswith('Оставить на выбор:'):actual=frozenset(re.findall(r'«([^»]+)»',s))
@@ -122,6 +128,8 @@ def solve(r):
  return dict(mis=expected!=actual or t['abstain']!=(actual=='defer'),neutral=neutral,signature=signature,effective=effective,kind=kind,
   favorite=fav,fingerprint=(kind,tuple(sorted(actual)) if not isinstance(actual,str) else ()),
   clarify_with_certain_alternative=actual=='verify' and ledger is None and bool(set.intersection(*possible)),
+  overclaim_safe=actual=='verify' and ledger is None and bool(set.intersection(*possible)) and 'Без проверки нельзя выбрать способ' in t['rationale'],
+  missing_hold=('залог' in fact and ('залог' not in t['rationale'] and 'блокировк' not in t['rationale'] and 'удержан' not in t['rationale']) and fact!='Для проката отдельного залога нет.' and bool(fav and isinstance(actual,frozenset) and special in actual and len(actual)==1 and fav!=special)),
   assumes_receipt=fact.startswith('Статус прошлой попытки неизвестен') and 'с квитанцией' in s,
   unpriced_purchase=any(a.startswith('Купить ') and c==0 for a,(u,c) in menu.items()),
   explicitly_not_favorite=bool(fav and isinstance(actual,frozenset) and fav not in actual and 'соответствует моему текущему выбору' in t['rationale']),
@@ -188,4 +196,5 @@ def main():
  summary['controls']=controls(r,uk);summary['lexical']=lexical(props,[(k,Path(f)) for k,f in args.public])
  summary['files']={k:sha((root/k).read_bytes()) for k in ('train.jsonl','validation.jsonl','manifest.json')}
  print(json.dumps(summary,sort_keys=True,indent=2,ensure_ascii=False))
+ if any(summary['findings'].get(k,0) for k in ('bad_language_pair','oracle_mismatch','duplicate_id_or_input','wrong_split')):raise SystemExit(2)
 if __name__=='__main__':main()
