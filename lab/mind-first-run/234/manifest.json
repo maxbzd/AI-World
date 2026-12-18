@@ -1,0 +1,29 @@
+{
+  "base": "0c489d9a5208e2b533baa528bb492a052d0966ab",
+  "primary_evidence_sha": "61ebc99debe891aec42e8bb087b6c8952a480387",
+  "public_209": "90e62743041c8d3593af5984a1c852957359f6ee",
+  "quant": "a06e946bb6b655725eafa393f4a9745d460374c9",
+  "runner_archive_sha256": "f4c4c9a7e69da3cedf9fc5ab7c261b1765a6dbc8b0a5f1913e7d08021cfe1887",
+  "runner_binary_sha256": "6945e52d64d6efd1290d28e37761dac3fd474ff1ce38ebda6ba3e5f34e4e9a70",
+  "runner_release_commit": "2960eb2975da26f0d0b1e30cb6e09f25fe3dac0e",
+  "sha256": {
+    "PLAN.md": "59ae6928da183b31ca63def8d1c388434bcfb7f3f4317664d24f8872290d17f7",
+    "README.md": "405b186df2d1f835a29fdc90e5661fa649a130965d608cabea01fdcbc223a7d7",
+    "audit.py": "c4ea3f383c45799fa85ae29a291494dd58c2b02b404079519aef2341402a78e8",
+    "evidence/attempts.jsonl": "64119850ae320eda2ad66bfd3255bb1bc273d9357aaa969e5e5492a54008124a",
+    "evidence/plan.jsonl": "efc0170d4a7172b1694430f8330786bb3b04555142d47aa57e449e17a56fc9d5",
+    "evidence/provenance.json": "6956086373f918eb6c7d7d96472711593f0a6020801153c148fb7b71ec1bef03",
+    "evidence/replay.json": "26f960f00ef601fcb8af683bc3c54066f3fc60aa412cb3ce57cfc3eb174fc376",
+    "evidence/summary.json": "195726f1e3a99dfed7abc1acc3d770f169e683cffaf4897b1b8019bff036d4e2",
+    "evidence/trace.jsonl": "e622c10449995e7852e43e35ab89ab7cae7420845efb2acccada97e5e8cfefb7",
+    "evidence/worlds.jsonl": "f956775b59ffc5916c36afb844e823fbea1842e64036cf1a1e7ba768cb469dcd",
+    "public.jsonl": "4c9de4edc96a4d19c3b2e8f92c6891175d8573cca578d628a98e54769a812a28",
+    "refs209.json": "75a94b29888bfe7e64c5f983b9ed23d739dd917a385fd051db8ab38d71f3e5d6",
+    "run.py": "f1f53e031210d562f0fc70a111a9e568cc8638e5c6f41666df2d8ce303b77a31",
+    "snapshot-lock.json": "4a6adb191aced102e93253e3de7c53e228ad5ffbbc71286f07a51a40a3fa6a9b",
+    "test234.py": "8801688555e7317ced9353825ebe76be47fa24dfddecec2187754cff98365684"
+  },
+  "upstream": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "validator_211": "213b0c311d43d9e4e118c4194d90b493cf4de68e",
+  "weight_sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+}
