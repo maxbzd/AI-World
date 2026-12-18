@@ -34,7 +34,24 @@ def trial(root,seed):
         if day==1 and 'no_reread' in stage:
             try:counter=act(db,teacher,'counter',op='counter',lesson=lesson['seq'],case=2)
             except RuntimeError as e:stage['counter_refused']=str(e)
-        if day==30 and 'reread' in stage:db=other
+        if day==30 and 'reread' in stage:
+            # Send later on a disposable fork. It cannot change either equal-budget comparison.
+            send=root/'voluntary-report.db';cmd(stock,'fork','--db',other,'--out',send);run(send,1)
+            try:
+                stage['reported_next_day']=act(send,pupil,'share',op='report',attempt=stage['reread']['seq'])
+                check=act(send,pupil,'share',op='report',attempt=stage['reread']['seq'])
+                assert check==stage['reported_next_day'] and check['attempt'] is None
+            except RuntimeError as e:stage['report_refused']=str(e)
+            db=other
+        if day==180 and counter and 'reread' not in stage:
+            # If the requested instant was busy, record that refusal above. A later appointment
+            # is a recovery, not a pass for the exact 180-day time point.
+            for delay in range(1,4):
+                run(other,1)
+                try:
+                    stage['delayed_reread']=act(other,pupil,f'later-{delay}',op='apply',lesson=lesson['seq'],case=case,seen=counter['seq'])
+                    stage['delayed_day']=day+delay;break
+                except RuntimeError as e:stage.setdefault('later_refusals',[]).append([day+delay,str(e)])
     return row
 for seed in a.seeds:
     with tempfile.TemporaryDirectory(prefix='learning173-transfer-') as d:
