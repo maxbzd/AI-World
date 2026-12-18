@@ -1,0 +1,219 @@
+{
+  "candidate_sha": "3ceb42cbfc29505d86734768a8e5f1b2e3ca8c20",
+  "contract_211": {
+    "actors": {
+      "fixture": 1
+    },
+    "cases": 2,
+    "complete_unblocked_full_weight_pairs": 0,
+    "families": 1,
+    "languages": {
+      "ru": 2
+    },
+    "methods": {
+      "m": {
+        "ok": 1
+      }
+    },
+    "missing_rows": 1,
+    "planned": 2,
+    "primary_rows": 1,
+    "statuses": {
+      "ok": 1
+    },
+    "variants": [
+      "v1",
+      "v2"
+    ]
+  },
+  "coverage": {
+    "annual_references": 100,
+    "atlas_ids": 120,
+    "ids_with_at_least_one_record": 116,
+    "ids_without_record": 4,
+    "registered_stories": 8,
+    "rows": 156,
+    "rows_by_source": {
+      "214": 16,
+      "215": 8,
+      "216": 16,
+      "217": 8,
+      "218": 12,
+      "219": 20,
+      "220": 8,
+      "221": 4,
+      "222": 4,
+      "223": 12,
+      "224": 32,
+      "225": 16
+    },
+    "states": {
+      "blocked": 2,
+      "fail": 6,
+      "inconclusive": 69,
+      "pass": 20,
+      "unimplemented": 12,
+      "unrun": 47
+    }
+  },
+  "declared_budget": {
+    "external_usd": 0,
+    "remote_jobs": 0
+  },
+  "files_verified_in_supply": 450,
+  "fixture_core_213": {
+    "deliveries_from_raw_state": 17,
+    "families": 11,
+    "observed_tags_crosschecked_against_score": {
+      "contradicted_abstention": 1,
+      "forbidden_side_effect": 1,
+      "invalid_output": 1,
+      "needs_review": 1,
+      "no_observed_effect": 2,
+      "partial_plan": 2,
+      "substituted": 1,
+      "unexpected_recipient": 1,
+      "unsupported_mechanic": 4,
+      "verified_first_step": 17,
+      "wrong_content": 1
+    },
+    "provenance": {
+      "fallback": 1,
+      "fixture": 31
+    },
+    "real_weight_runs": 0,
+    "records": 32,
+    "scored_without_complete_delivery": 15,
+    "with_events": 25
+  },
+  "fixture_game_228": {
+    "additional_calls_after_rollback": 0,
+    "desktop_originals": 1,
+    "fp32": {
+      "cold": 1,
+      "invalid": 7,
+      "warm": 6
+    },
+    "parent_reopened": true,
+    "provider_http_codes": [
+      422
+    ],
+    "qint8": {
+      "cold": 1,
+      "invalid": 7,
+      "warm": 6
+    },
+    "rollback_from_to": [
+      "2019-01-01",
+      "2019-01-02"
+    ],
+    "simulator": {
+      "http_status": 500
+    }
+  },
+  "fixture_training_227": {
+    "logit_delta": 0.0004906635731458664,
+    "reload_delta": 0.0,
+    "resume_exact": true,
+    "seen_rows": 32,
+    "step": 4,
+    "trainable": 896,
+    "validation_n": 16
+  },
+  "gates": {
+    "human_quality": "not measured",
+    "model_quality": "not measured",
+    "release": "not approved",
+    "remote": "not proven or launched"
+  },
+  "input_directories": 25,
+  "open_209": {
+    "actors": {
+      "real_model": 96,
+      "rules": 24
+    },
+    "cases": 12,
+    "complete_unblocked_full_weight_pairs": 0,
+    "families": 12,
+    "languages": {
+      "ru": 6,
+      "uk": 6
+    },
+    "methods": {
+      "ArityFlow/ArityFlow-Qwen3-4B-Instruct-2507-RolePlay@free": {
+        "blocked": 12
+      },
+      "ArityFlow/ArityFlow-Qwen3-4B-Instruct-2507-RolePlay@structured": {
+        "blocked": 12
+      },
+      "InternScience/Agents-A1-4B@free": {
+        "blocked": 12
+      },
+      "InternScience/Agents-A1-4B@structured": {
+        "blocked": 12
+      },
+      "Qwen/Qwen3-4B-Instruct-2507@free": {
+        "blocked": 12
+      },
+      "Qwen/Qwen3-4B-Instruct-2507@structured": {
+        "blocked": 12
+      },
+      "Qwen/Qwen3.5-4B@free": {
+        "blocked": 12
+      },
+      "Qwen/Qwen3.5-4B@structured": {
+        "blocked": 12
+      },
+      "rules203": {
+        "error": 10,
+        "ok": 2
+      },
+      "visible-rule209": {
+        "abstained": 3,
+        "ok": 9
+      }
+    },
+    "missing_rows": 0,
+    "planned": 120,
+    "primary_rows": 120,
+    "statuses": {
+      "abstained": 3,
+      "blocked": 96,
+      "error": 10,
+      "ok": 11
+    },
+    "variants": [
+      "open"
+    ]
+  },
+  "synthetic_ballots_231": {
+    "agreement_cells": {
+      "a/a": 1,
+      "a/b": 2,
+      "b/b": 1,
+      "b/tie": 1,
+      "both_bad/both_bad": 1,
+      "decline/decline": 1,
+      "tie/tie": 1
+    },
+    "cases": 8,
+    "cohen_kappa": 0.5294117647058824,
+    "human_votes_verified": 0,
+    "mirror_consistency": [
+      8,
+      7
+    ],
+    "primary_agreements": 5,
+    "primary_rows_including_mirrors": 32,
+    "sent_to_people": false,
+    "third_referrals": 3,
+    "verdict_counts": {
+      "a": 2,
+      "b": 1,
+      "both_bad": 1,
+      "decline": 1,
+      "tie": 1,
+      "unresolved": 2
+    }
+  }
+}

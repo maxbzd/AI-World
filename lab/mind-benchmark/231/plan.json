@@ -1,0 +1,28 @@
+{
+  "schema_version": "blind231.plan.1",
+  "scope": "open method verification; no people, final keys, model outputs or live game",
+  "time": "2026-12-18",
+  "author": "231 method developer",
+  "upstream": {
+    "211": "213b0c311d43d9e4e118c4194d90b493cf4de68e",
+    "229": "18d596ee986612df9409d71a7bb337cfd0eac2ba",
+    "230": "142505feec1056cdec6208ab8473640b68ac3b06",
+    "brief": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+    "prereg": "7970729f392cf278ba9b8d7a69d35356f16e79f0"
+  },
+  "criteria": [
+    "Before opening cards: custodian binds selected input, pair schedule, salt and the independently assigned order, releases only opaque equal-layout cards to each separate judge. No model, filename, price, source ID, private seed, or raw logs in any deck.",
+    "Freeze both primary voting records by externally retained digests before disagreements are sent as fresh opaque cards to the third judge; block early disclosure, skipped/extra/duplicate/stale/tampered votes or key substitution. Preserve tie, both_bad and decline independently; never turn decline into a tie or a win.",
+    "Recompute from raw locked votes; compare order-reversed cards, raw and adjudicated counts, lengths and presentation bias; show denominators and unresolved cases. Small data and fake votes are not player rankings.",
+    "No rewording, truncation, or padding of answers to equalize sizes. Strip metadata by construction and reject inadmissible answers instead of silently modifying meaning. New prompt or answer containing possible identity requires human screening before any real final.",
+    "Scope atlas sections 06,19,25,27; all findings on invented ballots only. Final audit after #233 must run independently outside author context."
+  ],
+  "budget": "≤120 s CPU, 256 MiB RSS for open self-test; no GPU, cloud, accounts, remote evaluations, merges, releases",
+  "checks": [
+    "negative control first: suspended reveal without prior primary commitments must exit 2",
+    "clean synthetic lifecycle and swapped mapping equivariance",
+    "agreement table, mirror consistency, order and length controls; third only for discord, no fabricated outcomes when all three disagree",
+    "missing, duplicate, foreign, replayed ballot; key/deck/locks changed; neutral rendering and unsafe metadata handling",
+    "rebuild open reference fixture and independently count from disclosed exact inputs; compare hashes from published commit"
+  ]
+}

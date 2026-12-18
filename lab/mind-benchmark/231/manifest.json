@@ -1,0 +1,111 @@
+{
+  "blockers": [
+    "no independently controlled custodial environment or actual human votes",
+    "no closed final, full-weight quality, remote handoff or release evidence",
+    "fresh Linux Desktop execution not repeated by this reviewer"
+  ],
+  "command": "python3 -B -m unittest -v && python3 -B trial.py && python3 -B verify.py",
+  "environment": "Debian Linux Python 3.12.16 stdlib, CPU-only",
+  "files": {
+    "PHASE2-PLAN.md": {
+      "bytes": 2407,
+      "sha256": "963f842075bf87c17e6a0a8680adae33b27780b734083fb936c5eed8fe255282"
+    },
+    "PHASE2-REPORT.md": {
+      "bytes": 12484,
+      "sha256": "db0e615277bf48a9b034a960f0bdba0f6b37345d4606d7613374a32b419c2f63"
+    },
+    "README.md": {
+      "bytes": 12325,
+      "sha256": "698ed4df76d6ee1d30a54d133baa70bc7c5df3657ac745ba8afbf55a1b5865e6"
+    },
+    "blind_kit.py": {
+      "bytes": 12173,
+      "sha256": "351fc1140ca8efe540d127b9761c7effcb8f8812e72cc9e93c5c2ca3693d2d08"
+    },
+    "evidence.json": {
+      "bytes": 1132,
+      "sha256": "9c7ac86f4d6a1a61bdd49c0f7b131317e4ff6f70966de965e2637b308fe73afe"
+    },
+    "fixture.json": {
+      "bytes": 4511,
+      "sha256": "92e6011dcfeb7e654cbce0bbad1f2f24cddb2efb1a33df987ee99e5f919b4adb"
+    },
+    "phase2-evidence.json": {
+      "bytes": 4482,
+      "sha256": "5b1373c181c78063350ab5c6822eb9c4fe11af636fbb18ebabb76520ad135e69"
+    },
+    "phase2-fix.json": {
+      "bytes": 761,
+      "sha256": "219b93835044d02e4e530f7ac0f3e93a44396a71f375af11d0b17f76532886aa"
+    },
+    "phase2.py": {
+      "bytes": 20227,
+      "sha256": "d97ba19dcb2bd556fde675fd848510ef06bde1657f1d26709f1723e7371ca059"
+    },
+    "phase2_candidate_regression.py": {
+      "bytes": 3127,
+      "sha256": "2dfb70f9f5e15caa3df9cea638f1d4bbd4bc58f09fd556e3bba6daa7f052c363"
+    },
+    "plan.json": {
+      "bytes": 2436,
+      "sha256": "fbb39ad6e1d826d493f289601d0321c9f971ad6b4d6336cfe4ee6e4defac0bab"
+    },
+    "recount.py": {
+      "bytes": 3110,
+      "sha256": "bdcff33fa01595e30a637ee61821e5a6fb0485609596bd0ef678fd3c14dbc5a5"
+    },
+    "test_blind.py": {
+      "bytes": 8380,
+      "sha256": "ff69f98d1432e00408eacab47c01eaca405d60495ad05900192bc96195eadf92"
+    },
+    "test_phase2.py": {
+      "bytes": 3763,
+      "sha256": "7bad0de53414d657d465c622e7a42dd328c5a856b9f44dc9c4327754daa489cf"
+    },
+    "trial.py": {
+      "bytes": 4394,
+      "sha256": "635ec159b9086258ab8e9dbadb0ad7e969b4147b6dd26a8447e9c1efab3ff1ac"
+    },
+    "verify.py": {
+      "bytes": 1871,
+      "sha256": "3da57868d168845b0dddb6a381448baa7e180d0efcf78368e9ea283e97c029e0"
+    }
+  },
+  "inputs": {
+    "211-attempts.jsonl": {
+      "git_blob": "48ae373fc57b3f5ab36cd659ac7ab99c19b3c37b",
+      "path": "lab/mind-benchmark/211/fixtures/bundle/attempts.jsonl",
+      "sha": "213b0c311d43d9e4e118c4194d90b493cf4de68e"
+    },
+    "211-plan.jsonl": {
+      "git_blob": "ca6730005d1b714bdd2e6666f27c4aff941de7c0",
+      "path": "lab/mind-benchmark/211/fixtures/bundle/plan.jsonl",
+      "sha": "213b0c311d43d9e4e118c4194d90b493cf4de68e"
+    },
+    "229-audit-plan.json": {
+      "git_blob": "4da0c35beb722f863fdab2c0f0ab93411fe6aaa2",
+      "path": "lab/mind-benchmark/229/audit-plan.json",
+      "sha": "18d596ee986612df9409d71a7bb337cfd0eac2ba"
+    },
+    "230-protocol.json": {
+      "git_blob": "d5fe4cd0b0ff85afca3385cecd17071772c9bb03",
+      "path": "lab/mind-benchmark/230/protocol.json",
+      "sha": "142505feec1056cdec6208ab8473640b68ac3b06"
+    }
+  },
+  "limits": "≤120s CPU and 256 MiB for routine open tests; no external jobs; private data not tested",
+  "phase2": {
+    "candidate_before": "3ceb42cbfc29505d86734768a8e5f1b2e3ca8c20",
+    "candidate_fixed": "0548a024b6d1d05d8602cdc8c471fd1007ebc234",
+    "commands": "PHASE2-REPORT.md",
+    "frozen_raw_counter": "e94745058d8f18da9d5209ad243c8910105014ed",
+    "limitations": "internal and public only; no real secret material or people",
+    "plan_commit": "fc38797f8654205c0badff96c8d327e4190bde99"
+  },
+  "prereg": "f7a775f10197e86800790f73d79b5c5e99135688",
+  "producer": "231, open method author",
+  "schema_version": "blind231.manifest.1",
+  "scope": "atlas 06,19,25,27, no quality claim",
+  "stage": "phase 1 synthetic preparation; phase 2 internal raw-log recount and fix check"
+}

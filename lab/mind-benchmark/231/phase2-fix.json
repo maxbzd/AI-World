@@ -1,0 +1,21 @@
+{
+  "evidence_identical": true,
+  "matrix_identical": true,
+  "probes": {
+    "fixed": {
+      "duplicate_attempt_id": "rejected: duplicate attempt_id",
+      "incomplete_normalization": "rejected: output: fields",
+      "negative_latency": "rejected: latency_ms: nonnegative finite number",
+      "raw_normalized_mismatch": "rejected: raw_output/output mismatch",
+      "unproved_event_ref": "rejected: event has no selection-world evidence"
+    },
+    "original": {
+      "duplicate_attempt_id": "accepted unchanged",
+      "incomplete_normalization": "accepted unchanged",
+      "negative_latency": "accepted unchanged",
+      "raw_normalized_mismatch": "accepted unchanged",
+      "unproved_event_ref": "accepted unchanged"
+    }
+  },
+  "valid_rows": 120
+}

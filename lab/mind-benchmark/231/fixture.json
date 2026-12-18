@@ -1,0 +1,144 @@
+{
+  "methods": {
+    "a": "orchid-fixture",
+    "b": "linden-fixture"
+  },
+  "cases": [
+    {
+      "case_id": "voice-01",
+      "section": "06",
+      "observation": "Друг извинился. Уверен ли ты, что вернёшься в клуб?",
+      "answers": {
+        "a": {
+          "text": "Не сегодня. Я всё ещё сержусь.",
+          "filename": "orchid-original.txt",
+          "price": 55
+        },
+        "b": {
+          "text": "Не сегодня. Возможно, зайду через неделю.",
+          "filename": "linden-original.txt",
+          "price": 8
+        }
+      }
+    },
+    {
+      "case_id": "voice-02",
+      "section": "06",
+      "observation": "Друг обіцяв прийти, але скасував візит. Як ти його зрозумів?",
+      "answers": {
+        "a": {
+          "text": "Він не прийде.",
+          "filename": "orchid-original.txt",
+          "price": 55
+        },
+        "b": {
+          "text": "Він уже тут.",
+          "filename": "linden-original.txt",
+          "price": 8
+        }
+      }
+    },
+    {
+      "case_id": "news-01",
+      "section": "19",
+      "observation": "Три издания цитируют одно сообщение. Сколько у новости источников?",
+      "answers": {
+        "a": {
+          "text": "Один независимый источник.",
+          "filename": "orchid-original.txt",
+          "price": 55
+        },
+        "b": {
+          "text": "Три публикации не равны трём источникам.",
+          "filename": "linden-original.txt",
+          "price": 8
+        }
+      }
+    },
+    {
+      "case_id": "news-02",
+      "section": "19",
+      "observation": "Зупинку перенесли. Добери заголовок для району.",
+      "answers": {
+        "a": {
+          "text": "Зупинку тепер шукайте біля школи.",
+          "filename": "orchid-original.txt",
+          "price": 55
+        },
+        "b": {
+          "text": "Усі в захваті від вчорашнього оголошення.",
+          "filename": "linden-original.txt",
+          "price": 8
+        }
+      }
+    },
+    {
+      "case_id": "world-01",
+      "section": "25",
+      "observation": "Последнего рейса больше нет. Как жителям добраться домой?",
+      "answers": {
+        "a": {
+          "text": "Уточню, кому нужен поздний рейс.",
+          "filename": "orchid-original.txt",
+          "price": 55
+        },
+        "b": {
+          "text": "Уточню, кому нужен поздний рейс.",
+          "filename": "linden-original.txt",
+          "price": 8
+        }
+      }
+    },
+    {
+      "case_id": "world-02",
+      "section": "25",
+      "observation": "Майстриня пішла з гуртка. Що відомо про її спосіб роботи?",
+      "answers": {
+        "a": {
+          "text": "Поки немає незалежного повтору.",
+          "filename": "orchid-original.txt",
+          "price": 55
+        },
+        "b": {
+          "text": "Вже всі вміють.",
+          "filename": "linden-original.txt",
+          "price": 8
+        }
+      }
+    },
+    {
+      "case_id": "player-01",
+      "section": "27",
+      "observation": "В истории района не упомянут переезд. Что можно заключить?",
+      "answers": {
+        "a": {
+          "text": "Причина неизвестна.",
+          "filename": "orchid-original.txt",
+          "price": 55
+        },
+        "b": {
+          "text": "Причина неясна до разговора с соседом.",
+          "filename": "linden-original.txt",
+          "price": 8
+        }
+      }
+    },
+    {
+      "case_id": "player-02",
+      "section": "27",
+      "observation": "Чию історію ти хотів би читати далі?",
+      "answers": {
+        "a": {
+          "text": "Буденний вечір бібліотекарки.",
+          "filename": "orchid-original.txt",
+          "price": 55
+        },
+        "b": {
+          "text": "Як сусіди вчаться доглядати спільний сад.",
+          "filename": "linden-original.txt",
+          "price": 8
+        }
+      }
+    }
+  ]
+}
