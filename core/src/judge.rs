@@ -457,6 +457,7 @@ impl Judge<'_> {
                 None => market::choose_seller(self.pack, c.world, &c.me.city, &c.me.district, &leaf, rng),
             };
             if let Pick::Business { id: bid, price_base_minor, quality, .. } = pick {
+                if c.world.disputes.declined(c.me.id, bid) { a.note = "buyer declined this shop".into(); return; }
                 let b = &c.world.businesses[&bid];
                 let price = (price_base_minor as f64 * self.pack.inflation_at(c.at)).round() as i64;
                 a.minutes = item.minutes;
