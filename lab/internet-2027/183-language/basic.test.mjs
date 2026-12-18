@@ -57,3 +57,15 @@ test('look-alike and case-distinct handles never collapse into one identity',()=
  const a=searchFields({name:'@X',id:1}),b=searchFields({name:'@x',id:2}),c=searchFields({name:'@Х',id:3});
  assert.equal(score('@X',a),1000);assert.equal(score('@X',b),0);assert.equal(score('@Х',a),0);assert.equal(score('@Х',c),1000);
 });
+test('late HTTP success or error cannot replace a pushed world or decorate stale data',async()=>{
+ globalThis.location??={origin:'http://localhost'};
+ const {Resource}=await import('../../../viewer/app/core/store.js');
+ for(const fail of [false,true]) {
+  let resolve,reject,prepared=[];
+  const old=new Promise((ok,no)=>{resolve=ok;reject=no;});
+  const r=new Resource('world',()=>old,{preferPush:true,prepare:x=>{prepared.push(x.world_id);return x}});
+  const p=r.load();const current={world_id:'B',seed:42};r.set(current);
+  if(fail)reject(new Error('late A'));else resolve({world_id:'A',seed:42});
+  assert.equal(await p,current);assert.equal(r.value,current);assert.equal(r.error,null);assert.deepEqual(prepared,[]);assert.equal(r.version,1);
+ }
+});
