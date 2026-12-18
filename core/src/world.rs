@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub(crate) subscriptions: crate::subscriptions::Book,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -994,6 +995,10 @@ impl World {
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
         match ev {
+            Event::SubscriptionV1 { record } => {
+                if record.verify(self, record.seq, t).is_err() { return; }
+                record.apply(self);
+            }
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;
@@ -1559,8 +1564,10 @@ impl World {
                 }
             }
         }
+        if !self.subscriptions.is_empty() { crate::subscriptions::prune(self); }
         // Peaks of wealth and audience, noted wherever money or followers may just have changed.
         let touched: Vec<ResidentId> = match ev {
+            Event::SubscriptionV1 { record } => record.recipient.into_iter().chain(std::iter::once(record.request.actor)).collect(),
             Event::BusinessMonthly { wages, dividends, .. } => wages.iter().chain(dividends.iter()).map(|(r, _)| *r).collect(),
             Event::ActionResolved { actions, .. } => actions.iter().flat_map(|a| a.effects.iter().map(|(r, _)| *r)).collect(),
             Event::God { targets, .. } => targets.clone(),
@@ -2121,6 +2128,9 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = if self.subscriptions.is_empty() { original } else {
+            mix(original, fnv1a(&serde_json::to_vec(&self.subscriptions).expect("subscription book")))
+        };
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }

@@ -46,6 +46,7 @@ pub mod works;
 pub mod social;
 pub mod society;
 pub mod store;
+pub mod subscriptions;
 pub mod studio;
 pub mod time;
 pub mod world;

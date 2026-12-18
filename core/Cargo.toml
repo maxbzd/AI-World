@@ -1,5 +1,6 @@
 [package]
 name = "aiworld-core"
+default-run = "aiworld"
 version = "0.1.0"
 edition = "2024"
 
