@@ -1,0 +1,31 @@
+{
+  "synthetic_seed": 115601,
+  "native": {
+    "seq": 34,
+    "at": 0,
+    "kind": "action_resolved",
+    "actor": 1,
+    "actions": [
+      {
+        "ok": true,
+        "tag": "post",
+        "post_ids": [
+          1
+        ]
+      },
+      {
+        "ok": true,
+        "tag": "post",
+        "post_ids": [
+          2
+        ]
+      }
+    ]
+  },
+  "journal_rows": 34,
+  "journal_sha256": "42780c7aa8ba88620998b15a053c108a6de3fa5fb70000188fd88090307dd5dd",
+  "db_sha256_after_unchanged_read": "5aa385dae0e60d762662d45f0a36fc2c287c04d9adaa06664bc66c6a96e6ebf8",
+  "public_sha256": "f49f2a272488da884abb7d4aed680efc751c9e679be843b7c1ad44054ce79f8c",
+  "public_bytes": 633,
+  "personal_exported": false
+}
