@@ -1,0 +1,43 @@
+//! Offline owner transaction. Principal is supplied by the host separately from JSON.
+use super::*;
+use crate::{events::Event,pack::Pack,replay::SavedReplay,rng::{fnv1a,mix}};
+use rusqlite::{Connection,OpenFlags,TransactionBehavior,params};use serde_json::{Value,json};use std::path::Path;
+fn read(c:&Connection,pack:&Pack)->Result<(World,i64)>{
+ ensure!(!c.query_row("SELECT EXISTS(SELECT 1 FROM meta WHERE key='studio' AND value='pending')",[],|r|r.get::<_,bool>(0))?,"Мир ещё не запущен");
+ let mut rep=SavedReplay::read(c)?;let mut w=World::default();let mut rev=0;
+ let mut st=c.prepare("SELECT seq,t,kind,subject,payload FROM events ORDER BY seq")?;let mut rs=st.query([])?;
+ while let Some(row)=rs.next()?{rev=row.get(0)?;let ev:Event=serde_json::from_str(row.get_ref(4)?.as_str()?)?;
+ if let Event::WorldCreated{pack_hash,..}=&ev{ensure!(*pack_hash==pack.hash,"Другой пакет мира");}
+ ensure!(row.get_ref(2)?.as_str()?==ev.kind()&&row.get::<_,Option<u32>>(3)?==ev.subject(),"Повреждён заголовок события {rev}");
+ rep.apply(&mut w,rev,SimTime(row.get(1)?),&ev)?;}
+ rep.finish(&mut w)?;Ok((w,rev))
+}
+fn scope(path:&Path,w:&World)->Result<String>{let p=path.canonicalize()?;let m=p.metadata()?;let birth=m.created()?.duration_since(std::time::UNIX_EPOCH)?.as_nanos();
+ let mut id=mix(fnv1a(p.as_os_str().as_encoded_bytes()),mix(w.seed,mix(birth as u64,(birth>>64) as u64)));
+ #[cfg(unix)] {use std::os::unix::fs::MetadataExt;id=mix(id,mix(m.dev(),m.ino()));}
+ Ok(format!("{id:016x}"))}
+pub fn view(path:&Path,pack:&Pack,product:Product,principal:Option<u32>)->Result<Value>{
+ let mut c=Connection::open_with_flags(path,OpenFlags::SQLITE_OPEN_READ_ONLY)?;let tx=c.transaction()?;let (w,revision)=read(&tx,pack)?;
+ let title=w.residents.get(&product.owner).filter(|r|r.alive).and_then(|r|r.works.iter().find(|b|b.id==product.work&&b.kind=="app"&&b.published.is_some_and(|t|t<=w.now))).map(|work|&work.title);
+ let shop=w.appstores.shops.get(&product).filter(|_|title.is_some());
+ let public=shop.map(|s|json!({"website":true,"price_minor":s.price,"known_unique_users":s.readers.len(),"listings":s.listings.iter().map(|(channel,version)|json!({"channel":channel,"version":version,"requirements":s.builds[version]})).collect::<Vec<_>>() }));
+ let mine=principal.map(|id|->Result<Value>{let a=person(&w,id)?;let cl=shop.and_then(|s|s.clients.get(&id));Ok(json!({"resident":id,"balance_minor":a.cash_minor,"device":w.appstores.devices.get(&id),"licensed":shop.is_some_and(|s|s.licenses.contains(&id)),"client":cl,"recalled":shop.zip(cl).is_some_and(|(s,cl)|s.recalled.contains(&cl.version)),"last_reminder_minute":shop.and_then(|s|s.reminders.get(&id))}))}).transpose()?;
+ Ok(json!({"simulation":true,"catalogs":{"app_store":"App Store","google_play":"Google Play","independent":"Независимый каталог"},"world_id":scope(path,&w)?,"now":w.now.0,"revision":revision,"product":product,"title":title,"shop":public,"mine":mine}))
+}
+pub fn act(path:&Path,pack:&Pack,principal:u32,r:Request,confirm:bool)->Result<Value>{
+ ensure!(r.actor==principal,"Другой исполнитель");
+ let mut c=Connection::open_with_flags(path,if confirm{OpenFlags::SQLITE_OPEN_READ_WRITE}else{OpenFlags::SQLITE_OPEN_READ_ONLY})?;
+ let tx=c.transaction_with_behavior(if confirm{TransactionBehavior::Immediate}else{TransactionBehavior::Deferred})?;
+ let (w,rev)=read(&tx,pack)?;ensure!(scope(path,&w)?==r.world_id,"Другой файл или мир");
+ if let Some(old)=w.appstores.receipts.get(&(r.world_id.clone(),r.request_id.clone())){
+   ensure!(old.request==r,"Ключ занят другой командой");return Ok(json!({"accepted":true,"reason":"replayed","event_ref":r.revision+1,"paid_minor":old.paid_minor,"new_charge_minor":0,"revision":rev}));}
+ let cost=Catalog::check(&w,&r,rev,w.now)?;
+ if !confirm{return Ok(json!({"accepted":false,"reason":"preview","paid_minor":0,"quoted_minor":cost,"revision":rev}));}
+ let rec=Record{request:r,paid_minor:cost};let seal=w.appstores.next_seal(w.now,&rec);
+ let ev=Event::AppstoresV1{record:Box::new(rec)};
+ tx.execute("INSERT INTO events(t,kind,subject,payload) VALUES (?1,?2,?3,?4)",params![w.now.0,ev.kind(),ev.subject(),serde_json::to_string(&ev)?])?;
+ ensure!(tx.last_insert_rowid()==rev+1,"Граница журнала изменилась");
+ tx.execute("INSERT OR REPLACE INTO meta(key,value) VALUES (?1,?2)",params![SEAL,seal.to_string()])?;tx.commit()?;
+ Ok(json!({"accepted":true,"reason":"committed","event_ref":rev+1,"paid_minor":cost,"new_charge_minor":cost,"revision":rev+1}))
+}
+
