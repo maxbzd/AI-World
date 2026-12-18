@@ -1,0 +1,51 @@
+{
+  "schema": "aiworld.lab.241.v1",
+  "input_commits": {
+    "base": "0c489d9a5208e2b533baa528bb492a052d0966ab",
+    "common_product": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+    "195": "067411e0072087d9456662ba3dcb443602671e4d",
+    "196": "eaa11d08dfc8d720d1219d7a4319d592c604e6a3",
+    "201": "546fbfba2aa74ace4287e62b346befdcb820840a",
+    "225": "424051e14a38ba4d4b0a42742307b611b4d3d12e",
+    "product_snapshot": "fbf5ef3d8231d7d4dc5a8e876605ffa66190dcdf"
+  },
+  "input_trees": {
+    "base": "397788c92705296259c91a2e425edf13d2d756ab",
+    "common_product": "d8af16d7543372d525bf4671c31c2fdb1ba845df",
+    "195": "92939c70d89305c8046bef62d10e81ad805385d4",
+    "196": "daad413effed2eb8fa90a5bf6b8c27c44c9a3448",
+    "201": "b6f03da68f79af60c72793caa11afa747cd7c8a6",
+    "225": "263a05ddf245fc8093cfeb8e482b16f2eedec574",
+    "product_snapshot": "5eb598885384c79a8877c99ce88ed3af06bca2ca"
+  },
+  "runtime_trees": {
+    "app": "e2a60a278fcfc0277b48a036fd288e4d81858dc5",
+    "core": "0381db20dadb74b26dcb249dfb717edcb6e3f288",
+    "server": "682f7d3a5d7f07fbbfc5ae68a239db29f53436cb",
+    "viewer": "bc8656c7a549e78db5b6d7ff7cad070c94086715"
+  },
+  "checked_files_sha256": {
+    "README.md": "f57f2bba6858146c0c4b8746ab1780f0f48fc9f3e3c84646fbe67d54fb5c8846",
+    "check.py": "3aee5db846b073acc178ea30677c825fa1fa57dec0a8aaa762cfcfc89b50bade",
+    "evidence.json": "1a708192cc9b0d95fc37f0470bf4b35ba9c7beabe354e946486df70e5cfbfcaa",
+    "selected-resident.webp": "42e2afff892389286f7aaac876d440ef56b294386b69487c6eea568faba02c73",
+    "upstream.sh": "7f46815e92a29d453076c26a12359deef9f420568038d3ac6287e528fb8d3a40"
+  },
+  "commands_exit_zero": [
+    "cargo build --offline --locked -j1 -p aiworld-app --bin AIWorld (baseline, candidate)",
+    "cargo test --offline --locked -j1 -p aiworld-core --test god_confirmation (3 passed)",
+    "check.py --baseline (two initial failures observed as expected)",
+    "check.py --seed 241157 (real Linux Desktop, Chromium and SQLite)",
+    "195/check.py 390 & 1440",
+    "196/check.py with old binary, 2 synthetic seeds",
+    "201/joint_ui.py (8)",
+    "201/receipt_ui.py (2)",
+    "201/reopen_ui.py (2)",
+    "225 fix_cases.mjs on checked-out JS (11)"
+  ],
+  "cost_usd": 0,
+  "external_compute_jobs": 0,
+  "gpu_seconds": 0,
+  "merged": false,
+  "evidence_layer": "Real synthetic local game client/server/SQLite, plus explicitly controlled UI delivery timings. No Windows, remote model or cross-PR integration claim."
+}

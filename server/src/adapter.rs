@@ -156,6 +156,7 @@ pub fn snapshot(sim: &Sim) -> Value {
                 "has_projects": w.projects.for_member(r.id).any(|p|p.open()),
                 "has_drafts": w.projects.for_member(r.id).any(|p|p.status==aiworld_core::projects::Status::Finished),
                 "observed": r.observed, "attention":r.attention, "followers": r.followers,
+                "owns_home": r.owns_home, "stipend": r.stipend, "languages": r.languages,
                 "following": r.following.iter().collect::<Vec<_>>(),
                 "unread_messages": r.unread().filter(|m| m.at <= w.now).count(),
                 "employer": r.employer.and_then(|b| w.businesses.get(&b)).map(|b| json!({"id": b.id, "name": b.name})),
@@ -204,11 +205,16 @@ pub fn snapshot(sim: &Sim) -> Value {
         .take(60)
         .map(|p| json!({"id": p.id, "author": p.author, "author_name": name(p.author), "text": p.text, "topic": p.topic, "likes": p.likes, "comments": p.comments, "date": p.at.date_string()}))
         .collect();
+    let digest = format!("{:016x}", w.digest());
+    let god_context = sim.god_revision().ok().map(|(scope, revision)| json!({
+        "scope":scope, "revision":revision, "minute":w.now.0, "digest":digest
+    }));
     json!({
         "seed": w.seed,
         "now_minutes": w.now.0,
         "date": w.now.date_string(),
-        "digest": format!("{:016x}", w.digest()),
+        "digest": digest,
+        "god_context": god_context,
         "districts": districts,
         "residents": residents,
         "businesses": businesses,

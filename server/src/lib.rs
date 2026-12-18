@@ -2,6 +2,7 @@
 
 pub mod adapter;
 mod events_db;
+mod god_confirmation;
 mod overview;
 
 use adapter::{Paths, RunError, RunSpec};
@@ -131,6 +132,12 @@ impl AppState {
 
     fn publish(&self, v: Value) {
         let _ = self.bus.send(Arc::new(v.to_string()));
+    }
+
+    /// The Desktop host removed this router. Notify subscribers before loading
+    /// the next save; this is a UI signal, never a simulation or journal event.
+    pub fn notify_view_closed(&self) {
+        self.publish(json!({"type": "view_closed"}));
     }
 
     /// Runs the world and pushes the results to every WebSocket client.
@@ -278,10 +285,14 @@ async fn api_turn(State(s): State<AppState>, UrlPath(id): UrlPath<u32>, Json(tur
 }
 
 /// God mode: `{"targets": [1,2] | "all", "ops": [{"op": "add_cash", "uah": 5000}, ...], "note": ""}`.
-async fn api_god(State(s): State<AppState>, body: Result<Json<Value>, axum::extract::rejection::JsonRejection>) -> Result<Json<Value>, ApiError> {
+async fn api_god(State(s): State<AppState>, body: Result<Json<Value>, axum::extract::rejection::JsonRejection>) -> Result<(StatusCode, Json<Value>), ApiError> {
     let Json(body) = body.map_err(|e| ApiError(StatusCode::BAD_REQUEST, e.body_text()))?;
     if s.running.load(Ordering::SeqCst) {
         return Err(ApiError(StatusCode::CONFLICT, "a run is in progress; try again when it finishes".into()));
+    }
+    // Never ignore a malformed confirmation and silently apply it unkeyed.
+    if !body.as_object().is_some_and(|obj| obj.keys().all(|k| matches!(k.as_str(), "targets" | "ops" | "note"))) {
+        return god_confirmation::confirm(s, body).await;
     }
     let before = s.db(events_db::last_seq).await?;
     let out = s.query(Box::new(move |sim| adapter::god(sim, &body).map_err(|e| (StatusCode::BAD_REQUEST, e)))).await?;
@@ -291,7 +302,7 @@ async fn api_god(State(s): State<AppState>, body: Result<Json<Value>, axum::extr
     }
     let world = s.snapshot().await?;
     s.publish(json!({"type": "state", "world": world}));
-    Ok(Json(out))
+    Ok((StatusCode::OK, Json(out)))
 }
 
 #[derive(Deserialize)]

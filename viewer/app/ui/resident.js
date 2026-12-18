@@ -6,7 +6,7 @@ import { intentRu, thoughtRu } from '../core/intent-ru.js';
 // Досье жителя: шапка с портретом и вкладки.
 import { ls, esc, nf, nd, pct, uah, uahc, usd, compact, plural, count, clamp, shortDate, ruDate, signed } from '../core/util.js';
 import { api, errText } from '../core/api.js';
-import { R, resident, gender, isFemale } from '../core/store.js';
+import { R, resident, gender, isFemale, bus } from '../core/store.js';
 import { lifeTerms } from './resident-terms.js';
 import { setPhoto, removePhoto, hasPhoto } from '../core/photos.js';
 import { cityName, distName, countryName, profName, profOf, archName, archRu, archColor, LIFESTYLE, TIER, possName, BODY, TRAITS, langName, avatar } from '../core/dict.js';
@@ -20,6 +20,7 @@ import { bankSection, educationSection, familySection, healthSection, lawSection
 
 const TABS = [['portrait', 'Портрет'], ['turn','Мой ход'], ['observe','Наблюдение'], ['ideas', 'Идеи'], ['money', 'Финансы'], ['ties', 'Связи'], ['life', 'Жизнь'], ['chron', 'Хроника']];
 const cache = new Map();                    // id -> {d, version}
+bus.on('world-reset', () => cache.clear());
 const ui = { tab: 'portrait' };
 
 const sec = (title, inner, { sub = '', cls = '' } = {}) => `<section class="rs ${cls}"><h4>${title}${sub ? `<small>${sub}</small>` : ''}</h4>${inner}</section>`;
@@ -54,6 +55,7 @@ function handset(d) {
   }
   dialog.onkeydown=e=>e.stopPropagation();
   dialog.onclick=async e=>{
+    if (!dialog.isConnected) return;
     const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-exit'))return dialog.close();
     if(b.hasAttribute('data-threads')){dialog.close();return go('chats',{a:d.id})}
@@ -467,7 +469,9 @@ export function mountResident(host, id, { setTitle, resume } = {}) {
       a.disabled=true;
       api.god({targets:[id],ops:[operation]}).then(async()=>{
         await load(true);
+        if (dead) return;
         await R.world.load();
+        if (dead) return;
         toast.success('Настройки сохранены');
       }).catch(err=>{a.disabled=false;toast.error('Не удалось сохранить',errText(err))});
       return;
@@ -482,7 +486,7 @@ export function mountResident(host, id, { setTitle, resume } = {}) {
 
   // Фото: кнопка «Добавить фото» или файл, брошенный на карточку.
   const takePhoto = async file => {
-    if (!file) return;
+    if (dead || !file) return;
     try { await setPhoto(id, file); toast.success('Фото сохранено'); render(); }
     catch (err) { toast.error('Фото не сохранено', errText(err)); }
   };

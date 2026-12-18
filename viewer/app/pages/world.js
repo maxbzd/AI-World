@@ -8,6 +8,10 @@ import { readModels, resolveModel, frameUrl, planetId } from '../core/city-route
 
 let built = false;
 let frame, catalogue, error = false;
+bus.on('world-reset', () => {
+  frame?.remove();
+  frame = null;
+});
 
 function calendar() {
   if (!frame) return;

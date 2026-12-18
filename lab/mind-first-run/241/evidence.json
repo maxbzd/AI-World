@@ -1,0 +1,336 @@
+{
+  "primary": [
+    {
+      "binary_sha256": "cd0e04261b1d5e79ee69f3961950e3c23331abfd72ebfe67983290389022eb74",
+      "browser_confirmed_minor": 1337,
+      "conflicting_parameters": 409,
+      "copy_b_and_original_unchanged": true,
+      "delta_same_key_minor": 1337,
+      "delta_two_keys_minor": 2674,
+      "empty_world_opened_form": false,
+      "empty_world_posts": 0,
+      "first_and_changed_character_from_snapshot": true,
+      "first_and_replay_same_seq": true,
+      "fractional_kopeck_rejected": true,
+      "page_errors": [],
+      "restart_replay": true,
+      "seed": 241157,
+      "separate_dossier_requests": 0,
+      "sqlite_god_rows": 2,
+      "sqlite_receipts": 2,
+      "stale_foreign": 412,
+      "stale_same_world": 412
+    }
+  ],
+  "joint_windows": [
+    {
+      "seed": 241061,
+      "width": 390,
+      "mode": "stale",
+      "red": false,
+      "posts": [
+        [
+          412,
+          "stale_god_confirmation"
+        ]
+      ],
+      "resets": 0,
+      "draft_visible": true,
+      "A_god_delta": 1,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 241061,
+      "width": 390,
+      "mode": "prepare",
+      "red": false,
+      "posts": [],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 0,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 241061,
+      "width": 390,
+      "mode": "sending",
+      "red": false,
+      "posts": [
+        [
+          412,
+          null
+        ]
+      ],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 0,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 241061,
+      "width": 390,
+      "mode": "late",
+      "red": false,
+      "posts": [
+        [
+          200,
+          null
+        ]
+      ],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 1,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 241062,
+      "width": 1440,
+      "mode": "stale",
+      "red": false,
+      "posts": [
+        [
+          412,
+          "stale_god_confirmation"
+        ]
+      ],
+      "resets": 0,
+      "draft_visible": true,
+      "A_god_delta": 1,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 241062,
+      "width": 1440,
+      "mode": "prepare",
+      "red": false,
+      "posts": [],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 0,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 241062,
+      "width": 1440,
+      "mode": "sending",
+      "red": false,
+      "posts": [
+        [
+          412,
+          null
+        ]
+      ],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 0,
+      "B_god_delta": 0,
+      "errors": []
+    },
+    {
+      "seed": 241062,
+      "width": 1440,
+      "mode": "late",
+      "red": false,
+      "posts": [
+        [
+          200,
+          null
+        ]
+      ],
+      "resets": 4,
+      "draft_visible": false,
+      "A_god_delta": 1,
+      "B_god_delta": 0,
+      "errors": []
+    }
+  ],
+  "feed_and_dossiers": [
+    {
+      "seed": 241062,
+      "width": 390,
+      "rows": 23,
+      "fresh": 23,
+      "foreign": 0,
+      "rating_errors": 0,
+      "links": 23,
+      "wrong_links": 0,
+      "card": "Kevin Lewis",
+      "dossier": "Kevin Lewis",
+      "journal": "035a43a10905959301e8ba51b778c0ba8ab2e77057a80e4b3d45e1c413e7f757"
+    },
+    {
+      "seed": 241062,
+      "width": 1440,
+      "rows": 23,
+      "fresh": 23,
+      "foreign": 0,
+      "rating_errors": 0,
+      "links": 23,
+      "wrong_links": 0,
+      "card": "Kevin Lewis",
+      "dossier": "Kevin Lewis",
+      "journal": "035a43a10905959301e8ba51b778c0ba8ab2e77057a80e4b3d45e1c413e7f757"
+    }
+  ],
+  "bad_receipt_recovery": [
+    {
+      "width": 390,
+      "seed": 241064,
+      "posts": 2,
+      "replayed": true,
+      "cash_minor": -12345,
+      "entries": 1
+    },
+    {
+      "width": 1440,
+      "seed": 241065,
+      "posts": 2,
+      "replayed": true,
+      "cash_minor": -12345,
+      "entries": 1
+    }
+  ],
+  "same_file_reopen": [
+    {
+      "seed": 241066,
+      "width": 390,
+      "old_confirm": 412,
+      "receipt_count": 0,
+      "rename": 200,
+      "new_rows": 1,
+      "cash_delta": 0
+    },
+    {
+      "seed": 241067,
+      "width": 1440,
+      "old_confirm": 412,
+      "receipt_count": 0,
+      "rename": 200,
+      "new_rows": 1,
+      "cash_delta": 0
+    }
+  ],
+  "javascript_controls": [
+    {
+      "label": "196 rejects field from foreign copy",
+      "observed": 0
+    },
+    {
+      "label": "196 retry after missing response preserves same key",
+      "observed": true
+    },
+    {
+      "label": "196 deliberate second confirmation distinct",
+      "observed": false
+    },
+    {
+      "label": "196 stale acknowledgement does not clear new marker",
+      "observed": 1
+    },
+    {
+      "label": "195 starts copy A",
+      "observed": "A1"
+    },
+    {
+      "label": "195 late A response discarded after A-B-A; current opening intact",
+      "observed": "A3"
+    },
+    {
+      "label": "195 same-window stale receipt resets active world",
+      "observed": true
+    },
+    {
+      "label": "201 starts copy A",
+      "observed": "A1"
+    },
+    {
+      "label": "201 late A response discarded after A-B-A; current opening intact",
+      "observed": "A3"
+    },
+    {
+      "label": "201 same-window stale receipt resets active world",
+      "observed": false
+    },
+    {
+      "label": "201 mismatched token drops obsolete opening",
+      "observed": null
+    }
+  ],
+  "clean_base_red": {
+    "baseline_bare_two_deliveries_minor": 2674,
+    "baseline_delayed_dossier_age": 30,
+    "baseline_delayed_dossier_name_blank": true,
+    "baseline_events": 2,
+    "binary_sha256": "df8136b3f4e77bfe8ce9b32a607c9e18c1cbe3008d7462780ea3549a6ba38a7d",
+    "original_unchanged": true,
+    "seed": 241031
+  },
+  "old_reader_and_concurrent": [
+    {
+      "seed": 241075,
+      "amount_minor": -12345,
+      "after_kill": [
+        -12345,
+        1
+      ],
+      "manual_retry": [
+        -12345,
+        1
+      ],
+      "changed_stale_invalid": "no write",
+      "two_intents": [
+        -24690,
+        2
+      ],
+      "deliveries": 8,
+      "concurrent": [
+        -12345,
+        1
+      ],
+      "week_equal_events": 88,
+      "index_bytes": 180,
+      "after_two_aborts": [
+        -12345,
+        1
+      ],
+      "source_unchanged": true,
+      "old_reader": true
+    },
+    {
+      "seed": 241076,
+      "amount_minor": 1337,
+      "after_kill": [
+        1337,
+        1
+      ],
+      "manual_retry": [
+        1337,
+        1
+      ],
+      "changed_stale_invalid": "no write",
+      "two_intents": [
+        2674,
+        2
+      ],
+      "deliveries": 8,
+      "concurrent": [
+        1337,
+        1
+      ],
+      "week_equal_events": 93,
+      "index_bytes": 180,
+      "after_two_aborts": [
+        1337,
+        1
+      ],
+      "source_unchanged": true,
+      "old_reader": true
+    }
+  ]
+}
