@@ -28,14 +28,21 @@ L=lab/internet-2027/158-housing
 B="$D/candidate/debug"
 A="$D/stock/debug/aiworld"
 python3 "$L/owner.py" --stock "$A" --bin "$B" 158001 158002
-S='158011 158012 158013 158014 158015 158016'
-python3 "$L/owner.py" --stock "$A" --bin "$B" $S > "$D/cli.jsonl"
-python3 "$L/measure.py" --stock "$A" --bin "$B" $S > "$D/measure.jsonl"
-python3 "$L/off.py" --stock "$A" --bin "$B" $S > "$D/off.jsonl"
-python3 "$L/cadence.py" --stock "$A" --bin "$B" "$D/measure.jsonl" > "$D/cadence.jsonl"
-python3 "$L/summary.py" --measure "$D/measure.jsonl" --off "$D/off.jsonl" \
-  --cadence "$D/cadence.jsonl" --owner "$D/cli.jsonl" > "$D/holdout.json"
-python3 "$L/audit.py" holdout "$D/holdout.json"
+# Все 6 исходных семян остаются в знаменателе. В 158014 игрок в поездке;
+# команда owner.py там правильно получает отказ, а не свидетельство брони.
+for n in 158011 158012 158013 158014 158015 158016; do
+  d="$D/$n"; mkdir -p "$d"
+  python3 "$L/off.py" --stock "$A" --bin "$B" "$n" > "$d/off" || exit 1
+  if [ "$n" = 158014 ]; then
+    python3 "$L/away.py" --stock "$A" --bin "$B" > "$d/away" || exit 1
+    cmp "$d/away" "$L/negative-158014.json" || exit 1
+  else
+    python3 "$L/owner.py" --stock "$A" --bin "$B" "$n" > "$d/owner" || exit 1
+    python3 "$L/measure.py" --stock "$A" --bin "$B" "$n" > "$d/measure" || exit 1
+    python3 "$L/cadence.py" --stock "$A" --bin "$B" "$d/measure" > "$d/cadence" || exit 1
+  fi
+done
+python3 "$L/cohort.py" "$D" "$D/158014/away" > "$D/holdout.json"
 python3 "$L/audit.py" pilot "$L/pilot.json"
 (cd "$L" && python3 -m unittest test_audit)
 ```
