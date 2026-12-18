@@ -1,0 +1,6 @@
+from pathlib import Path
+import hashlib,json
+d=Path(__file__).resolve().parent
+files=[dict(path=p.name,sha256=hashlib.sha256(p.read_bytes()).hexdigest(),bytes=p.stat().st_size) for p in sorted(d.iterdir()) if p.is_file() and p.name!='manifest.json']
+m=dict(schema_version='2.0.0',producer='AI World / lab 218',created_at='2026-12-18T09:50:00+00:00',inputs=[dict(source='maxbzd/AI-World game, pack and briefs',sha='ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3'),dict(source='maxbzd/AI-World schema/validator 211',sha='213b0c311d43d9e4e118c4194d90b493cf4de68e')],files=files,stage='open functional accounting controls and replay',limits='4 synthetic residents, 5 independent database forks from one seed, up to 32 days, 8 two-client reference races, 0 remote launches/payments.',environment='core',command='bash verify.sh REPO NEW_DIR',scope='Base game accounting replay; fixture accounting controls labeled separately. Not blind, not an LLM benchmark.',blockers=['Core lacks shop commission/refund and per-item stock in this path. Prototype contract is not game integration.','No Windows, HTTP God mode, CI or confidential evaluation; no external model.'])
+print(json.dumps(m,ensure_ascii=False,indent=2))
