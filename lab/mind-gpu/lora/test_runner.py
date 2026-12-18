@@ -140,7 +140,7 @@ class Contracts(unittest.TestCase):
     def test_gate(self):
         plan=self.plan();now=10000
         good=dict(run_id=plan["run_id"],recipe_sha256=plan["recipe_sha256"],confirmed_max_usd=0,
-                  approved_training=True,expires_unix=12000,account_limit_ref="external audit A",
+                  approved_training=True,not_before_unix=10000,expires_unix=12000,account_limit_ref="external audit A",
                   auditor_ref="review B",max_seconds=1800,confirmed_capacity_seconds=1850,no_overage=True)
         c.permit(plan,good,now)
         for key,v in [("run_id","wrong"),("recipe_sha256","0"*64),("confirmed_max_usd",0.01),("confirmed_max_usd",False),
@@ -150,7 +150,7 @@ class Contracts(unittest.TestCase):
     def test_resume_uses_only_original_wall_and_same_permit(self):
         plan=self.plan()
         approval=dict(run_id=plan["run_id"],recipe_sha256=plan["recipe_sha256"],confirmed_max_usd=0,
-                      approved_training=True,expires_unix=11800,account_limit_ref="A",auditor_ref="B",
+                      approved_training=True,not_before_unix=10000,expires_unix=11800,account_limit_ref="A",auditor_ref="B",
                       max_seconds=1800,confirmed_capacity_seconds=1800,no_overage=True)
         intent=c.permit(plan,approval,10000)
         self.assertEqual(c.permit(plan,approval,10060,intent),intent)
@@ -160,6 +160,12 @@ class Contracts(unittest.TestCase):
                              (10060,approval,{**intent,"recipe_sha256":"d"*64}),
                              (9999,approval,intent),(10060,approval,{**intent,"permit_sha256":"c"*64})]:
             with self.subTest(now=now),self.assertRaises(ValueError):c.permit(plan,bad,now,orig)
+        long={**approval,"expires_unix":20000}
+        bound=c.permit(plan,long,10000)
+        # Both timestamps shifted together, matching each other and still within the outer permit TTL.
+        with self.assertRaises(ValueError):
+            c.permit(plan,long,10100,{**bound,"started_unix":10060,"deadline_unix":11860})
+        self.assertEqual(c.permit(plan,long,10060)["deadline_unix"],11800)
     def test_export_allowlist(self):
         d=self.root/"export";d.mkdir();plan=self.plan()
         for name in ["adapter_model.safetensors","adapter_config.json","metrics.json"]: (d/name).write_bytes(b"synthetic not weights")
@@ -233,7 +239,7 @@ class Contracts(unittest.TestCase):
         plan=self.plan();allow=self.root/"permit.json"
         c.save(allow,dict(run_id=plan["run_id"],recipe_sha256=plan["recipe_sha256"],approved_training=True,
                           no_overage=True,max_seconds=1800,confirmed_capacity_seconds=1800,confirmed_max_usd=0,
-                          expires_unix=int(time.time())+3000,account_limit_ref="FAKE:unit-test",auditor_ref="FAKE:unit-test"))
+                          not_before_unix=int(time.time()),expires_unix=int(time.time())+3000,account_limit_ref="FAKE:unit-test",auditor_ref="FAKE:unit-test"))
         # Outside input tree; no child process or CUDA imports.
         with tempfile.TemporaryDirectory() as outside:
             out=Path(outside)/"private"

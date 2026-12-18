@@ -177,18 +177,18 @@ def recipe(size, mode, steps, wall, val_n, code_sha, data, hashes):
 
 def permit(plan, p, now=None, intent=None):
     now=time.time() if now is None else now
-    if intent is None:
-        original_start=int(now)
-    else:
+    # Absolute wall clock comes from a separately trusted operator permit, not writable job state.
+    start=p.get("not_before_unix")
+    need(number(start,1,int(now)) and now < start+plan["seconds"],"outside original approval window")
+    deadline=start+plan["seconds"]
+    original_start=start
+    if intent is not None:
         need(set(intent)=={"recipe_sha256","started_unix","deadline_unix","permit_sha256"} and
              intent["recipe_sha256"]==plan["recipe_sha256"] and
              intent["permit_sha256"]==digest(canon(p).encode()) and
-             number(intent["started_unix"],1,int(now)) and type(intent["deadline_unix"]) is int and
-             intent["deadline_unix"]==intent["started_unix"]+plan["seconds"] and now<intent["deadline_unix"],
+             number(intent["started_unix"],start,start) and number(intent["deadline_unix"],deadline,deadline),
              "expired or altered original intent/permit")
-        original_start=intent["started_unix"]
-    deadline=original_start+plan["seconds"]
-    need(set(p)=={"run_id","recipe_sha256","expires_unix","account_limit_ref","auditor_ref",
+    need(set(p)=={"run_id","recipe_sha256","not_before_unix","expires_unix","account_limit_ref","auditor_ref",
                   "confirmed_max_usd","max_seconds","confirmed_capacity_seconds","no_overage","approved_training"} and
          p["run_id"]==plan["run_id"] and p["recipe_sha256"]==plan["recipe_sha256"] and
          type(p["confirmed_max_usd"]) in (int,float) and p["confirmed_max_usd"]==0 and
