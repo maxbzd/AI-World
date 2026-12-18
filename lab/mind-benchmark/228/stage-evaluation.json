@@ -1,0 +1,128 @@
+{
+  "files": {
+    "boundary/live-contract.json": {
+      "bytes": 1384,
+      "commit": "c1d89adb51c2d58f88a1a9862fe6cfc0aeb5ffe3",
+      "path": "lab/mind-benchmark/210/live-contract.json",
+      "sha256": "e6085e91e983342546f4ff505ba2967803f8648aa04c72b979b0f5338222ab6d"
+    },
+    "boundary/offline-receipt.json": {
+      "bytes": 969,
+      "commit": "c1d89adb51c2d58f88a1a9862fe6cfc0aeb5ffe3",
+      "path": "lab/mind-benchmark/210/offline-receipt.json",
+      "sha256": "6a10900cde289a3cf6ab76c02756643343b8cbd8c3d4542799a2b2e7ea30adfc"
+    },
+    "corpus/dev-key.jsonl": {
+      "bytes": 154058,
+      "commit": "45e4cb9fc1c4dc345bd98eec875961f9880f5393",
+      "path": "lab/mind-benchmark/212/dev-key.jsonl",
+      "sha256": "7c6fba0fa1baee8f070f40dc305a493f724d9ab2a6cae035cb92e3bba4eb8b33"
+    },
+    "corpus/public.jsonl": {
+      "bytes": 90424,
+      "commit": "45e4cb9fc1c4dc345bd98eec875961f9880f5393",
+      "path": "lab/mind-benchmark/212/public.jsonl",
+      "sha256": "409936dd9ded2381cbb2c98230b07afee36111f86c8611d48ba0fc8330d8af08"
+    },
+    "entry/evaluate228.py": {
+      "bytes": 6831,
+      "local": "evaluate228.py",
+      "sha256": "b2113071ab65d8adb49613b161430ca426424ca07c4e3db73d37cf9fdc071fa3"
+    },
+    "entry/tiny228.py": {
+      "bytes": 3203,
+      "local": "tiny228.py",
+      "sha256": "c8de53e0802b16f95a5c3d01b04c2ca8a5622373814be69de114d6e95641dcdf"
+    },
+    "entry/transport_test.py": {
+      "bytes": 1967,
+      "local": "transport_test.py",
+      "sha256": "67809807438a1e99130231fb1460f65198b0af069227233e0ff9b3df7b57e317"
+    },
+    "functional/cases.json": {
+      "bytes": 4001,
+      "commit": "d34ea198146262fbe3eff5e89c54a026e5458e1d",
+      "path": "lab/mind-benchmark/213/cases.json",
+      "sha256": "c6060aa06152f948eef6aa3ebc29e3b1a84c621e6e56b89a80b026d14f56f693"
+    },
+    "functional/evaluate.py": {
+      "bytes": 12330,
+      "commit": "d34ea198146262fbe3eff5e89c54a026e5458e1d",
+      "path": "lab/mind-benchmark/213/evaluate.py",
+      "sha256": "407e2da9804f6a6f4be8cab97c7ab59de303c10bedd85fa9a50eb010f407891a"
+    },
+    "functional/evidence.jsonl": {
+      "bytes": 70708,
+      "commit": "d34ea198146262fbe3eff5e89c54a026e5458e1d",
+      "path": "lab/mind-benchmark/213/evidence.jsonl",
+      "sha256": "588aefa0aaa51845348783564297044a1f676c44b5b2d76184192153b5a2ae92"
+    },
+    "functional/scores.jsonl": {
+      "bytes": 11149,
+      "commit": "d34ea198146262fbe3eff5e89c54a026e5458e1d",
+      "path": "lab/mind-benchmark/213/scores.jsonl",
+      "sha256": "5abf859f6107782cef176a2500118e69f21cbb2da5645aeb18300da6044d997b"
+    },
+    "functional/test213.py": {
+      "bytes": 4036,
+      "commit": "d34ea198146262fbe3eff5e89c54a026e5458e1d",
+      "path": "lab/mind-benchmark/213/test213.py",
+      "sha256": "eb14f85d922b2e3b3e3d2b4a6c585da89f2dd3a20a1ee41b5c1fcf272a935025"
+    },
+    "host/baseline.json": {
+      "bytes": 1412,
+      "commit": "4dd0ffb54b90fa597e944e0b2f5dfed6a3678358",
+      "path": "lab/mind-free/205/baseline.json",
+      "sha256": "2fdf6f32715e86a8c15080205fb4ea7adabefe83afb72e943ad020938e9666ca"
+    },
+    "host/local_weights.py": {
+      "bytes": 5101,
+      "commit": "4dd0ffb54b90fa597e944e0b2f5dfed6a3678358",
+      "path": "lab/mind-free/205/local_weights.py",
+      "sha256": "8c8d7bcffab355b45ffed3082660a4219e95ee69ef61db7c2219a2cc34263db5"
+    },
+    "host/serve.py": {
+      "bytes": 6967,
+      "commit": "4dd0ffb54b90fa597e944e0b2f5dfed6a3678358",
+      "path": "lab/mind-free/205/serve.py",
+      "sha256": "acc888b0cf936966c3a57bb94e795ab3b139b74154aefa6e2d784bf17a3bec25"
+    },
+    "stats/analyze.py": {
+      "bytes": 10490,
+      "commit": "142505feec1056cdec6208ab8473640b68ac3b06",
+      "path": "lab/mind-benchmark/230/analyze.py",
+      "sha256": "5e957a82fe18db6124aec38b95f02204a4c3fd3ae3b9cc2942e0f356ba93ea32"
+    },
+    "stats/exercise.py": {
+      "bytes": 4149,
+      "commit": "142505feec1056cdec6208ab8473640b68ac3b06",
+      "path": "lab/mind-benchmark/230/exercise.py",
+      "sha256": "9dba07c14af9950349b41bb622d5fee0c0a13089fcd87791a3e380c72647d47e"
+    },
+    "stats/protocol.json": {
+      "bytes": 6662,
+      "commit": "142505feec1056cdec6208ab8473640b68ac3b06",
+      "path": "lab/mind-benchmark/230/protocol.json",
+      "sha256": "bf04c0e1632bf7b633cf87aafca90fe7e20e526ab3e10845833fd1aaba92173c"
+    },
+    "stats/test230.py": {
+      "bytes": 6396,
+      "commit": "142505feec1056cdec6208ab8473640b68ac3b06",
+      "path": "lab/mind-benchmark/230/test230.py",
+      "sha256": "1de19b1eac932371690f1c1f17f388fcb9b80df705ddfd639c691646ddbacf34"
+    },
+    "tiny/cpu_fixture.py": {
+      "bytes": 2959,
+      "commit": "30d1d95ea8cacd3e07ecbe86d30795d5837b4e5f",
+      "path": "lab/mind-free/204/cpu_fixture.py",
+      "sha256": "03aac71378d10a3859f2de65ed504ea9e05701e4c6d680f4a1fac50c9d7a28ab"
+    },
+    "tiny/train204.py": {
+      "bytes": 18444,
+      "commit": "30d1d95ea8cacd3e07ecbe86d30795d5837b4e5f",
+      "path": "lab/mind-free/204/train204.py",
+      "sha256": "7ce01e6e5f7e94bb861305ebc524aca94f55a1c04f02c645a0bd26f6aa652a60"
+    }
+  },
+  "stage": "evaluation"
+}

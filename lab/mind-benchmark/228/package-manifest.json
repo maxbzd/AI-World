@@ -1,0 +1,28 @@
+{
+  "schema": "aiworld.stage/228.1",
+  "stages": {
+    "selection": {
+      "manifest": "stage-selection.json",
+      "sha256": "33d160c100d2cc0e4481f0f13d27da8ac19992a14e32d87f2051e0445987810d",
+      "files": 9
+    },
+    "training": {
+      "manifest": "stage-training.json",
+      "sha256": "b2199090f9b84cdae954d8d8d61332fadbfee47f25e59e88b1d623939b682494",
+      "files": 19
+    },
+    "evaluation": {
+      "manifest": "stage-evaluation.json",
+      "sha256": "1fb2902a538b52b0c9024a35d92ed130bed00b0594dfa63445cc9e3e2f8b2229",
+      "files": 21
+    }
+  },
+  "weights_included": false,
+  "cloud_authorized": false,
+  "audience": "233; synthetic CPU lab only",
+  "bootstrap": {
+    "path": "pack.py",
+    "sha256": "c1ee9e92aeb9ee807b195ab3aa8d6b557557a7870c8f3eba69966fa7c8771e65",
+    "trust": "verify against independently known Git commit before running"
+  }
+}

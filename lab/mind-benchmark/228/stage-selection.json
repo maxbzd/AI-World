@@ -1,0 +1,59 @@
+{
+  "files": {
+    "boundary/live-contract.json": {
+      "bytes": 1384,
+      "commit": "c1d89adb51c2d58f88a1a9862fe6cfc0aeb5ffe3",
+      "path": "lab/mind-benchmark/210/live-contract.json",
+      "sha256": "e6085e91e983342546f4ff505ba2967803f8648aa04c72b979b0f5338222ab6d"
+    },
+    "boundary/offline-receipt.json": {
+      "bytes": 969,
+      "commit": "c1d89adb51c2d58f88a1a9862fe6cfc0aeb5ffe3",
+      "path": "lab/mind-benchmark/210/offline-receipt.json",
+      "sha256": "6a10900cde289a3cf6ab76c02756643343b8cbd8c3d4542799a2b2e7ea30adfc"
+    },
+    "inputs/eligibility.json": {
+      "bytes": 5561,
+      "commit": "0d68d876ae702ad0e0276fa5a38aca76d3457fb1",
+      "path": "lab/mind-benchmark/208/eligibility.json",
+      "sha256": "fcc3679c25d0eeab7f859f43152f549ad79f21efab0f5e157c9a52a40b384037"
+    },
+    "inputs/p203.py": {
+      "bytes": 17267,
+      "commit": "522d9169de703aadf66ebd86b2e2e42409e6036b",
+      "path": "lab/mind-free/203/pack203.py",
+      "sha256": "e3f3c040e6b8bb5814e27ce4f31468af70fe4616a1681abbc329224cfb71bb81"
+    },
+    "inputs/registry.json": {
+      "bytes": 77814,
+      "commit": "0d68d876ae702ad0e0276fa5a38aca76d3457fb1",
+      "path": "lab/mind-benchmark/208/registry.json",
+      "sha256": "9b111803ca9e0df1af35b6ddacf62daa5f343f68ebb6cbb093dacadcc8ec75ae"
+    },
+    "src/engine.py": {
+      "bytes": 8710,
+      "commit": "90e62743041c8d3593af5984a1c852957359f6ee",
+      "path": "lab/mind-benchmark/209/engine.py",
+      "sha256": "177fb5620cfb87eb5b59663ec8658bbb6e563b37bdd84ef1c73a56943b2321a0"
+    },
+    "src/frozen_rule.py": {
+      "bytes": 765,
+      "commit": "90e62743041c8d3593af5984a1c852957359f6ee",
+      "path": "lab/mind-benchmark/209/frozen_rule.py",
+      "sha256": "bdd7edf6022317cc0815c15e5d66dbf9714476c48aadfc7188b3ce02bc71def9"
+    },
+    "src/profiles.py": {
+      "bytes": 3520,
+      "commit": "90e62743041c8d3593af5984a1c852957359f6ee",
+      "path": "lab/mind-benchmark/209/profiles.py",
+      "sha256": "398f6ba9177904fb293577641b8adb94e806980ec64fec02337133be0d11b497"
+    },
+    "src/run.py": {
+      "bytes": 8403,
+      "commit": "90e62743041c8d3593af5984a1c852957359f6ee",
+      "path": "lab/mind-benchmark/209/run.py",
+      "sha256": "48d8c017ce53de25a3bede27919529f19869e1bcfe387a7b5daa2d413d91c868"
+    }
+  },
+  "stage": "selection"
+}

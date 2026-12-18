@@ -1,0 +1,79 @@
+{
+  "archives": {
+    "evaluation.zip": {
+      "bytes": 102957,
+      "sha256": "7c753a5174f01601fbe789c95bb4acbc0d36b8808c02cf96879f8f1dcb920f1b"
+    },
+    "selection.zip": {
+      "bytes": 32930,
+      "sha256": "138f2885683d5be7bcb71bd24c132e587aced39beb06e895e2b82413620efbe0"
+    },
+    "training.zip": {
+      "bytes": 164170,
+      "sha256": "0de91d4b0e2d0866142abad5b93a14fca400074457de9e81dd2e3c027fcfc699"
+    }
+  },
+  "base": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+  "files": {
+    "PLAN.md": {
+      "bytes": 1045,
+      "sha256": "001e896b22390cc33775a5c4b8d7e1bdd45d93515aa822acded3a5c619d9f910"
+    },
+    "README.md": {
+      "bytes": 12991,
+      "sha256": "0c265b698946d03c3ea2a7b12dedf099172dbd87ea934cee1193db7057170e00"
+    },
+    "evaluate228.py": {
+      "bytes": 6831,
+      "sha256": "b2113071ab65d8adb49613b161430ca426424ca07c4e3db73d37cf9fdc071fa3"
+    },
+    "evidence/measurements.json": {
+      "bytes": 7364,
+      "sha256": "09bcf26209d33a9e981fce594c8d14dc6179c6ec4f408b6cb032b1e300ab6991"
+    },
+    "evidence/stages.json": {
+      "bytes": 6148,
+      "sha256": "c0e13b066d014a1c9a92088931f7d0cd5bf2f0910ff0a3d0088a0118002ec02e"
+    },
+    "pack.py": {
+      "bytes": 6100,
+      "sha256": "c1ee9e92aeb9ee807b195ab3aa8d6b557557a7870c8f3eba69966fa7c8771e65"
+    },
+    "package-manifest.json": {
+      "bytes": 871,
+      "sha256": "4d43711463025611f72a670c3dab16d9c6fdf481de0965cef2416cbaf8273461"
+    },
+    "stage-evaluation.json": {
+      "bytes": 5131,
+      "sha256": "1fb2902a538b52b0c9024a35d92ed130bed00b0594dfa63445cc9e3e2f8b2229"
+    },
+    "stage-selection.json": {
+      "bytes": 2323,
+      "sha256": "33d160c100d2cc0e4481f0f13d27da8ac19992a14e32d87f2051e0445987810d"
+    },
+    "stage-training.json": {
+      "bytes": 4933,
+      "sha256": "b2199090f9b84cdae954d8d8d61332fadbfee47f25e59e88b1d623939b682494"
+    },
+    "tests.py": {
+      "bytes": 2190,
+      "sha256": "caa0cc99f9f6b9a8de99697747f39905767f35e257f188861c4ee37cb68c8d90"
+    },
+    "tiny228.py": {
+      "bytes": 3203,
+      "sha256": "c8de53e0802b16f95a5c3d01b04c2ca8a5622373814be69de114d6e95641dcdf"
+    },
+    "transport_test.py": {
+      "bytes": 1967,
+      "sha256": "67809807438a1e99130231fb1460f65198b0af069227233e0ff9b3df7b57e317"
+    }
+  },
+  "limits": [
+    "full-size and Q4 checkpoint absent",
+    "no valid resident inference",
+    "no ranking, closed exam, Windows, cloud, GPU, installer or release"
+  ],
+  "mode": "offline CPU lab; no release",
+  "target": "ai/mind-benchmark-v2",
+  "task": 228
+}

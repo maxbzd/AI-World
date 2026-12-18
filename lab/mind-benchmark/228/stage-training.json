@@ -1,0 +1,119 @@
+{
+  "files": {
+    "inputs/data-manifest.json": {
+      "bytes": 2782,
+      "commit": "9d59662d68e4cc377d0df9992c330931567fdbb7",
+      "path": "lab/mind-benchmark/226/data-manifest.json",
+      "sha256": "44f6512fa3303bd30ecba7f2aebf0be89a3fa7eaf15c91fbdc0033099b9ac042"
+    },
+    "inputs/eligibility.json": {
+      "bytes": 5561,
+      "commit": "0d68d876ae702ad0e0276fa5a38aca76d3457fb1",
+      "path": "lab/mind-benchmark/208/eligibility.json",
+      "sha256": "fcc3679c25d0eeab7f859f43152f549ad79f21efab0f5e157c9a52a40b384037"
+    },
+    "inputs/engine.py": {
+      "bytes": 8710,
+      "commit": "90e62743041c8d3593af5984a1c852957359f6ee",
+      "path": "lab/mind-benchmark/209/engine.py",
+      "sha256": "177fb5620cfb87eb5b59663ec8658bbb6e563b37bdd84ef1c73a56943b2321a0"
+    },
+    "inputs/handoff.json": {
+      "bytes": 1605,
+      "commit": "90e62743041c8d3593af5984a1c852957359f6ee",
+      "path": "lab/mind-benchmark/209/handoff.json",
+      "sha256": "ecf32a0a4244fa24162806865ee61f2b97755df0bdea9801cbbd0394fb23a90f"
+    },
+    "inputs/profiles.py": {
+      "bytes": 3520,
+      "commit": "90e62743041c8d3593af5984a1c852957359f6ee",
+      "path": "lab/mind-benchmark/209/profiles.py",
+      "sha256": "398f6ba9177904fb293577641b8adb94e806980ec64fec02337133be0d11b497"
+    },
+    "inputs/registry.json": {
+      "bytes": 77814,
+      "commit": "0d68d876ae702ad0e0276fa5a38aca76d3457fb1",
+      "path": "lab/mind-benchmark/208/registry.json",
+      "sha256": "9b111803ca9e0df1af35b6ddacf62daa5f343f68ebb6cbb093dacadcc8ec75ae"
+    },
+    "inputs/targets203.jsonl": {
+      "bytes": 364072,
+      "commit": "522d9169de703aadf66ebd86b2e2e42409e6036b",
+      "path": "lab/mind-free/203/data/train_targets.jsonl",
+      "sha256": "a98903674ac00b8ddd65dabaf9cb1efc10a6762b0f4287e3d50cc3df0de532be"
+    },
+    "inputs/train.jsonl": {
+      "bytes": 26245,
+      "commit": "9d59662d68e4cc377d0df9992c330931567fdbb7",
+      "path": "lab/mind-benchmark/226/train.jsonl",
+      "sha256": "956ad7930e8df6dd3a8def624b548417ae070234787abea2ccd4df6fd59c0d5b"
+    },
+    "inputs/train203.jsonl": {
+      "bytes": 2413494,
+      "commit": "522d9169de703aadf66ebd86b2e2e42409e6036b",
+      "path": "lab/mind-free/203/data/train.jsonl",
+      "sha256": "75651370f2a28c902a1083cae6ac463e521e8b4fbe58516f4a91a113f0aa24e8"
+    },
+    "inputs/train204.py": {
+      "bytes": 18444,
+      "commit": "30d1d95ea8cacd3e07ecbe86d30795d5837b4e5f",
+      "path": "lab/mind-free/204/train204.py",
+      "sha256": "7ce01e6e5f7e94bb861305ebc524aca94f55a1c04f02c645a0bd26f6aa652a60"
+    },
+    "inputs/validation.jsonl": {
+      "bytes": 11383,
+      "commit": "9d59662d68e4cc377d0df9992c330931567fdbb7",
+      "path": "lab/mind-benchmark/226/validation.jsonl",
+      "sha256": "1e2aad3fd83668466b8cb76aa4fd37a6b30047ab3f273dedbb8d0aa64105cc84"
+    },
+    "src/evidence/profile-0.json": {
+      "bytes": 2266,
+      "commit": "cf6f232726eb5d7d9e2ea49c658d517bafc68321",
+      "path": "lab/mind-benchmark/227/evidence/profile-0.json",
+      "sha256": "7efe8088fa2fd84452c20668354bc489bbd4b3671d5d0a1f794395242b711386"
+    },
+    "src/evidence/profile-1.json": {
+      "bytes": 2289,
+      "commit": "cf6f232726eb5d7d9e2ea49c658d517bafc68321",
+      "path": "lab/mind-benchmark/227/evidence/profile-1.json",
+      "sha256": "26920e83989907deace396565a2f91e7ff8e546a0605359a1e7c245179ed90ca"
+    },
+    "src/evidence/profile-2.json": {
+      "bytes": 2295,
+      "commit": "cf6f232726eb5d7d9e2ea49c658d517bafc68321",
+      "path": "lab/mind-benchmark/227/evidence/profile-2.json",
+      "sha256": "d2d291697dafbd6f28d4b480fd524ef8aea4df3f9fdd7b56aa1269eb44513e8a"
+    },
+    "src/evidence/profile-3.json": {
+      "bytes": 2306,
+      "commit": "cf6f232726eb5d7d9e2ea49c658d517bafc68321",
+      "path": "lab/mind-benchmark/227/evidence/profile-3.json",
+      "sha256": "ac12cb7594d2ab7e1932589794c1791566b0876796237d6cf045c3e59a0bdf2e"
+    },
+    "src/inputs.py": {
+      "bytes": 3594,
+      "commit": "cf6f232726eb5d7d9e2ea49c658d517bafc68321",
+      "path": "lab/mind-benchmark/227/inputs.py",
+      "sha256": "3375894718058ad5cebaf1f581c30c770bce0513a7d86bef22357da50f6b657c"
+    },
+    "src/probe.py": {
+      "bytes": 6817,
+      "commit": "cf6f232726eb5d7d9e2ea49c658d517bafc68321",
+      "path": "lab/mind-benchmark/227/probe.py",
+      "sha256": "0a50a12bae66893be21ae947ae021436cc90d1cbfc9cbc270b526d70904a91eb"
+    },
+    "src/sft.py": {
+      "bytes": 10931,
+      "commit": "cf6f232726eb5d7d9e2ea49c658d517bafc68321",
+      "path": "lab/mind-benchmark/227/sft.py",
+      "sha256": "d7e0c1bb3a808586685c9df85a17946d6cc78f163199979698f6169923e56634"
+    },
+    "src/train-recipe.json": {
+      "bytes": 1591,
+      "commit": "cf6f232726eb5d7d9e2ea49c658d517bafc68321",
+      "path": "lab/mind-benchmark/227/train-recipe.json",
+      "sha256": "494e2cd7671effff8f6af8523a74464aa11e28ae37ea01c96b088cb375e6cbb5"
+    }
+  },
+  "stage": "training"
+}
