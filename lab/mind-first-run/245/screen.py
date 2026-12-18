@@ -86,10 +86,15 @@ def run(src,server,weight,archive,out):
                 raw.write(u.canonical(d)+'\n');raw.flush();os.fsync(raw.fileno())
                 if err:break
     finally:
+        pre_cleanup_exit=proc.poll()
         proc.terminate()
         try:proc.wait(4)
         except subprocess.TimeoutExpired:proc.kill();proc.wait()
-        u.wr(out/'elapsed.json',dict(wall_s=round(time.monotonic()-start,3),load_ms=locals().get('load_ms'),available_at_start_kib=avail,cost_usd=0))
+        u.wr(out/'elapsed.json',dict(wall_s=round(time.monotonic()-start,3),load_ms=locals().get('load_ms'),available_at_start_kib=avail,cost_usd=0,server_exit_before_cleanup=pre_cleanup_exit))
+    require_complete(u.rows(out/'model.jsonl'),rows)
+def require_complete(attempts,rows):
+    if [a['case_id'] for a in attempts]!=[x['case_id'] for x in rows] or any(a.get('error') or not isinstance(a.get('raw'),str) or not a['raw'].strip() for a in attempts):
+        raise SystemExit('INCOMPLETE: first attempts retained; do not retry this screen')
 if __name__=='__main__':
     if len(sys.argv)!=6:raise SystemExit('screen.py PINNED_SOURCES LLAMA_SERVER GGUF VERIFIED_ARCHIVE NEW_OUTPUT')
     run(*(Path(v).resolve() for v in sys.argv[1:]))
