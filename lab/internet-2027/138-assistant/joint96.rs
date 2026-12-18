@@ -1,4 +1,4 @@
-//! Appended only to the integration test file of a temporary combined tree.
+// Appended only to the integration test file of a temporary combined tree.
 #[test]
 fn pinned_policy96_rejects_foreign_dossiers_and_invalidates_after_consultation() {
     use aiworld_core::policy::{
