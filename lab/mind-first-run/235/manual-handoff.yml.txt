@@ -1,0 +1,33 @@
+# INACTIVE REVIEW TEMPLATE: do not install or trigger. Outside .github/workflows by design.
+# Potential location only after separate permission: protected default branch of
+# maxbzd/AI-World-Training. No checkout, remote action, URL, input string or exposed secret.
+name: Audit private first-run handoff (inactive)
+on: {workflow_dispatch: {}}
+permissions: {}
+concurrency:
+  group: first-private-qwen4b-wave-244
+  cancel-in-progress: false
+jobs:
+  handoff:
+    # Verified admission/service integration does not exist; never remove this guard
+    # as an implementation of it. "if" is a string for YAML 1.2/Actions.
+    if: ${{ false }}
+    runs-on: [self-hosted, trusted-first-run-operator]
+    timeout-minutes: 2
+    steps:
+      - name: Validate a preinstalled immutable operator; never checkout or run model code here
+        run: |
+          set -eu
+          printf '%s\n' 'NO SUBMIT: no independently admitted operator for this attempt' >&2
+          exit 2
+
+# Activation is NOT a toggle. Separate owner approval for installation + trusted operator required:
+#   protected public repo ID 1500463608, owner actor + triggering_actor, default branch only;
+#   fixed known request manifest in protected configuration, never repository_dispatch/PR inputs;
+#   fetch vetted public synthetic package by content digest OUTSIDE credentialled process;
+#   compare runner SHA, complete serialized body digest, immutable model/artifact digests,
+#   expected fixed destination/visibility, one-wave approval hash, service quota, billing and session proofs;
+#   protected atomic journal across machines/restarts BEFORE a mutation (not a cache/artifact);
+#   dedicated one-shot operator with least-privileged provider auth; models never receive it;
+#   publish only bounded, verified result data through pre-approved route, not private source or logs.
+# Merge/release/installation of an active workflow is outside #235.
