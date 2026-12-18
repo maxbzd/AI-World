@@ -13,7 +13,7 @@ def module(tmp):
     rel="lab/internet-2027/196-money/desktop.py"
     oid=subprocess.check_output(["git","rev-parse",f"{MONEY}:{rel}"],text=True).strip()
     assert oid=="a5e541b7ed380be1496395bd2275098391968f8f"
-    f=tmp/"desktop.py";f.write_bytes(subprocess.check_output(["git","cat-file","blob",oid]))
+    f=tmp/rel;f.parent.mkdir(parents=True);f.write_bytes(subprocess.check_output(["git","cat-file","blob",oid]))
     spec=importlib.util.spec_from_file_location("world241_desktop",f);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m.Desktop
 def call(app,path,body=None,view=None,expected=200):
     headers={"X-AIWorld":"1","Content-Type":"application/json"}
@@ -106,6 +106,23 @@ def ui_probe(Desktop,exe,root,seed,tmp,baseline,shots):
             assert not held and not errors,(len(held),errors)
             out={"first_and_changed_character_from_snapshot":True,"separate_dossier_requests":len(held),
                  "fractional_kopeck_rejected":True,"browser_confirmed_minor":1337,"page_errors":errors}
+        if not baseline:
+            # A fresh tab with initial state deliberately delayed. Do not inject
+            # state into the app: both snapshot transports are paused at delivery.
+            cold=b.new_context();cold.route_web_socket("**/*",lambda ws:None)
+            fresh=cold.new_page();waiting=[];cold_posts=[]
+            def pause(r):
+                if not r.request.url.startswith(app.url+"/"):return r.abort()
+                if r.request.url.split("?")[0].endswith("/api/world"):waiting.append(r);return
+                if r.request.url.endswith("/api/god") and r.request.method=="POST":cold_posts.append(1)
+                r.continue_()
+            fresh.route("**/*",pause);fresh.goto(app.url,wait_until="domcontentloaded")
+            was=fresh.evaluate("""async()=>{const {R}=await import('/app/core/store.js');
+              const {openGod}=await import('/app/ui/god.js');const missing=!R.world.value;
+              await openGod({id:1});return [missing,!!document.querySelector('.gw-back')]}""")
+            assert was==[True,False] and not cold_posts,(was,cold_posts)
+            for r in waiting:r.continue_()
+            cold.close();out["empty_world_opened_form"]=False;out["empty_world_posts"]=len(cold_posts)
         for r in held:r.abort()
         b.close();return out
 if __name__=="__main__":
