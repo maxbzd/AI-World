@@ -1,0 +1,149 @@
+{
+  "accounts": [
+    {
+      "closure": {
+        "after_till": 0,
+        "extra_minor": 0,
+        "from_shares": [
+          1659260,
+          553087
+        ],
+        "journal_seq": 17,
+        "payouts": [
+          1659260,
+          553087
+        ],
+        "pool": 2212347
+      },
+      "journal": {
+        "count": 18,
+        "sha256": "3d9e7cc94fe2cb74c97a0a18b5b37674d792ad2ceb13e6dc0a70742fad984a58"
+      },
+      "negative": {
+        "closure": "closure:aggregate and apportionment",
+        "sale": "sale:buyer seller others"
+      },
+      "sales": [
+        {
+          "buyer_net": -12347,
+          "gross": 12347,
+          "others": [
+            0,
+            0,
+            0
+          ],
+          "raw_sale": 12347,
+          "seller_net": 12347
+        }
+      ]
+    },
+    {
+      "closure": {
+        "after_till": 0,
+        "extra_minor": 1,
+        "from_shares": [
+          1668521,
+          556173
+        ],
+        "journal_seq": 18,
+        "payouts": [
+          1668521,
+          556174
+        ],
+        "pool": 2224694
+      },
+      "journal": {
+        "count": 19,
+        "sha256": "ced376ac3dd3c3c70d5882a2b2bad0e6d1d6441cadeb79b3fe65b4619460dd62"
+      },
+      "negative": {
+        "closure": "closure:aggregate and apportionment",
+        "sale": "sale:buyer seller others"
+      },
+      "sales": [
+        {
+          "buyer_net": -12347,
+          "gross": 12347,
+          "others": [
+            0,
+            0,
+            0
+          ],
+          "raw_sale": 12347,
+          "seller_net": 12347
+        },
+        {
+          "buyer_net": -12347,
+          "gross": 12347,
+          "others": [
+            0,
+            0,
+            0
+          ],
+          "raw_sale": 12347,
+          "seller_net": 12347
+        }
+      ]
+    }
+  ],
+  "binaries": {
+    "exe": "cd236facebfae602c0f882888648b85b8baf506602453d84012470e79741b022",
+    "game": "94e2c592c28ae9b75dba303c94ead45440ce2e32c9738363c92243d311943173",
+    "probe": "bb52366155146a2878bedab107c8f88557ae7552ffd02156ff66a638797ccef5"
+  },
+  "desktop": {
+    "rows_a": {
+      "count": 15,
+      "sha256": "6aab74fdd47844c5cfd6df1077ec066362bf743cd33efd1ab0ac795b3ebafdde"
+    },
+    "same_command_delta": [
+      2702,
+      0
+    ],
+    "transfer_scope_available": false,
+    "unchanged_b": true
+  },
+  "desktop_helper": "5545a72b3dd4cc689fa8eba9acc2f015f9dfd1d5bd38972da667af7dee712ca3",
+  "legacy_and_dead": {
+    "after": {
+      "count": 13,
+      "sha256": "9337f149574b9a7987e276d103060fdede1028bf28961a6072fffe190a72a181"
+    },
+    "before": {
+      "count": 12,
+      "sha256": "44b260e13741c2d981b2acfd19fd18cdb403b44fab62a05b134c206db0ec8629"
+    },
+    "dead_check": {
+      "blocked": false,
+      "n_after": 13,
+      "n_before": 12,
+      "wallets_after": [
+        8999481,
+        9000519,
+        9000000,
+        9000000
+      ],
+      "wallets_before": [
+        8999654,
+        9000346,
+        9000000,
+        9000000
+      ]
+    },
+    "dead_wallet_delta": [
+      -173,
+      173,
+      0,
+      0
+    ],
+    "exit": 0,
+    "legacy_active_delta": [
+      -346,
+      346,
+      0,
+      0
+    ]
+  },
+  "probe_source": "3fddc38a0ea86bb508f74e0f40be39027cacfa83680a833975d1c5e09e299770",
+  "source": "0c489d9a5208e2b533baa528bb492a052d0966ab"
+}
