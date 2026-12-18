@@ -24,6 +24,17 @@ def trial(root,seed):
     case=row['case'];last=0;counter=None
     for day in [1,30,180]:
         run(db,day-last);last=day;stage={'day':day}
+        if day==30 and counter:
+            # First practice was on day 1. Thirty complete days since practice is day 31,
+            # not day 30. Keep this unaided, disposable fork out of the primary trial.
+            doubt=root/'no-rehearsal.db';cmd(stock,'fork','--db',db,'--out',doubt)
+            for elapsed in range(30,34):
+                run(doubt,1)
+                try:
+                    stage['doubt_after_elapsed_days']=act(doubt,pupil,'doubt',op='apply',lesson=lesson['seq'],case=case,seen=None)
+                    assert stage['doubt_after_elapsed_days']['attempt']['memory']=='doubtful'
+                    stage['elapsed_days']=elapsed;break
+                except RuntimeError as e:stage.setdefault('doubt_refusals',[]).append([elapsed,str(e)])
         if day>1 and counter:
             other=root/f'reread-{day}.db';cmd(stock,'fork','--db',db,'--out',other);paths.append(other)
             try:stage['reread']=act(other,pupil,f'check-{day}',op='apply',lesson=lesson['seq'],case=case,seen=counter['seq'])
