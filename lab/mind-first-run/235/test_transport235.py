@@ -236,6 +236,52 @@ class Cases(unittest.TestCase):
                   {"error":"service error"},{"invalidModelSources":[MODEL]}]:
             with self.assertRaises(Stop): self.c.saved_version(data({**raw,**d}),REF)
 
+    def test_save_accepts_official_sdk_wire_receipts(self):
+        from kagglesdk.kernels.types.kernels_api_service import ApiSaveKernelResponse
+        want={"ref":REF,"version":1,"kernel_id":2345,"session_id":None}
+        for defaults in (False, True):
+            sdk=ApiSaveKernelResponse.from_dict({"ref":REF,"versionNumber":1,"kernelId":2345})
+            self.assertEqual(self.c.saved_version(sdk.to_json(ignore_defaults=not defaults).encode(),REF),want)
+        with_url={"ref":REF,"versionNumber":1,"kernelId":2345,"url":f"https://www.kaggle.com/code/{REF}"}
+        self.assertEqual(self.c.saved_version(data(with_url), REF), want)
+        self.assertFalse(self.tap.seen)
+
+    def test_save_rejects_contradictory_or_unknown_envelopes(self):
+        valid={"ref":REF,"versionNumber":1,"kernelId":2345}
+        failures=[{"code":7,"message":"failure"},{"code":0},{"message":""},{"status":"success"},
+                  {"kernelSessionId":2345},{"details":[]},{"unrecognized":None},{"error":False},{"error":{}},
+                  {"invalidTags":{}},{"invalidDatasetSources":""},{"invalidKernelSources":None},
+                  {"invalidCompetitionSources":False},{"invalidModelSources":["bad"]},
+                  {"url":"https://www.kaggle.com/code/other/notebook"},{"url":[]}]
+        for fields in failures:
+            with self.subTest(fields=fields), self.assertRaisesRegex(Stop,"reconcile only"):
+                self.c.saved_version(data({**valid,**fields}),REF)
+        self.assertFalse(self.tap.seen)
+
+    def test_save_rejects_malformed_and_partial_receipts(self):
+        valid={"ref":REF,"versionNumber":1,"kernelId":2345}
+        raw=[data({k:v for k,v in valid.items() if k!=missing}) for missing in valid]
+        raw += [b"", b"{}", b"[]", b"\xff", b"{"*32769, b'{"versionNumber":1,"versionNumber":2}', None]
+        for value in raw:
+            with self.subTest(sample=repr(value)[:100]), self.assertRaisesRegex(Stop,"reconcile only"):
+                self.c.saved_version(value,REF)
+        self.assertFalse(self.tap.seen)
+
+    def test_contradictory_save_receipt_keeps_single_intent(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/"intent.db"
+            Journal(path).reserve(REF,SHA,"b"*64,"c"*64,"d"*64,"e"*40)
+            with self.assertRaisesRegex(Stop,"reconcile only"):
+                self.c.saved_version(data({"ref":REF,"versionNumber":1,"kernelId":2345,
+                                           "code":7,"message":"failure"}),REF)
+            # Reopen journal as a new operator would: a contradictory response did not
+            # clear the reservation and cannot supply the version for reconciliation.
+            with self.assertRaises(Stop):
+                Journal(path).reserve(REF,SHA,"b"*64,"c"*64,"d"*64,"e"*40)
+            with self.assertRaises(Stop):
+                Journal(path).reconcile(self.c,None)
+            self.assertEqual(self.tap.seen,[])
+
     def test_no_compressed_or_truncated_indeterminate_outputs(self):
         def doomed(header):
             def dl():

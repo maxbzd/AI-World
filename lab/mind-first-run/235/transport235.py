@@ -166,14 +166,29 @@ class Transport:
 
     @staticmethod
     def saved_version(raw, expected_ref):
-        """Decode a small, trusted response if an external authorized operator has already received it."""
+        """Parse raw SaveKernelResponse JSON from a trusted HTTP success; never authorize an action."""
+        blocked = "ambiguous save result; reconcile only"
         valid_ref(expected_ref)
-        need(type(raw) is bytes and len(raw) <= 32768, "save response limit")
-        d = obj(raw)
-        need(type(d) is dict and d.get("ref") == expected_ref and pos(d.get("versionNumber"))
-             and pos(d.get("kernelId")) and not d.get("error") and not any(d.get(k) for k in
-             ("invalidTags", "invalidDatasetSources", "invalidCompetitionSources", "invalidKernelSources", "invalidModelSources")),
-             "ambiguous save identity; reconcile only")
+        need(type(raw) is bytes and 0 < len(raw) <= 32768, blocked)
+        try:
+            d = obj(raw)
+        except Stop:
+            raise Stop(blocked) from None
+
+        # Use the pinned 0.1.40 wire schema, not from_dict(): protobuf silently
+        # ignores unknown fields (including code/message from an error envelope).
+        invalid = {"invalidTags", "invalidDatasetSources", "invalidCompetitionSources",
+                   "invalidKernelSources", "invalidModelSources"}
+        known = {"ref", "url", "versionNumber", "kernelId", "error"} | invalid
+        need(type(d) is dict and d.keys() <= known and d.get("ref") == expected_ref
+             and pos(d.get("versionNumber")) and pos(d.get("kernelId")), blocked)
+        need(d.get("error") in (None, "")
+             and all(type(d[k]) is list and not d[k] for k in invalid & d.keys()), blocked)
+
+        # When present, the display URL cannot point at another notebook. Never open it.
+        url = d.get("url", "")
+        need(type(url) is str and url in ("", f"/code/{expected_ref}",
+             f"https://www.kaggle.com/code/{expected_ref}", f"https://kaggle.com/code/{expected_ref}"), blocked)
         return {"ref": expected_ref, "version": d["versionNumber"], "kernel_id": d["kernelId"], "session_id": None}
 
     def identity(self, ref, ver, source):
