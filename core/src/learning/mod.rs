@@ -101,6 +101,16 @@ pub(super) struct Row {
 }
 pub(super) const TAG: &str = "learning173/v1:";
 pub(super) const INTENT: &str = "Практикум №173";
+// Manually labelled before scoring: only unchanged word order/content counts. Case, leading
+// whitespace and extra spaces alone are allowed. Labels never enter a resident's method choice.
+fn gold(case: u8) -> Result<bool> {
+    [
+        true, false, false, false, false, false, true, false, false, false, false, false,
+    ]
+    .get(case as usize)
+    .copied()
+    .ok_or_else(|| anyhow::anyhow!("unknown case"))
+}
 pub(super) fn decide(
     day_gap: i64,
     known: Method,
@@ -122,7 +132,7 @@ pub(super) fn decide(
     Ok(Attempt {
         method,
         accepts,
-        correct: accepts == Method::Order.accepts(left, right),
+        correct: accepts == gold(case)?,
         memory: memory.into(),
     })
 }
@@ -136,12 +146,12 @@ mod tests {
             (0..12)
                 .filter(|&n| {
                     let (a, b) = pair(n).unwrap();
-                    m.accepts(a, b) == Method::Order.accepts(a, b)
+                    m.accepts(a, b) == gold(n).unwrap()
                 })
                 .count()
         };
-        assert!(hits(Method::FirstAndLength) < 12);
-        assert!(hits(Method::Vocabulary) < 12);
+        assert_eq!(hits(Method::FirstAndLength), 8);
+        assert_eq!(hits(Method::Vocabulary), 6);
         assert_eq!(hits(Method::Order), 12);
     }
     #[test]

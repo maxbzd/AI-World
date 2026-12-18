@@ -133,7 +133,7 @@ fn primitives(op: &Op, peer: u32, plan: u32, a: Option<&Attempt>) -> Result<Vec<
         ],
         Op::CheckIn { .. } => vec![Primitive::Message {
             to: peer,
-            text: "В редакционной мастерской на сегодня закончили. Пришлите итоги после практики."
+            text: "В редакционной мастерской на сегодня закончили. Пришлите итоги после практики; обсудим на очередном занятии."
                 .into(),
         }],
         Op::Counter { case, .. } => {

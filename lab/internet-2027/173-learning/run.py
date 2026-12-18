@@ -1,15 +1,24 @@
 #!/usr/bin/env python3
 """Real offline R6 owner path. Run from repository root; no direct DB writes."""
-import argparse, hashlib, json, os, sqlite3, subprocess, tempfile, time
+import argparse, hashlib, json, os, sys, sqlite3, subprocess, tempfile, time
 from pathlib import Path
 ap=argparse.ArgumentParser()
 ap.add_argument('--stock',required=True,type=Path);ap.add_argument('--candidate',required=True,type=Path)
 ap.add_argument('--seeds',nargs='+',type=int,default=[173001]);ap.add_argument('--keep',type=Path)
 ap.add_argument('--lanes',nargs='+',default=['base','aa','off','control','lesson','repeat'])
 A=ap.parse_args();stock,cli=map(lambda p:str(p.resolve()),[A.stock,A.candidate])
+rss=[]
 def run(argv):
-    p=subprocess.run([str(x) for x in argv],text=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
-    if p.returncode: raise RuntimeError(p.stderr.strip()[:250])
+    cmd=[str(x) for x in argv]
+    if hasattr(os,"wait4") and sys.platform.startswith("linux"):
+        with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+            with subprocess.Popen(cmd,stdout=out,stderr=err) as proc:
+                _,status,usage=os.wait4(proc.pid,0);proc.returncode=os.waitstatus_to_exitcode(status)
+                rss.append(usage.ru_maxrss);out.seek(0);err.seek(0)
+                if proc.returncode:raise RuntimeError(err.read().decode().strip()[:250])
+                return out.read().decode()
+    p=subprocess.run(cmd,text=True,capture_output=True)
+    if p.returncode:raise RuntimeError(p.stderr.strip()[:250])
     return p.stdout
 def metrics(db):
     c=sqlite3.connect(f'file:{db}?mode=ro',uri=True);rows=list(c.execute('select seq,t,kind,subject,payload from events order by seq'))
@@ -27,7 +36,7 @@ def metrics(db):
                     actions.append([row[0],a['primitive'].get('kind'),a['minutes']])
     c.close();return dict(events=len(rows),sha256=h.hexdigest(),meetings=meetings,ordinary_leisure_min=free,all_ok=ok,tuition_minor=-cash,owner_actions=actions)
 def trial(path,seed,lane):
-    db=path/f'{seed}-{lane}.db'
+    rss.clear();db=path/f'{seed}-{lane}.db'
     run([stock,'new','--db',db,'--seed',seed,'--residents',16])
     c=sqlite3.connect(f'file:{db}?mode=ro',uri=True)
     born=[json.loads(x) for x, in c.execute("select payload from events where kind='born' order by seq")]
@@ -75,7 +84,7 @@ def trial(path,seed,lane):
         t=time.monotonic();assert call('view',key,actors[2])==[]
         mine=call('view',key,learner); peer=call('view',key,teacher);scan_sec=time.monotonic()-t
         assert all('attempt' not in x for x in peer if 'shared' in x)
-    return dict(seed=seed,lane=lane,learner=learner,teacher=teacher,seconds=round(elapsed,3),three_final_views_sec=round(scan_sec,3),minutes=minutes,rejected=rejected,samples=samples,errors=errors,**metrics(db))
+    return dict(db_bytes=db.stat().st_size,max_child_rss_kib=max(rss,default=None),seed=seed,lane=lane,learner=learner,teacher=teacher,seconds=round(elapsed,3),three_final_views_sec=round(scan_sec,3),minutes=minutes,rejected=rejected,samples=samples,errors=errors,**metrics(db))
 def main(path):
     for seed in A.seeds:
         rows={}
@@ -84,6 +93,8 @@ def main(path):
             if not A.keep: (path/f'{seed}-{lane}.db').unlink()
         if set(['aa','off','base'])<=rows.keys():assert len({rows[l]['sha256'] for l in ['base','aa','off']})==1
         if set(['lesson','repeat'])<=rows.keys():assert rows['lesson']['sha256']==rows['repeat']['sha256']
+        if set(['lesson','control'])<=rows.keys() and not rows['lesson']['errors'] and not rows['control']['errors']:
+            assert rows['lesson']['minutes']==rows['control']['minutes'], 'unequal assigned time budget'
 if A.keep:A.keep.mkdir(parents=True,exist_ok=True);main(A.keep)
 else:
     with tempfile.TemporaryDirectory(prefix='learning173-') as work:main(Path(work))
