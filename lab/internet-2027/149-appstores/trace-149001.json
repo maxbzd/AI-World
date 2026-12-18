@@ -1,0 +1,226 @@
+{
+  "seed": 149001,
+  "before_minor": {
+    "1": 6568776,
+    "2": 5558533,
+    "3": 63500
+  },
+  "after_minor": {
+    "1": 6593466,
+    "2": 5546188,
+    "3": 51155
+  },
+  "page": "r6:work/1/149",
+  "known_unique": 2,
+  "events": [
+    {
+      "seq": 115,
+      "at": 10080,
+      "resident": 1,
+      "work": 149,
+      "operation": "open_shop",
+      "channel": null,
+      "version": null,
+      "approved_minor": 0,
+      "paid_minor": 0
+    },
+    {
+      "seq": 116,
+      "at": 10080,
+      "resident": 1,
+      "work": 149,
+      "operation": "publish_note",
+      "channel": null,
+      "version": null,
+      "approved_minor": 0,
+      "paid_minor": 0
+    },
+    {
+      "seq": 117,
+      "at": 10080,
+      "resident": 1,
+      "work": 149,
+      "operation": "release",
+      "channel": null,
+      "version": 1,
+      "approved_minor": 0,
+      "paid_minor": 0
+    },
+    {
+      "seq": 123,
+      "at": 10080,
+      "resident": 2,
+      "work": 149,
+      "operation": "open_web",
+      "channel": null,
+      "version": null,
+      "approved_minor": 12345,
+      "paid_minor": 12345
+    },
+    {
+      "seq": 124,
+      "at": 10080,
+      "resident": 2,
+      "work": 149,
+      "operation": "install",
+      "channel": "app_store",
+      "version": 1,
+      "approved_minor": 0,
+      "paid_minor": 0
+    },
+    {
+      "seq": 125,
+      "at": 10080,
+      "resident": 2,
+      "work": 149,
+      "operation": "open_client",
+      "channel": null,
+      "version": null,
+      "approved_minor": 0,
+      "paid_minor": 0
+    },
+    {
+      "seq": 126,
+      "at": 10080,
+      "resident": 3,
+      "work": 149,
+      "operation": "install",
+      "channel": "google_play",
+      "version": 1,
+      "approved_minor": 12345,
+      "paid_minor": 12345
+    },
+    {
+      "seq": 127,
+      "at": 10080,
+      "resident": 1,
+      "work": 149,
+      "operation": "release",
+      "channel": null,
+      "version": 2,
+      "approved_minor": 0,
+      "paid_minor": 0
+    },
+    {
+      "seq": 131,
+      "at": 10080,
+      "resident": 2,
+      "work": 149,
+      "operation": "install",
+      "channel": "app_store",
+      "version": 2,
+      "approved_minor": 0,
+      "paid_minor": 0
+    },
+    {
+      "seq": 133,
+      "at": 10080,
+      "resident": 2,
+      "work": 149,
+      "operation": "switch",
+      "channel": "independent",
+      "version": 2,
+      "approved_minor": 0,
+      "paid_minor": 0
+    },
+    {
+      "seq": 134,
+      "at": 10080,
+      "resident": 1,
+      "work": 149,
+      "operation": "delist",
+      "channel": "independent",
+      "version": 2,
+      "approved_minor": 0,
+      "paid_minor": 0
+    },
+    {
+      "seq": 135,
+      "at": 10080,
+      "resident": 2,
+      "work": 149,
+      "operation": "open_client",
+      "channel": null,
+      "version": null,
+      "approved_minor": 0,
+      "paid_minor": 0
+    },
+    {
+      "seq": 136,
+      "at": 10080,
+      "resident": 1,
+      "work": 149,
+      "operation": "recall",
+      "channel": null,
+      "version": 2,
+      "approved_minor": 0,
+      "paid_minor": 0
+    },
+    {
+      "seq": 137,
+      "at": 10080,
+      "resident": 2,
+      "work": 149,
+      "operation": "install",
+      "channel": "independent",
+      "version": 1,
+      "approved_minor": 0,
+      "paid_minor": 0
+    },
+    {
+      "seq": 138,
+      "at": 10080,
+      "resident": 2,
+      "work": 149,
+      "operation": "remove",
+      "channel": null,
+      "version": null,
+      "approved_minor": 0,
+      "paid_minor": 0
+    },
+    {
+      "seq": 139,
+      "at": 10080,
+      "resident": 2,
+      "work": 149,
+      "operation": "install",
+      "channel": "app_store",
+      "version": 1,
+      "approved_minor": 0,
+      "paid_minor": 0
+    },
+    {
+      "seq": 140,
+      "at": 10080,
+      "resident": 2,
+      "work": 149,
+      "operation": "open_client",
+      "channel": null,
+      "version": null,
+      "approved_minor": 0,
+      "paid_minor": 0
+    },
+    {
+      "seq": 141,
+      "at": 10080,
+      "resident": 3,
+      "work": 149,
+      "operation": "open_web",
+      "channel": null,
+      "version": null,
+      "approved_minor": 0,
+      "paid_minor": 0
+    },
+    {
+      "seq": 142,
+      "at": 10080,
+      "resident": 3,
+      "work": 149,
+      "operation": "open_client",
+      "channel": null,
+      "version": null,
+      "approved_minor": 0,
+      "paid_minor": 0
+    }
+  ]
+}
