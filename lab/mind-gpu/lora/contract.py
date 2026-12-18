@@ -209,6 +209,17 @@ def peft_config(profile):
                 r=8, lora_alpha=16, lora_dropout=0.0, bias="none", target_modules=["q_proj","v_proj"])
 
 
+def recover_export_stage(stage):
+    """Interrupted atomic JSON writes are private scratch, never evidence or model inputs."""
+    stage.mkdir(mode=0o700,exist_ok=True)
+    stable={"adapter_model.safetensors","adapter_config.json","metrics.json","artifact_manifest.json"}
+    temporary={n+".tmp" for n in stable if n.endswith(".json")}
+    need(not stage.is_symlink() and all(not p.is_symlink() and p.is_file() and p.name in stable|temporary
+         for p in stage.iterdir()), "unexpected partial export")
+    for n in temporary|{"artifact_manifest.json"}:
+        (stage/n).unlink(missing_ok=True)
+
+
 def artifact(plan, root, *, synthetic=False, evidence=None):
     names = {"adapter_model.safetensors","adapter_config.json","metrics.json"}
     need(root.is_dir() and set(p.name for p in root.iterdir()) == names, "export allowlist")

@@ -187,6 +187,17 @@ class Contracts(unittest.TestCase):
         with self.assertRaises(ValueError):c.artifact(plan,d,synthetic=True)
         (d/"optimizer.pt").write_text("private")
         with self.assertRaises(ValueError):c.artifact(plan,d)
+    def test_resume_recovers_known_partial_export_only(self):
+        d=self.root/"stage";c.recover_export_stage(d)
+        for n in ("adapter_config.json.tmp","metrics.json.tmp","artifact_manifest.json.tmp","artifact_manifest.json"):
+            (d/n).write_bytes(b"incomplete")
+        (d/"adapter_model.safetensors").write_bytes(b"unverified previous step")
+        c.recover_export_stage(d)
+        self.assertEqual([x.name for x in d.iterdir()],["adapter_model.safetensors"])
+        (d/"metrics.json.tmp").symlink_to(self.root/"train.jsonl")
+        h=c.filehash(self.root/"train.jsonl")
+        with self.assertRaises(ValueError):c.recover_export_stage(d)
+        self.assertEqual(c.filehash(self.root/"train.jsonl"),h)
     def test_transport_fixture_has_two_complete_pairs(self):
         import struct
         from transport_fixture import make

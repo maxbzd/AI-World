@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 from contract import (ACCUM, GIB, HERE, SEED, artifact, canon, encode, filehash, hexstr, loadjson,
-                      need, number, peft_config, recipe, regular, save, verify_data, verify_snapshot)
+                      need, number, peft_config, recipe, recover_export_stage, regular, save, verify_data, verify_snapshot)
 
 
 def run(a, plan, deadline):
@@ -190,11 +190,7 @@ def run(a, plan, deadline):
         disabled,disabled_probe=evaluate(m)
         need(disabled==base_eval and torch.equal(disabled_probe,base_probe),"base changed")
     stage=a.out/"export.tmp"
-    stage.mkdir(mode=0o700,exist_ok=True)
-    need(not stage.is_symlink() and {p.name for p in stage.iterdir()} <=
-         {"adapter_model.safetensors","adapter_config.json","metrics.json","artifact_manifest.json"},
-         "unexpected partial export")
-    (stage/"artifact_manifest.json").unlink(missing_ok=True)
+    recover_export_stage(stage)
     weights=get_peft_model_state_dict(m,save_embedding_layers=False)
     need(len(weights)==len(params) and all("lora_" in k for k in weights),"non-adapter export")
     save_file({k:v.detach().cpu().contiguous() for k,v in weights.items()},str(stage/"adapter_model.safetensors"))
