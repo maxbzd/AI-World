@@ -37,12 +37,12 @@ pub struct Sale{at:SimTime,pub buyer:Id,pub seller:Id,pub owner:Id,pub charge:i6
 enum Notice{Rumor,Experience,Verified,Restored}
 #[derive(Debug,Clone)]
 struct Case{p:Purchase,owner:Id,buyer:Id,limit:i64,checked:bool,paid:bool,closed:bool,
- notices:Map<Seq,Notice>,witness:Set<Id>,shared:Set<Id>,seen:Set<(Id,Seq)>,declined:Set<Id>,
+ notices:Map<Seq,Notice>,speakers:Map<Seq,Id>,witness:Set<Id>,shared:Set<Id>,seen:Set<(Id,Seq)>,declined:Set<Id>,
  // Each source family can contribute at most once per reader, including through copies.
  experiences:Set<Id>,verified:Set<Id>,restored:Set<Id>}
 
 #[derive(Debug,Default,Clone)]
-pub struct Book{pub(crate) revision:Seq,sales:Map<Purchase,Sale>,cases:Map<Seq,Case>,used:Set<Purchase>,
+pub struct Book{pub(crate) revision:Seq,anchor:u64,sales:Map<Purchase,Sale>,cases:Map<Seq,Case>,used:Set<Purchase>,
  receipts:Map<(String,u64),(Seq,Request)>}
 fn eligible(w:&World,id:Id,t:SimTime)->bool{w.residents.get(&id).is_some_and(|r|r.alive && !r.real && r.age(t)>=18)}
 fn sale(w:&World,id:Id,t:SimTime,a:&ResolvedAction)->Option<Sale>{
@@ -59,6 +59,7 @@ fn sale(w:&World,id:Id,t:SimTime,a:&ResolvedAction)->Option<Sale>{
 }
 pub(crate) fn index(w:&mut World,at:SimTime,ev:&Event){
  w.disputes.revision+=1;
+ if let Event::WorldCreated{seed,pack_hash,..}=ev{w.disputes.anchor=crate::rng::mix(*seed,*pack_hash);}
  if let Event::ActionResolved{id,actions,..}=ev{
  for (i,a) in actions.iter().enumerate(){if let (Ok(action),Some(s))=(u16::try_from(i),sale(w,*id,at,a)){
  w.disputes.sales.insert(Purchase{seq:w.disputes.revision,action},s);}}
@@ -76,7 +77,7 @@ impl Book{
  _=>0}}
  pub fn generate(w:&World,t:SimTime,r:&Request)->Result<Record>{
  let b=&w.disputes;
- ensure!(r.world.len()==32&&r.world.bytes().all(|x|x.is_ascii_hexdigit())&&r.nonce>0&&r.revision==b.revision&&r.minute==t.0&&eligible(w,r.actor,t)&&!b.receipts.contains_key(&(r.world.clone(),r.nonce)),"unavailable");
+ ensure!(r.world.len()==32&&r.world.ends_with(&format!("{:016x}",b.anchor))&&r.world.bytes().all(|x|x.is_ascii_hexdigit())&&r.nonce>0&&r.revision==b.revision&&r.minute==t.0&&eligible(w,r.actor,t)&&!b.receipts.contains_key(&(r.world.clone(),r.nonce)),"unavailable");
  let (mut evidence,mut change,mut paid)=(0,0,0);let a=r.actor;
  if let Op::Claim{purchase,threshold_minor}=r.action{
  let s=b.sales.get(&purchase).ok_or_else(||anyhow::anyhow!("unavailable"))?;
@@ -94,7 +95,7 @@ impl Book{
  },
  Op::Check{..}=>{ensure!((a==c.buyer||a==c.owner)&&!c.checked,"unavailable");evidence=s.stamp;}
  Op::Read{source,..}=>{let n=c.notices.get(&source).ok_or_else(||anyhow::anyhow!("unavailable"))?;
- ensure!(a!=c.owner&&a!=c.buyer&&!c.seen.contains(&(a,source)),"unavailable");change=b.score(c,a,*n);}
+ ensure!(a!=c.owner&&a!=c.buyer&&c.speakers.get(&source)!=Some(&a)&&!c.seen.contains(&(a,source)),"unavailable");change=b.score(c,a,*n);}
  Op::Compensate{..}=>{ensure!(a==c.owner&&w.businesses.get(&s.seller).is_some_and(|f|f.open&&f.owner==a)&&c.checked&&!c.paid&&s.charge>c.limit,"unavailable");
  paid=s.charge-c.limit;
  // Voluntary payment from the owner's personal wallet, NOT an automatic shop refund.
@@ -111,17 +112,17 @@ pub(crate) fn apply(w:&mut World,rec:&Record){
  if let Op::Claim{purchase,threshold_minor}=r.action{
  let s=b.sales[&purchase];b.used.insert(purchase);
  b.cases.insert(seq,Case{p:purchase,owner:s.owner,buyer:s.buyer,limit:threshold_minor,checked:false,paid:false,closed:false,
- notices:Map::from([(seq,Notice::Rumor)]),witness:Set::new(),shared:Set::new(),seen:Set::new(),declined:Set::new(),
+ notices:Map::from([(seq,Notice::Rumor)]),speakers:Map::from([(seq,a)]),witness:Set::new(),shared:Set::new(),seen:Set::new(),declined:Set::new(),
  experiences:Set::new(),verified:Set::new(),restored:Set::new()});return;}
  let c=b.cases.get_mut(&r.action.case().unwrap()).expect("validated dispute");
  match r.action{
- Op::Share{..}=>{c.shared.insert(a);c.notices.insert(seq,Notice::Rumor);}
- Op::Witness{..}=>{c.witness.insert(a);c.notices.insert(seq,Notice::Experience);}
- Op::Check{..}=>{c.checked=true;c.notices.insert(seq,Notice::Verified);}
+ Op::Share{..}=>{c.shared.insert(a);c.notices.insert(seq,Notice::Rumor);c.speakers.insert(seq,a);}
+ Op::Witness{..}=>{c.witness.insert(a);c.notices.insert(seq,Notice::Experience);c.speakers.insert(seq,a);}
+ Op::Check{..}=>{c.checked=true;c.notices.insert(seq,Notice::Verified);c.speakers.insert(seq,a);}
  Op::Read{source,..}=>{c.seen.insert((a,source));match c.notices[&source]{
  Notice::Experience=>{c.experiences.insert(a);},Notice::Verified=>{c.verified.insert(a);},Notice::Restored=>{c.restored.insert(a);},Notice::Rumor=>{}}
  if rec.credit_change!=0{let d=w.residents.get_mut(&a).unwrap().relations.entry(c.owner).or_default();*d=(*d+f32::from(rec.credit_change)/100.).clamp(-1.,1.);}}
- Op::Compensate{..}=>{c.paid=true;c.notices.insert(seq,Notice::Restored);w.residents.get_mut(&c.owner).unwrap().cash_minor-=rec.paid;w.residents.get_mut(&c.buyer).unwrap().cash_minor+=rec.paid;}
+ Op::Compensate{..}=>{c.paid=true;c.notices.insert(seq,Notice::Restored);c.speakers.insert(seq,a);w.residents.get_mut(&c.owner).unwrap().cash_minor-=rec.paid;w.residents.get_mut(&c.buyer).unwrap().cash_minor+=rec.paid;}
  Op::Decline{..}=>{c.declined.insert(a);}
  Op::Close{..}=>c.closed=true,Op::Claim{..}=>unreachable!()}
 }
