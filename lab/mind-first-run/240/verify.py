@@ -26,14 +26,16 @@ def chk(b,msg):
     if not b: raise ValueError(msg)
 def sha(b): return hashlib.sha256(b).hexdigest()
 def digest(obj): return sha(json.dumps(obj,sort_keys=True,separators=(",",":")).encode())
+def extract_direct(d,ref):
+    base=d/"base"; base.mkdir()
+    tar=d/"base.tar"; git("archive","--output",str(tar),ref,*PATHS)
+    subprocess.run(["tar","-xf",str(tar),"-C",str(base)],check=True);tar.unlink()
+    ex=base/"core/examples/direct240.rs";ex.parent.mkdir(exist_ok=True);ex.write_bytes(show(BENCH,B+"probe.rs"))
 def stage(d):
     for ref in PINS: chk(git("rev-parse",ref+"^{commit}").decode().strip()==ref,ref)
     chk(not git("diff","--name-only",BASE,BENCH,"--","core","Cargo.lock","data/world"),"different direct core")
     d.mkdir(parents=True,exist_ok=False)
-    base=d/"base"; base.mkdir()
-    tar=d/"base.tar"; git("archive","--output",str(tar),BASE,*PATHS)
-    subprocess.run(["tar","-xf",str(tar),"-C",str(base)],check=True);tar.unlink()
-    ex=base/"core/examples/direct240.rs";ex.parent.mkdir(exist_ok=True);ex.write_bytes(show(BENCH,B+"probe.rs"))
+    extract_direct(d,BASE)
     joint=d/"joint";joint.mkdir()
     # Run pinned upstream composer verbatim, with HEAD referring to its own snapshot.
     ref=d/"source145";git("worktree","add","--detach","--no-checkout",str(ref),RET)
@@ -67,7 +69,7 @@ def trace(db):
         return list(cx.execute("select seq,t,kind,payload from events order by seq"))
 def compact(s):
     return {**s,"firms":[{**b,"products":[[p["id"],p["category"],p["price_minor"]] for p in b["products"]]} for b in s["firms"]]}
-def direct(d,base_bin,joint_bin):
+def direct(d,base_bin,joint_bin,reader_tree="joint"):
     src=json.loads(show(BENCH,B+"core.json"))["branches"]["firm"]
     with tempfile.TemporaryDirectory(dir=d) as w:
         db=Path(w)/"synthetic.db"
@@ -82,7 +84,7 @@ def direct(d,base_bin,joint_bin):
             chk(ix==row["seq"] and k=="action_resolved" and json.loads(p)["actions"][0]==row["resolved"],"raw journal")
             chk(s==row["after"],row["label"]+" after")
         rows=trace(db)
-        chk(call(joint_bin,"joint","read")==s and trace(db)==rows,"legacy replay")
+        chk(call(joint_bin,reader_tree,"read")==s and trace(db)==rows,"legacy replay")
         buyer=src[5]
         delta=[buyer["after"]["people"][2]["cash"]-buyer["before"]["people"][2]["cash"],buyer["after"]["firms"][0]["cash"]-buyer["before"]["firms"][0]["cash"]]
         chk(delta==[-12345,12345],"direct sale wrongly charged")
@@ -101,6 +103,15 @@ def run(d):
     result={"direct":legacy,"market":rows,"compute":"local CPU; synthetic; no external jobs","cost":0}
     validate(result)
     return result
+def candidate(d, ref):
+    """Run the direct-sale contract on a different exact candidate, never claim a marketplace."""
+    full=git("rev-parse","--verify",ref+"^{commit}").decode().strip()
+    chk(full==ref and len(ref)==40,"candidate requires exact 40-character commit SHA")
+    d.mkdir(parents=True,exist_ok=False);extract_direct(d,full)
+    target=d/"candidate-target";build(d/"base",target,"base")
+    binary=target/"debug/examples/direct240"
+    return {"candidate_sha":full,"direct":direct(d,binary,binary,reader_tree="base"),
+            "legacy_across_versions":"not_measured","marketplace":"not_measured"}
 def validate(r):
     chk(r["direct"]["buyer_seller_delta"]==[-12345,12345],"direct fee")
     chk(r["direct"]["direct_event"]==15 and r["direct"]["second_purchase_event"]==16
@@ -120,5 +131,6 @@ if __name__=="__main__":
     mode=sys.argv[1]; d=Path(sys.argv[2]).resolve()
     if mode=="stage": stage(d)
     elif mode=="run": print(json.dumps(run(d),indent=2,sort_keys=True))
+    elif mode=="candidate": print(json.dumps(candidate(d,sys.argv[3]),indent=2,sort_keys=True))
     elif mode=="check":validate(json.loads(d.read_text()))
     else: raise SystemExit("stage <new-dir> | run <staged-dir> | check <evidence.json>")
