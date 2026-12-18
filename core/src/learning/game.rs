@@ -8,10 +8,13 @@ use crate::{
     life::Choice,
     mind::{Brain, CacheMode, DecisionContext},
     mock::MockMind,
-    model::{Delta, Primitive, ResolvedAction},
+    model::{Delta, Primitive},
     pack::Pack,
+    replay::SavedReplay,
     sim::Sim,
+    store::Store,
     time::SimTime,
+    world::World,
 };
 use anyhow::{Context, bail};
 use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
@@ -46,7 +49,7 @@ fn tip(c: &Connection) -> Result<i64> {
     Ok(c.query_row("SELECT coalesce(max(seq),0) FROM events", [], |r| r.get(0))?)
 }
 /// Explicit owner action only. A normal run or a view of an old save never creates metadata.
-pub fn enable(db: &Path, pack: &Path) -> Result<(String, i64)> {
+pub fn enable(db: &Path, pack: &Path) -> Result<(String, i64, i64)> {
     let mut c = existing(db)?;
     let tx = c.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     let _ = Sim::open_saved(db, Pack::load(pack)?, brain())?;
@@ -54,7 +57,17 @@ pub fn enable(db: &Path, pack: &Path) -> Result<(String, i64)> {
         "INSERT OR IGNORE INTO meta(key,value) VALUES (?1,lower(hex(randomblob(16))))",
         [KEY],
     )?;
-    let ret = (id(&tx, db)?, tip(&tx)?);
+    if !enabled(&tx)? {
+        tx.execute(
+            "UPDATE meta SET value=lower(hex(randomblob(16))) WHERE key=?1",
+            [KEY],
+        )?;
+        tx.execute(
+            "INSERT OR REPLACE INTO meta(key,value) VALUES('learning173.enabled','1')",
+            [],
+        )?;
+    }
+    let ret = (id(&tx, db)?, tip(&tx)?, clock(&tx)?);
     tx.commit()?;
     Ok(ret)
 }
@@ -68,21 +81,21 @@ fn leisure(activity: &str, subject: &str) -> Primitive {
 }
 fn report_text(a: &Attempt) -> String {
     format!(
-        "Сверка: {}.",
+        "Копия: {}.",
         if a.accepts {
-            "совпало"
+            "принять"
         } else {
-            "расхождение"
+            "править"
         }
     )
 }
 fn next(a: &Attempt) -> String {
     format!(
-        "Сверка: {}.",
+        "Следом {}: А — начало и длина, Б — словарь, В — порядок.",
         match a.method {
-            Method::FirstAndLength => "первая строка и длина",
-            Method::Vocabulary => "набор слов",
-            Method::Order => "порядок и повторы",
+            Method::FirstAndLength => "А",
+            Method::Vocabulary => "Б",
+            Method::Order => "В",
         }
     )
 }
@@ -96,11 +109,20 @@ fn primitives(op: &Op, peer: u32, plan: u32, a: Option<&Attempt>) -> Result<Vec<
             leisure("course", if *sourced { "editing" } else { "writing" }),
             Primitive::Plan {
                 goal: "Проверять копию перед печатью".into(),
-                next: "Попробовать сверку на незнакомой копии".into(),
+                next: if *sourced {
+                    "Сверить набор слов на новом тексте"
+                } else {
+                    "Сверить длину строк на новом тексте"
+                }
+                .into(),
                 days: 365,
                 to: Some(peer),
             },
         ],
+        Op::CheckIn { .. } => vec![Primitive::Message {
+            to: peer,
+            text: "В мастерской спокойно. Пришлите итог следующей сверки.".into(),
+        }],
         Op::Counter { case, .. } => {
             let (l, r) = pair(*case)?;
             ensure!(
@@ -131,15 +153,15 @@ fn derive(rows: &Ledger, actor: u32, at: i64, op: &Op) -> Result<(u32, u32, Opti
     match op {
         Op::Introduce { learner } => Ok((*learner, 0, None)),
         Op::Enroll { peer, .. } => Ok((*peer, 0, None)),
-        Op::Counter { lesson, .. } | Op::Try { lesson, .. } => {
+        Op::Counter { lesson, .. } | Op::CheckIn { lesson } | Op::Try { lesson, .. } => {
             let l = rows.get(lesson).context("unknown or inaccessible lesson")?;
             let Op::Enroll { peer, sourced } = l.op else {
                 bail!("not a lesson")
             };
             ensure!(l.out.at <= at, "future lesson");
-            if matches!(op, Op::Counter { .. }) {
+            if matches!(op, Op::Counter { .. } | Op::CheckIn { .. }) {
                 ensure!(
-                    sourced && peer == actor,
+                    sourced == matches!(op, Op::Counter { .. }) && peer == actor,
                     "not a participant with this source"
                 );
                 return Ok((l.out.actor, l.out.plan, None));
@@ -266,60 +288,181 @@ fn checked(
     rows.insert(seq, row);
     Ok(())
 }
-fn ledger(c: &Connection) -> Result<Ledger> {
+// Refuse orphan actions, edited receipt headers, extra charges, altered native plan IDs or a
+// different method represented as a successful exercise. Re-judge only practically invoked
+// actions at their original journal prefix and R6 clock; all other rows use ordinary SavedReplay.
+fn verified(c: &Connection, db: &Path, pack: &Pack) -> Result<(Ledger, World)> {
+    let store = Store::open(db)?;
+    let brain = brain();
     let mut rows = Ledger::new();
     let mut ids = BTreeSet::new();
-    let mut st=c.prepare("SELECT r.seq,r.t,r.subject,r.payload,a.seq,a.t,a.payload FROM events r LEFT JOIN events a ON a.seq=r.seq-1 WHERE r.kind='effects' AND substr(json_extract(r.payload,'$.cause'),1,15)='learning173/v1:' ORDER BY r.seq")?;
+    let mut world = World::default();
+    let mut replay = SavedReplay::read(c)?;
+    let mut pending: Option<(i64, SimTime, Event)> = None;
+    let mut st = c.prepare("SELECT seq,t,kind,subject,payload FROM events ORDER BY seq")?;
     let mut q = st.query([])?;
     while let Some(r) = q.next()? {
-        let event: Event = serde_json::from_str(&r.get::<_, String>(3)?)?;
-        let Event::Effects { id, cause, effects } = event else {
-            bail!("malformed receipt")
-        };
-        let seq = r.get(0)?;
+        let seq: i64 = r.get(0)?;
+        let at = SimTime(r.get(1)?);
+        let ev: Event = serde_json::from_str(&r.get::<_, String>(4)?)?;
         ensure!(
-            id == r.get::<_, u32>(2)? && effects.is_empty(),
-            "extra effects or header"
+            ev.kind() == r.get::<_, String>(2)? && ev.subject() == r.get::<_, Option<u32>>(3)?,
+            "journal header mismatch"
         );
-        checked(
-            &mut rows,
-            seq,
-            r.get(1)?,
-            id,
-            cause.strip_prefix(TAG).context("bad label")?,
-            (
-                r.get(4)?,
-                r.get(5)?,
-                serde_json::from_str(&r.get::<_, String>(6)?)?,
-            ),
-        )?;
-        let item = &rows[&seq];
-        ensure!(
-            ids.insert((item.out.actor, item.request.clone())),
-            "duplicate request"
-        );
+        if let Event::WorldCreated { pack_hash, .. } = &ev {
+            ensure!(*pack_hash == pack.hash, "wrong pack")
+        }
+        if let Some((native_seq, native_time, native)) = pending.take() {
+            let Event::Effects { id, cause, effects } = &ev else {
+                bail!("missing practicum receipt")
+            };
+            ensure!(effects.is_empty(), "unexpected receipt effects");
+            let encoded = cause
+                .strip_prefix(TAG)
+                .context("missing practicum receipt")?;
+            checked(
+                &mut rows,
+                seq,
+                at.0,
+                *id,
+                encoded,
+                (native_seq, native_time.0, native.clone()),
+            )?;
+            let row = &rows[&seq];
+            let o = &row.out;
+            ensure!(
+                ids.insert((*id, row.request.clone()))
+                    && !row.request.is_empty()
+                    && row.request.len() <= 64
+                    && row
+                        .request
+                        .bytes()
+                        .all(|c| c.is_ascii_alphanumeric() || c == b'-'),
+                "invalid or duplicate request"
+            );
+            ensure!(
+                [*id, o.peer].iter().all(|n| world
+                    .residents
+                    .get(n)
+                    .is_some_and(|r| r.alive && !r.real && r.age(at) >= 18)),
+                "participant unavailable"
+            );
+            if let Op::Try { .. } | Op::Counter { .. } | Op::CheckIn { .. } = row.op {
+                let (learner, other) = if matches!(row.op, Op::Counter { .. } | Op::CheckIn { .. })
+                {
+                    (o.peer, *id)
+                } else {
+                    (*id, o.peer)
+                };
+                ensure!(
+                    active(&world, learner, other, o.plan),
+                    "wrong historical plan"
+                );
+            }
+            world.now = at;
+            world.price_level = pack.inflation_at(at);
+            let judge = Judge {
+                pack,
+                brain: &brain,
+                store: &store,
+            };
+            let prim = primitives(&row.op, o.peer, o.plan, o.attempt.as_ref())?;
+            let expected =
+                judge.resolve(&world, *id, INTENT, &prim, at, &DecisionContext::default())?;
+            ensure!(
+                native
+                    == Event::ActionResolved {
+                        id: *id,
+                        intent: INTENT.to_owned(),
+                        actions: expected
+                    },
+                "native consequence differs from historical judgment"
+            );
+            replay.apply(&mut world, native_seq, native_time, &native)?;
+            if matches!(row.op, Op::Enroll { .. }) {
+                ensure!(
+                    active(&world, *id, o.peer, o.plan),
+                    "wrong native plan number"
+                )
+            }
+        } else if matches!(&ev,Event::ActionResolved{intent,..} if intent==INTENT) {
+            pending = Some((seq, at, ev));
+            continue;
+        } else if matches!(&ev,Event::Effects{cause,..} if cause.starts_with(TAG)) {
+            bail!("orphan practicum receipt")
+        }
+        replay.apply(&mut world, seq, at, &ev)?;
     }
-    Ok(rows)
+    ensure!(pending.is_none(), "incomplete practicum transaction");
+    replay.finish(&mut world)?;
+    Ok((rows, world))
 }
-pub fn status(db: &Path) -> Result<(Option<String>, i64)> {
+fn active(w: &World, learner: u32, other: u32, plan: u32) -> bool {
+    w.agendas.get(&learner).is_some_and(|a| {
+        a.active.iter().any(|p| {
+            p.id == plan && p.to == Some(other) && p.goal == "Проверять копию перед печатью"
+        })
+    })
+}
+fn enabled(c: &Connection) -> Result<bool> {
+    Ok(c.query_row(
+        "SELECT value FROM meta WHERE key='learning173.enabled'",
+        [],
+        |r| r.get::<_, String>(0),
+    )
+    .optional()?
+    .as_deref()
+        == Some("1"))
+}
+fn clock(c: &Connection) -> Result<i64> {
+    Ok(
+        c.query_row("SELECT value FROM meta WHERE key='now'", [], |r| {
+            r.get::<_, String>(0)
+        })?
+        .parse()?,
+    )
+}
+pub fn disable(db: &Path, world: &str) -> Result<()> {
+    let mut c = existing(db)?;
+    let tx = c.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    ensure!(enabled(&tx)? && id(&tx, db)? == world, "off or wrong world");
+    tx.execute(
+        "UPDATE meta SET value='0' WHERE key='learning173.enabled'",
+        [],
+    )?;
+    tx.commit()?;
+    Ok(())
+}
+pub fn status(db: &Path) -> Result<(Option<String>, i64, i64)> {
     let mut c = Connection::open_with_flags(db, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     let tx = c.transaction()?;
     let exists: Option<u8> = tx
         .query_row("SELECT 1 FROM meta WHERE key=?1", [KEY], |r| r.get(0))
         .optional()?;
-    Ok((exists.map(|_| id(&tx, db)).transpose()?, tip(&tx)?))
+    let is_enabled = enabled(&tx)?;
+    Ok((
+        exists
+            .filter(|_| is_enabled)
+            .map(|_| id(&tx, db))
+            .transpose()?,
+        tip(&tx)?,
+        clock(&tx)?,
+    ))
 }
 /// Owner-only. A peer sees their shared lesson/correction, never the learner's private evaluation.
-pub fn view(db: &Path, world: &str, viewer: u32) -> Result<Vec<serde_json::Value>> {
+pub fn view(db: &Path, pack: &Path, world: &str, viewer: u32) -> Result<Vec<serde_json::Value>> {
     let mut c = Connection::open_with_flags(db, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     let tx = c.transaction()?;
-    ensure!(id(&tx, db)? == world, "wrong world");
+    ensure!(
+        enabled(&tx)? && id(&tx, db)? == world,
+        "experiment off or wrong world"
+    );
     let now: i64 = tx.query_row(
         "SELECT CAST(value AS INTEGER) FROM meta WHERE key='now'",
         [],
         |r| r.get(0),
     )?;
-    Ok(ledger(&tx)?.into_values().filter(|r|r.out.at<=now && (r.out.actor==viewer || r.out.peer==viewer)).map(|r|{
+    Ok(verified(&tx,db,&Pack::load(pack)?)?.0.into_values().filter(|r|r.out.at<=now && (r.out.actor==viewer || r.out.peer==viewer)).map(|r|{
         if r.out.actor==viewer{serde_json::json!({"receipt":r.out,"operation":r.op})}
         else if matches!(r.op,Op::Counter{..}){serde_json::json!({"shared":r.out.seq,"from":r.out.actor,"at":r.out.at,"message":r.op})}
         else{serde_json::json!({"shared":r.out.seq,"from":r.out.actor,"at":r.out.at})}
@@ -330,6 +473,7 @@ pub fn execute(
     pack: &Path,
     world: &str,
     revision: i64,
+    expected_minute: i64,
     actor: u32,
     request: &str,
     op: Op,
@@ -344,8 +488,12 @@ pub fn execute(
     );
     let mut c = existing(db)?;
     let tx = c.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
-    ensure!(id(&tx, db)? == world, "wrong world");
-    let rows = ledger(&tx)?;
+    ensure!(
+        enabled(&tx)? && id(&tx, db)? == world,
+        "experiment off or wrong world"
+    );
+    let pack = Pack::load(pack)?;
+    let (rows, mut w) = verified(&tx, db, &pack)?;
     if let Some(r) = rows
         .values()
         .find(|r| r.out.actor == actor && r.request == request)
@@ -354,28 +502,29 @@ pub fn execute(
         return Ok(r.out.clone());
     }
     let rev = tip(&tx)?;
-    ensure!(revision == rev, "stale revision");
-    let mut sim = Sim::open_saved(db, Pack::load(pack)?, brain())?;
-    let now = sim.world.now;
+    ensure!(
+        revision == rev && expected_minute == w.now.0,
+        "stale revision or clock"
+    );
+    let now = w.now;
+    w.price_level = pack.inflation_at(now);
     let (peer, mut plan, attempt) = derive(&rows, actor, now.0, &op)?;
     ensure!(
         actor != peer
-            && [actor, peer].iter().all(|i| sim
-                .world
+            && [actor, peer].iter().all(|i| w
                 .residents
                 .get(i)
                 .is_some_and(|r| r.alive && !r.real && r.age(now) >= 18)),
         "unavailable fictional participants"
     );
     if plan > 0 {
-        let (learner, other) = if matches!(op, Op::Counter { .. }) {
+        let (learner, other) = if matches!(op, Op::Counter { .. } | Op::CheckIn { .. }) {
             (peer, actor)
         } else {
             (actor, peer)
         };
         ensure!(
-            sim.world
-                .agendas
+            w.agendas
                 .get(&learner)
                 .is_some_and(|a| a.active.iter().any(|p| p.id == plan
                     && p.to == Some(other)
@@ -384,20 +533,14 @@ pub fn execute(
         );
     }
     let prim = primitives(&op, peer, plan, attempt.as_ref())?;
+    let store = Store::open(db)?;
     let b = brain();
     let judge = Judge {
         brain: &b,
-        pack: &sim.pack,
-        store: &sim.store,
+        pack: &pack,
+        store: &store,
     };
-    let acts = judge.resolve(
-        &sim.world,
-        actor,
-        INTENT,
-        &prim,
-        now,
-        &DecisionContext::default(),
-    )?;
+    let acts = judge.resolve(&w, actor, INTENT, &prim, now, &DecisionContext::default())?;
     ensure!(
         acts.len() == prim.len()
             && acts
@@ -417,9 +560,9 @@ pub fn execute(
         intent: INTENT.into(),
         actions: acts,
     };
-    sim.world.apply(now, &event);
+    w.apply(now, &event);
     if matches!(op, Op::Enroll { .. }) {
-        plan = sim.world.agendas[&actor]
+        plan = w.agendas[&actor]
             .active
             .iter()
             .find(|p| p.goal == "Проверять копию перед печатью" && p.to == Some(peer))

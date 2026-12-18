@@ -1,0 +1,316 @@
+use aiworld_core::{
+    learning::{Op, game},
+    mind::{Brain, CacheMode},
+    mock::MockMind,
+    pack::Pack,
+    sim::Sim,
+    time::SimTime,
+};
+use rusqlite::Connection;
+use std::{
+    path::PathBuf,
+    sync::atomic::{AtomicU64, Ordering},
+};
+static SERIAL: AtomicU64 = AtomicU64::new(0);
+struct Lab {
+    dir: PathBuf,
+    db: PathBuf,
+    pack: PathBuf,
+    key: String,
+    a: u32,
+    b: u32,
+    z: u32,
+}
+impl Drop for Lab {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.dir);
+    }
+}
+impl Lab {
+    fn new() -> Self {
+        let dir = std::env::temp_dir().join(format!(
+            "r6-learning173-{}-{}",
+            std::process::id(),
+            SERIAL.fetch_add(1, Ordering::SeqCst)
+        ));
+        std::fs::create_dir(&dir).unwrap();
+        let db = dir.join("world.db");
+        let pack = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019");
+        let sim = Sim::create(&db, Pack::load(&pack).unwrap(), 173001, 16, brain()).unwrap();
+        let ids = sim
+            .world
+            .residents
+            .values()
+            .filter(|r| r.age(sim.world.now) >= 19 && r.cash_minor >= 20000)
+            .map(|r| r.id)
+            .collect::<Vec<_>>();
+        drop(sim);
+        assert!(game::status(&db).unwrap().0.is_none());
+        let key = game::enable(&db, &pack).unwrap().0;
+        Self {
+            dir,
+            db,
+            pack,
+            key,
+            a: ids[0],
+            b: ids[1],
+            z: ids[2],
+        }
+    }
+    fn act(&self, n: u32, id: &str, op: Op) -> anyhow::Result<aiworld_core::learning::Receipt> {
+        let (_, rev, t) = game::status(&self.db)?;
+        game::execute(&self.db, &self.pack, &self.key, rev, t, n, id, op)
+    }
+    fn course(&self) -> i64 {
+        self.act(self.b, "intro", Op::Introduce { learner: self.a })
+            .unwrap();
+        self.act(
+            self.a,
+            "enroll",
+            Op::Enroll {
+                peer: self.b,
+                sourced: true,
+            },
+        )
+        .unwrap()
+        .seq
+    }
+    fn day(&self, d: i64) {
+        let mut sim = Sim::open_saved(&self.db, Pack::load(&self.pack).unwrap(), brain()).unwrap();
+        sim.run_until(SimTime(1440 * d)).unwrap();
+    }
+    fn view(&self, n: u32) -> anyhow::Result<Vec<serde_json::Value>> {
+        game::view(&self.db, &self.pack, &self.key, n)
+    }
+    fn tip(&self) -> i64 {
+        game::status(&self.db).unwrap().1
+    }
+}
+fn brain() -> Brain {
+    Brain::new(Box::new(MockMind), CacheMode::Record)
+}
+#[test]
+fn replay_conflict_clock_and_insufficient_rights() {
+    let l = Lab::new();
+    let course = l.course();
+    let before = l.tip();
+    let old = l
+        .act(
+            l.a,
+            "enroll",
+            Op::Enroll {
+                peer: l.b,
+                sourced: true,
+            },
+        )
+        .unwrap();
+    assert_eq!(old.seq, course);
+    assert!(
+        l.act(
+            l.a,
+            "enroll",
+            Op::Enroll {
+                peer: l.b,
+                sourced: false
+            }
+        )
+        .is_err()
+    );
+    let attempt = Op::Try {
+        lesson: course,
+        case: 4,
+        seen: None,
+    };
+    for actor in [l.a, l.b, l.z] {
+        assert!(l.act(actor, "wrong", attempt.clone()).is_err())
+    }
+    assert!(l.view(l.z).unwrap().is_empty());
+    assert!(
+        game::execute(
+            &l.db,
+            &l.pack,
+            &l.key,
+            before,
+            1,
+            l.b,
+            "early",
+            Op::Counter {
+                lesson: course,
+                case: 4
+            }
+        )
+        .is_err()
+    );
+    assert_eq!(l.tip(), before);
+}
+#[test]
+fn ordinary_actor_receipt_is_only_created_with_real_practice() {
+    let l = Lab::new();
+    let course = l.course();
+    l.day(1);
+    let r = l
+        .act(
+            l.a,
+            "try",
+            Op::Try {
+                lesson: course,
+                case: 4,
+                seen: None,
+            },
+        )
+        .unwrap();
+    assert!(r.attempt.unwrap().accepts);
+    let before = l.tip();
+    assert!(
+        l.act(
+            l.z,
+            "no",
+            Op::Counter {
+                lesson: course,
+                case: 2
+            }
+        )
+        .is_err()
+    );
+    assert!(
+        l.act(
+            l.b,
+            "no",
+            Op::Counter {
+                lesson: course,
+                case: 6
+            }
+        )
+        .is_err()
+    );
+    assert_eq!(before, l.tip());
+    let fix = l
+        .act(
+            l.b,
+            "errata",
+            Op::Counter {
+                lesson: course,
+                case: 2,
+            },
+        )
+        .unwrap();
+    assert_eq!(l.view(l.a).unwrap().last().unwrap()["shared"], fix.seq);
+    let view = l.view(l.b).unwrap();
+    assert!(
+        view.iter()
+            .filter(|x| x["shared"] == r.seq)
+            .all(|x| x.get("attempt").is_none() && x.get("operation").is_none())
+    );
+}
+#[test]
+fn wrong_world_same_seed_disable_and_branch_copy() {
+    let a = Lab::new();
+    let b = Lab::new();
+    assert!(game::view(&a.db, &a.pack, &b.key, a.a).is_err());
+    let dst = a.dir.join("fork.db");
+    let sim = Sim::open_saved(&a.db, Pack::load(&a.pack).unwrap(), brain()).unwrap();
+    sim.fork(&dst, None).unwrap();
+    drop(sim);
+    assert!(game::view(&dst, &a.pack, &a.key, a.a).is_err());
+    let rev = a.tip();
+    game::disable(&a.db, &a.key).unwrap();
+    assert!(a.view(a.a).is_err());
+    let new = game::enable(&a.db, &a.pack).unwrap().0;
+    assert_ne!(a.key, new);
+    assert!(a.view(a.a).is_err());
+    assert_eq!(a.tip(), rev);
+}
+#[test]
+fn damaged_pair_or_consequence_fails_closed() {
+    for test in 0..6 {
+        let l = Lab::new();
+        let seq = l.course();
+        let c = Connection::open(&l.db).unwrap();
+        let get = |seq| -> serde_json::Value {
+            serde_json::from_str(
+                &c.query_row("select payload from events where seq=?1", [seq], |r| {
+                    r.get::<_, String>(0)
+                })
+                .unwrap(),
+            )
+            .unwrap()
+        };
+        let mut event = get(seq);
+        let cause = event["cause"]
+            .as_str()
+            .unwrap()
+            .strip_prefix("learning173/v1:")
+            .unwrap();
+        let mut row: serde_json::Value = serde_json::from_str(cause).unwrap();
+        if test <= 2 {
+            match test {
+                0 => row["out"]["plan"] = 55.into(),
+                1 => row["out"]["peer"] = l.z.into(),
+                _ => row["out"]["at"] = 1440.into(),
+            };
+            event["cause"] = format!("learning173/v1:{row}").into();
+            c.execute(
+                "UPDATE events SET payload=?1 WHERE seq=?2",
+                rusqlite::params![event.to_string(), seq],
+            )
+            .unwrap();
+        } else if test == 3 {
+            let mut e = get(seq - 1);
+            e["actions"][0]["effects"]
+                .as_array_mut()
+                .unwrap()
+                .push(serde_json::json!([l.a,{"type":"cash","amount":50000}]));
+            c.execute(
+                "UPDATE events SET payload=?1 WHERE seq=?2",
+                rusqlite::params![e.to_string(), seq - 1],
+            )
+            .unwrap();
+        } else if test == 4 {
+            c.execute("DELETE FROM events WHERE seq=?1", [seq]).unwrap();
+        } else {
+            c.execute(
+                "UPDATE events SET subject=?1 WHERE seq=?2",
+                rusqlite::params![l.z, seq - 1],
+            )
+            .unwrap();
+        }
+        drop(c);
+        assert!(l.view(l.a).is_err(), "tamper {test}");
+    }
+}
+#[test]
+fn rollback_second_insert_and_race_same_session() {
+    let lab = Lab::new();
+    let intro = Op::Introduce { learner: lab.a };
+    let (_, rev, t) = game::status(&lab.db).unwrap();
+    let c = Connection::open(&lab.db).unwrap();
+    c.execute_batch("CREATE TRIGGER t173 BEFORE INSERT ON events WHEN NEW.kind='effects' BEGIN SELECT RAISE(ABORT,'interrupted'); END;").unwrap();
+    assert!(lab.act(lab.b, "same", intro.clone()).is_err());
+    assert_eq!(lab.tip(), rev);
+    c.execute_batch("DROP TRIGGER t173").unwrap();
+    drop(c);
+    let results = std::thread::scope(|s| {
+        let workers = (0..2)
+            .map(|_| {
+                s.spawn(|| {
+                    game::execute(
+                        &lab.db,
+                        &lab.pack,
+                        &lab.key,
+                        rev,
+                        t,
+                        lab.b,
+                        "same",
+                        intro.clone(),
+                    )
+                })
+            })
+            .collect::<Vec<_>>();
+        workers
+            .into_iter()
+            .map(|w| w.join().unwrap().unwrap())
+            .collect::<Vec<_>>()
+    });
+    assert_eq!(results[0], results[1]);
+    assert_eq!(lab.tip(), rev + 2);
+}

@@ -59,6 +59,9 @@ pub enum Op {
         peer: u32,
         sourced: bool,
     },
+    CheckIn {
+        lesson: i64,
+    },
     Counter {
         lesson: i64,
         case: u8,

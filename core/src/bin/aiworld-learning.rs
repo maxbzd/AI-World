@@ -15,6 +15,9 @@ struct Args {
 enum Cmd {
     Status,
     Enable,
+    Disable {
+        world: String,
+    },
     View {
         world: String,
         viewer: u32,
@@ -22,6 +25,7 @@ enum Cmd {
     Act {
         world: String,
         revision: i64,
+        minute: i64,
         actor: u32,
         request: String,
         operation: String,
@@ -31,11 +35,18 @@ fn main() -> anyhow::Result<()> {
     let a = Args::parse();
     let value = match a.cmd {
         Cmd::Status => serde_json::to_value(game::status(&a.db)?)?,
+        Cmd::Disable { world } => {
+            game::disable(&a.db, &world)?;
+            serde_json::Value::Null
+        }
         Cmd::Enable => serde_json::to_value(game::enable(&a.db, &a.pack)?)?,
-        Cmd::View { world, viewer } => serde_json::to_value(game::view(&a.db, &world, viewer)?)?,
+        Cmd::View { world, viewer } => {
+            serde_json::to_value(game::view(&a.db, &a.pack, &world, viewer)?)?
+        }
         Cmd::Act {
             world,
             revision,
+            minute,
             actor,
             request,
             operation,
@@ -44,6 +55,7 @@ fn main() -> anyhow::Result<()> {
             &a.pack,
             &world,
             revision,
+            minute,
             actor,
             &request,
             serde_json::from_str::<Op>(&operation)?,
