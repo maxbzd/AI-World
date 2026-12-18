@@ -64,5 +64,16 @@
     "autonomous demand",
     "August acceptance",
     "GitHub CI"
-  ]
+  ],
+  "expanded_rust": {
+    "file": "rust-tests.json",
+    "tested_sha": "c4920928a5cb8256f08ffa182b7e627bbd381e29",
+    "includes_unit_totals": true,
+    "totals": {
+      "passed": 253,
+      "failed": 0,
+      "ignored": 5,
+      "filtered": 0
+    }
+  }
 }

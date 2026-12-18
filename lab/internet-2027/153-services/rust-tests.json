@@ -1,0 +1,141 @@
+{
+  "sha": "c4920928a5cb8256f08ffa182b7e627bbd381e29",
+  "cmd": "cargo test --locked -p aiworld-core -p aiworld-server --tests --no-fail-fast",
+  "rust_test_threads": 1,
+  "totals": {
+    "passed": 253,
+    "failed": 0,
+    "ignored": 5,
+    "filtered": 0
+  },
+  "suites": [
+    {
+      "suite": "unittests src/lib.rs",
+      "status": "ok",
+      "passed": 111,
+      "failed": 0,
+      "ignored": 2,
+      "filtered": 0
+    },
+    {
+      "suite": "unittests src/main.rs",
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    {
+      "suite": "unittests src/bin/aiworld-services.rs",
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    {
+      "suite": "tests/discovery.rs",
+      "status": "ok",
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    {
+      "suite": "tests/engine.rs",
+      "status": "ok",
+      "passed": 46,
+      "failed": 0,
+      "ignored": 3,
+      "filtered": 0
+    },
+    {
+      "suite": "tests/evidence_chain.rs",
+      "status": "ok",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    {
+      "suite": "tests/initiative_integration.rs",
+      "status": "ok",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    {
+      "suite": "tests/initiatives.rs",
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    {
+      "suite": "tests/intent_planner.rs",
+      "status": "ok",
+      "passed": 24,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    {
+      "suite": "tests/personal.rs",
+      "status": "ok",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    {
+      "suite": "tests/review_balance.rs",
+      "status": "ok",
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    {
+      "suite": "tests/scale_replay.rs",
+      "status": "ok",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    {
+      "suite": "tests/studio_next.rs",
+      "status": "ok",
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    {
+      "suite": "unittests src/lib.rs",
+      "status": "ok",
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    {
+      "suite": "unittests src/main.rs",
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    {
+      "suite": "tests/api.rs",
+      "status": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    }
+  ]
+}
