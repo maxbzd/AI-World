@@ -28,7 +28,7 @@ class World:
         c=self.command(1); c["action"]={"kind":"publish","edition":dict(units=1,business_id=5,product_id=7,price_minor=12345)}
         self.lot=self.emit("stores",{"record":{"payload_version":1,"request":c}})
         self.line=dict(lot_id=self.lot,product_id=7,quantity=1,price_minor=12345)
-        q=dict(buyer=2,seller=5,items=[self.line],world_id=self.world,goods_minor=12345,delivery_minor=0,total_minor=12345,currency="UAH")
+        q=dict(buyer=2,seller=5,owner=1,items=[self.line],world_id=self.world,goods_minor=12345,delivery_minor=0,total_minor=12345,currency="UAH")
         c=self.command(2);c["action"]={"kind":"reserve","quote":q}
         self.oid=self.emit("checkout",{"record":{"payload_version":1,"command":c}});self.tx=self.seq+1;self.last=None
     def pay(self,op,status,vec,total=0,requested=None):
@@ -126,6 +126,21 @@ class Tests(unittest.TestCase):
     def test_second_payment_basis_different_id(self):
         self.settled();self.w.tx=self.w.seq+1;self.w.pay("pay","settled",[-12345,12000,345,0])
         self.assertIn("duplicate_basis",self.errors())
+    def test_wrong_owner_refund_even_with_correct_money(self):
+        self.settled();self.w.pay("refund","refunded",[12345,-12000,-345,0],12345)
+        r=json.loads(self.w.c.execute("select payload from events where seq=?",(self.w.seq,)).fetchone()[0])
+        r["record"]["command"]["actor"]=3
+        self.w.c.execute("update events set payload=? where seq=?",(json.dumps(r),self.w.seq));self.w.c.commit()
+        self.assertIn("wrong_refund_actor",self.errors())
+    def test_monthly_revenue_not_paid_twice(self):
+        self.w.emit("consumption",dict(id=2,purchases=[[5,100]],outside_minor=50),2)
+        self.w.emit("business_monthly",dict(id=5,revenue_minor=600,profit_minor=450,dividends=[[1,50]]))
+        r=inspect(self.w.db);self.assertFalse(r["failures"]);self.assertFalse(r["transfer_edges"])
+        self.assertEqual(r["legacy_monthly"][0]["net_till_adjustment_minor"],300)
+        self.assertEqual(r["legacy_monthly"][0]["already_credited_sales_minor"],100)
+    def test_future_kind_does_not_silently_pass(self):
+        self.receipt();self.w.emit("payment_v2",{})
+        self.assertIn("unrecognized event kind: payment_v2",inspect(self.w.db,self.w.case())["gaps"])
     def test_invalid_json_duplicate_key(self):
         self.settled();self.w.c.execute("""update events set payload='{"type":"payment","type":"payment"}' where seq=?""",(self.w.tx,))
         self.w.c.commit();self.assertIn("duplicate_json_key",self.errors())

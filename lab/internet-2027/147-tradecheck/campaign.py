@@ -4,7 +4,7 @@ damage attribution. The one-unit fault is injected into an independent closing
 observation, not misrepresented as a defect observed in an undamaged game.
 """
 from collections import Counter
-import argparse, copy, hashlib, json, sqlite3, statistics, sys, tempfile, time
+import argparse, copy, hashlib, json, sqlite3, sys, tempfile, time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]/"scripts"))
 from tradecheck import inspect
@@ -29,6 +29,20 @@ def naive(db):
                    for raw, in c.execute("select payload from events where kind='payment'"))
 
 
+def role_totals(db):
+    # Stronger control: aggregate actual journal legs per named payer/till/hold,
+    # then compare closing deltas with the unaltered run. Still blind to timing
+    # and ownership of goods. Deliberately confined to the #142 mutation set.
+    totals=Counter()
+    with connect(db) as c:
+        for raw, in c.execute("select payload from events where kind='payment'"):
+            r=json.loads(raw)["record"]; t=r["command"]["terms"];v=r["movement"]
+            for who,amount in [(next(iter(t["payer"].items())),v["payer"]),
+                               (next(iter(t["recipient"].items())),v["recipient"]),
+                               (("business",t["service"]),v["service"]),(("hold",r["transaction_id"]),v["held_minor"])]:
+                totals[who]+=amount
+    return {k:v for k,v in totals.items() if v}
+
 def run_case(p,damage):
     bundle=json.loads(p.with_suffix(".json").read_text());case=bundle["case"]; mix=bundle["mixed"]
     target=p; directory=tempfile.TemporaryDirectory()
@@ -48,7 +62,12 @@ def run_case(p,damage):
                     r["source_refs"]=[s]
                     c.execute("insert into events(seq,t,kind,subject,payload) values(?,?,'payment',NULL,?)",
                             (highest+1,mix["through"],json.dumps(dup)))
-                if "round" in damage:
+                if "paired" in damage:
+                    ps,_,raw=next(row for row in rows if json.loads(row[2])["record"]["status"]=="settled")
+                    opening=json.loads(raw);opening["record"]["movement"]["recipient"]+=1
+                    opening["record"]["movement"]["service"]-=1
+                    c.execute("update events set payload=? where seq=?",(json.dumps(opening),ps))
+                if "round" in damage or "paired" in damage:
                     # Same globally conserved amount. Wrong *individual* fee leg by 1.
                     f["record"]["movement"]["recipient"]-=1
                     f["record"]["movement"]["service"]+=1
@@ -63,9 +82,11 @@ def run_case(p,damage):
         t=time.perf_counter_ns();r=inspect(target,case,mix);ms=round((time.perf_counter_ns()-t)/1e6,3)
         reasons=[v["code"] for v in r["failures"]]
         expected={k for flag,k in [("double","duplicate_or_excess_refund"),("unit","missing_unit"),("round","payment_leg_or_rounding")] if flag in damage}
-        if set(reasons)!=expected or len(reasons)!=len(expected) or r["gaps"]:
+        if "paired" in damage: expected.add("payment_leg_or_rounding")
+        if set(reasons)!=expected or len(reasons)!=len(expected)+int("paired" in damage) or r["gaps"]:
             raise ValueError((p.name, sorted(damage),r["failures"],r["gaps"]))
-        return {"reasons":r["failures"],"total_only_minor":naive(target),"ms":ms,"edges":len(r["transfer_edges"]),"rows":r["rows"]}
+        return {"reasons":r["failures"],"total_only_minor":naive(target),
+                "role_totals_differ":role_totals(target)!=role_totals(p),"ms":ms,"edges":len(r["transfer_edges"]),"rows":r["rows"]}
     finally: directory.cleanup()
 
 
@@ -82,7 +103,7 @@ def main():
             cases[mode]={k:case[k] for k in ("order","payment","before","after","placed","received","remaining","quarantined")}
         mixed=a.evidence/f"{seed}-mixed.db"; before=digest(mixed)
         fault={}
-        for flags in ((),("double",),("unit",),("round",),("double","unit","round")):
+        for flags in ((),("double",),("unit",),("round",),("paired",),("double","unit","round")):
             fault["+".join(flags) or "undamaged"]=run_case(mixed,flags)
         if before!=digest(mixed) or before[1]!=180*1440: raise ValueError("unexpected source change or duration")
         obs=json.loads(mixed.with_suffix(".json").read_text())["mixed"];counts=Counter(w["reason"] for w in obs["windows"])

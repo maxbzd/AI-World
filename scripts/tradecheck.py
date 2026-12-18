@@ -70,6 +70,9 @@ class Audit:
         self.funds = Counter()
         self.edges = []
         self.legacy = Counter()
+        self.sales_this_month = Counter()
+        self.monthly = []
+        self.ordinary_purchases = Counter()
         self.subs = {}
         self.offers = {}
         self.min_t = self.max_t = None
@@ -103,11 +106,17 @@ class Audit:
         require(len({payer, seller, service}) == 3 and fee < gross, "invalid_terms")
         op, detail = typed(c["kind"])
         tx = number(rec["transaction_id"], 1)
+        if op != "refund" and "resident" in t["payer"]:
+            require(c["actor"]==t["payer"]["resident"],"wrong_payment_actor")
+        if op == "refund" and "resident" in t["recipient"]:
+            require(c["actor"]==t["recipient"]["resident"],"wrong_refund_actor")
         held = f"hold:{tx}"
         before = 0
         order = self.orders.get(key[1]) if key[0] == "order" else None
         if order:
             q = order["quote"]
+            if op=="refund":
+                require(q["owner"]==c["actor"],"wrong_refund_actor")
             require(q["buyer"] == t["payer"].get("resident") and q["seller"] == t["recipient"].get("business")
                     and q["total_minor"] == gross, "quote_payment_mismatch")
         else:
@@ -175,13 +184,14 @@ class Audit:
         if k == "publish":
             e = a["edition"]
             self.lots[self.seq] = {"placed":number(e["units"],1),"remaining":e["units"],
-                                   "quarantined":0,"seller":number(e["business_id"],1),
+                                   "quarantined":0,"owner":c["actor"],"seller":number(e["business_id"],1),
                                    "product":number(e["product_id"],1),"price":number(e["price_minor"],1)}
         elif k == "buy":
             lot=self.lots[c["target"]]; n=number(a["price_minor"],1)
             require(lot["remaining"] > 0,"store_oversold")
             require(n == lot["price"],"store_fixed_price_mismatch") if a.get("service_key") != "ebay" else None
             self.store_sales[self.seq]=(c["target"],c["actor"],lot["seller"],n)
+            self.sales_this_month[lot["seller"]]+=n
             lot["remaining"] -= 1
             self.goods[(c["target"],c["actor"])] += 1
             self.edge(self.seq,account({"resident":c["actor"]}),account({"business":lot["seller"]}),n)
@@ -203,6 +213,7 @@ class Audit:
             n=number(line["quantity"],1); lotid=number(line["lot_id"],1); lot=self.lots[lotid]
             require(lotid not in seen and lot["product"]==line["product_id"] and lot["seller"]==q["seller"]
                     and lot["price"]==line["price_minor"],"quote_lot_mismatch")
+            require(q["owner"]==lot["owner"],"quote_owner")
             seen.add(lotid); total += n*number(line["price_minor"],1)
         require(total==q["goods_minor"] and total+number(q["delivery_minor"])==q["total_minor"],"quote_total")
         self.orders[self.seq]={"quote":q,"status":"reserved","transaction":None,"parcel":None}
@@ -269,8 +280,31 @@ class Audit:
             require(seq==1 and type(p["seed"]) is int and 0<=p["seed"]<2**64,"invalid_genesis")
             self.seed=p["seed"]
         if kind=="born": self.born.add(number(p["id"],1))
-        if kind in ("work_monthly","business_monthly"):
-            self.legacy[kind]+=p["income_minor" if kind=="work_monthly" else "revenue_minor"]
+        if kind in ("work_monthly","business_monthly","creator_income"):
+            self.legacy[kind]+=p[{"work_monthly":"income_minor","business_monthly":"revenue_minor","creator_income":"amount_minor"}[kind]]
+        if kind=="consumption":
+            for business,amount in p["purchases"]:
+                self.sales_this_month[business]+=amount
+                self.ordinary_purchases["named_minor"]+=amount
+            self.ordinary_purchases["outside_unnamed_minor"]+=p["outside_minor"]
+        elif kind in ("action_resolved","effects"):
+            actions=p["actions"] if kind=="action_resolved" else [p]
+            for action in actions:
+                for _, delta in action["effects"]:
+                    if delta["type"]=="sale":
+                        self.sales_this_month[delta["business"]]+=delta["amount_minor"]
+        elif kind=="business_monthly":
+            bid=p["id"]; already=self.sales_this_month.pop(bid,0)
+            # business::month mixes capped outside demand and named sales.
+            # world::apply subtracts those already credited, not an extra transfer.
+            self.monthly.append([seq,bid,p["revenue_minor"],already,
+                                 p["profit_minor"]-sum(v for _,v in p["dividends"])-already])
+        known_base={"world_created","born","reflected","action_resolved","payday","living_costs","effects","distress",
+                    "case_decided","status_lost","consumption","business_monthly","business_closed","creator_income",
+                    "died","bequest","reseeded","god","portrait","quotes","couple_month","bank_monthly","child_costs",
+                    "health_monthly","work_monthly","group_monthly","estate","study_monthly","defaulted"}
+        if kind not in known_base and kind not in {"payment","stores","checkout","delivery","returns","reputation","subscription_v1"}:
+            self.gaps.add("unrecognized event kind: "+kind)
         if kind not in {"payment","stores","checkout","delivery","returns","reputation","subscription_v1"}: return
         r=p["record"]; c=r.get("command",r.get("request"))
         require(subject is None and (kind=="subscription_v1" or r["payload_version"]==1),"index_or_version")
@@ -363,6 +397,9 @@ class Audit:
     def result(self):
         return {"seed":self.seed,"world_scope":self.world,"rows":self.seq,"bounds_minutes":[self.min_t,self.max_t],
                 "counts":dict(self.count),"legacy_modelled_not_receipts":dict(self.legacy),
+                "legacy_monthly":[{"seq":seq,"business":b,"reported_revenue_minor":gross,"already_credited_sales_minor":paid,
+                 "net_till_adjustment_minor":adjust} for seq,b,gross,paid,adjust in self.monthly],
+                "legacy_household_consumption":dict(self.ordinary_purchases),
                 "trade_cash_delta_minor":dict(self.funds),"transfer_edges":self.edges,
                 "custody":[[lot,buyer,n] for (lot,buyer),n in sorted(self.goods.items())],
                 "lots":self.lots,"failures":self.failures,"gaps":sorted(self.gaps),
