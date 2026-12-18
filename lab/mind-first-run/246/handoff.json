@@ -2,6 +2,13 @@
   "adapter_created": false,
   "decision": "blocked_pretrained_training",
   "external_jobs": 0,
+  "independent_audit_fix": {
+    "finding": "duplicate JSON keys accepted by free-generation shape check",
+    "fix": "reject duplicates before last-key-wins parsing; retain raw invalid observations",
+    "reported_by": 242,
+    "reported_sha": "15bf126387d3673f3edb8eff79b4a22a048b25ac",
+    "snapshot_provenance": "use verified published #236 4840ee6be0faa34f67b94b170c31c7c0e3aba914; reject absent, changed, or unexpected origin before bundling"
+  },
   "lifetime_of_actual_adapter_seconds": 0,
   "limits": {
     "additional_private_disk_min_GiB": 2,
@@ -23,7 +30,7 @@
     "workspace_free_mib_approx": 130
   },
   "optimizer_steps": 0,
-  "packet_tests": 23,
+  "packet_tests": 27,
   "quantized_baseline": {
     "load12_texts": 12,
     "open192_errors": 1,

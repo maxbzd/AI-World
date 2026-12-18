@@ -2,7 +2,7 @@
 import copy,json,os,subprocess,sys,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
-import packet as g, train as t
+import packet as g, train as t, provenance
 D=Path(os.getenv('DATA246',str(g.HERE/'data')))
 def fixture():
     return {s:g.payload(s,D) for s in g.PINS}
@@ -88,11 +88,49 @@ class Tests(unittest.TestCase):
     def test_shape_is_not_intelligence(self):
         self.assertFalse(t.decode_shape('null'));self.assertFalse(t.decode_shape('{"abstain":"false"}'))
         self.assertTrue(t.decode_shape(g.canon(fixture()['train'][0]['target'])))
+    def test_ambiguous_generated_json(self):
+        ordinary='{"intent":"проверка","first_step":"спросить","rationale":"нет сведений","abstain":false}'
+        self.assertTrue(t.decode_shape(ordinary))
+        for first in ('"intent":"другое",','"intent":"проверка",',r'"\u0069ntent":"другое",'):
+            with self.subTest(first=first):
+                self.assertFalse(t.decode_shape('{'+first+ordinary[1:]))
+    def test_duplicate_keys_rejected_in_nested_objects(self):
+        nested='{"outer":{"first_step":"a","first_step":"b"}}'
+        with self.assertRaisesRegex(ValueError,'duplicate JSON key'):
+            json.loads(nested,object_pairs_hook=t.unique_object)
+        self.assertEqual(json.loads('{"outer":{"first_step":"a"},"first_step":"b"}',object_pairs_hook=t.unique_object),
+                         {'outer':{'first_step':'a'},'first_step':'b'})
+        # A well-formed nested value is still not a string in the public answer schema.
+        self.assertFalse(t.decode_shape('{"intent":{"goal":"узнать"},"first_step":"спросить","rationale":"нет сведений","abstain":false}'))
     def test_user_entrypoint(self):
         cmd=[sys.executable,'-B',str(g.HERE/'packet.py')];r=subprocess.run(cmd+['data','--data',str(D)],capture_output=True)
         self.assertEqual(r.returncode,0);self.assertIs(json.loads(r.stdout)['cleared_for_training'],False)
         for action in ['preflight','run']:
             r=subprocess.run(cmd+[action,'--data',str(D)],capture_output=True);self.assertEqual(r.returncode,2);self.assertIn(b'private new output',r.stderr)
+    def test_unavailable_236_ref_blocks_archive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=Path(tmp)
+            subprocess.run(['git','init','-q',str(repo)],check=True)
+            out=repo/'should-not-exist.zip'
+            cmd=[sys.executable,'-B',str(g.HERE/'bundle.py'),str(D),str(out),'--repo',str(repo)]
+            r=subprocess.run(cmd,capture_output=True)
+            self.assertEqual(r.returncode,2)
+            self.assertIn(b'published 236 pin unavailable',r.stderr)
+            self.assertFalse(out.exists())
+    def test_unpublished_236_pin_and_mutated_source(self):
+        manifest=json.loads((g.HERE/'manifest.json').read_bytes())
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/'manifest.json').write_text(json.dumps(manifest))
+            with patch.object(provenance,'HERE',root), patch.object(provenance.subprocess,'run') as git:
+                git.return_value.stdout=b'MODEL="replacement"'
+                with self.assertRaisesRegex(ValueError,'source hash mismatch'):provenance.verify236(root)
+                git.assert_called_once()
+                git.reset_mock()
+                manifest['inputs']['236']['sha']='9417122575528b9f99b4aa035f91d645637c7d26'
+                (root/'manifest.json').write_text(json.dumps(manifest))
+                with self.assertRaisesRegex(ValueError,'unexpected published 236'):provenance.verify236(root)
+                git.assert_not_called()
     def test_hash_algorithms(self):
         import hashlib
         with tempfile.TemporaryDirectory() as tmp:

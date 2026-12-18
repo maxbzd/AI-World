@@ -14,9 +14,17 @@ def encode(tok,row):
     return (row['case_id'],x,y,len(prompt))
 def check_mask(x,y,prompt,tail):
     need(bool(prompt) and len(tail)>1 and x==prompt+tail and y==[-100]*len(prompt)+tail,'response-only mask')
+def unique_object(pairs):
+    """Used by json.loads for every object, before duplicate keys can collapse."""
+    obj={}
+    for key,value in pairs:
+        if key in obj:raise ValueError("duplicate JSON key")
+        obj[key]=value
+    return obj
+
 def decode_shape(text):
     try:
-        obj=json.loads(text);return type(obj) is dict and set(obj)=={'intent','first_step','rationale','abstain'} and type(obj['abstain']) is bool and all(isinstance(obj[k],str) and bool(obj[k].strip()) for k in ('intent','first_step','rationale'))
+        obj=json.loads(text,object_pairs_hook=unique_object);return type(obj) is dict and set(obj)=={'intent','first_step','rationale','abstain'} and type(obj['abstain']) is bool and all(isinstance(obj[k],str) and bool(obj[k].strip()) for k in ('intent','first_step','rationale'))
     except (ValueError,TypeError):return False
 def write(path,obj):
     temp=path.with_suffix(path.suffix+'.tmp');temp.write_text(canon(obj)+'\n');temp.replace(path)

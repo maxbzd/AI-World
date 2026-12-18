@@ -26,12 +26,25 @@
    **8 060 896 487 байт** со всеми служебными файлами
    в суммарном манифесте (всего 10 файлов). Веса не скачивались. Уменьшение
    резервов, вытеснение чужих процессов, аренда или перенос на Kaggle запрещены.
-4. 23 проверки стандартной библиотеки: точные входы и их реальные схемы,
+4. 27 проверок стандартной библиотеки: точные входы и их реальные схемы,
    семейства/миры/пары переводов, подмена датасета, пропущенная семья в
    заключении, неполная область аудита, повреждение хеша, целиком исключённая
    validation, GGUF вместо оригинала, отказ по RAM/диску, маскирование,
    отказ от обрезки и вызов обоих входов без допуска. Это **проверка пакета,
    а не измерение PyTorch, VRAM, модели или качества текстов**.
+5. Независимая проверка №242 обнаружила, что ответ с двумя `intent` в исходном
+   SHA `15bf126387d3673f3edb8eff79b4a22a048b25ac` получал отметку «валидная форма»:
+   стандартный парсер оставлял последнее значение. Теперь повтор ключа
+   отвергается, даже если значения совпадают, ключ записан через Unicode-escape
+   или находится во вложенном объекте. Обычный однозначный ответ проходит.
+   Сырые невалидные ответы всё равно остаются наблюдениями, а не исчезают из отчёта.
+6. №242 также выявил недоступный вне рабочей копии pin №236. Перепроверен
+   опубликованный [#183](https://github.com/maxbzd/AI-World/pull/183),
+   SHA `4840ee6be0faa34f67b94b170c31c7c0e3aba914`: совпали модель, её ревизия
+   и 10 файловых блокировок. Упаковщик теперь считывает только этот точный
+   локальный Git-объект, сверяет SHA-256 текста и AST-литералы, не исполняет
+   исходник и ничего не загружает из сети. При недоступном пине, изменённом
+   источнике или несовпадающих блокировках архив не создаётся.
 
 ## Сборка с точных снимков, без ручного переноса датасетов
 
@@ -52,12 +65,13 @@ for split in train validation; do
 done
 python3 -B packet.py data --data "$TMP/data"               # 0: 40/16, NOT cleared
 DATA246="$TMP/data" python3 -B -m unittest -v test246     # 0
-python3 -B bundle.py "$TMP/data" "$TMP/246.zip"            # 0; prints archive SHA-256
+python3 -B bundle.py "$TMP/data" "$TMP/246.zip" --repo "$REPO" # 0; prints SHA-256
 python3 -m zipfile -e "$TMP/246.zip" "$TMP/offline"
 (cd "$TMP/offline" && python3 -B -m unittest -v test246)  # 0, transport verified
 (cd "$TMP/offline" && python3 -B packet.py run --data data) # expected 2, no model loaded
 ```
 
+The local Git object store also needs the exact published #236 blob and commit above.
 The ZIP contains the two source-locked JSONLs, code, SHA locks and reports.
 No model, credentials, unrestricted inputs, hidden records or runnable network
 transport. An archive hash is not an authorization. Verify delivery SHA via
