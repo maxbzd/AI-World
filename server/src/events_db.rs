@@ -35,7 +35,6 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
         // Private delivery commands (including consent) never enter the public feed.
         if kind == "appstores_v1" || payload.get("type").and_then(Value::as_str) == Some("appstores_v1") {
-            out.push(json!({"seq":seq,"t":t,"date":format_time(t),"kind":"appstores_v1","subject":Value::Null,"payload":{"type":"appstores_v1"}}));
             last=seq;
             continue;
         }
@@ -71,6 +70,21 @@ fn public_effects(payload: &mut Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn catalog_commands_skip_even_disguised_payloads_and_advance_cursor() {
+        let f=std::env::temp_dir().join(format!("r6-appstores-feed-{}.sqlite",std::process::id()));
+        let c=Connection::open(&f).unwrap();
+        c.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT);").unwrap();
+        for (seq,kind,body) in [(1,"appstores_v1",r#"{"type":"appstores_v1","secret":"private"}"#),(2,"god",r#"{"type":"appstores_v1","device":"private"}"#),(3,"appstores_v1",r#"{"type":"god","secret":"private"}"#),(4,"quotes",r#"{"type":"quotes"}"#)] {
+            c.execute("INSERT INTO events VALUES (?1,0,?2,9,?3)",params![seq,kind,body]).unwrap();
+        }
+        drop(c);
+        let (rows,next)=events_after(&f,0,3).unwrap();assert!(rows.is_empty());assert_eq!(next,3);
+        let (rows,next)=events_after(&f,next,3).unwrap();assert_eq!((rows.len(),next),(1,4));
+        assert!(!rows[0].to_string().contains("private"));
+        std::fs::remove_file(f).unwrap();
+    }
 
     #[test]
     fn replay_only_research_values_are_absent_from_public_events() {
