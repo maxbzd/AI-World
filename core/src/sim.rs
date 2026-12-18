@@ -695,7 +695,10 @@ impl Sim {
             let monthly = if now_r.real { 0.0 } else { 1.0 - libm::pow(1.0 - hazard.min(0.99), 1.0 / 12.0) };
             if rng.chance(monthly) {
                 let cause = if self.world.residents[&id].deployed && rng.chance(0.7) { "killed in action" } else { "natural causes" };
-                self.emit(t, Event::Died { id, cause: cause.into() })?;
+                if !self.world.death_liquidations_fit(id, t) {
+                    bail!("cannot settle businesses of resident {id}: invalid ownership or credit overflow");
+                }
+                self.emit(t, Event::Died { id, cause: cause.into(), settlement: Settlement::LargestRemainderV1 })?;
                 self.stats.deaths += 1;
                 self.estate(t, id)?;
                 self.bequeath(t, id)?;
@@ -1131,7 +1134,10 @@ impl Sim {
                 },
             )?;
             if let Some(reason) = business::closure_reason(&self.pack, &self.world.businesses[&id], &mut rng) {
-                self.emit(t, Event::BusinessClosed { id, reason })?;
+                if self.world.checked_liquidation(&self.world.businesses[&id]).is_none() {
+                    bail!("cannot settle business {id}: invalid ownership or credit overflow");
+                }
+                self.emit(t, Event::BusinessClosed { id, reason, settlement: Settlement::LargestRemainderV1 })?;
             }
         }
         Ok(())

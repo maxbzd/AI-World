@@ -7,6 +7,19 @@ pub type ResidentId = u32;
 pub type BusinessId = u32;
 pub type PostId = u32;
 
+/// Liquidation arithmetic is a property of the event, not the binary replaying it.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Settlement {
+    #[default]
+    Legacy,
+    LargestRemainderV1,
+}
+
+impl Settlement {
+    pub fn is_legacy(&self) -> bool { *self == Self::Legacy }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Tier {
@@ -383,7 +396,7 @@ pub enum Delta {
     Stake { business: BusinessId, pct: f32 },
     /// The subject becomes an employee of a business at a base-year monthly wage.
     Employ { business: BusinessId, wage_minor: i64 },
-    CloseBiz { id: BusinessId },
+    CloseBiz { id: BusinessId, #[serde(default, skip_serializing_if = "Settlement::is_legacy")] settlement: Settlement },
     /// A business starts selling a product; the price is in base-year kopiykas.
     AddProduct { business: BusinessId, id: u32, name: String, category: String, price_minor: i64, quality: f32 },
     SetPrice { business: BusinessId, product: u32, price_minor: i64 },

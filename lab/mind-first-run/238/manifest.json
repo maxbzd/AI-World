@@ -1,0 +1,58 @@
+{
+  "task": 238,
+  "base_sha": "0c489d9a5208e2b533baa528bb492a052d0966ab",
+  "base_tree": "397788c92705296259c91a2e425edf13d2d756ab",
+  "source_218": {
+    "commit": "2fe314955f0405b5f81cbdafad201d9d32138780",
+    "tree": "124ca2029db9de1e90a112d4052278db0dcbee11",
+    "path": "lab/mind-benchmark/218/core.json",
+    "sha256": "087cdde2a4eda4ef4e197a9a6630f3a9ecca1235107e67abb339e94d792e212f"
+  },
+  "observations": {
+    "base_firm18": {
+      "till": 2224690,
+      "owner": 1668518,
+      "investor": 556173,
+      "red_test_exit": 101
+    },
+    "candidate_firm18": {
+      "till": 2224690,
+      "owner": 1668518,
+      "investor": 556172,
+      "second_close_accepted": false,
+      "sqlite_reopen": true
+    },
+    "base_dividend_seed3": {
+      "sole": 2565958,
+      "split": 2565957,
+      "red_test_exit": 101
+    },
+    "candidate_dividend_seed3": {
+      "sole": 2565958,
+      "split": 2565958,
+      "partition_seeds_tested": 128
+    },
+    "property_cases": 10659,
+    "historical_payouts_preserved": true
+  },
+  "execution": {
+    "scope": "Linux local CPU; synthetic SQLite; Rust/Cargo 1.100.1; no UI or game-wide integration",
+    "external_jobs": 0,
+    "gpu_seconds": 0,
+    "spend_usd": 0
+  },
+  "sha256": {
+    "core/examples/initiative_dataset.rs": "87d3dd2623b66cd9f3392ad462ebad6c42dd485e338b8a6a057651ac91c6648b",
+    "core/src/business.rs": "342e2eb23a4dcf3fc0ee5c3741f4ee85649dcdfb3316916b25b42ed47d3cffb8",
+    "core/src/events.rs": "e5fae7de832054d9b8e335a4df52f173de11d38c1dc08e69e7b3fe9f71adb5cc",
+    "core/src/judge.rs": "ec0f8c97c37f9fcca51ac6a6ce775097f50057a4fef58f695c4f19547a849856",
+    "core/src/model.rs": "91be5168b80a44be197ed4fb3aa0e1597e9a28cf9c64e914647253b45d61b525",
+    "core/src/news.rs": "77e3d8689aa84d921613773552d6269adaa0279a7f955c2d5c5e569c98eb2c55",
+    "core/src/sim.rs": "8d391c45e9c59b5474098a3dc63451dcdc2e76db321417c06f3f7c43b27d02d1",
+    "core/src/world.rs": "9b7951e0885389884475ffe7e476f064e5fb29a98b33829ce7796182be4cb039",
+    "core/tests/settlement238.rs": "0b7bb7dbdcd783d94bf06789db30e1ba69de6b4b07c75e5d32244a298046b1b5",
+    "lab/mind-first-run/238/README.md": "ee2f346480b8a5913650b90cebf184f73c3140fa0ad682ae0bfc97e39428319f",
+    "lab/mind-first-run/238/commands.json": "12393dc047ac4a535aec57ad98acac3a937ca1b86b63156c281aa6097870d1d5",
+    "lab/mind-first-run/238/verify.py": "1e7a7f70977314c4441e1333774be6410fc69187c03b5a22ec61d49aef8d5c7b"
+  }
+}

@@ -1,0 +1,96 @@
+[
+  {
+    "op": {
+      "archetype": "consulting",
+      "capital_uah": 20000.0,
+      "kind": "start_business",
+      "name": "Paper Ledger",
+      "pitch": "small study room"
+    },
+    "who": 1
+  },
+  {
+    "op": {
+      "amount_uah": 2000.0,
+      "business": 1,
+      "equity_pct": 25.0,
+      "kind": "seek_funding"
+    },
+    "who": 1
+  },
+  {
+    "op": {
+      "amount_uah": 2000.0,
+      "business": 1,
+      "kind": "invest"
+    },
+    "who": 2
+  },
+  {
+    "op": {
+      "amount_uah": 2000.0,
+      "business": 1,
+      "kind": "invest"
+    },
+    "who": 2
+  },
+  {
+    "op": {
+      "business": 1,
+      "category": "coffee_raf",
+      "kind": "add_product",
+      "name": "Ledger coffee",
+      "price_uah": 123.45,
+      "quality": 0.5
+    },
+    "who": 1
+  },
+  {
+    "op": {
+      "category": "coffee_cafe",
+      "kind": "buy",
+      "seller": 1,
+      "tier": "standard"
+    },
+    "who": 3
+  },
+  {
+    "op": {
+      "category": "coffee_cafe",
+      "kind": "buy",
+      "seller": 1,
+      "tier": "standard"
+    },
+    "who": 4
+  },
+  {
+    "op": {
+      "business": 1,
+      "kind": "close_business"
+    },
+    "who": 2
+  },
+  {
+    "op": {
+      "business": 1,
+      "kind": "close_business"
+    },
+    "who": 1
+  },
+  {
+    "op": {
+      "business": 1,
+      "kind": "close_business"
+    },
+    "who": 1
+  },
+  {
+    "op": {
+      "category": "coffee_cafe",
+      "kind": "buy",
+      "seller": 1,
+      "tier": "standard"
+    },
+    "who": 3
+  }
+]
