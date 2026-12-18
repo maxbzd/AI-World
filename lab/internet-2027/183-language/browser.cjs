@@ -41,5 +41,8 @@ const sizes=(process.env.WIDTHS||'390,768,1440').split(',').map(Number),sha=s=>c
   assert.deepEqual(errors,[]);assert.deepEqual(mutating,[]);rows.push({width,id:row.id,aliases,switchMs:+elapsed.toFixed(1),layout,base,mutating});await ctx.close();
  }
  const after=await journal();assert.equal(before,after);
- console.log(JSON.stringify({engine:browser.version(),seed:world.seed,digest:world.digest,eventJournalSha256:after,rows,checksums}));
+ const current=await(await fetch(origin+'/api/world')).json();assert.equal(current.digest,world.digest);
+ const cash=w=>sha(JSON.stringify(w.residents.map(r=>[r.id,r.cash_uah,r.wage_uah,r.name])));
+ assert.equal(cash(current),cash(world));const head=await(await fetch(origin+'/api/events?after=0&limit=1')).json();
+ console.log(JSON.stringify({engine:browser.version(),seed:world.seed,digest:world.digest,eventJournalSha256:after,eventHead:head.head_seq,ownerFactsSha256:cash(current),rows,checksums}));
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

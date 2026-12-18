@@ -10,7 +10,7 @@ try{
  const page=await b.newPage({viewport:{width:768,height:900}});await page.goto(origin+'/#/people');await page.locator('#pp-language').selectOption('uk');
  assert.equal(await page.locator('#play-tabs [data-page=people] span').textContent(),'Мешканці');await page.locator('#play-tabs [data-page=social]').click();
  await page.locator('[data-localization]').click();const panel=page.locator('.loc114');await panel.locator('[data-row]').first().waitFor();
- const originals=await panel.locator('.loc-original').allTextContents();
+
  const fields=panel.locator('input[name=query]');await fields.fill('Київ');await panel.locator('[name=interface]').selectOption('uk');
  await panel.locator('[data-row]').first().waitFor();assert.equal(await fields.inputValue(),'Київ');assert.equal(await panel.getAttribute('lang'),'uk');
  const original=posts.find(p=>p.text.includes('Севріна')).text;const row=panel.locator('[data-row]').filter({hasText:original});assert.equal(await row.count(),1);
