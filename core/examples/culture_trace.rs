@@ -30,6 +30,14 @@ fn main() -> Result<()> {
     let db = Path::new(&args[1]);
     let seed = args[2].parse::<u64>()?;
     let mut s = Sim::create_studio(db, pack()?, seed, 10, brain())?;
+    // Desktop marks a new editable profile pending, then locally casts its roster.
+    s.store.meta_set("studio", "pending")?;
+    s.cast_batch(
+        aiworld_core::casting::CastBrief::Realistic,
+        None,
+        true,
+        |_, _, _| {},
+    )?;
     let start = s.world.now;
     let rev = format!("{:016x}", s.world.digest());
     let mut cast: Vec<_> = s
@@ -61,7 +69,7 @@ fn main() -> Result<()> {
         ensure!(s.world.residents[&parent].children.contains(&child));
     }
     let mut groups = vec![];
-    for (i, j) in [(1, 2), (4, 5)] {
+    for i in [1, 4] {
         ensure!(act(
             &mut s,
             i,

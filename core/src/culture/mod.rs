@@ -69,6 +69,7 @@ pub enum Receipt {
         form: Form,
     },
     Heard {
+        action_key: u64,
         seq: u64,
         contact: Exposure,
     },
@@ -231,6 +232,7 @@ fn contact(w: &World, from: u32, to: u32, t: SimTime, channel: Channel) -> Optio
         return None;
     }
     Some(Receipt::Heard {
+        action_key: 0,
         seq: w.culture.seq + 1,
         contact: Exposure {
             from,
@@ -240,6 +242,24 @@ fn contact(w: &World, from: u32, to: u32, t: SimTime, channel: Channel) -> Optio
             channel,
         },
     })
+}
+// Judge enriches ordinary contacts/posts with experience and relationship history.
+// Verify that native tail exactly; never strip it and blindly trust the remainder.
+fn bare(w: &World, r: &Resident, t: SimTime, a: &ResolvedAction) -> Option<ResolvedAction> {
+    let mut full = a.clone();
+    full.culture = None;
+    let mut original = full.clone();
+    original
+        .effects
+        .retain(|(_, d)| !matches!(d, Delta::Life { .. }));
+    let mut rebuilt = original.clone();
+    life::enrich(w, r, t, &mut rebuilt);
+    (rebuilt == full).then_some(original)
+}
+fn action_key(id: u32, t: SimTime, a: &ResolvedAction) -> u64 {
+    let mut x = a.clone();
+    x.culture = None;
+    crate::rng::fnv1a(&serde_json::to_vec(&(id, t, &x)).expect("native action"))
 }
 fn passive(w: &World, id: u32, t: SimTime, a: &ResolvedAction) -> Option<Receipt> {
     if !a.ok {
@@ -267,6 +287,9 @@ fn passive(w: &World, id: u32, t: SimTime, a: &ResolvedAction) -> Option<Receipt
                 i == who && matches!(d,Delta::Relation{with,d} if *with==id && *d>0.)
             }) =>
         {
+            let full = a;
+            let native = bare(w, r, t, a)?;
+            let a = &native;
             let other = resident(w, *who, t)?;
             if a.minutes
                 != (if r.district == other.district {
@@ -314,9 +337,19 @@ fn passive(w: &World, id: u32, t: SimTime, a: &ResolvedAction) -> Option<Receipt
                         && g.members.contains(who)
                 })
                 .map_or(Channel::Meeting, |g| Channel::GroupMeeting { group: g.id });
-            contact(w, id, *who, t, ch.clone()).or_else(|| contact(w, *who, id, t, ch))
+            let mut receipt =
+                contact(w, id, *who, t, ch.clone()).or_else(|| contact(w, *who, id, t, ch))?;
+            if let Receipt::Heard {
+                action_key: key, ..
+            } = &mut receipt
+            {
+                *key = action_key(id, t, full);
+            }
+            Some(receipt)
         }
         Primitive::Post { text, topic } => {
+            let native = bare(w, r, t, a)?;
+            let a = &native;
             let (carrier, since, form) = w.culture.carriers.get(&id)?;
             if *since >= t
                 || text != form.register.phrase()
@@ -381,7 +414,7 @@ fn passive(w: &World, id: u32, t: SimTime, a: &ResolvedAction) -> Option<Receipt
                     && p.text == form.register.phrase()
                     && p.topic == form.subject
             })?;
-            contact(
+            let mut receipt = contact(
                 w,
                 *who,
                 id,
@@ -390,7 +423,14 @@ fn passive(w: &World, id: u32, t: SimTime, a: &ResolvedAction) -> Option<Receipt
                     post: p.id,
                     published: p.at,
                 },
-            )
+            )?;
+            if let Receipt::Heard {
+                action_key: key, ..
+            } = &mut receipt
+            {
+                *key = action_key(id, t, a);
+            }
+            Some(receipt)
         }
         _ => None,
     }

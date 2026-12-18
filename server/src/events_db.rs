@@ -57,6 +57,8 @@ fn public_effects(payload: &mut Value) {
     redact(payload);
     if let Some(actions) = payload.get_mut("actions").and_then(Value::as_array_mut) {
         for action in actions {
+            // Scoped owner evidence (including who heard a saying) is not a public announcement.
+            if let Some(fields)=action.as_object_mut() {fields.remove("culture");}
             redact(action);
         }
     }
@@ -65,6 +67,13 @@ fn public_effects(payload: &mut Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn culture_source_is_not_public_but_ordinary_action_remains(){
+        let mut payload=json!({"actions":[{"minutes":90,"culture":{"heard":12,"source":"closed context"},"primitive":{"kind":"leisure"}}]});
+        public_effects(&mut payload);
+        assert_eq!(payload,json!({"actions":[{"minutes":90,"primitive":{"kind":"leisure"}}]}));
+    }
 
     #[test]
     fn replay_only_research_values_are_absent_from_public_events() {
