@@ -40,8 +40,8 @@
       "sha256": "219b93835044d02e4e530f7ac0f3e93a44396a71f375af11d0b17f76532886aa"
     },
     "phase2.py": {
-      "bytes": 20228,
-      "sha256": "77affc91ee97b4ca3128556ed4584ed03fc600143f4d3449e843913617be2977"
+      "bytes": 20227,
+      "sha256": "d97ba19dcb2bd556fde675fd848510ef06bde1657f1d26709f1723e7371ca059"
     },
     "phase2_candidate_regression.py": {
       "bytes": 3127,
@@ -60,8 +60,8 @@
       "sha256": "ff69f98d1432e00408eacab47c01eaca405d60495ad05900192bc96195eadf92"
     },
     "test_phase2.py": {
-      "bytes": 3764,
-      "sha256": "dd8e4af3d83fccaab67bc41f855ac482e2a8fc772d9e7957cb22a20ecb46c451"
+      "bytes": 3763,
+      "sha256": "7bad0de53414d657d465c622e7a42dd328c5a856b9f44dc9c4327754daa489cf"
     },
     "trial.py": {
       "bytes": 4394,
