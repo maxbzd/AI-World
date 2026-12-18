@@ -1,0 +1,35 @@
+{
+  "base_git": "0c489d9a5208e2b533baa528bb492a052d0966ab",
+  "source_216_git": "06231b6fcc8d0c6986438640efc27c7810b6beb3",
+  "source_216": {
+    "lab/mind-benchmark/216/social216.rs": "1a1140da02a2e882a4fd8153759c7c6deb20d5e0bda04971791eec13d147028a"
+  },
+  "baseline_sha256": {
+    "Cargo.lock": "c7c50f2c0399b1e374344249ea27868a9d26fadce6afe0adcb703250db4789fb",
+    "core/src/judge.rs": "e4ac3f906202e11c7ee91708e3c417c7ba2429afd72da08032b3899d0581da93",
+    "core/src/sim.rs": "08cb3d3fbc3ae30a451cf2318074a985d620d84c98d76d1c93d68fc8c16f6a35",
+    "docs/mind-first-run/237.md": "666b4aeecfd51594080f5f2d53f18c790041ead23ccb2c7c3e167e94bb5ac2cd",
+    "docs/mind-first-run/README.md": "0c99f254d8b35d1100782f0e6e26ec59a183a74cf06984bb8210d0dc3441f8a0",
+    "docs/mind-first-run/RUN.md": "222cc38d9c596a3309ff24c08db352cdef4861e5a24ed5d38458d025cbaf9200",
+    "docs/mind-first-run/SOURCES.md": "9ea51b3339471961c4ca351dc22ca7dd42a60b8eb97d37d4788c15cfc5f2356a"
+  },
+  "pack_git_tree": "8fffff8145ad3d9b7a0f032d59f1e5aee1120b3f",
+  "candidate_sha256": {
+    "Cargo.lock": "c7c50f2c0399b1e374344249ea27868a9d26fadce6afe0adcb703250db4789fb",
+    "core/src/judge.rs": "de12fc1c5d791f67b37501da1caf28ebfb89c385e3b0bb7c680d6b91e7b14036",
+    "core/src/sim.rs": "f99307f8e840ced292ad69961974a2464d3c3022e17e93f13a392bd7acd49d46",
+    "core/src/sim/living_actor_tests.rs": "e77fad97ad88691b3b3d44148008889d2ae3368b150ad9bacd157c5a5d45da91",
+    "core/tests/living_actor.rs": "4ee00eea364b795fe618c05ba81c42a2364be765f082004fa50a5be92ef4c029",
+    "docs/mind-first-run/237.md": "666b4aeecfd51594080f5f2d53f18c790041ead23ccb2c7c3e167e94bb5ac2cd",
+    "docs/mind-first-run/README.md": "0c99f254d8b35d1100782f0e6e26ec59a183a74cf06984bb8210d0dc3441f8a0",
+    "docs/mind-first-run/RUN.md": "222cc38d9c596a3309ff24c08db352cdef4861e5a24ed5d38458d025cbaf9200",
+    "docs/mind-first-run/SOURCES.md": "9ea51b3339471961c4ca351dc22ca7dd42a60b8eb97d37d4788c15cfc5f2356a",
+    "lab/mind-first-run/237/README.md": "76414dbb1567e9aef6681b9bef5109dfc80f8264e09d7ca78e911dee37d88dd1",
+    "lab/mind-first-run/237/legacy_event.json": "1d0d96c23c4bbcd03c37bdf1666258dd02787726a1f56ff69d373d4ab04add8c",
+    "lab/mind-first-run/237/reproduce.sh": "342979e46ab26401e3963af6a762a85f887c76d0a0c0f98b31f88a6e54b23c66",
+    "lab/mind-first-run/237/verify.py": "7d3792410b35dfa00a6b3afa493b787e71b09a11bce1ab5c3658b8e3c5ccdb57"
+  },
+  "usd": 0,
+  "external_compute_jobs": 0,
+  "synthetic_only": true
+}

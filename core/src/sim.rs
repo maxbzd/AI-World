@@ -7,7 +7,7 @@
 
 use crate::business;
 use crate::events::Event;
-use crate::judge::Judge;
+use crate::judge::{Judge, living_actor};
 use crate::market::{self, Pick};
 use crate::mind::{Brain, DecisionContext, ReflectRequest, ReflectResponse};
 use crate::model::*;
@@ -218,6 +218,10 @@ impl Sim {
     }
 
     fn emit(&mut self, t: SimTime, ev: Event) -> Result<()> {
+        // New actor-originated commands only. Replays and system events (e.g. estates) bypass this.
+        if let Event::ActionResolved { id, .. } = &ev {
+            living_actor(&self.world, *id)?;
+        }
         self.store.append(t, &ev)?;
         self.world.apply(t, &ev);
         if let Event::ActionResolved { id, actions, .. } = &ev {
@@ -1098,6 +1102,7 @@ impl Sim {
     /// A resident does something now, as if they had decided it: judged by the same rules, recorded as an action.
     /// Used by tests and by tools that act for a person.
     pub fn act_now(&mut self, id: ResidentId, intent: &str, prims: Vec<Primitive>, t: SimTime) -> Result<Vec<crate::model::ResolvedAction>> {
+        living_actor(&self.world, id)?; // before changing prices or building a resident view
         self.world.price_level = self.pack.inflation_at(t);
         let view = self.full_view(id, t);
         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
@@ -1831,3 +1836,6 @@ impl Sim {
         Event::Born { id, name, sex, born, traits, body, skill, district, profession, occupation: None, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages, mother: None, father: None, real: false, city: away.map(|s| s.city.clone()) }
     }
 }
+
+#[cfg(test)]
+mod living_actor_tests;
