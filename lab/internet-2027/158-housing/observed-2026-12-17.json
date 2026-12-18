@@ -1,0 +1,42 @@
+{
+  "tested_sha": "509a8e3c38910bb10da02d30532d8703b43a8df3",
+  "stock_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+  "candidate_cli_sha256": "b1492ff533a870afe6c8df27b22889bf4a53cf105ee88e84d8ec2ee71781c4fd",
+  "source": "Transcription of verified held-out run output before the machine snapshot reverted; source JSONL was not retained. Replay for full traces, do not count twice.",
+  "observations": [
+    {
+      "seed": 158011,
+      "off_week": 118,
+      "off_60d": 1008,
+      "meet_control": 5,
+      "meet_visit": 6,
+      "meet_move": 3,
+      "booking": 127,
+      "source_ids": [
+        127,
+        127
+      ],
+      "arrival_event": 144,
+      "departure_event": 184,
+      "host": 4,
+      "guest": 2
+    },
+    {
+      "seed": 158012,
+      "off_week": 112,
+      "off_60d": 1006,
+      "meet_control": 9,
+      "meet_visit": 5,
+      "meet_move": 4
+    },
+    {
+      "seed": 158013,
+      "off_week": 113,
+      "off_60d": 963,
+      "meet_control": 10,
+      "meet_visit": 7,
+      "meet_move": 10
+    }
+  ],
+  "negative": "negative-158014.json"
+}
