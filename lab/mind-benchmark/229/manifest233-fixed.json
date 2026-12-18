@@ -1,0 +1,36 @@
+{
+  "schema_version": "229.phase2.retest.1",
+  "producer": "AI World #229 independent retest",
+  "inputs": {
+    "original_233": "3ceb42cbfc29505d86734768a8e5f1b2e3ca8c20",
+    "amended_233": "0548a024b6d1d05d8602cdc8c471fd1007ebc234",
+    "initial_audit": "5a33dd08ef9b9fcfaf03e06f071e2e31c98a072c"
+  },
+  "files": {
+    "AUDIT-233-RETEST.md": {
+      "bytes": 5174,
+      "sha256": "f9e08ee05d66afe511a8e77024baba6b722758fbf76ec454d57f5b9781196d18"
+    },
+    "audit233_fixed.py": {
+      "bytes": 4060,
+      "sha256": "beba62d0770cddce41a405870dcab7ea327099f5602746de76449b893b6f4c18"
+    },
+    "evidence233-fixed.json": {
+      "bytes": 1380,
+      "sha256": "a7e57274ddf3194ed209334883deb79fb244e8134caaad7ec13c8769091cf27f"
+    }
+  },
+  "stage": "public corrected CPU package verification",
+  "limits": {
+    "external_jobs": 0,
+    "external_quota": 0,
+    "paid_usd": 0
+  },
+  "command": "python3 -B audit233_fixed.py FIXED ORIGINAL OBJECTS INPUTS; instructions in AUDIT-233-RETEST.md",
+  "verdict": {
+    "cpu": "pass for exact public lab",
+    "external_submit": false,
+    "weight_quality": null,
+    "release": false
+  }
+}

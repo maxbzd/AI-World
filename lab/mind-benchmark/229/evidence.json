@@ -1,0 +1,110 @@
+{
+  "stage": "public_synthetic_method",
+  "observations": {
+    "closed_exam": false,
+    "external_jobs": 0,
+    "negative": {
+      "answer_type": "OUTPUT",
+      "benchmark_id_in_view": "VIEW_BINDING",
+      "dropped_failure": "MISSING_ATTEMPT",
+      "duplicate_json_member": "JSON",
+      "duplicated_attempt": "DUPLICATE",
+      "empty_success": "OUTPUT",
+      "fabricated_case": "EXTRA_ATTEMPT",
+      "fallback_credit": "SOURCE",
+      "false_cloud_admission": "ADMISSION",
+      "family_alias": "FAMILY_ORIGIN",
+      "family_paraphrase": "TEXT_OVERLAP",
+      "foreign_receipt": "RECEIPT_BINDING",
+      "foreign_world": "WORLD",
+      "future_in_observation": "FUTURE",
+      "hidden_key_field": "VIEW_FIELDS",
+      "key_in_text": "PRIVATE_CONTENT",
+      "metadata_hint": "PRIVATE_CONTENT",
+      "model_name_in_menu": "PRIVATE_CONTENT",
+      "nonfinite_number": "JSON",
+      "relabelled_status": "FALSE_SUMMARY",
+      "removed_arm": "MISSING_ATTEMPT",
+      "reused_world_snapshot": "WORLD_REUSE",
+      "shifted_seed": "SEED",
+      "substituted_bytes": "FILE_DIGEST",
+      "unexpected_fact": "UNKNOWN_FACT",
+      "unpaired_worlds": "UNPAIRED_WORLD"
+    },
+    "positive": {
+      "honest_mixed_outcomes": {
+        "launch_authorization": false,
+        "model_quality": null,
+        "planned": 4,
+        "scope": "synthetic evidence only",
+        "status_counts": {
+          "abstained": 1,
+          "ok": 2,
+          "timeout": 1
+        }
+      },
+      "same_start_between_arms": {
+        "launch_authorization": false,
+        "model_quality": null,
+        "planned": 4,
+        "scope": "synthetic evidence only",
+        "status_counts": {
+          "abstained": 1,
+          "ok": 2,
+          "timeout": 1
+        }
+      },
+      "shuffled_rows_same_result": {
+        "launch_authorization": false,
+        "model_quality": null,
+        "planned": 4,
+        "scope": "synthetic evidence only",
+        "status_counts": {
+          "abstained": 1,
+          "ok": 2,
+          "timeout": 1
+        }
+      },
+      "valid_bilingual_abstention": {
+        "launch_authorization": false,
+        "model_quality": null,
+        "planned": 4,
+        "scope": "synthetic evidence only",
+        "status_counts": {
+          "abstained": 2,
+          "ok": 1,
+          "timeout": 1
+        }
+      }
+    }
+  },
+  "replay207": {
+    "old/genuine": "accepted_without_admission",
+    "old/empty_success": "accepted_without_admission",
+    "fixed/genuine": "accepted_without_admission",
+    "fixed/empty_success": "invalid answer fields"
+  },
+  "tests": {
+    "regressions": 9,
+    "mutation_without_terminal_anchor": {
+      "unexpected_acceptances": [
+        "same-shape answer substitution",
+        "timeout converted to plausible successful row"
+      ],
+      "regression_failures": 2
+    }
+  },
+  "sample_resources": {
+    "scope": "single controls suite including interpreter startup, not throughput claim",
+    "wall_seconds": 0.0372,
+    "peak_rss_kib": 12288
+  },
+  "current_scope": {
+    "independent_closed_final": false,
+    "engine_exercised": false,
+    "real_model_calls": 0,
+    "cloud_jobs": 0,
+    "charges": 0,
+    "candidate233": null
+  }
+}

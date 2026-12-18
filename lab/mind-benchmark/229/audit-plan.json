@@ -1,0 +1,61 @@
+{
+  "schema_version": "229.plan.1",
+  "phase": "public method before candidate",
+  "input_base": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+  "atlas": [
+    "29.2",
+    "29.4",
+    "30.1"
+  ],
+  "not_tested": [
+    "29.1 model ranking",
+    "29.3 replay of live core",
+    "30.2-30.4 save recovery scale and uptime"
+  ],
+  "owner": "229 independent method author; same project infrastructure, no private custodian",
+  "negative": {
+    "empty_success": "OUTPUT",
+    "answer_type": "OUTPUT",
+    "substituted_bytes": "FILE_DIGEST",
+    "foreign_receipt": "RECEIPT_BINDING",
+    "dropped_failure": "MISSING_ATTEMPT",
+    "foreign_world": "WORLD",
+    "duplicated_attempt": "DUPLICATE",
+    "fabricated_case": "EXTRA_ATTEMPT",
+    "family_alias": "FAMILY_ORIGIN",
+    "family_paraphrase": "TEXT_OVERLAP",
+    "reused_world_snapshot": "WORLD_REUSE",
+    "unpaired_worlds": "UNPAIRED_WORLD",
+    "hidden_key_field": "VIEW_FIELDS",
+    "key_in_text": "PRIVATE_CONTENT",
+    "model_name_in_menu": "PRIVATE_CONTENT",
+    "future_in_observation": "FUTURE",
+    "unexpected_fact": "UNKNOWN_FACT",
+    "benchmark_id_in_view": "VIEW_BINDING",
+    "metadata_hint": "PRIVATE_CONTENT",
+    "fallback_credit": "SOURCE",
+    "relabelled_status": "FALSE_SUMMARY",
+    "shifted_seed": "SEED",
+    "removed_arm": "MISSING_ATTEMPT",
+    "false_cloud_admission": "ADMISSION",
+    "duplicate_json_member": "JSON",
+    "nonfinite_number": "JSON"
+  },
+  "positive": [
+    "honest_mixed_outcomes",
+    "shuffled_rows_same_result",
+    "same_start_between_arms",
+    "valid_bilingual_abstention"
+  ],
+  "expected": "each negative rejected for its exact single reason; each positive accepted for format only; no launch grant",
+  "limits": "CPU only, 1 MiB per JSON document, public fixtures only; no generation, network jobs, closed prompts, credentials or quota",
+  "acceptance": "python -B audit229.py suite -> 0; python -B audit229.py example empty_success -> 2; historical #207 old accepts altered null output and fixed rejects it with same input",
+  "final_isolation": [
+    "Before final, require a separately authorized custodian and evaluator outside development account, repository and shared context; no final tasks or answer map here.",
+    "After candidate freeze pin package, methods, split provenance, world ancestry, budget, protocol and tool permissions. No developer editing or access to hidden prompts, keys, aliases or feedback.",
+    "Custodian creates new independent families and worlds outside shared storage; normalize and review near-duplicates, translations, parent templates, cross-split worlds, visible metadata and temporal event logs before lock. Never claim exclusion from unknown pretraining.",
+    "Custodian records a dated commitment to canonical sealed data with a private random salt; hold mapping and keys separately, log read rights; share only hash, timestamp, scope and role attestations.",
+    "After sealed scoring, retain failed attempts; an independent evaluator validates hashes and denominator and reports aggregated paired outcomes once. No returning item feedback for retuning. Changed candidate, exposure or operator mismatch invalidates the final; require new custody and holdout.",
+    "If custody, access logs or independence cannot be established mark open/internal and no final admission. No paid or live run is authorized by this plan."
+  ]
+}

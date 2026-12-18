@@ -1,0 +1,48 @@
+{
+  "candidate": "0548a024b6d1d05d8602cdc8c471fd1007ebc234",
+  "independent": {
+    "blocked_model_revisions": 4,
+    "counts": {
+      "real_model:blocked": 96,
+      "rules:abstained": 3,
+      "rules:error": 10,
+      "rules:ok": 11
+    },
+    "model_calls_measured": 0,
+    "planned": 120,
+    "worlds": 1
+  },
+  "operator": {
+    "actual_gate_exit": 2,
+    "external_calls": 0,
+    "socket_attempts": 0,
+    "state_created": false,
+    "transport": "disabled (not a live service qualification)"
+  },
+  "package_files": 12,
+  "parent": "3ceb42cbfc29505d86734768a8e5f1b2e3ca8c20",
+  "rejected_as_expected": {
+    "empty_success": "empty success",
+    "fallback_relabel": "wrong origin",
+    "foreign_event": "event has no selection-world evidence",
+    "missing_failure": "duplicate, extra or missing original",
+    "raw_normalized_mismatch": "raw_output/output mismatch",
+    "wrong_world": "unknown or inconsistent observation/world"
+  },
+  "release": false,
+  "reordered_recount_exact": true,
+  "unchanged_pinned_documents": [
+    "manifest.lock",
+    "matrix.json",
+    "evidence.json"
+  ],
+  "weight_quality": "unknown",
+  "full_cpu": {
+    "exit": 0,
+    "expected_child_exits": 28,
+    "partial": [],
+    "matches_previous_and_published": true,
+    "result_sha256": "6afb82516b15e7a3f1a84529e066ababdd982eb6d29ae06e709f70178392ef1f"
+  },
+  "candidate_regressions": 34
+}
