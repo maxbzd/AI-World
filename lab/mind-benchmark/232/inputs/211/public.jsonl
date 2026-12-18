@@ -1,0 +1,2 @@
+{"case_id":"c1","family_id":"f1","variant":"v1","language":"ru","split":"dev","world_ref":"w1","observation":"Есть время на прогулку.","allowed_tools":["wait"]}
+{"case_id":"c2","family_id":"f1","variant":"v2","language":"ru","split":"dev","world_ref":"w1","observation":"Я не могу выйти сейчас.","allowed_tools":["wait"]}

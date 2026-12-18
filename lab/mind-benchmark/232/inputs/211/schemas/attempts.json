@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-world:bench:2.0.0:attempts",
+  "type": "object",
+  "required": [
+    "run_id",
+    "case_id",
+    "method_id",
+    "repeat",
+    "attempt_id",
+    "seed",
+    "model_revision",
+    "adapter_sha256",
+    "status",
+    "raw_output",
+    "output",
+    "latency_ms",
+    "actor",
+    "fallback_for",
+    "event_refs",
+    "cost",
+    "environment"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 256
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 256
+    },
+    "method_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 256
+    },
+    "repeat": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "attempt_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 256
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "model_revision": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 256
+    },
+    "adapter_sha256": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "abstained",
+        "timeout",
+        "invalid",
+        "error",
+        "blocked"
+      ]
+    },
+    "raw_output": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "maxLength": 16384
+        }
+      ]
+    },
+    "output": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "intent",
+            "first_step",
+            "rationale",
+            "abstain"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "intent": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S",
+              "maxLength": 2000
+            },
+            "first_step": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S",
+              "maxLength": 2000
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S",
+              "maxLength": 2000
+            },
+            "abstain": {
+              "type": "boolean"
+            },
+            "proposal": {
+              "type": "object",
+              "required": [
+                "goals",
+                "resources",
+                "steps",
+                "prerequisites",
+                "permissions",
+                "success",
+                "stop"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "goals": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "maxLength": 2000
+                  },
+                  "maxItems": 5000,
+                  "minItems": 1
+                },
+                "resources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "maxLength": 2000
+                  },
+                  "maxItems": 5000
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "maxLength": 2000
+                  },
+                  "maxItems": 5000,
+                  "minItems": 1
+                },
+                "prerequisites": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "maxLength": 2000
+                  },
+                  "maxItems": 5000
+                },
+                "permissions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "maxLength": 2000
+                  },
+                  "maxItems": 5000
+                },
+                "success": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "maxLength": 2000
+                  },
+                  "maxItems": 5000,
+                  "minItems": 1
+                },
+                "stop": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "maxLength": 2000
+                  },
+                  "maxItems": 5000,
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "latency_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "actor": {
+      "enum": [
+        "fixture",
+        "rules",
+        "replay",
+        "real_model",
+        "human"
+      ]
+    },
+    "fallback_for": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "maxLength": 256
+        }
+      ]
+    },
+    "event_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "maxLength": 2000
+      },
+      "maxItems": 5000
+    },
+    "cost": {
+      "type": "object",
+      "required": [
+        "minor",
+        "currency"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "minor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    },
+    "environment": {
+      "enum": [
+        "lab",
+        "core",
+        "desktop",
+        "remote"
+      ]
+    }
+  }
+}

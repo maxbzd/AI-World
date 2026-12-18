@@ -1,0 +1,8 @@
+{
+  "scope": "one Linux headless local browser test replay; RSS is maximum child rusage, not simultaneous group total",
+  "elapsed_seconds": 3.646,
+  "child_ru_maxrss_KiB": 263840,
+  "program": "3/3 offline browser suites; no HTTP requests; Chromium 158.0.8127.0",
+  "external_model_calls": 0,
+  "payments": 0
+}
