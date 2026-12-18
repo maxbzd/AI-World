@@ -8,7 +8,7 @@
     "translation": 15708,
     "world": 36
   },
-  "distinct_first_step_texts_including_translation": 526,
+  "distinct_first_step_texts_including_translation": 528,
   "distinct_outcome_and_selected_route_masks_per_family": {
     "basket": 10,
     "bench": 9,
@@ -47,7 +47,7 @@
     "weave": 9,
     "wood": 9
   },
-  "distinct_target_texts_including_translation": 5330,
+  "distinct_target_texts_including_translation": 6490,
   "engine_replays": 0,
   "independent_review": null,
   "outcomes_including_both_languages": {

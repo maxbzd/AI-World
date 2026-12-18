@@ -2,6 +2,7 @@
 """Offline corpus/custodian checks. The custodian must use an environment inaccessible to the trainer."""
 import argparse, collections, hashlib, itertools, json, re, sys, unicodedata
 from pathlib import Path
+from near_index import NearIndex
 from make import LANGS, SCHEMA, HERE, build, dump, sha, states, stories
 def norm(t):
     return ' '.join(re.findall(r'[^\W_]+',unicodedata.normalize('NFKC',t).casefold(),re.UNICODE))
@@ -71,25 +72,23 @@ def fingerprints(x):
     return {hashlib.blake2s(' '.join(g).encode(),digest_size=8).digest() for g in cov_tokens(x)}
 def custodian(train,holdout):
     # Only local filesystem; print aggregate counts. Never output examples, scores, paths, labels or fingerprints.
-    texts={}; indexed=collections.defaultdict(list); groups=set(); total=0
+    texts=set(); index=NearIndex(); groups=set(); total=0
     for row in pairs(train):
         require(row.get('split')=='train','custodian requires train-only export')
         t=norm(row['observation']);gs=fingerprints(t)
         require(gs,'short train observation')
         if t not in texts:
-            idx=len(texts);texts[t]=(idx,gs)
-            for gram in gs:indexed[gram].append(idx)
+            texts.add(t);index.add(gs)
         g=row.get('provenance',{}).get('translation_group')
         if g:groups.add(g)
-    sets={i:g for i,g in texts.values()}; hits=collections.Counter()
+    hits=collections.Counter()
     for r in pairs(holdout):
         # Closed keys never needed even locally: supply observation-only export, optional trusted translation group.
         require(type(r)==dict and set(r)<=set(('observation','translation_group')) and type(r.get('observation'))==str and bool(norm(r['observation'])),'custodian input must be observation-only')
         total+=1;t=norm(r['observation']); gs=fingerprints(t); exact=t in texts
         if not gs:hits['too_short_for_near']+=1
         group=isinstance(r.get('translation_group'),str) and r['translation_group'] in groups
-        counts=collections.Counter(i for g in gs for i in indexed.get(g,()))
-        near=any(v/(len(gs)+len(sets[i])-v)>=0.82 for i,v in counts.items())
+        near=index.matches(gs)
         hits.update({'exact':int(exact),'near_including_exact':int(near),'trusted_group':int(group),'flagged_rows':int(exact or near or group)})
     require(total and texts,'empty custodian input')
     return dict(holdout_observations=total,training_observations=len(texts),**hits)

@@ -1,0 +1,50 @@
+{
+  "control": {
+    "authored_pairs": 8,
+    "literal_target_intent_occurrences": 0,
+    "model_calls": 0,
+    "presentations": 32,
+    "semantic_states": 16,
+    "source_sha256": "31bb42e25ddb103f84ce839d1b9429286119fd00c7df17b6152857c7bb297c07",
+    "training_rows": 0
+  },
+  "core": {
+    "abstract_state_index_overlap": {
+      "intersection": 460,
+      "train": 517,
+      "validation": 559
+    },
+    "exact_target_intent_in_input_by_split": {
+      "train": 23264,
+      "validation": 8152
+    },
+    "outcome_route_mask_overlap": {
+      "intersection": 9,
+      "train": 10,
+      "validation": 9
+    },
+    "paired_decision_changes": {
+      "more_funds": [
+        1640,
+        4188
+      ],
+      "more_time": [
+        964,
+        4968
+      ],
+      "next_status": [
+        744,
+        4104
+      ],
+      "prefer_money": [
+        1448,
+        5436
+      ]
+    },
+    "shared_core": "All share a three-option resource/priority solver. Shared index does not mean identical text, and disjoint text does not mean independent task design.",
+    "split_rows": {
+      "train": 23264,
+      "validation": 8152
+    }
+  }
+}

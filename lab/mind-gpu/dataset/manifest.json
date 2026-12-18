@@ -405,198 +405,198 @@
   "files": {
     "train.jsonl": {
       "rows": 23264,
-      "sha256": "4c401c85a0581bbcfa40f734dbb5bc1b4c109d49a69aeff7f115a85539a5a4fa"
+      "sha256": "200aec4cfdbcb8c9fb4e78ff30779e0e568bfb1ce933a2b2da8ca8a09a0bf413"
     },
     "validation.jsonl": {
       "rows": 8152,
-      "sha256": "94ea91da9e5e9220deb68a684e6fef281a44719856d8d8a29a4b57aabc9a5562"
+      "sha256": "11bf757886e35d64622c6f1ffa07b9db176504e727cf8cf1172084ca85cf8436"
     }
   },
   "members": {
     "basket.jsonl.gz": {
       "rows": 242,
-      "sha256": "389ca7b60f6fae1889b3e51b7ceb1614862921256725edfc27fe48a7a1d964a8",
+      "sha256": "df7e0e88890be7bb61777f262f04b6d213b50df770bbe05a73a12f256db15ce7",
       "split": "train"
     },
     "bench.jsonl.gz": {
       "rows": 920,
-      "sha256": "ec607a6e7b75cc809d5ec50c47ab06bb843d02a9f84428e80e409f8376f0bc08",
+      "sha256": "e1673ac481c2e13d47de2545ebbd357330dd14541ef99bba26e8324a8b31d128",
       "split": "train"
     },
     "book.jsonl.gz": {
       "rows": 242,
-      "sha256": "ea613999e8278daa5597cf187ed4a0568af727f864aafef225627aa853e59fff",
+      "sha256": "6d2e6a4b459bd9416543c3fd46daad00f27819ca11b8cd56e142561b88840e2e",
       "split": "train"
     },
     "choir.jsonl.gz": {
       "rows": 920,
-      "sha256": "d48ea504f3abf10c0ace4b9697b20c280643be39826553d055c3fcf9fda2ac06",
+      "sha256": "f333e756b45d3b2de9b146dabc33674422a2cffcc22bbf4b5735de1fc8cc88b5",
       "split": "train"
     },
     "clay.jsonl.gz": {
       "rows": 1046,
-      "sha256": "78258b106f3d43cd0609122373fead48f4306c3244a77b686af99b16f33306f9",
+      "sha256": "d6887d2f1d400224bc1a915a703c0ad23ab255c3981c87195a6859d6ac975670",
       "split": "validation"
     },
     "cooking.jsonl.gz": {
       "rows": 920,
-      "sha256": "a750d9eb1c6d31097cbed577aa97ebf5fb928b67abafd745cea3eafc92b48ac0",
+      "sha256": "6c610188a6cca37d5a808ccd5ef23a42df613411c87a6dbdac669aa85166cfd5",
       "split": "train"
     },
     "curtain.jsonl.gz": {
       "rows": 920,
-      "sha256": "e2cf1dffe602d673451001af88e9ccd675d9fa1c980fcd10956da526269c1e43",
+      "sha256": "c458eac7d25b96a984c7984dc1a96c6532265017b51dde44aab7b282bef21a05",
       "split": "train"
     },
     "duet.jsonl.gz": {
       "rows": 860,
-      "sha256": "5baca423d031d88b7b03689c9956bfc54922799b57cb95992a44efb46d93f432",
+      "sha256": "5f2d9b21d152fb47969c456cbebb7ccbf5ddb883e03d6ad0d6c868169a295fc7",
       "split": "train"
     },
     "fabric.jsonl.gz": {
       "rows": 1046,
-      "sha256": "adee0864202029894b68b5a8862b22547afff931c7ca04d2caf5615f6647e91e",
+      "sha256": "cf8587084a9fb8b4cea6be65b93a235cc5f56f40e993acd6480e2601e44b0957",
       "split": "validation"
     },
     "folder.jsonl.gz": {
       "rows": 920,
-      "sha256": "148de59568a4812db82e15ff70be1b6e8cc15f1874dd01a7a205e4966be8310b",
+      "sha256": "beed36d440e7163a991fe9925bd2bcacb790f7bc07f9a690d5a529f708ebdff4",
       "split": "train"
     },
     "frame.jsonl.gz": {
       "rows": 920,
-      "sha256": "ae43f917e538f138d8bcb4957481120ef7e1c7542f5bf433840e4b64ac20bcff",
+      "sha256": "352d817fd81cd739bc82211bdc9ed86821f99588db8b63953538c02d572832bf",
       "split": "train"
     },
     "garden.jsonl.gz": {
       "rows": 860,
-      "sha256": "9a1d4dd34d1f3466d07e5f276f4b66101397d90ee3826ab8966c576b390be755",
+      "sha256": "e53b281a24e8702a79091c56ce0614f935208e64b9f9868ab25161fbfe448b46",
       "split": "train"
     },
     "guitar.jsonl.gz": {
       "rows": 992,
-      "sha256": "5b51453353b8794cfaab8c3ea64cc5d73d11a656ced2a01bf893a23ed8d22569",
+      "sha256": "305fe8c2a24b2423a3c1bfaec1fb26b71d87802cbf33b3711a244cacaf08817a",
       "split": "validation"
     },
     "index.jsonl.gz": {
       "rows": 1034,
-      "sha256": "589088c6c6c54a8bf3b6a6704fcd1f49b88fde559334932b7500817880c9c7fd",
+      "sha256": "8e40de46c57a3b77a70efc8f4f6ddf6e8ec2f1b346a5021c4e72e75887958f06",
       "split": "train"
     },
     "labels.jsonl.gz": {
       "rows": 920,
-      "sha256": "dc0ba5d5555fd8a2ef0bc639253f9a67d16fa5b574d537815bdc06df373f3f5e",
+      "sha256": "84afd4b9acc7f989570700b2f51e783d893f0fcc9ac5aac4dfe912a4c42ea721",
       "split": "train"
     },
     "map.jsonl.gz": {
       "rows": 920,
-      "sha256": "72d7a44d90c8b85122b083996334a476c5c839186e9fd03eb93621cc529a8117",
+      "sha256": "0cf68230dd473b5e9b8b05335d076cbc6e9669e7b185f114c110c9c34c0c7d3e",
       "split": "train"
     },
     "notebook.jsonl.gz": {
       "rows": 860,
-      "sha256": "9af2f5f4fe81c084ad94f51844f1cba66e8b4e173505eda4c245b0ed32f47d2d",
+      "sha256": "830a54e291020649af3061acf73384c3b52ff432130c27801882534fb7caeafe",
       "split": "train"
     },
     "parcel.jsonl.gz": {
       "rows": 1046,
-      "sha256": "a2df2fc4666afc56551189076f006fc73343516062c250fbf6c2e70c1d54ce0c",
+      "sha256": "a4b4faab1749fbf64c1dc7050707b11bc2451815b3293599a1c1607b87e6a205",
       "split": "validation"
     },
     "photos.jsonl.gz": {
       "rows": 920,
-      "sha256": "51b213f0d59b355a59bdcef7d3f3ead4557b560ecdfbc40780a096043c871de1",
+      "sha256": "89019be31c0773733110a50273e211671eeb37dab883e78abf1ed3c94fdcb5d0",
       "split": "train"
     },
     "poem.jsonl.gz": {
       "rows": 860,
-      "sha256": "a5e3629a9ee204d5ec29269977dfe25d241f62920a147f5680443b5920ecbaf3",
+      "sha256": "7cd285855484a0a9bfaefe7b39d840f393532260f23f89655e088aa1991d5fe1",
       "split": "train"
     },
     "pot.jsonl.gz": {
       "rows": 992,
-      "sha256": "e7b82635e031daefec82c7b057357f65178f7dc74944b2dbaea643607a01d7a0",
+      "sha256": "89b352947fadb484225277e1bf06a0142ea64a8ce50491d456fd7cabac364b71",
       "split": "validation"
     },
     "projector.jsonl.gz": {
       "rows": 992,
-      "sha256": "ef0026b2056c8ec0167b2c17c04e22c2f422b9750233d748e239e4dae18402a6",
+      "sha256": "c5a9c8c294ea8b3a91df2eb0d011d0a265dc6f6d954251342fa51f1211e8c815",
       "split": "validation"
     },
     "quilt.jsonl.gz": {
       "rows": 1034,
-      "sha256": "eb74d188255162f4e889fca07e548ca8c76c77ecbb749316d152ff4cf18bad59",
+      "sha256": "ec95bfb9b1be567876ccd3d9d7672c29ec3c6d5a3281e7321b2c0bdf564ae87d",
       "split": "train"
     },
     "reading.jsonl.gz": {
       "rows": 920,
-      "sha256": "25344c89e9945c352c4936384ae98a35adb092b1c279a0505f614d30e8146cf1",
+      "sha256": "b315a06e3fbff0d145b382524c2419daf6b0521e2cde0cc180f32087f2204c46",
       "split": "train"
     },
     "route.jsonl.gz": {
       "rows": 1046,
-      "sha256": "982f5d30be9b9dce6b195632ca6a12fdce2e9a16358e90743ec78e46bfcb647c",
+      "sha256": "08f35b2ba416b78492c8b715c59d1ddbbb1224b1085b40cf00a839d704bfb56f",
       "split": "validation"
     },
     "script.jsonl.gz": {
       "rows": 1034,
-      "sha256": "f9ef09071308681475b1224939dcdd1d595491b8717c3fb9bce67419c451d72c",
+      "sha256": "2451b9bac65797731c2e3c0b81025b350d73d757e07f1779b72091882691dff9",
       "split": "train"
     },
     "seed.jsonl.gz": {
       "rows": 920,
-      "sha256": "6e4923e001f13ed2bfd133fd0f8db0c5d58c985f787bf52b801c4d56ab89598c",
+      "sha256": "9c7d8040bae042a49926e49ab6a3959490c07388761c3750fdaa0bd363c48c3f",
       "split": "train"
     },
     "sign.jsonl.gz": {
       "rows": 920,
-      "sha256": "4a680bcc9dedf92356b49bc8411ca77973c270659cd12f745b012592d47bcd6a",
+      "sha256": "f50674aed4f9bb5f303d03de004442762462a0f6e606a63b29cf05bbd1245d2e",
       "split": "train"
     },
     "sound.jsonl.gz": {
       "rows": 920,
-      "sha256": "1dc6a824d92d4a63257adfca4c42be1eaab0748e847c23d7e9306104dbe268c0",
+      "sha256": "59cc7a19639e90abc87c48f3d1d30e16f5347d1d675190d868ebfacb72d6170f",
       "split": "train"
     },
     "tickets.jsonl.gz": {
       "rows": 242,
-      "sha256": "64a7a119491e94a4aab715bf49561e143ab4bc770330043a81069fa23e014970",
+      "sha256": "2050b3389eeb0e9c8496ee07a5b9927991336ba681faf39060ba34c044451527",
       "split": "train"
     },
     "tiles.jsonl.gz": {
       "rows": 1034,
-      "sha256": "48a6c469c67d34f90a1b78e4f7e1a4c44723c31d6c8ca42c1503599934f42fdb",
+      "sha256": "5b07e0f78aed976ea6c16c1ce3da016342019ff1072e4825430637fa202b970a",
       "split": "train"
     },
     "trolley.jsonl.gz": {
       "rows": 992,
-      "sha256": "7d604ca6073fd9295d2509014b802c9c35ff8c44310d754fe56f827127845473",
+      "sha256": "6c1cc115a444fb8861458f7fe67c1fe7b718c931257acc98bf0d5ab570163e51",
       "split": "validation"
     },
     "uniform.jsonl.gz": {
       "rows": 242,
-      "sha256": "de565a8de80bafb1e712255d870adb6816d961dc48e8da4cb75be452bf2d89eb",
+      "sha256": "d7c137b77bb10cc4f0774826d0c9ee7fd5ca1091e94c8c8126fec5ca0a9f20e4",
       "split": "train"
     },
     "walk.jsonl.gz": {
       "rows": 920,
-      "sha256": "fd1d131b1ce01fb406c69bc4567e5d02b1d0495bdde80b4aaee1ce2b624f2470",
+      "sha256": "6cc2395d5425d79896b461f0b3a4b14b720ae13fb5859363db3c8d9f5a8598b4",
       "split": "train"
     },
     "weave.jsonl.gz": {
       "rows": 920,
-      "sha256": "099c7a44f237037701d022070a593636fc833364a6a75812ff8ef20f17f99be1",
+      "sha256": "b053aec0908ec05a1f894a7218fb4e7159f9b6d42b1eb217bd10b4eb3f238a7e",
       "split": "train"
     },
     "wood.jsonl.gz": {
       "rows": 920,
-      "sha256": "b4cdf6f139a4f98d0c719e249a4750ec49499fd0571151582f78b2b61243aa91",
+      "sha256": "d3a15275f2d249e3f3bd2bc0149848fc829eccf04409e0ce98dfba39ddc93134",
       "split": "train"
     }
   },
   "schema_version": "gpu-resident-sft/v1",
   "source_sha256": {
-    "make.py": "4c3f4bdb02ff5f32ee3543a82252f3e9819a060ba5e29ba97661770ea7f2ae49",
+    "make.py": "623fa7ba16e02fe1d3ed31e4e1ffcd834fca55564d1480bc71f13f16688293aa",
     "more.tsv": "4f7f1e4e64dfead2aa74f65c3d08e7e44696c296e8e10fb0a0f12bb99d838d3e",
     "rules.py": "4bb6059db17bba8f71568304b317f9b2baea8ca638b2e00aaa288f066c3dde47",
     "stories.tsv": "13d671be0b90cfefa337fc7d4436307dfaadd1e805c5b2108daa190386d44f6a"
