@@ -1,0 +1,343 @@
+{
+  "archives": {
+    "evaluation": "7c753a5174f01601fbe789c95bb4acbc0d36b8808c02cf96879f8f1dcb920f1b",
+    "selection": "138f2885683d5be7bcb71bd24c132e587aced39beb06e895e2b82413620efbe0",
+    "training": "0de91d4b0e2d0866142abad5b93a14fca400074457de9e81dd2e3c027fcfc699"
+  },
+  "audit_controls": 26,
+  "ballots": {
+    "mirror_consistent": {
+      "one": 8,
+      "two": 7
+    },
+    "new_model_outputs": 0,
+    "people": 0,
+    "planned_cases": 8,
+    "primary_agreement": 5,
+    "recount_matched": true
+  },
+  "bundle": {
+    "abstained": 0,
+    "fallback_rows": 0,
+    "launch_authorization": false,
+    "missing": 1,
+    "originals": 1,
+    "planned": 2,
+    "primary_ok": 1,
+    "quality_verdict": null,
+    "reported_passing_originals": 1,
+    "schema_version": "2.0.0",
+    "scored": 1,
+    "unscored": 1
+  },
+  "checks": [
+    {
+      "exit": 2,
+      "mode": "bundle",
+      "program": "validate",
+      "task": 211
+    },
+    {
+      "exit": 0,
+      "mode": "bundle",
+      "program": "validate",
+      "task": 211
+    },
+    {
+      "exit": 0,
+      "mode": "corpus",
+      "program": "validate",
+      "task": 211
+    },
+    {
+      "exit": 2,
+      "mode": "example",
+      "program": "audit229.py",
+      "task": 229
+    },
+    {
+      "exit": 0,
+      "mode": "suite",
+      "program": "audit229.py",
+      "task": 229
+    },
+    {
+      "exit": 0,
+      "mode": "unittest",
+      "program": "-m",
+      "task": 229
+    },
+    {
+      "exit": 2,
+      "mode": "--negative",
+      "program": "trial.py",
+      "task": 231
+    },
+    {
+      "exit": 0,
+      "mode": null,
+      "program": "trial.py",
+      "task": 231
+    },
+    {
+      "exit": 0,
+      "mode": "unittest",
+      "program": "-m",
+      "task": 231
+    },
+    {
+      "exit": 0,
+      "mode": "unittest",
+      "program": "-m",
+      "task": 230
+    },
+    {
+      "exit": 0,
+      "mode": null,
+      "program": "exercise.py",
+      "task": 230
+    },
+    {
+      "exit": 2,
+      "mode": "--negative-control",
+      "program": "audit.py",
+      "task": 232
+    },
+    {
+      "exit": 0,
+      "mode": null,
+      "program": "audit.py",
+      "task": 232
+    },
+    {
+      "exit": 0,
+      "mode": "test.cjs",
+      "program": "--test",
+      "task": 232
+    },
+    {
+      "exit": 0,
+      "mode": "--pack",
+      "program": "build.py",
+      "task": 232
+    },
+    {
+      "exit": 0,
+      "mode": "build",
+      "program": "pack.py",
+      "task": 228
+    },
+    {
+      "exit": 0,
+      "mode": "verify",
+      "program": "pack.py",
+      "task": 228
+    },
+    {
+      "exit": 0,
+      "mode": "build",
+      "program": "pack.py",
+      "task": 228
+    },
+    {
+      "exit": 0,
+      "mode": "verify",
+      "program": "pack.py",
+      "task": 228
+    },
+    {
+      "exit": 0,
+      "mode": "build",
+      "program": "pack.py",
+      "task": 228
+    },
+    {
+      "exit": 0,
+      "mode": "verify",
+      "program": "pack.py",
+      "task": 228
+    },
+    {
+      "exit": 0,
+      "mode": null,
+      "program": "tests.py",
+      "task": 228
+    },
+    {
+      "exit": 0,
+      "mode": "run",
+      "program": "pack.py",
+      "task": 228
+    },
+    {
+      "exit": 0,
+      "mode": "run",
+      "program": "pack.py",
+      "task": 228
+    },
+    {
+      "exit": 0,
+      "mode": "rows",
+      "program": "validate",
+      "task": 211
+    },
+    {
+      "exit": 0,
+      "mode": "rows",
+      "program": "validate",
+      "task": 211
+    },
+    {
+      "exit": 0,
+      "mode": "rows",
+      "program": "validate",
+      "task": 211
+    },
+    {
+      "exit": 0,
+      "mode": "run",
+      "program": "pack.py",
+      "task": 228
+    }
+  ],
+  "dashboard": {
+    "atlas_rows": 120,
+    "journal": {
+      "cost_minor": {
+        "USD": 0
+      },
+      "errors": 0,
+      "missing": 1,
+      "missing_or_error_pct": 50.0,
+      "originals": 1,
+      "pass_n": 1,
+      "planned": 2,
+      "reserves": 0,
+      "unscored": 1
+    },
+    "model_runs_by_232": 0,
+    "open_coverage_records": 1,
+    "paired_controls": [
+      [
+        "claim-only",
+        0,
+        0,
+        0,
+        false
+      ],
+      [
+        "route-1",
+        1,
+        0,
+        1,
+        true
+      ]
+    ],
+    "root_blocks": 48,
+    "stories": 8,
+    "synthetic_interval_pp": [
+      16.67,
+      -38.38,
+      71.71
+    ],
+    "winner": null
+  },
+  "dev": {
+    "cases": 192,
+    "families": 48,
+    "scope": "open schema/pairing only"
+  },
+  "fresh_plan": {
+    "planned": 120,
+    "primary": 120,
+    "states": {
+      "abstained": 3,
+      "blocked": 96,
+      "error": 10,
+      "ok": 11
+    },
+    "status_by_method": {
+      "ArityFlow/ArityFlow-Qwen3-4B-Instruct-2507-RolePlay@free": {
+        "blocked": 12
+      },
+      "ArityFlow/ArityFlow-Qwen3-4B-Instruct-2507-RolePlay@structured": {
+        "blocked": 12
+      },
+      "InternScience/Agents-A1-4B@free": {
+        "blocked": 12
+      },
+      "InternScience/Agents-A1-4B@structured": {
+        "blocked": 12
+      },
+      "Qwen/Qwen3-4B-Instruct-2507@free": {
+        "blocked": 12
+      },
+      "Qwen/Qwen3-4B-Instruct-2507@structured": {
+        "blocked": 12
+      },
+      "Qwen/Qwen3.5-4B@free": {
+        "blocked": 12
+      },
+      "Qwen/Qwen3.5-4B@structured": {
+        "blocked": 12
+      },
+      "rules203": {
+        "error": 10,
+        "ok": 2
+      },
+      "visible-rule209": {
+        "abstained": 3,
+        "ok": 9
+      }
+    }
+  },
+  "game": {
+    "after_no_models": {
+      "from": "2019-01-01",
+      "stats": {
+        "actions_ok": 7,
+        "actions_refused": 0,
+        "deaths": 0,
+        "distress": 0,
+        "events": 9,
+        "reflections": 2
+      },
+      "to": "2019-01-02"
+    },
+    "binary_sha256": "cd236facebfae602c0f882888648b85b8baf506602453d84012470e79741b022",
+    "game_valid": 0,
+    "parent_reopened": true,
+    "provider_http_codes": [
+      422
+    ],
+    "raw_before_fallback": true,
+    "remote_jobs": 0,
+    "simulation": {
+      "http_status": 500
+    }
+  },
+  "partial": [],
+  "scope": "public fixture reproduction, NOT independent candidate approval",
+  "tiny_modes": {
+    "fp32": {
+      "invalid_fraction": 1.0,
+      "warm_n": 6
+    },
+    "qint8": {
+      "invalid_fraction": 1.0,
+      "warm_n": 6
+    }
+  },
+  "training": {
+    "adapter_signature": "399b97ef57d6a098ac92355e29f3d8735aa4901c8ff5ce8e9761566070973d15",
+    "full_model_quality": null,
+    "logit_delta": 0.0004906635731458664,
+    "negative_controls": 12,
+    "reload_delta": 0.0,
+    "resume_exact": true,
+    "seen_rows": 32,
+    "step": 4,
+    "trainable": 896,
+    "validation_n": 16
+  }
+}

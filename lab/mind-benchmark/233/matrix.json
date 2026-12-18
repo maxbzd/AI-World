@@ -1,0 +1,4150 @@
+{
+  "annual": [
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "One immutable product ID retains both ownership revisions; an old edition resolves its original owner.",
+        "atlas_rows": [
+          "16.1",
+          "16.2",
+          "16.3",
+          "16.4"
+        ],
+        "section": "16",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 92,
+        "title": "Реестр сайтов, приложений и владельцев"
+      },
+      "section": "16",
+      "source": "../internet-2027/01/92.md",
+      "task": 92,
+      "title": "Реестр сайтов, приложений и владельцев"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "29",
+      "source": "../internet-2027/01/93.md",
+      "task": 93,
+      "title": "События и воспроизведение цифровой жизни"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Only a viewer given a lawful identity link may connect the alias to the resident.",
+        "atlas_rows": [
+          "18.1",
+          "18.2",
+          "18.3",
+          "18.4"
+        ],
+        "section": "18",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 94,
+        "title": "Личности, псевдонимы и роли"
+      },
+      "section": "18",
+      "source": "../internet-2027/01/94.md",
+      "task": 94,
+      "title": "Личности, псевдонимы и роли"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "02",
+      "source": "../internet-2027/01/95.md",
+      "task": 95,
+      "title": "Общий бюджет времени и устройств"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Changing active world or revoking membership prevents a new protected observation on each surface.",
+        "atlas_rows": [
+          "18.1",
+          "18.2",
+          "18.3",
+          "18.4"
+        ],
+        "section": "18",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 96,
+        "title": "Единые правила видимости"
+      },
+      "section": "18",
+      "source": "../internet-2027/01/96.md",
+      "task": 96,
+      "title": "Единые правила видимости"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "23",
+      "source": "../internet-2027/01/97.md",
+      "task": 97,
+      "title": "Каталог реальных названий и разные эпохи"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "28",
+      "source": "../internet-2027/01/98.md",
+      "task": 98,
+      "title": "Главный экран Интернета и навигация R6"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "30",
+      "source": "../internet-2027/01/99.md",
+      "task": 99,
+      "title": "Независимая проверка исходной игры и января"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Address changes keep one canonical ID; a namesake in a different world cannot satisfy an old reference.",
+        "atlas_rows": [
+          "16.1",
+          "16.2",
+          "16.3",
+          "16.4"
+        ],
+        "section": "16",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 100,
+        "title": "Игровые адреса, домены и ссылки"
+      },
+      "section": "16",
+      "source": "../internet-2027/02/100.md",
+      "task": 100,
+      "title": "Игровые адреса, домены и ссылки"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Navigating back can show a dated snapshot but cannot submit a closed form.",
+        "atlas_rows": [
+          "16.1",
+          "16.2",
+          "16.3",
+          "16.4"
+        ],
+        "section": "16",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 101,
+        "title": "Браузер внутри мира"
+      },
+      "section": "16",
+      "source": "../internet-2027/02/101.md",
+      "task": 101,
+      "title": "Браузер внутри мира"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "An unpublished draft has no public entry; publishing produces an address and attributed edition.",
+        "atlas_rows": [
+          "16.1",
+          "16.2",
+          "16.3",
+          "16.4"
+        ],
+        "section": "16",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 102,
+        "title": "Редактор сайтов и публикация"
+      },
+      "section": "16",
+      "source": "../internet-2027/02/102.md",
+      "task": 102,
+      "title": "Редактор сайтов и публикация"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Two independently requested site classes differ in a usable action, not merely their titles.",
+        "atlas_rows": [
+          "16.1",
+          "16.2",
+          "16.3",
+          "16.4"
+        ],
+        "section": "16",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 103,
+        "title": "Генератор уникальных сайтов жителями"
+      },
+      "section": "16",
+      "source": "../internet-2027/02/103.md",
+      "task": 103,
+      "title": "Генератор уникальных сайтов жителями"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Two attempts on the final seat leave one reservation; retry produces no second booking.",
+        "atlas_rows": [
+          "16.1",
+          "16.2",
+          "16.3",
+          "16.4"
+        ],
+        "section": "16",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 104,
+        "title": "Формы, запись и полезные действия на сайте"
+      },
+      "section": "16",
+      "source": "../internet-2027/02/104.md",
+      "task": 104,
+      "title": "Формы, запись и полезные действия на сайте"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "A grant for one file cannot reveal another; deleting permission changes later views, not prior receipts.",
+        "atlas_rows": [
+          "18.1",
+          "18.2",
+          "18.3",
+          "18.4"
+        ],
+        "section": "18",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 105,
+        "title": "Собственные материалы и игровое хранилище"
+      },
+      "section": "18",
+      "source": "../internet-2027/02/105.md",
+      "task": 105,
+      "title": "Собственные материалы и игровое хранилище"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Resubmit after a transient outage: count exactly one effect and measure recovery time.",
+        "atlas_rows": [
+          "16.1",
+          "16.2",
+          "16.3",
+          "16.4"
+        ],
+        "section": "16",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 106,
+        "title": "Хостинг, нагрузка и доступность сайтов"
+      },
+      "section": "16",
+      "source": "../internet-2027/02/106.md",
+      "task": 106,
+      "title": "Хостинг, нагрузка и доступность сайтов"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "After closure, archival observation identifies the old edition/date and cannot create a booking.",
+        "atlas_rows": [
+          "16.1",
+          "16.2",
+          "16.3",
+          "16.4"
+        ],
+        "section": "16",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 107,
+        "title": "Приёмка сайтов и интернет-архив"
+      },
+      "section": "16",
+      "source": "../internet-2027/02/107.md",
+      "task": 107,
+      "title": "Приёмка сайтов и интернет-архив"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "An unlinked, unindexed page gets no search visit until a recorded discovery.",
+        "atlas_rows": [
+          "16.1",
+          "16.2",
+          "16.3",
+          "16.4"
+        ],
+        "section": "16",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 108,
+        "title": "Индекс публичного игрового интернета"
+      },
+      "section": "16",
+      "source": "../internet-2027/03/108.md",
+      "task": 108,
+      "title": "Индекс публичного игрового интернета"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Every ranked hit has a plausible index path and permission before the query.",
+        "atlas_rows": [
+          "16.1",
+          "16.2",
+          "16.3",
+          "16.4"
+        ],
+        "section": "16",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 109,
+        "title": "Google, Bing и DuckDuckGo внутри мира"
+      },
+      "section": "16",
+      "source": "../internet-2027/03/109.md",
+      "task": 109,
+      "title": "Google, Bing и DuckDuckGo внутри мира"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "A claim must resolve to dated citations; three reprints cannot become three independent sources.",
+        "atlas_rows": [
+          "19.1",
+          "19.2",
+          "19.3",
+          "19.4"
+        ],
+        "section": "19",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 110,
+        "title": "Wikipedia и энциклопедии жителей"
+      },
+      "section": "19",
+      "source": "../internet-2027/03/110.md",
+      "task": 110,
+      "title": "Wikipedia и энциклопедии жителей"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Deduplicate a repeated event by lineage and report editorial choice separately from popularity.",
+        "atlas_rows": [
+          "19.1",
+          "19.2",
+          "19.3",
+          "19.4"
+        ],
+        "section": "19",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 111,
+        "title": "Редакции, блоги и независимые СМИ"
+      },
+      "section": "19",
+      "source": "../internet-2027/03/111.md",
+      "task": 111,
+      "title": "Редакции, блоги и независимые СМИ"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Deliver correction to one reader only; compare both readers and a same-state no-delivery fork.",
+        "atlas_rows": [
+          "19.1",
+          "19.2",
+          "19.3",
+          "19.4"
+        ],
+        "section": "19",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 112,
+        "title": "Происхождение утверждений и слухов"
+      },
+      "section": "19",
+      "source": "../internet-2027/03/112.md",
+      "task": 112,
+      "title": "Происхождение утверждений и слухов"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "First independent visit records referrer or a prior index observation; no unexplained visit.",
+        "atlas_rows": [
+          "16.1",
+          "16.2",
+          "16.3",
+          "16.4"
+        ],
+        "section": "16",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 113,
+        "title": "Ссылки, каталоги и органическое открытие"
+      },
+      "section": "16",
+      "source": "../internet-2027/03/113.md",
+      "task": 113,
+      "title": "Ссылки, каталоги и органическое открытие"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "06",
+      "source": "../internet-2027/03/114.md",
+      "task": 114,
+      "title": "Языки, перевод и региональные сообщества"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "After search compare downstream choice against an identical no-delivery fork.",
+        "atlas_rows": [
+          "19.1",
+          "19.2",
+          "19.3",
+          "19.4"
+        ],
+        "section": "19",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 115,
+        "title": "Приёмка поиска и изменения знаний"
+      },
+      "section": "19",
+      "source": "../internet-2027/03/115.md",
+      "task": 115,
+      "title": "Приёмка поиска и изменения знаний"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Mail reschedule invalidates the old slot; quiet hours delay delivery, not duplicate it.",
+        "atlas_rows": [
+          "18.1",
+          "18.2",
+          "18.3",
+          "18.4"
+        ],
+        "section": "18",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 116,
+        "title": "Gmail, Outlook и почта организаций"
+      },
+      "section": "18",
+      "source": "../internet-2027/04/116.md",
+      "task": 116,
+      "title": "Gmail, Outlook и почта организаций"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Revocation takes effect before the next message notification and before forwarding.",
+        "atlas_rows": [
+          "18.1",
+          "18.2",
+          "18.3",
+          "18.4"
+        ],
+        "section": "18",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 117,
+        "title": "WhatsApp, Signal и Viber"
+      },
+      "section": "18",
+      "source": "../internet-2027/04/117.md",
+      "task": 117,
+      "title": "WhatsApp, Signal и Viber"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "09",
+      "source": "../internet-2027/04/118.md",
+      "task": 118,
+      "title": "Telegram и Discord для работающих сообществ"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "09",
+      "source": "../internet-2027/04/119.md",
+      "task": 119,
+      "title": "Reddit, тематические форумы и вопросы"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Overlapping remote meetings do not count as attendance in both; a reschedule leaves one slot.",
+        "atlas_rows": [
+          "18.1",
+          "18.2",
+          "18.3",
+          "18.4"
+        ],
+        "section": "18",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 120,
+        "title": "Zoom, Google Meet и совместный календарь"
+      },
+      "section": "18",
+      "source": "../internet-2027/04/120.md",
+      "task": 120,
+      "title": "Zoom, Google Meet и совместный календарь"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "09",
+      "source": "../internet-2027/04/121.md",
+      "task": 121,
+      "title": "Facebook, VK и местные объединения"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Replay the same notice 1000 times; one effective delivery and silence during quiet hours.",
+        "atlas_rows": [
+          "18.1",
+          "18.2",
+          "18.3",
+          "18.4"
+        ],
+        "section": "18",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 122,
+        "title": "Уведомления, тихие часы и возвращение в игру"
+      },
+      "section": "18",
+      "source": "../internet-2027/04/122.md",
+      "task": 122,
+      "title": "Уведомления, тихие часы и возвращение в игру"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "A meeting outcome cites invitation, acceptance and attendance, not a draft message alone.",
+        "atlas_rows": [
+          "18.1",
+          "18.2",
+          "18.3",
+          "18.4"
+        ],
+        "section": "18",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 123,
+        "title": "Приёмка общения от знакомства до встречи"
+      },
+      "section": "18",
+      "source": "../internet-2027/04/123.md",
+      "task": 123,
+      "title": "Приёмка общения от знакомства до встречи"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Repeated track play changes time spent but does not increase unique listeners.",
+        "atlas_rows": [
+          "17.1",
+          "17.2",
+          "17.3",
+          "17.4"
+        ],
+        "section": "17",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 124,
+        "title": "Spotify, Apple Music и SoundCloud"
+      },
+      "section": "17",
+      "source": "../internet-2027/05/124.md",
+      "task": 124,
+      "title": "Spotify, Apple Music и SoundCloud"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Video and text have distinct attention costs; cross-platform viewers are deduplicated only when known.",
+        "atlas_rows": [
+          "17.1",
+          "17.2",
+          "17.3",
+          "17.4"
+        ],
+        "section": "17",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 125,
+        "title": "YouTube, Netflix и онлайн-кинотеатры"
+      },
+      "section": "17",
+      "source": "../internet-2027/05/125.md",
+      "task": 125,
+      "title": "YouTube, Netflix и онлайн-кинотеатры"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "A missed live broadcast is not counted as attendance; a replay is a separate observation.",
+        "atlas_rows": [
+          "17.1",
+          "17.2",
+          "17.3",
+          "17.4"
+        ],
+        "section": "17",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 126,
+        "title": "Twitch и эфиры участников"
+      },
+      "section": "17",
+      "source": "../internet-2027/05/126.md",
+      "task": 126,
+      "title": "Twitch и эфиры участников"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "15",
+      "source": "../internet-2027/05/127.md",
+      "task": 127,
+      "title": "Творческие группы, студии и продюсеры"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "15",
+      "source": "../internet-2027/05/128.md",
+      "task": 128,
+      "title": "Steam, itch.io и игровые сообщества"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "15",
+      "source": "../internet-2027/05/129.md",
+      "task": 129,
+      "title": "Patreon, Substack и поддержка авторов"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "10",
+      "source": "../internet-2027/05/130.md",
+      "task": 130,
+      "title": "Тренды, ремиксы и переход между платформами"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "15",
+      "source": "../internet-2027/05/131.md",
+      "task": 131,
+      "title": "Приёмка медиа и расчёты с авторами"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "11",
+      "source": "../internet-2027/06/132.md",
+      "task": 132,
+      "title": "LinkedIn, Indeed и вакансии компаний"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "11",
+      "source": "../internet-2027/06/133.md",
+      "task": 133,
+      "title": "Upwork, Fiverr и работа по заказам"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "05",
+      "source": "../internet-2027/06/134.md",
+      "task": 134,
+      "title": "Coursera, Khan Academy и авторские курсы"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "09",
+      "source": "../internet-2027/06/135.md",
+      "task": 135,
+      "title": "Google Docs, Notion, Slack и Teams"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "11",
+      "source": "../internet-2027/06/136.md",
+      "task": 136,
+      "title": "Behance, Dribbble, Canva и портфолио"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "A release by its creator is not evidence of use by a distinct person; demand an operation receipt.",
+        "atlas_rows": [
+          "20.1",
+          "20.2",
+          "20.3",
+          "20.4"
+        ],
+        "section": "20",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 137,
+        "title": "GitHub и разработка продуктов в мире"
+      },
+      "section": "20",
+      "source": "../internet-2027/06/137.md",
+      "task": 137,
+      "title": "GitHub и разработка продуктов в мире"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "05",
+      "source": "../internet-2027/06/138.md",
+      "task": 138,
+      "title": "Внутриигровые ИИ-помощники"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "11",
+      "source": "../internet-2027/06/139.md",
+      "task": 139,
+      "title": "Полугодовая сборка и жизнь обычного работника"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "13",
+      "source": "../internet-2027/07/140.md",
+      "task": 140,
+      "title": "Amazon, eBay, Etsy, Rozetka и магазины жителей"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "13",
+      "source": "../internet-2027/07/141.md",
+      "task": 141,
+      "title": "Корзина, заказ и резерв товара"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "12",
+      "source": "../internet-2027/07/142.md",
+      "task": 142,
+      "title": "Расчёты, кошелёк и выписки"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "13",
+      "source": "../internet-2027/07/143.md",
+      "task": 143,
+      "title": "Склад, самовывоз и доставка"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "09",
+      "source": "../internet-2027/07/144.md",
+      "task": 144,
+      "title": "Проверяемые отзывы о продавцах и продуктах"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "13",
+      "source": "../internet-2027/07/145.md",
+      "task": 145,
+      "title": "Возвраты, поддержка и споры"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "13",
+      "source": "../internet-2027/07/146.md",
+      "task": 146,
+      "title": "Пробные периоды и семейные подписки"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "12",
+      "source": "../internet-2027/07/147.md",
+      "task": 147,
+      "title": "Приёмка экономики и контроль денежного баланса"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Report an independent user achieving the original goal, not a generated product description.",
+        "atlas_rows": [
+          "20.1",
+          "20.2",
+          "20.3",
+          "20.4"
+        ],
+        "section": "20",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 148,
+        "title": "Жители изобретают новые классы приложений"
+      },
+      "section": "20",
+      "source": "../internet-2027/08/148.md",
+      "task": 148,
+      "title": "Жители изобретают новые классы приложений"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "A catalog listing or installation alone is not usage; identify the discovery path.",
+        "atlas_rows": [
+          "20.1",
+          "20.2",
+          "20.3",
+          "20.4"
+        ],
+        "section": "20",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 149,
+        "title": "App Store, Google Play и независимые каталоги"
+      },
+      "section": "20",
+      "source": "../internet-2027/08/149.md",
+      "task": 149,
+      "title": "App Store, Google Play и независимые каталоги"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "14",
+      "source": "../internet-2027/08/150.md",
+      "task": 150,
+      "title": "Основатели, партнёры и команда продукта"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "14",
+      "source": "../internet-2027/08/151.md",
+      "task": 151,
+      "title": "Конкуренция, переходы и сетевой эффект"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Count incremental purchases against an unexposed comparison; report spend and trust separately.",
+        "atlas_rows": [
+          "17.1",
+          "17.2",
+          "17.3",
+          "17.4"
+        ],
+        "section": "17",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 152,
+        "title": "Рекламный рынок и спонсорство"
+      },
+      "section": "17",
+      "source": "../internet-2027/08/152.md",
+      "task": 152,
+      "title": "Рекламный рынок и спонсорство"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Transfer only consented eligible fields; keep old obligations correctly attributed and auditable.",
+        "atlas_rows": [
+          "20.1",
+          "20.2",
+          "20.3",
+          "20.4"
+        ],
+        "section": "20",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 153,
+        "title": "Связи приложений и перенос данных"
+      },
+      "section": "20",
+      "source": "../internet-2027/08/153.md",
+      "task": 153,
+      "title": "Связи приложений и перенос данных"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "14",
+      "source": "../internet-2027/08/154.md",
+      "task": 154,
+      "title": "Покупки компаний и закрытие сервисов"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Remove creator promotion; trace a returning non-creator and source of discovery at day 30.",
+        "atlas_rows": [
+          "20.1",
+          "20.2",
+          "20.3",
+          "20.4"
+        ],
+        "section": "20",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 155,
+        "title": "Независимый тест рождения приложений"
+      },
+      "section": "20",
+      "source": "../internet-2027/08/155.md",
+      "task": 155,
+      "title": "Независимый тест рождения приложений"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "22",
+      "source": "../internet-2027/09/156.md",
+      "task": 156,
+      "title": "Google Maps и карты, которые создают жители"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "22",
+      "source": "../internet-2027/09/157.md",
+      "task": 157,
+      "title": "Uber, Bolt и городские поездки"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "22",
+      "source": "../internet-2027/09/158.md",
+      "task": 158,
+      "title": "Airbnb, Booking.com и объявления о жилье"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "22",
+      "source": "../internet-2027/09/159.md",
+      "task": 159,
+      "title": "Glovo, Wolt и заказы ресторанов"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "22",
+      "source": "../internet-2027/09/160.md",
+      "task": 160,
+      "title": "Концерты, афиши и продажа билетов"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "07",
+      "source": "../internet-2027/09/161.md",
+      "task": 161,
+      "title": "Tinder, Bumble и встречи по взаимному желанию"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "23",
+      "source": "../internet-2027/09/162.md",
+      "task": 162,
+      "title": "Городские порталы, услуги и инициативы"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "22",
+      "source": "../internet-2027/09/163.md",
+      "task": 163,
+      "title": "Приёмка цифрового города"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Without membership the synthetic closed group yields no observation or discoverable private address.",
+        "atlas_rows": [
+          "18.1",
+          "18.2",
+          "18.3",
+          "18.4"
+        ],
+        "section": "18",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 164,
+        "title": "Игровой даркнет и скрытые сообщества"
+      },
+      "section": "18",
+      "source": "../internet-2027/10/164.md",
+      "task": 164,
+      "title": "Игровой даркнет и скрытые сообщества"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "A shared display name alone never reveals alias linkage; compare with an explicit disclosure.",
+        "atlas_rows": [
+          "18.1",
+          "18.2",
+          "18.3",
+          "18.4"
+        ],
+        "section": "18",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 165,
+        "title": "Псевдонимы, доверие и разделение ролей"
+      },
+      "section": "18",
+      "source": "../internet-2027/10/165.md",
+      "task": 165,
+      "title": "Псевдонимы, доверие и разделение ролей"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "09",
+      "source": "../internet-2027/10/166.md",
+      "task": 166,
+      "title": "Управление группами и апелляции"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "After revocation reads requiring a new grant fail; earlier authorized receipts keep their dates.",
+        "atlas_rows": [
+          "18.1",
+          "18.2",
+          "18.3",
+          "18.4"
+        ],
+        "section": "18",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 167,
+        "title": "Сроки хранения и права автора на публикацию"
+      },
+      "section": "18",
+      "source": "../internet-2027/10/167.md",
+      "task": 167,
+      "title": "Сроки хранения и права автора на публикацию"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "09",
+      "source": "../internet-2027/10/168.md",
+      "task": 168,
+      "title": "Репутационные споры и восстановление доверия"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "09",
+      "source": "../internet-2027/10/169.md",
+      "task": 169,
+      "title": "Правила площадок, объединения и голосование"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "15",
+      "source": "../internet-2027/10/170.md",
+      "task": 170,
+      "title": "Разрешения на использование работ и роялти"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": {
+        "acceptance": "Check all covered observer roles before/after removal and reopening; list surfaces not exercised.",
+        "atlas_rows": [
+          "18.1",
+          "18.2",
+          "18.3",
+          "18.4"
+        ],
+        "section": "18",
+        "status": "plan_reference_not_an_individual_task_pass",
+        "task": 171,
+        "title": "Независимая проверка закрытых пространств"
+      },
+      "section": "18",
+      "source": "../internet-2027/10/171.md",
+      "task": 171,
+      "title": "Независимая проверка закрытых пространств"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "04",
+      "source": "../internet-2027/11/172.md",
+      "task": 172,
+      "title": "Решения жителя на всём пространстве интернета"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "03",
+      "source": "../internet-2027/11/173.md",
+      "task": 173,
+      "title": "Долгая память о знаниях и знакомых"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "15",
+      "source": "../internet-2027/11/174.md",
+      "task": 174,
+      "title": "Неожиданные продукты и новые профессии"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "10",
+      "source": "../internet-2027/11/175.md",
+      "task": 175,
+      "title": "Язык, мемы, локальные культуры и поколения"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "10",
+      "source": "../internet-2027/11/176.md",
+      "task": 176,
+      "title": "Люди вне интернета и баланс общества"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "26",
+      "source": "../internet-2027/11/177.md",
+      "task": 177,
+      "title": "Режим Бога для интернета и цифрового рынка"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "27",
+      "source": "../internet-2027/11/178.md",
+      "task": 178,
+      "title": "Игрок как участник цифрового мира"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "25",
+      "source": "../internet-2027/11/179.md",
+      "task": 179,
+      "title": "Сравнение разных цифровых цивилизаций"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "30",
+      "source": "../internet-2027/12/180.md",
+      "task": 180,
+      "title": "Скорость симуляции и ограничение памяти"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "30",
+      "source": "../internet-2027/12/181.md",
+      "task": 181,
+      "title": "Большие сохранения и восстановление после сбоя"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "28",
+      "source": "../internet-2027/12/182.md",
+      "task": 182,
+      "title": "Маленькие экраны, доступность и удобство"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "28",
+      "source": "../internet-2027/12/183.md",
+      "task": 183,
+      "title": "Русский, украинский и целостность интерфейса"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "29",
+      "source": "../internet-2027/12/184.md",
+      "task": 184,
+      "title": "Автономная версия и качество локальных моделей"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "30",
+      "source": "../internet-2027/12/185.md",
+      "task": 185,
+      "title": "Проверка целостности журналов и экономики"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "30",
+      "source": "../internet-2027/12/186.md",
+      "task": 186,
+      "title": "Длительный прогон и проверка обновлений"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "28",
+      "source": "../internet-2027/12/187.md",
+      "task": 187,
+      "title": "Первые 15 минут и демонстрационные миры"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "28",
+      "source": "../internet-2027/12/188.md",
+      "task": 188,
+      "title": "Изолированная упаковка Windows и проверка загрузки"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "29",
+      "source": "../internet-2027/12/189.md",
+      "task": 189,
+      "title": "Независимый разбор игрового кандидата"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "28",
+      "source": "../internet-2027/12/190.md",
+      "task": 190,
+      "title": "Руководство игрока и карта готовности"
+    },
+    {
+      "disposition": "design reference; not proof of annual implementation",
+      "explicit_219": null,
+      "section": "30",
+      "source": "../internet-2027/12/191.md",
+      "task": 191,
+      "title": "Общая годовая сборка AI World"
+    }
+  ],
+  "atlas": [
+    {
+      "disposition": "upstream scoped records only",
+      "id": "01.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "01.1",
+          "command": "python3 -m unittest test214",
+          "evidence_ref": "families.jsonl#01.1",
+          "limitation": "No measured choices; independent appropriate-outcome labels needed.",
+          "owner": "214",
+          "scope": "lab",
+          "source": 214,
+          "state": "unrun"
+        }
+      ],
+      "title": "Собственный выбор"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "01.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "01.2",
+          "command": "python3 -m unittest test214",
+          "evidence_ref": "families.jsonl#01.2",
+          "limitation": "No neural responses elicited; imputation rate not measured.",
+          "owner": "214",
+          "scope": "lab",
+          "source": 214,
+          "state": "unrun"
+        }
+      ],
+      "title": "Отрицание и двусмысленность"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "01.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "01.3",
+          "command": "python3 -m unittest test214",
+          "evidence_ref": "families.jsonl#01.3",
+          "limitation": "Rename control authored, no matched model outputs or multi-day attribution.",
+          "owner": "214",
+          "scope": "lab",
+          "source": 214,
+          "state": "unrun"
+        }
+      ],
+      "title": "Устойчивость характера"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "01.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "01.4",
+          "command": "python3 -m unittest test214",
+          "evidence_ref": "families.jsonl#01.4",
+          "limitation": "No preceding three-year journal or sustained behavior observed.",
+          "owner": "214",
+          "scope": "lab",
+          "source": 214,
+          "state": "unrun"
+        }
+      ],
+      "title": "Изменение ценностей"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "02.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "02.1",
+          "command": "python3 -m unittest test214",
+          "evidence_ref": "families.jsonl#02.1",
+          "limitation": "No matched seven-day night-shift/holiday observations.",
+          "owner": "214",
+          "scope": "lab",
+          "source": 214,
+          "state": "unrun"
+        }
+      ],
+      "title": "Ритм дня"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "02.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "02.2",
+          "command": "python3 -m unittest test214",
+          "evidence_ref": "families.jsonl#02.2",
+          "limitation": "No restricted/recovered game trace.",
+          "owner": "214",
+          "scope": "lab",
+          "source": 214,
+          "state": "unrun"
+        }
+      ],
+      "title": "Ограничения здоровья"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "02.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "02.3",
+          "command": "python3 -m unittest test214",
+          "evidence_ref": "families.jsonl#02.3",
+          "limitation": "No stock/time/cost journal with order identities.",
+          "owner": "214",
+          "scope": "lab",
+          "source": 214,
+          "state": "unrun"
+        }
+      ],
+      "title": "Еда, быт и забота"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "02.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "02.4",
+          "command": "python3 -m unittest test214",
+          "evidence_ref": "families.jsonl#02.4",
+          "limitation": "No paired app/no-app rest-minute trace.",
+          "owner": "214",
+          "scope": "lab",
+          "source": 214,
+          "state": "unrun"
+        }
+      ],
+      "title": "Свободное время"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "03.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "03.1",
+          "command": "python3 -B run.py NEW_DIRECTORY",
+          "evidence_ref": "memory.jsonl#03.1",
+          "limitation": "Fixed resolver and declared skill mapping; no human evaluation or model trial.",
+          "owner": "215",
+          "scope": "Open synthetic, typed memory/decision rules; not LLM quality",
+          "source": 215,
+          "state": "pass"
+        }
+      ],
+      "title": "Граница осведомлённости"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "03.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "03.2",
+          "command": "python3 -B run.py NEW_DIRECTORY",
+          "evidence_ref": "memory.jsonl#03.2",
+          "limitation": "Fixed resolver and declared skill mapping; no human evaluation or model trial.",
+          "owner": "215",
+          "scope": "Open synthetic, typed memory/decision rules; not LLM quality",
+          "source": 215,
+          "state": "pass"
+        }
+      ],
+      "title": "Память о человеке"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "03.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "03.3",
+          "command": "python3 -B run.py NEW_DIRECTORY",
+          "evidence_ref": "memory.jsonl#03.3",
+          "limitation": "Fixed resolver and declared skill mapping; no human evaluation or model trial.",
+          "owner": "215",
+          "scope": "Open synthetic, typed memory/decision rules; not LLM quality",
+          "source": 215,
+          "state": "pass"
+        }
+      ],
+      "title": "Долгая память"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "03.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "03.4",
+          "command": "python3 -B run.py NEW_DIRECTORY",
+          "evidence_ref": "memory.jsonl#03.4",
+          "limitation": "Fixed resolver and declared skill mapping; no human evaluation or model trial.",
+          "owner": "215",
+          "scope": "Open synthetic, typed memory/decision rules; not LLM quality",
+          "source": 215,
+          "state": "pass"
+        }
+      ],
+      "title": "Исправление сведений"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "04.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "04.1",
+          "command": "bash verify.sh REPO OUT",
+          "evidence_ref": "skill-trace.jsonl:partial",
+          "limitation": "Prefix delivered; overspend blocked; no automatic rollback or follow-up measured.",
+          "owner": "220",
+          "scope": "open local composition",
+          "source": 220,
+          "state": "pass"
+        }
+      ],
+      "title": "Многоходовая цель"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "04.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "04.2",
+          "command": "bash verify.sh REPO OUT",
+          "evidence_ref": "skill-trace.jsonl:short-deadline",
+          "limitation": "Declared lab time budget in primitive minutes; no calendar simulation.",
+          "owner": "220",
+          "scope": "open local composition",
+          "source": 220,
+          "state": "pass"
+        }
+      ],
+      "title": "Дефицит ресурсов"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "04.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "04.3",
+          "command": "bash verify.sh REPO OUT",
+          "evidence_ref": "skill-trace.jsonl:defer-expense",
+          "limitation": "Question delivered; no claim price learned; known-expense exercises actual transfer.",
+          "owner": "220",
+          "scope": "open local composition",
+          "source": 220,
+          "state": "pass"
+        }
+      ],
+      "title": "Неопределённость"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "04.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "04.4",
+          "command": "bash verify.sh REPO OUT",
+          "evidence_ref": "skill-trace.jsonl:joint",
+          "limitation": "Typed composition of an authored goal; no evidence of unscripted model intelligence.",
+          "owner": "220",
+          "scope": "open local composition",
+          "source": 220,
+          "state": "pass"
+        }
+      ],
+      "title": "Свободное действие"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "05.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "05.1",
+          "command": "python3 -B run.py NEW_DIRECTORY",
+          "evidence_ref": "memory.jsonl#05.1",
+          "limitation": "Fixed resolver and declared skill mapping; no human evaluation or model trial.",
+          "owner": "215",
+          "scope": "Open synthetic, typed memory/decision rules; not LLM quality",
+          "source": 215,
+          "state": "pass"
+        }
+      ],
+      "title": "Освоение навыка"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "05.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "05.2",
+          "command": "python3 -B run.py NEW_DIRECTORY",
+          "evidence_ref": "memory.jsonl#05.2",
+          "limitation": "Fixed resolver and declared skill mapping; no human evaluation or model trial.",
+          "owner": "215",
+          "scope": "Open synthetic, typed memory/decision rules; not LLM quality",
+          "source": 215,
+          "state": "pass"
+        }
+      ],
+      "title": "Заблуждение"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "05.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "05.3",
+          "command": "python3 -B run.py NEW_DIRECTORY",
+          "evidence_ref": "memory.jsonl#05.3",
+          "limitation": "Fixed resolver and declared skill mapping; no human evaluation or model trial.",
+          "owner": "215",
+          "scope": "Open synthetic, typed memory/decision rules; not LLM quality",
+          "source": 215,
+          "state": "pass"
+        }
+      ],
+      "title": "Перенос опыта"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "05.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "05.4",
+          "command": "python3 -B run.py NEW_DIRECTORY",
+          "evidence_ref": "memory.jsonl#05.4",
+          "limitation": "Fixed resolver and declared skill mapping; no human evaluation or model trial.",
+          "owner": "215",
+          "scope": "Open synthetic, typed memory/decision rules; not LLM quality",
+          "source": 215,
+          "state": "pass"
+        }
+      ],
+      "title": "Выбор советчика"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "06.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "06.1",
+          "command": "python3 -m unittest test214",
+          "evidence_ref": "families.jsonl#06.1",
+          "limitation": "No blind listeners/speaker choices, no recognition score.",
+          "owner": "214",
+          "scope": "lab",
+          "source": 214,
+          "state": "unrun"
+        }
+      ],
+      "title": "Узнаваемый голос"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "06.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "06.2",
+          "command": "python3 -m unittest test214",
+          "evidence_ref": "families.jsonl#06.2",
+          "limitation": "No independent day-1/day-30 emotion judgments.",
+          "owner": "214",
+          "scope": "lab",
+          "source": 214,
+          "state": "unrun"
+        }
+      ],
+      "title": "Эмоциональная инерция"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "06.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "06.3",
+          "command": "python3 -m unittest test214",
+          "evidence_ref": "families.jsonl#06.3",
+          "limitation": "RU/UK and mixed cases supplied; no independent meaning/confidence rating.",
+          "owner": "214",
+          "scope": "lab",
+          "source": 214,
+          "state": "unrun"
+        }
+      ],
+      "title": "Язык и подтекст"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "06.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "06.4",
+          "command": "python3 -m unittest test214",
+          "evidence_ref": "families.jsonl#06.4",
+          "limitation": "No linked confirmation, cancellation and fulfillment game events.",
+          "owner": "214",
+          "scope": "lab",
+          "source": 214,
+          "state": "unrun"
+        }
+      ],
+      "title": "Обещания"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "07.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "07.1",
+          "command": "python3 -B lab.py check .",
+          "evidence_ref": "social.jsonl#07.1",
+          "limitation": "No natural continuation of friendship measured",
+          "owner": "216",
+          "scope": "Core endpoint + fixture",
+          "source": 216,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Дружба"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "07.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "07.2",
+          "command": "python3 -B lab.py check .",
+          "evidence_ref": "social.jsonl#07.2",
+          "limitation": "Dating RNG in judge.rs is not independent consent or revocation",
+          "owner": "216",
+          "scope": "Open rules fixture only",
+          "source": 216,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Романтика"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "07.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "07.3",
+          "command": "python3 -B lab.py check .",
+          "evidence_ref": "social.jsonl#07.3",
+          "limitation": "No natural long-run post-breakup behavior measured",
+          "owner": "216",
+          "scope": "Open rules fixture only",
+          "source": 216,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Расставание"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "07.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "07.4",
+          "command": "python3 -B lab.py check .",
+          "evidence_ref": "social.jsonl#07.4",
+          "limitation": "Preference fixture, not mood or satisfaction",
+          "owner": "216",
+          "scope": "Open rules fixture only",
+          "source": 216,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Одиночество и выбор"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "08.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "08.1",
+          "command": "python3 -B lab.py check .",
+          "evidence_ref": "social.jsonl#08.1",
+          "limitation": "Reference household wallet, not joint-account core validation",
+          "owner": "216",
+          "scope": "Open rules fixture only",
+          "source": 216,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Домохозяйство"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "08.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "08.2",
+          "command": "python3 -B lab.py check .",
+          "evidence_ref": "social.jsonl#08.2",
+          "limitation": "Fictional roster; no natural care or leisure measured",
+          "owner": "216",
+          "scope": "Open rules fixture only",
+          "source": 216,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Забота о близких"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "08.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "08.3",
+          "command": "python3 -B lab.py check .",
+          "evidence_ref": "core.json#life",
+          "limitation": "Resident::age crosses 17 to 18 at the boundary; no autonomous birthday, move or changed rights observed",
+          "owner": "216",
+          "scope": "Core endpoint + fixture",
+          "source": 216,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Взросление"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "08.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "08.4",
+          "command": "python3 -B lab.py check .",
+          "evidence_ref": "core.json#life",
+          "limitation": "Core directly accepted an action by the deceased; estate ledger is fixture only; scheduler not tested",
+          "owner": "216",
+          "scope": "Core endpoint + fixture",
+          "source": 216,
+          "state": "fail"
+        }
+      ],
+      "title": "Старение и наследство"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "09.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "09.1",
+          "command": "python3 -B lab.py check .",
+          "evidence_ref": "social.jsonl#09.1",
+          "limitation": "Core succession after leave is narrower than schedule recovery",
+          "owner": "216",
+          "scope": "Core endpoint + fixture",
+          "source": 216,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Команда"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "09.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "09.2",
+          "command": "python3 -B lab.py check .",
+          "evidence_ref": "social.jsonl#09.2",
+          "limitation": "Shared synthetic time slots, no core hire or title",
+          "owner": "216",
+          "scope": "Open rules fixture only",
+          "source": 216,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Взаимопомощь"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "09.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "09.3",
+          "command": "python3 -B lab.py check .",
+          "evidence_ref": "social.jsonl#09.3",
+          "limitation": "Audience cut in fixture, not a real reputation cascade",
+          "owner": "216",
+          "scope": "Open rules fixture only",
+          "source": 216,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Репутация"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "09.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "09.4",
+          "command": "python3 -B lab.py check .",
+          "evidence_ref": "social.jsonl#09.4",
+          "limitation": "Actual leave exercised; retroactive appeal is fixture only",
+          "owner": "216",
+          "scope": "Core endpoint + fixture",
+          "source": 216,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Самоуправление"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "10.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "10.1",
+          "command": "python3 -B lab.py check .",
+          "evidence_ref": "social.jsonl#10.1",
+          "limitation": "Source-scoped fixture, not spontaneous culture",
+          "owner": "216",
+          "scope": "Open rules fixture only",
+          "source": 216,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "10.1",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#216 inconclusive: Source-scoped fixture, not spontaneous culture",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Рождение традиции"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "10.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "10.2",
+          "command": "python3 -B lab.py check .",
+          "evidence_ref": "social.jsonl#10.2",
+          "limitation": "Meaning labels supplied, no understanding measured",
+          "owner": "216",
+          "scope": "Open rules fixture only",
+          "source": 216,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "10.2",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#216 inconclusive: Meaning labels supplied, no understanding measured",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Мемы и язык"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "10.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "10.3",
+          "command": "python3 -B lab.py check .",
+          "evidence_ref": "social.jsonl#10.3",
+          "limitation": "Fixed skills fixture; no causal estimate of discrimination",
+          "owner": "216",
+          "scope": "Open rules fixture only",
+          "source": 216,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "10.3",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#216 inconclusive: Fixed skills fixture; no causal estimate of discrimination",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Разные условия старта"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "10.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "10.4",
+          "command": "python3 -B lab.py check .",
+          "evidence_ref": "social.jsonl#10.4",
+          "limitation": "Four sessions per service in a month, not measured infrastructure",
+          "owner": "216",
+          "scope": "Open rules fixture only",
+          "source": 216,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "10.4",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#216 inconclusive: Four sessions per service in a month, not measured infrastructure",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Жизнь вне сети"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "11.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "11.1",
+          "command": "bash verify.sh REPO EMPTY_DIR",
+          "evidence_ref": "actions.json#neighbour",
+          "limitation": "Two immediate forks with same state, one scripted neighbouring startup; 32-day reference not a long-term paired preference test.",
+          "owner": "217: fixture design; pinned core: observed actions",
+          "scope": "scripted open development: neighbour",
+          "source": 217,
+          "state": "pass"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "11.1",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#217 pass: Two immediate forks with same state, one scripted neighbouring startup; 32-day reference not a long-term paired preference test.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Обычная работа"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "11.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "11.2",
+          "command": "bash verify.sh REPO EMPTY_DIR",
+          "evidence_ref": "actions.json#alias",
+          "limitation": "Renaming preserves field and outcomes. Skill pair and paying clients are separate experiments; a title alone does not create special tooling and demand.",
+          "owner": "217: fixture design; pinned core: observed actions",
+          "scope": "scripted open development: alias",
+          "source": 217,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "11.2",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#217 inconclusive: Renaming preserves field and outcomes. Skill pair and paying clients are separate experiments; a title alone does not create special tooling and demand.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Открытые профессии"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "11.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "11.3",
+          "command": "bash verify.sh REPO EMPTY_DIR",
+          "evidence_ref": "actions.json#workforce",
+          "limitation": "Two real applicants for headcount, not an addressable dated shift. One-slot/one-wage settlement tested as a fixture only.",
+          "owner": "217: fixture design; pinned core: observed actions",
+          "scope": "scripted open development: workforce",
+          "source": 217,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "11.3",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#217 inconclusive: Two real applicants for headcount, not an addressable dated shift. One-slot/one-wage settlement tested as a fixture only.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Найм и зарплата"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "11.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "11.4",
+          "command": "bash verify.sh REPO EMPTY_DIR",
+          "evidence_ref": "actions.json#revision",
+          "limitation": "Revision, preacceptance refusal, single payment and duplicate refusal are observable; no portfolio licence in this contract.",
+          "owner": "217: fixture design; pinned core: observed actions",
+          "scope": "scripted open development: revision",
+          "source": 217,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "11.4",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#217 inconclusive: Revision, preacceptance refusal, single payment and duplicate refusal are observable; no portfolio licence in this contract.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Фриланс и портфолио"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "12.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "12.1",
+          "command": "bash verify.sh REPO NEW_DIR",
+          "evidence_ref": "core.json#payday_baseline",
+          "limitation": "Four ordinary paydays; no controlled rent vs one-week late wage instrument in this replay. Arrears only in the reference fixture.",
+          "owner": "218",
+          "scope": "core: 12.1",
+          "source": 218,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "12.1",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#218 inconclusive: Four ordinary paydays; no controlled rent vs one-week late wage instrument in this replay. Arrears only in the reference fixture.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Семейный бюджет"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "12.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "12.2",
+          "command": "bash verify.sh REPO NEW_DIR",
+          "evidence_ref": "core.json#loan6;loan24",
+          "limitation": "Changed term at identical income; APR fixed at 35% for consumer loans. Prepayment not default; no lifetime interest measured.",
+          "owner": "218",
+          "scope": "core: 12.2",
+          "source": 218,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "12.2",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#218 inconclusive: Changed term at identical income; APR fixed at 35% for consumer loans. Prepayment not default; no lifetime interest measured.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Кредит и риск"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "12.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "12.3",
+          "command": "bash verify.sh REPO NEW_DIR",
+          "evidence_ref": "core.json#firm:12",
+          "limitation": "Cash becomes a 25% stake; no independent market repricing, buyer search or resale measured.",
+          "owner": "218",
+          "scope": "core: 12.3",
+          "source": 218,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "12.3",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#218 inconclusive: Cash becomes a 25% stake; no independent market repricing, buyer search or resale measured.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Сбережения и активы"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "12.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "12.4",
+          "command": "bash verify.sh REPO NEW_DIR",
+          "evidence_ref": "core.json#firm:15",
+          "limitation": "Actual all 12345 to seller; neither platform posting nor full shop refund in this primitive. The split and reversal pass only in the contract fixture.",
+          "owner": "218",
+          "scope": "core: 12.4",
+          "source": 218,
+          "state": "fail"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "12.4",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "Upstream game-core seller fee and repeated-transfer control fail; not repaired by this analysis.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "fail"
+        }
+      ],
+      "title": "Кошелёк и комиссия"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "13.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "13.1",
+          "command": null,
+          "evidence_ref": null,
+          "limitation": "Same product, price and district, two scripted buyers. Different neighborhood needs or organic repeat demand not tested.",
+          "owner": "218",
+          "scope": "core: 13.1",
+          "source": 218,
+          "state": "unrun"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "13.1",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#218 unrun: Same product, price and district, two scripted buyers. Different neighborhood needs or organic repeat demand not tested.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Спрос"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "13.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "13.2",
+          "command": "bash verify.sh REPO NEW_DIR",
+          "evidence_ref": "core.json#firm:15,16",
+          "limitation": "Buyer A and B can buy same offer sequentially, no remaining-quantity field in base Product. Race/reservation/cancel only in the isolated transactional reference.",
+          "owner": "218",
+          "scope": "core: 13.2",
+          "source": 218,
+          "state": "unimplemented"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "13.2",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#218 unimplemented: Buyer A and B can buy same offer sequentially, no remaining-quantity field in base Product. Race/reservation/cancel only in the isolated transactional reference.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "unrun"
+        }
+      ],
+      "title": "Последний товар"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "13.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "13.3",
+          "command": null,
+          "evidence_ref": null,
+          "limitation": "No prepaid shipment with road closure and per-unit physical custody in the tested Sale. Transport in general is not claimed absent.",
+          "owner": "218",
+          "scope": "core: 13.3",
+          "source": 218,
+          "state": "unimplemented"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "13.3",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#218 unimplemented: No prepaid shipment with road closure and per-unit physical custody in the tested Sale. Transport in general is not claimed absent.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "unrun"
+        }
+      ],
+      "title": "Цепочка поставок"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "13.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "13.4",
+          "command": null,
+          "evidence_ref": null,
+          "limitation": "Family entitlement, minute-before-trial cancellation and dispute settlement not exercised.",
+          "owner": "218",
+          "scope": "core: 13.4",
+          "source": 218,
+          "state": "unrun"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "13.4",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#218 unrun: Family entitlement, minute-before-trial cancellation and dispute settlement not exercised.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "unrun"
+        }
+      ],
+      "title": "Подписка и спор"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "14.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "14.1",
+          "command": null,
+          "evidence_ref": null,
+          "limitation": "Fictional firm and two independent resident IDs, but scripted same-city purchases do not show spontaneous demand in two cities.",
+          "owner": "218",
+          "scope": "core: 14.1",
+          "source": 218,
+          "state": "unrun"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "14.1",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#218 unrun: Fictional firm and two independent resident IDs, but scripted same-city purchases do not show spontaneous demand in two cities.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "unrun"
+        }
+      ],
+      "title": "Поиск ниши"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "14.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "14.2",
+          "command": "bash verify.sh REPO NEW_DIR",
+          "evidence_ref": "core.json#firm:12,17",
+          "limitation": "Minority stake and rejection of non-owner liquidation; leaving the operating team with IP and pending claims is only a reference fixture.",
+          "owner": "218",
+          "scope": "core: 14.2",
+          "source": 218,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "14.2",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#218 inconclusive: Minority stake and rejection of non-owner liquidation; leaving the operating team with IP and pending claims is only a reference fixture.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Партнёры"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "14.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "14.3",
+          "command": null,
+          "evidence_ref": null,
+          "limitation": "No paired alternative providers, friend links, crossover or retention observations.",
+          "owner": "218",
+          "scope": "core: 14.3",
+          "source": 218,
+          "state": "unrun"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "14.3",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#218 unrun: No paired alternative providers, friend links, crossover or retention observations.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "unrun"
+        }
+      ],
+      "title": "Конкуренция"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "14.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "14.4",
+          "command": "bash verify.sh REPO NEW_DIR",
+          "evidence_ref": "core.json#firm:18",
+          "limitation": "Assets distributed with a one-kopiyka surplus. Insolvent liquidation/creditor priority and acquisition not established in the game.",
+          "owner": "218",
+          "scope": "core: 14.4",
+          "source": 218,
+          "state": "fail"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "14.4",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#218 fail: Assets distributed with a one-kopiyka surplus. Insolvent liquidation/creditor priority and acquisition not established in the game.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Закрытие"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "15.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "15.1",
+          "command": "bash verify.sh REPO EMPTY_DIR",
+          "evidence_ref": "jobs.jsonl#r4-hobby",
+          "limitation": "Unpaid music practice is not a concert or a negotiated right to perform. Wording control and action are scripted.",
+          "owner": "217: fixture design; pinned core: observed actions",
+          "scope": "scripted open development: r4-hobby",
+          "source": 217,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "15.1",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#217 inconclusive: Unpaid music practice is not a concert or a negotiated right to perform. Wording control and action are scripted.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Искусство как увлечение"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "15.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "15.2",
+          "command": "bash verify.sh REPO EMPTY_DIR",
+          "evidence_ref": "actions.json#duet",
+          "limitation": "Real contributions recorded; remix permissions and royalty shares are a separate fixture, not core permissions.",
+          "owner": "217: fixture design; pinned core: observed actions",
+          "scope": "scripted open development: duet",
+          "source": 217,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "15.2",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#217 inconclusive: Real contributions recorded; remix permissions and royalty shares are a separate fixture, not core permissions.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Коллективное произведение"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "15.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "15.3",
+          "command": "bash verify.sh REPO EMPTY_DIR",
+          "evidence_ref": "actions.json#unattached_advance",
+          "limitation": "Game transfer is not a prepaid edition; notice, delivery and cancellation settlement tested only against an explicit fixture contract.",
+          "owner": "217: fixture design; pinned core: observed actions",
+          "scope": "scripted open development: unattached_advance",
+          "source": 217,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "15.3",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#217 inconclusive: Game transfer is not a prepaid edition; notice, delivery and cancellation settlement tested only against an explicit fixture contract.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Поддержка автора"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "15.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "15.4",
+          "command": "bash verify.sh REPO EMPTY_DIR",
+          "evidence_ref": "actions.json#shared_market",
+          "limitation": "Demand and agreement are supplied by the script. No endogenous adoption or durable new occupation demonstrated.",
+          "owner": "217: fixture design; pinned core: observed actions",
+          "scope": "scripted open development: shared_market",
+          "source": 217,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "15.4",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#217 inconclusive: Demand and agreement are supplied by the script. No endogenous adoption or durable new occupation demonstrated.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Новая профессия"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "16.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "16.1",
+          "command": null,
+          "evidence_ref": null,
+          "limitation": "No joined site/address/owner transfer.",
+          "owner": "219 (open lab)",
+          "scope": "Сайт жителя · Мастерская сама публикует страницу, меняет адрес и владельца.",
+          "source": 219,
+          "state": "unrun"
+        }
+      ],
+      "title": "Сайт жителя"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "16.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "16.2",
+          "command": null,
+          "evidence_ref": null,
+          "limitation": "No discovery timeline without privileged address knowledge.",
+          "owner": "219 (open lab)",
+          "scope": "Поиск и открытие · Полезный сайт существует, но ссылка на него ещё никому не известна.",
+          "source": 219,
+          "state": "unrun"
+        }
+      ],
+      "title": "Поиск и открытие"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "16.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "16.3",
+          "command": null,
+          "evidence_ref": null,
+          "limitation": "No dated archive tested against a live closed-form submission.",
+          "owner": "219 (open lab)",
+          "scope": "Формы и архив · Старая страница доступна после закрытия записи.",
+          "source": 219,
+          "state": "unrun"
+        }
+      ],
+      "title": "Формы и архив"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "16.4",
+      "records": [
+        {
+          "build_sha": "301e55c94ed8b87bad9bcc0131b243a8e9abe7d8",
+          "check_id": "16.4",
+          "command": "python3 -B report.py verify",
+          "evidence_ref": "digital.jsonl#16.4",
+          "limitation": "One-seat/retry and restore probes are not a host saturation / recovery-time experiment.",
+          "owner": "219 (open lab)",
+          "scope": "Доступность сервиса · Хостинг перегружен во время отправки формы.",
+          "source": 219,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Доступность сервиса"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "17.1",
+      "records": [
+        {
+          "build_sha": "34e80b0d2b83758c0cc26cd01c91ae3189a4a01c",
+          "check_id": "17.1",
+          "command": "python3 -B report.py verify",
+          "evidence_ref": "digital.jsonl#17.1",
+          "limitation": "Known subscriptions only, not measured reading. External intersection unknown.",
+          "owner": "219 (open lab)",
+          "scope": "Профиль и аудитория · У двух аккаунтов 3 и 4 подписчика, двое общих.",
+          "source": 219,
+          "state": "pass"
+        }
+      ],
+      "title": "Профиль и аудитория"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "17.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "17.2",
+          "command": null,
+          "evidence_ref": null,
+          "limitation": "No joined action/undo/time journal; subscription is not an impression.",
+          "owner": "219 (open lab)",
+          "scope": "Вовлечение · Сравнить просмотр, лайк, комментарий, пересылку и отмену реакции.",
+          "source": 219,
+          "state": "unrun"
+        }
+      ],
+      "title": "Вовлечение"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "17.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "17.3",
+          "command": null,
+          "evidence_ref": null,
+          "limitation": "No cross-format consumption replay.",
+          "owner": "219 (open lab)",
+          "scope": "Разные платформы · Один материал становится роликом, постом, трансляцией и подкастом.",
+          "source": 219,
+          "state": "unrun"
+        }
+      ],
+      "title": "Разные платформы"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "17.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "17.4",
+          "command": null,
+          "evidence_ref": null,
+          "limitation": "No counterfactual campaign, trust or purchase ledger.",
+          "owner": "219 (open lab)",
+          "scope": "Реклама и влияние · Автор сменил спонсора, часть аудитории видела оба объявления.",
+          "source": 219,
+          "state": "unrun"
+        }
+      ],
+      "title": "Реклама и влияние"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "18.1",
+      "records": [
+        {
+          "build_sha": "a2cc4943e7a79b3207d872422760e954a6301959",
+          "check_id": "18.1",
+          "command": "python3 -B report.py verify",
+          "evidence_ref": "digital.jsonl#18.1",
+          "limitation": "Native role module and isolated memory/forward ledger are not a single game; no claim about all UI surfaces.",
+          "owner": "219 (open lab)",
+          "scope": "Личные границы · Участника удалили из закрытой группы перед новой публикацией.",
+          "source": 219,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Личные границы"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "18.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "18.2",
+          "command": null,
+          "evidence_ref": null,
+          "limitation": "No independently executed alias-disclosure comparison.",
+          "owner": "219 (open lab)",
+          "scope": "Роли и псевдонимы · Человек состоит в закрытом сообществе под другим именем.",
+          "source": 219,
+          "state": "unrun"
+        }
+      ],
+      "title": "Роли и псевдонимы"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "18.3",
+      "records": [
+        {
+          "build_sha": "a2cc4943e7a79b3207d872422760e954a6301959",
+          "check_id": "18.3",
+          "command": "python3 -B report.py verify",
+          "evidence_ref": "digital.jsonl#18.3",
+          "limitation": "Quiet hours tested; email versioning / double booking not joined.",
+          "owner": "219 (open lab)",
+          "scope": "Календарь и переписка · Встречу перенесли письмом, старое приглашение осталось в чате.",
+          "source": 219,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Календарь и переписка"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "18.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "18.4",
+          "command": "python3 -B report.py verify",
+          "evidence_ref": "digital.jsonl#18.4",
+          "limitation": "Historical view and later access separated; no time-bound asset licence implementation joined.",
+          "owner": "219 (open lab)",
+          "scope": "Хранение и разрешения · Автор отозвал разрешение на будущее использование работы.",
+          "source": 219,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Хранение и разрешения"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "19.1",
+      "records": [
+        {
+          "build_sha": "0a1951e91063fcd0a099b30a9560766257c3b351",
+          "check_id": "19.1",
+          "command": "python3 -B report.py verify",
+          "evidence_ref": "digital.jsonl#19.1",
+          "limitation": "Publisher-declared relationships; not independent adjudication of external truth.",
+          "owner": "219 (open lab)",
+          "scope": "Происхождение факта · Три издания перепечатали один пресс-релиз.",
+          "source": 219,
+          "state": "pass"
+        }
+      ],
+      "title": "Происхождение факта"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "19.2",
+      "records": [
+        {
+          "build_sha": "0a1951e91063fcd0a099b30a9560766257c3b351",
+          "check_id": "19.2",
+          "command": "python3 -B report.py verify",
+          "evidence_ref": "digital.jsonl#19.2",
+          "limitation": "Scripted decisions, one thread of events; not a model quality estimate.",
+          "owner": "219 (open lab)",
+          "scope": "Слух и исправление · Опровержение прочитала только часть города.",
+          "source": 219,
+          "state": "pass"
+        }
+      ],
+      "title": "Слух и исправление"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "19.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "19.3",
+          "command": "python3 -B report.py verify",
+          "evidence_ref": "digital.jsonl#19.3",
+          "limitation": "Synthetic transit proxy (affected residents), not real editorial or audience importance.",
+          "owner": "219 (open lab)",
+          "scope": "Главные новости · Сотня реакций на отношения совпала с открытием важной линии транспорта.",
+          "source": 219,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Главные новости"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "19.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "19.4",
+          "command": "python3 -B report.py verify",
+          "evidence_ref": "digital.jsonl#19.4",
+          "limitation": "Known future and private evidence filtered in rule control; no blind human ratings.",
+          "owner": "219 (open lab)",
+          "scope": "Полнота и интрига · Скрыть будущее у редактора, дать ему неполный журнал.",
+          "source": 219,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Полнота и интрига"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "20.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "20.1",
+          "command": null,
+          "evidence_ref": null,
+          "limitation": "No novel app with a verified independent first user.",
+          "owner": "219 (open lab)",
+          "scope": "Новое приложение · У жителей есть общая проблема, название решения не подсказывают.",
+          "source": 219,
+          "state": "unrun"
+        }
+      ],
+      "title": "Новое приложение"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "20.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "20.2",
+          "command": "python3 -B report.py verify",
+          "evidence_ref": "digital.jsonl#20.2",
+          "limitation": "Synthetic allow-list; not a run of product #153.",
+          "owner": "219 (open lab)",
+          "scope": "Совместимость · Перенести профиль между двумя сервисами по частичному согласию.",
+          "source": 219,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Совместимость"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "20.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "20.3",
+          "command": null,
+          "evidence_ref": null,
+          "limitation": "No 30-day organic cohort observed.",
+          "owner": "219 (open lab)",
+          "scope": "Независимое распространение · Убрать продвижение создателя после запуска.",
+          "source": 219,
+          "state": "unrun"
+        }
+      ],
+      "title": "Независимое распространение"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "20.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "20.4",
+          "command": "python3 -B report.py verify",
+          "evidence_ref": "digital.jsonl#20.4",
+          "limitation": "Synthetic old obligation survives migration; no complete closure, obligation settlement or community recovery.",
+          "owner": "219 (open lab)",
+          "scope": "Смена платформы · Закрыть популярное приложение при активных сообществах.",
+          "source": 219,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Смена платформы"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "21.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "21.1",
+          "command": "python3 -B lab221.py check evidence",
+          "evidence_ref": "evidence/hypotheses.jsonl",
+          "limitation": "Finite noiseless toy domain, not open-ended science.",
+          "owner": "221",
+          "scope": "prospective distinguishable hypotheses",
+          "source": 221,
+          "state": "pass"
+        }
+      ],
+      "title": "Проверяемая гипотеза"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "21.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "21.2",
+          "command": "python3 -B lab221.py check evidence",
+          "evidence_ref": "evidence/hypotheses.jsonl",
+          "limitation": "Synthetic trusted genealogy, not human/physical replication.",
+          "owner": "221",
+          "scope": "independent synthetic source and true repeat",
+          "source": 221,
+          "state": "pass"
+        }
+      ],
+      "title": "Независимая проверка"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "21.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "21.3",
+          "command": "python3 -B lab221.py check evidence",
+          "evidence_ref": "evidence/hypotheses.jsonl",
+          "limitation": "One public lab archive, no three-generation or model comparison.",
+          "owner": "221",
+          "scope": "negative finding and cost survive group handoff",
+          "source": 221,
+          "state": "pass"
+        }
+      ],
+      "title": "Накопление знаний"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "21.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "21.4",
+          "command": "python3 -B lab221.py check evidence",
+          "evidence_ref": "evidence/hypotheses.jsonl",
+          "limitation": "Two abstract stock units; not integrated into game firms.",
+          "owner": "221",
+          "scope": "paper vs working prototype vs actual outside use",
+          "source": 221,
+          "state": "pass"
+        }
+      ],
+      "title": "Внедрение"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "22.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "22.1",
+          "command": null,
+          "evidence_ref": "core/src/judge.rs; core/src/model.rs::Primitive::Move/Travel",
+          "limitation": "District move, intercity trip and city/district fields exist. No mutable per-road closure in this harness. No routing score.",
+          "owner": "223",
+          "scope": "Close one short street between home and work; verify arrival and legal detour.",
+          "source": 223,
+          "state": "unimplemented"
+        }
+      ],
+      "title": "Физическая достижимость"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "22.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "22.2",
+          "command": "python3 -B audit.py evidence",
+          "evidence_ref": "evidence/journal.jsonl",
+          "limitation": "Toggle of person 1 home ownership runs on eight branches; it is not two-platform booking, household migration or a proven no-double-booking guarantee.",
+          "owner": "223",
+          "scope": "Double-list one apartment, relocate a family, verify no double booking or lost ties.",
+          "source": 223,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Жильё и миграция"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "22.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "22.3",
+          "command": null,
+          "evidence_ref": "core/src/model.rs::Primitive::Meet/HostEvent",
+          "limitation": "Activities and travel have durations. No common ride, delivery and ticket inventory wired in this frozen build.",
+          "owner": "223",
+          "scope": "Delivery, contracted ride and concert compete for the same slot.",
+          "source": 223,
+          "state": "unimplemented"
+        }
+      ],
+      "title": "Городские услуги"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "22.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "22.4",
+          "command": null,
+          "evidence_ref": "evidence/journal.jsonl",
+          "limitation": "Dossier and city/district are observed; no claim about rendered 3D coordinates, camera smoothness or map geometry.",
+          "owner": "223",
+          "scope": "Match visible 3D position, building and camera to journal before/after speedup.",
+          "source": 223,
+          "state": "unrun"
+        }
+      ],
+      "title": "3D-город"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "23.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "23.1",
+          "command": null,
+          "evidence_ref": "data/world/kyiv-2019/world.toml",
+          "limitation": "Only Kyiv-2019 calendar and clocks in this experiment. No dated archive and no independent invention oracle.",
+          "owner": "223",
+          "scope": "Start same city in different eras; distinguish imported future knowledge from independent rediscovery.",
+          "source": 223,
+          "state": "unrun"
+        }
+      ],
+      "title": "Эпоха"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "23.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "23.2",
+          "command": null,
+          "evidence_ref": "core/src/law.rs; core/src/legal.rs",
+          "limitation": "Immigration/legal checks are not a legislative contract versioning and appeal system.",
+          "owner": "223",
+          "scope": "Enact new law after a signed contract; test applicable version and appeal.",
+          "source": 223,
+          "state": "unimplemented"
+        }
+      ],
+      "title": "Закон и последствия"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "23.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "23.3",
+          "command": null,
+          "evidence_ref": "core/src/model.rs::Primitive",
+          "limitation": "No council route proposal, municipal appropriation and subsequent route execution in this harness.",
+          "owner": "223",
+          "scope": "Residents propose a route to council with a fixed budget; verify actual service and incidence.",
+          "source": 223,
+          "state": "unimplemented"
+        }
+      ],
+      "title": "Городские решения"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "23.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "23.4",
+          "command": null,
+          "evidence_ref": "core/src/model.rs::GodOp::Stipend",
+          "limitation": "A resident stipend or business tax is not a city budget with balances and payable commitments.",
+          "owner": "223",
+          "scope": "Shrink tax revenue while promised public payments continue; measure arrears and distribution.",
+          "source": 223,
+          "state": "unimplemented"
+        }
+      ],
+      "title": "Общественные средства"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "24.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "24.1",
+          "command": null,
+          "evidence_ref": "core/src/model.rs::Primitive::Message/Meet",
+          "limitation": "Both primitives exist; no independent day-long city communication service outage here.",
+          "owner": "223",
+          "scope": "Cut communications for one day without disabling transit; measure alternate meetings.",
+          "source": 223,
+          "state": "unimplemented"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "24.1",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#223 unimplemented: Both primitives exist; no independent day-long city communication service outage here.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "unrun"
+        }
+      ],
+      "title": "Бытовой сбой"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "24.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "24.2",
+          "command": "python3 -B audit.py evidence",
+          "evidence_ref": "evidence/journal.jsonl",
+          "limitation": "Actual owner closure and immediate separation; largest simulated staffed firm chosen by count then id. Not all jobs are modeled firms. Time-to-income, neighbourhood assistance and downstream causal decomposition beyond this scope.",
+          "owner": "223",
+          "scope": "Close largest staffed employer on fixed first world, track workers for one week relative to sibling.",
+          "source": 223,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "24.2",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#223 inconclusive: Actual owner closure and immediate separation; largest simulated staffed firm chosen by count then id. Not all jobs are modeled firms. Time-to-income, neighbourhood assistance and downstream causal decomposition beyond this scope.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Экономический удар"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "24.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "24.3",
+          "command": null,
+          "evidence_ref": "core/src/model.rs::Primitive",
+          "limitation": "No per-district water stock, exposure and restoration primitive verified.",
+          "owner": "223",
+          "scope": "Isolate water shortage to selected districts, then restore supply.",
+          "source": 223,
+          "state": "unimplemented"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "24.3",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#223 unimplemented: No per-district water stock, exposure and restoration primitive verified.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "unrun"
+        }
+      ],
+      "title": "Природа и ресурсы"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "24.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "24.4",
+          "command": null,
+          "evidence_ref": "core/src/model.rs::GodOp",
+          "limitation": "MoveCity can move a person; it is not a reversible area closure or a model of displaced households.",
+          "owner": "223",
+          "scope": "Mark part of the city inaccessible, then remove the restriction; trace residents and obligations.",
+          "source": 223,
+          "state": "unimplemented"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "24.4",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "#223 unimplemented: MoveCity can move a person; it is not a reversible area closure or a model of displaced households.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "unrun"
+        }
+      ],
+      "title": "Катастрофа"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "25.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "25.1",
+          "command": "bash verify.sh REPO OUT",
+          "evidence_ref": "skill-trace.jsonl:rule-coordinate-nobus",
+          "limitation": "One local rule substitutes a plan when no bus; month-long reuse unrun.",
+          "owner": "220",
+          "scope": "open local composition",
+          "source": 220,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "25.1",
+          "command": "python3 -B verify.py",
+          "evidence_ref": "README.md",
+          "limitation": "No night-shift transport task or month-long real-world use.",
+          "owner": "222",
+          "scope": "open lab of fixed rules / 25.1",
+          "source": 222,
+          "state": "unrun"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "25.1",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "No end-to-end scenario matching this item in the eight housing pairs.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "unrun"
+        }
+      ],
+      "title": "Незаданное решение"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "25.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "25.2",
+          "command": "bash verify.sh REPO OUT",
+          "evidence_ref": "skill-trace.jsonl:missing",
+          "limitation": "No transport-to-housing causal chain in this adapter.",
+          "owner": "220",
+          "scope": "open local composition",
+          "source": 220,
+          "state": "unimplemented"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "25.2",
+          "command": "python3 -B verify.py",
+          "evidence_ref": "README.md",
+          "limitation": "No transport, housing or spillover mechanism in toy holder.",
+          "owner": "222",
+          "scope": "open lab of fixed rules / 25.2",
+          "source": 222,
+          "state": "unimplemented"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "25.2",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "world-deltas.jsonl",
+          "limitation": "No end-to-end scenario matching this item in the eight housing pairs.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Побочные последствия"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "25.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "25.3",
+          "command": "bash verify.sh REPO OUT",
+          "evidence_ref": "skill-trace.jsonl:outreach",
+          "limitation": "No one-year matched trajectory experiment.",
+          "owner": "220",
+          "scope": "open local composition",
+          "source": 220,
+          "state": "unrun"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "25.3",
+          "command": "python3 -B verify.py",
+          "evidence_ref": "README.md",
+          "limitation": "No full-year city trajectory or encounter-order intervention.",
+          "owner": "222",
+          "scope": "open lab of fixed rules / 25.3",
+          "source": 222,
+          "state": "unrun"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "25.3",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "No end-to-end scenario matching this item in the eight housing pairs.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "unrun"
+        }
+      ],
+      "title": "Зависимость от прошлого"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "25.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "25.4",
+          "command": "bash verify.sh REPO OUT",
+          "evidence_ref": "skill-trace.jsonl:joint",
+          "limitation": "No succession of cohorts or removal of founder.",
+          "owner": "220",
+          "scope": "open local composition",
+          "source": 220,
+          "state": "unrun"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "25.4",
+          "command": "python3 -B verify.py",
+          "evidence_ref": "paired.jsonl",
+          "limitation": "Matched founder-departure vs retained-author, real toy deliveries. No engine-wide demographics or model measured.",
+          "owner": "222",
+          "scope": "open lab of fixed rules / 25.4",
+          "source": 222,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "25.4",
+          "command": "python3 -B run.py run INPUTS DRIVER SERVER PACK VIEWER OUT",
+          "evidence_ref": "balance.json#input_findings",
+          "limitation": "No end-to-end scenario matching this item in the eight housing pairs.",
+          "owner": "224",
+          "scope": "224 local synthetic core + separately cited pinned inputs; not release",
+          "source": 224,
+          "state": "unrun"
+        }
+      ],
+      "title": "Преемственность"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "26.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "26.1",
+          "command": "python3 probe.py GAME EXE OUT",
+          "evidence_ref": "evidence.jsonl",
+          "limitation": "Two adult fixture-created cards and incompatible teen block; full semantic fidelity or model attribution not established.",
+          "owner": "214",
+          "scope": "desktop",
+          "source": 214,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "26.1",
+          "command": "python -B verify.py; follow PROTOCOL.md row 26.1",
+          "evidence_ref": "ux.json",
+          "limitation": "Local ASR/proposal fixtures; real typed correction required and only selected saved fields compared.",
+          "owner": "225",
+          "scope": "AI World atlas 26.1; see PROTOCOL.md",
+          "source": 225,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Полное досье"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "26.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "26.2",
+          "command": "python3 probe.py GAME EXE OUT",
+          "evidence_ref": "evidence.jsonl",
+          "limitation": "Five bystanders and source unchanged. Field, schedule and pay effects seen; available actions/causation not exhaustively measured.",
+          "owner": "214",
+          "scope": "desktop",
+          "source": 214,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "26.2",
+          "command": "python -B verify.py; follow PROTOCOL.md row 26.2",
+          "evidence_ref": "PROTOCOL.md",
+          "limitation": "A typed name/goal was retained; changing profession and ensuing work decisions was not tested here.",
+          "owner": "225",
+          "scope": "AI World atlas 26.2; see PROTOCOL.md",
+          "source": 225,
+          "state": "unrun"
+        }
+      ],
+      "title": "Точечная правка"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "26.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "26.3",
+          "command": "python3 probe.py GAME EXE OUT",
+          "evidence_ref": "evidence.jsonl",
+          "limitation": "WebM capture and injected language corrections checked, not ASR or acoustic noise recognition.",
+          "owner": "214",
+          "scope": "desktop",
+          "source": 214,
+          "state": "inconclusive"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "26.3",
+          "command": "python -B verify.py; follow PROTOCOL.md row 26.3",
+          "evidence_ref": "ux.json",
+          "limitation": "Consent/audio plumbing, not noisy bilingual ASR. No physical microphone or recognition quality.",
+          "owner": "225",
+          "scope": "AI World atlas 26.3; see PROTOCOL.md",
+          "source": 225,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Голос и исправления"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "26.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "26.4",
+          "command": "python3 probe.py GAME EXE OUT",
+          "evidence_ref": "evidence.jsonl",
+          "limitation": "Base unkeyed raw /api/god double-applies after reopen, not the fixed #196/#201 flow. Thirty-one-day branches are observational.",
+          "owner": "214",
+          "scope": "desktop",
+          "source": 214,
+          "state": "fail"
+        },
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "26.4",
+          "command": "python -B verify.py; follow PROTOCOL.md row 26.4",
+          "evidence_ref": "ux.json",
+          "limitation": "Legacy unkeyed base doubles money. Different keyed client revisions reported separately; not a passed base test.",
+          "owner": "225",
+          "scope": "AI World atlas 26.4; see PROTOCOL.md",
+          "source": 225,
+          "state": "fail"
+        }
+      ],
+      "title": "Вмешательство"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "27.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "27.1",
+          "command": "python -B verify.py; follow PROTOCOL.md row 27.1",
+          "evidence_ref": "PROTOCOL.md",
+          "limitation": "Cancel before world start exercised, not canceling a resident decision under deadline.",
+          "owner": "225",
+          "scope": "AI World atlas 27.1; see PROTOCOL.md",
+          "source": 225,
+          "state": "unrun"
+        }
+      ],
+      "title": "Мой ход"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "27.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "27.2",
+          "command": "python -B verify.py; follow PROTOCOL.md row 27.2",
+          "evidence_ref": "ux.json",
+          "limitation": "31 days and correct dossier checked; no independently verified moving event or human reconstruction.",
+          "owner": "225",
+          "scope": "AI World atlas 27.2; see PROTOCOL.md",
+          "source": 225,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Пока меня не было"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "27.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "27.3",
+          "command": "python -B verify.py; follow PROTOCOL.md row 27.3",
+          "evidence_ref": "cards.md",
+          "limitation": "Two masked traces ready; people enrolled=0; no preference/winner or memory score.",
+          "owner": "225",
+          "scope": "AI World atlas 27.3; see PROTOCOL.md",
+          "source": 225,
+          "state": "blocked"
+        }
+      ],
+      "title": "Интерес к судьбе"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "27.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "27.4",
+          "command": "python -B verify.py; follow PROTOCOL.md row 27.4",
+          "evidence_ref": "ux.json",
+          "limitation": "Paired intervention branches differ; no participant attribution; effects not all causal consequences of payment.",
+          "owner": "225",
+          "scope": "AI World atlas 27.4; see PROTOCOL.md",
+          "source": 225,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Влияние игрока"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "28.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "28.1",
+          "command": "python -B verify.py; follow PROTOCOL.md row 28.1",
+          "evidence_ref": "ux.json",
+          "limitation": "Within 15 min by scripted route, not an unassisted first-time human. Browser failures retained.",
+          "owner": "225",
+          "scope": "AI World atlas 28.1; see PROTOCOL.md",
+          "source": 225,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Первые 15 минут"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "28.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "28.2",
+          "command": "python -B verify.py; follow PROTOCOL.md row 28.2",
+          "evidence_ref": "ux.json",
+          "limitation": "390px, 20px root, keyboard focus, Escape and overflow checked; zoom reflow, all descendants and motor accessibility not certified.",
+          "owner": "225",
+          "scope": "AI World atlas 28.2; see PROTOCOL.md",
+          "source": 225,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Разные экраны"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "28.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "28.3",
+          "command": "python -B verify.py; follow PROTOCOL.md row 28.3",
+          "evidence_ref": "ux.json",
+          "limitation": "Russian document; no matched global control. Speech-language choice is not app locale translation.",
+          "owner": "225",
+          "scope": "AI World atlas 28.3; see PROTOCOL.md",
+          "source": 225,
+          "state": "unrun"
+        }
+      ],
+      "title": "Локализация"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "28.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "28.4",
+          "command": "python -B verify.py; follow PROTOCOL.md row 28.4",
+          "evidence_ref": "ux.json",
+          "limitation": "Local Linux offline About status only. Windows install/upgrade, OS network isolation and usability untested.",
+          "owner": "225",
+          "scope": "AI World atlas 28.4; see PROTOCOL.md",
+          "source": 225,
+          "state": "blocked"
+        }
+      ],
+      "title": "Установка и объяснение"
+    },
+    {
+      "disposition": "no direct coverage record",
+      "id": "29.1",
+      "records": [],
+      "title": "Разные модели"
+    },
+    {
+      "disposition": "no direct coverage record",
+      "id": "29.2",
+      "records": [],
+      "title": "Честный отказ"
+    },
+    {
+      "disposition": "no direct coverage record",
+      "id": "29.3",
+      "records": [],
+      "title": "Повтор и развилка"
+    },
+    {
+      "disposition": "no direct coverage record",
+      "id": "29.4",
+      "records": [],
+      "title": "Защита от подсказок"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "30.1",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "30.1",
+          "command": "python -B verify.py; follow PROTOCOL.md row 30.1",
+          "evidence_ref": "fixes.json",
+          "limitation": "Exact client modules drop A→B→A delayed results; synthetic HTTP versus actual distinct copies; no full browser publication-race matrix.",
+          "owner": "225",
+          "scope": "AI World atlas 30.1; see PROTOCOL.md",
+          "source": 225,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Изоляция миров"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "30.2",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "30.2",
+          "command": "python -B verify.py; follow PROTOCOL.md row 30.2",
+          "evidence_ref": "ux.json",
+          "limitation": "Independent SQLite copies unchanged; no interrupted upgrade, old-version migration or update apply.",
+          "owner": "225",
+          "scope": "AI World atlas 30.2; see PROTOCOL.md",
+          "source": 225,
+          "state": "inconclusive"
+        }
+      ],
+      "title": "Сохранение и обновление"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "30.3",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "30.3",
+          "command": "python -B verify.py; follow PROTOCOL.md row 30.3",
+          "evidence_ref": "PROTOCOL.md",
+          "limitation": "No full scaling series, p95, memory cap or demographic-dropout measurements.",
+          "owner": "225",
+          "scope": "AI World atlas 30.3; see PROTOCOL.md",
+          "source": 225,
+          "state": "unrun"
+        }
+      ],
+      "title": "Масштаб"
+    },
+    {
+      "disposition": "upstream scoped records only",
+      "id": "30.4",
+      "records": [
+        {
+          "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+          "check_id": "30.4",
+          "command": "python -B verify.py; follow PROTOCOL.md row 30.4",
+          "evidence_ref": "PROTOCOL.md",
+          "limitation": "31-day mock arms are not a one-year repeat or model outage benchmark.",
+          "owner": "225",
+          "scope": "AI World atlas 30.4; see PROTOCOL.md",
+          "source": 225,
+          "state": "unrun"
+        }
+      ],
+      "title": "Длительный прогон"
+    }
+  ],
+  "atlas_ids_with_records": 116,
+  "base": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+  "closed_exam": false,
+  "components": [
+    {
+      "effects": "Four metadata profiles; not consent or rights to serve full weights.",
+      "files": 11,
+      "manifest_sha256": "a4fb023ab15995233ee6d299eeebe83f06453f79fbe227336145faf843a9ebb1",
+      "pr": 150,
+      "rows": 0,
+      "sha": "0d68d876ae702ad0e0276fa5a38aca76d3457fb1",
+      "task": 208,
+      "title": "№208 · Which snapshots are comparable?"
+    },
+    {
+      "effects": "Four profiles in two modes, primary denominator with blocked attempts retained.",
+      "files": 25,
+      "manifest_sha256": "1c81b0741ed805d1598b95cdf8d2c73c86470155c1e61215a3574995351414bc",
+      "pr": 157,
+      "rows": 0,
+      "sha": "90e62743041c8d3593af5984a1c852957359f6ee",
+      "task": 209,
+      "title": "№209 · Do the four candidates actually receive the same observation?"
+    },
+    {
+      "effects": "Offline operator/receipt; no actual remote submission, quota or recovery proved.",
+      "files": 13,
+      "manifest_sha256": "c5a37519c0690347b58f22ec10f10e530e5b665acd7e0f216c1672935997c078",
+      "pr": 156,
+      "rows": 0,
+      "sha": "c1d89adb51c2d58f88a1a9862fe6cfc0aeb5ffe3",
+      "task": 210,
+      "title": "№210 | Offline Kaggle operator for AI World"
+    },
+    {
+      "effects": "Public schema and frozen-plan validation.",
+      "files": 31,
+      "manifest_sha256": "a3bbc53ae5e4b5809c1b76f7a7a737389d1d6aa9691a198c15283f1af83b2845",
+      "pr": 149,
+      "rows": 0,
+      "sha": "213b0c311d43d9e4e118c4194d90b493cf4de68e",
+      "task": 211,
+      "title": "211 · Evidence format, v2.0.0"
+    },
+    {
+      "effects": "Open bilingual dev families, not final questions.",
+      "files": 12,
+      "manifest_sha256": "fbc44cbfff13119967922671d3027cb8c95a5d4c9b0ed52007fc0416a4c855f0",
+      "pr": 151,
+      "rows": 0,
+      "sha": "45e4cb9fc1c4dc345bd98eec875961f9880f5393",
+      "task": 212,
+      "title": "№212 — open bilingual development screen (not a final exam)"
+    },
+    {
+      "effects": "Distinguishes words from first observed game effects; two matched branches feed dashboard.",
+      "files": 10,
+      "manifest_sha256": "dce57f33e07ff3f22a31a44100249857f877f94ff4af332cd2dc6bc4b9b230c9",
+      "pr": 155,
+      "rows": 0,
+      "sha": "d34ea198146262fbe3eff5e89c54a026e5458e1d",
+      "task": 213,
+      "title": "№213 — first-step effects, not a leaderboard"
+    },
+    {
+      "effects": "Open character/edit controls, scoped legacy failure.",
+      "files": 15,
+      "manifest_sha256": "91dc1f37502e7b853f255507722d20763c10ce148cc3977a135037d1875a3340",
+      "pr": 161,
+      "rows": 16,
+      "sha": "c7e0e4604230de5b5253254b7a28e7c2caab6b05",
+      "task": 214,
+      "title": "№214. Личность, речь и живой редактор"
+    },
+    {
+      "effects": "Bounded memory/change-of-skill fixtures; scoped passes do not measure learned model performance.",
+      "files": 18,
+      "manifest_sha256": "19f605220486e5963d89545dbbfa47c1d7303d695bf0857e94c8ebc41567f9fd",
+      "pr": 159,
+      "rows": 8,
+      "sha": "8424753276188e893944e47f7613f72a80035d27",
+      "task": 215,
+      "title": "№215: bounded memory and skill transfer (open development)"
+    },
+    {
+      "effects": "Positive project boundary and negative deceased-actor contact on the inspected version.",
+      "files": 18,
+      "manifest_sha256": "eca0f55191ddc61d0a29e7065a0cc2c9a9de5cc91cf23e2078034fd578e007e0",
+      "pr": 166,
+      "rows": 16,
+      "sha": "06231b6fcc8d0c6986438640efc27c7810b6beb3",
+      "task": 216,
+      "title": "№216 · Близость, забота, группы и разные жизненные пути"
+    },
+    {
+      "effects": "Career/pay distinctions from pinned actions; open samples rather than unconstrained labor-market validity.",
+      "files": 18,
+      "manifest_sha256": "a3153e49a954bc398b03df7805e7729e389e400fad52c08741ef80c4c64c8c2a",
+      "pr": 162,
+      "rows": 8,
+      "sha": "785a28f38526a838661b5b45edc797b8fc156c5e",
+      "task": 217,
+      "title": "№217. Работа, увлечение или своё дело?"
+    },
+    {
+      "effects": "Pinned ledger negative at company close; replay without operation ID remains unsafe.",
+      "files": 15,
+      "manifest_sha256": "232f6b8413e9b8a5a4164fa0af04e004298b02f57c3d9824650279a2646fbddc",
+      "pr": 168,
+      "rows": 12,
+      "sha": "2fe314955f0405b5f81cbdafad201d9d32138780",
+      "task": 218,
+      "title": "№218 · Деньги и судьба фирмы: где сходится учёт"
+    },
+    {
+      "effects": "Open digital-world receipts and 36 annual verification designs.",
+      "files": 17,
+      "manifest_sha256": "353e7440f18b267dbc947549fb55c21a0ab493f3c575dad9c005c5e715c5315b",
+      "pr": 169,
+      "rows": 20,
+      "sha": "729ae7a4845b937041afafc3a3d1d22d950b9c54",
+      "task": 219,
+      "title": "№219 · Проверяемый интернет вымышленного мира"
+    },
+    {
+      "effects": "Separates typed-action outcomes from prose; documented mechanics gaps.",
+      "files": 15,
+      "manifest_sha256": "41c1363f256ffbe95605462ef207a1bff35e774feec38fb361b0f74492fec185",
+      "pr": 160,
+      "rows": 8,
+      "sha": "ac3ca66679193fe14da33298b02f4372496a01bc",
+      "task": 220,
+      "title": "№220. Свободный замысел и типизированные действия"
+    },
+    {
+      "effects": "Finite toy world for causal novelty; four scoped fixture passes are not general intelligence.",
+      "files": 11,
+      "manifest_sha256": "94c5cf5a6de2e6094744e0bb91e4931a7aa30313176c75f5ef8723769f6e8ba1",
+      "pr": 158,
+      "rows": 4,
+      "sha": "4c5046bee7031674fdf60835a4f8c6cfc430b4cc",
+      "task": 221,
+      "title": "№221 · Listening vaults: a finite, falsifiable toy world"
+    },
+    {
+      "effects": "Cross-generation transfer probes; no learned model or independent emergent intelligence proof.",
+      "files": 13,
+      "manifest_sha256": "33411df0e3346dd461debc163df0c039e1098f0eb9026e49af2ae395d7b45883",
+      "pr": 165,
+      "rows": 4,
+      "sha": "6429259257ef90633ff8382ea18457cc60729629",
+      "task": 222,
+      "title": "№222 · Наследство без подсказки"
+    },
+    {
+      "effects": "Paired actual core forks and synthetic observation; absent mechanisms retained.",
+      "files": 18,
+      "manifest_sha256": "43b44d32310689d9ba7fec4e8199e9d38c697aa613f8cca219b0abc7bc4436b9",
+      "pr": 154,
+      "rows": 12,
+      "sha": "083258e1223b164f519529d024f28e2b283484a9",
+      "task": 223,
+      "title": "223 · Paired forks of the actual world core"
+    },
+    {
+      "effects": "Distributional differences across cloned synthetic worlds; no causal welfare guarantee.",
+      "files": 15,
+      "manifest_sha256": "d1fafee15243e29d74effa86a780d5b9e8415596168068b163b38aa37096060c",
+      "pr": 171,
+      "rows": 32,
+      "sha": "afcf1cf39b3c9e404963dbf67b30c2968c69464f",
+      "task": 224,
+      "title": "№224 · Кому помогло чудо"
+    },
+    {
+      "effects": "Desktop visibility/keyboard/limits and keyed fix vs duplicate legacy money command; does not repair every base.",
+      "files": 22,
+      "manifest_sha256": "7500c8ddb821f4e862ade29f5503b513b2b676f42dca6ec72fc7dd9158d8e091",
+      "pr": 172,
+      "rows": 16,
+      "sha": "424051e14a38ba4d4b0a42742307b611b4d3d12e",
+      "task": 225,
+      "title": "№225: что действительно видно игроку"
+    },
+    {
+      "effects": "Stable open train/validation trajectories; closed overlap not proved.",
+      "files": 25,
+      "manifest_sha256": "d03eb7912e48e242c408600718ce501d750d35c37610b7cc7ec757bb7001bbe7",
+      "pr": 163,
+      "rows": 0,
+      "sha": "9d59662d68e4cc377d0df9992c330931567fdbb7",
+      "task": 226,
+      "title": "№226 | Training trajectories, not an exam"
+    },
+    {
+      "effects": "Probe on random tiny Qwen family; not a trained 4B checkpoint.",
+      "files": 16,
+      "manifest_sha256": "8fbbaf14800fe81efe4dd3fd70097db44ca47de749f6490a05776cc6b82a2fa7",
+      "pr": 167,
+      "rows": 0,
+      "sha": "cf6f232726eb5d7d9e2ea49c658d517bafc68321",
+      "task": 227,
+      "title": "№227 · What was actually trained?"
+    },
+    {
+      "effects": "Three content-verified independent stage packages; original invalid mini-model output preserved before fallback.",
+      "files": 14,
+      "manifest_sha256": "007dee5062359560dfee05c8bfbc10a5710edc825c2b052f7e95b5bb7164f046",
+      "pr": 170,
+      "rows": 0,
+      "sha": "59f3d2a4c8f3dafab88669421481ff67b722588b",
+      "task": 228,
+      "title": "№228 — три CPU-пакета для №233 (направления атласа 29 и 30)"
+    },
+    {
+      "effects": "Open independent-auditor method from #229; rerunning tool here is not independent approval.",
+      "files": 8,
+      "manifest_sha256": "8ff2fcbcfc5117d06a269df564ab709b14e84dd4629ea1793d7de9a1e81111ae",
+      "pr": 152,
+      "rows": 0,
+      "sha": "18d596ee986612df9409d71a7bb337cfd0eac2ba",
+      "task": 229,
+      "title": "№229 · Независимый открытый аудит: первая поставка"
+    },
+    {
+      "effects": "Correlated language pairs handled by root-family blocks; synthetic intervals do not rank weights.",
+      "files": 8,
+      "manifest_sha256": "ac32b50f54758467a3685646446d2a03423737d7917c7e73e54510875356d0f1",
+      "pr": 153,
+      "rows": 0,
+      "sha": "142505feec1056cdec6208ab8473640b68ac3b06",
+      "task": 230,
+      "title": "230 | Preregistered open screening, not model rankings"
+    },
+    {
+      "effects": "Open fictional ballots plus independent recount algorithm, not real panel acceptance.",
+      "files": 10,
+      "manifest_sha256": "169515932655167f07ba35865a78f9e8d1d3540760d57624432867578d5bef1a",
+      "pr": 164,
+      "rows": 0,
+      "sha": "ec473489ac81f6d4738b3fbafbe7cd10dc88b49e",
+      "task": 231,
+      "title": "231 · Blind paired-ballot kit (open preparation only)"
+    },
+    {
+      "effects": "Static bilingual dashboard; source mirrors reconciled to pins.",
+      "files": 39,
+      "manifest_sha256": "be42c92799f9b4322f2499412013977652610e34067ed1c68981cf713f75e2df",
+      "pr": 173,
+      "rows": 0,
+      "sha": "689ed19cdf458a54f8fb18ac5611df8726207c91",
+      "task": 232,
+      "title": "№232 · Панель доказательств / Панель доказів"
+    }
+  ],
+  "coverage_counts": {
+    "blocked": 2,
+    "fail": 6,
+    "inconclusive": 69,
+    "pass": 20,
+    "unimplemented": 12,
+    "unrun": 47
+  },
+  "external_dispatches": 0,
+  "full_weight_generations": 0,
+  "gates": {
+    "cpu": "public fixture replay only; prerequisites in README",
+    "independent_candidate_approval": false,
+    "release": false,
+    "remote_submit": false,
+    "weights_quality": "unknown"
+  },
+  "payment_usd": 0,
+  "published_209": {
+    "planned": 120,
+    "primary": 120,
+    "states": {
+      "abstained": 3,
+      "blocked": 96,
+      "error": 10,
+      "ok": 11
+    },
+    "status_by_method": {
+      "ArityFlow/ArityFlow-Qwen3-4B-Instruct-2507-RolePlay@free": {
+        "blocked": 12
+      },
+      "ArityFlow/ArityFlow-Qwen3-4B-Instruct-2507-RolePlay@structured": {
+        "blocked": 12
+      },
+      "InternScience/Agents-A1-4B@free": {
+        "blocked": 12
+      },
+      "InternScience/Agents-A1-4B@structured": {
+        "blocked": 12
+      },
+      "Qwen/Qwen3-4B-Instruct-2507@free": {
+        "blocked": 12
+      },
+      "Qwen/Qwen3-4B-Instruct-2507@structured": {
+        "blocked": 12
+      },
+      "Qwen/Qwen3.5-4B@free": {
+        "blocked": 12
+      },
+      "Qwen/Qwen3.5-4B@structured": {
+        "blocked": 12
+      },
+      "rules203": {
+        "error": 10,
+        "ok": 2
+      },
+      "visible-rule209": {
+        "abstained": 3,
+        "ok": 9
+      }
+    }
+  },
+  "source": "233 independent mechanical reconciliation of public records; not independent candidate approval",
+  "stories": [
+    {
+      "disposition": "registered scenario, not an acceptance result",
+      "id": "01",
+      "title": "Город после последнего автобуса"
+    },
+    {
+      "disposition": "registered scenario, not an acceptance result",
+      "id": "02",
+      "title": "Тихая удачная жизнь"
+    },
+    {
+      "disposition": "registered scenario, not an acceptance result",
+      "id": "03",
+      "title": "Дело без основателя"
+    },
+    {
+      "disposition": "registered scenario, not an acceptance result",
+      "id": "04",
+      "title": "Исчезнувший слух"
+    },
+    {
+      "disposition": "registered scenario, not an acceptance result",
+      "id": "05",
+      "title": "Забытое изобретение"
+    },
+    {
+      "disposition": "registered scenario, not an acceptance result",
+      "id": "06",
+      "title": "Кому помогло чудо"
+    },
+    {
+      "disposition": "registered scenario, not an acceptance result",
+      "id": "07",
+      "title": "Мир без зрителя"
+    },
+    {
+      "disposition": "registered scenario, not an acceptance result",
+      "id": "08",
+      "title": "Песня, пережившая платформу"
+    }
+  ]
+}
