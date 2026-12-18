@@ -84,6 +84,8 @@ pub enum Op {
         grant: i64,
     },
     Use {
+        /// Stable service-side identity of ONE fictional usage, independent of a transport retry key.
+        usage: String,
         grant: i64,
         service: Service,
         right: Right,
@@ -125,6 +127,7 @@ pub struct Book {
     nonce: Option<String>,
     rows: BTreeMap<i64, Record>,
     keys: BTreeMap<(u32, String), i64>,
+    usages: BTreeSet<(u32, String, String)>,
     revoked: BTreeSet<i64>,
     refunded: BTreeSet<i64>,
 }
@@ -153,6 +156,10 @@ impl Book {
                 .0
                 .to_owned()
         });
+        if let Op::Use { usage, service, .. } = &r.input.op {
+            self.usages
+                .insert((r.actor, service.key.clone(), usage.clone()));
+        }
         match r.input.op {
             Op::Revoke { grant } => {
                 self.revoked.insert(grant);
@@ -353,7 +360,15 @@ fn effects(w: &World, actor: u32, input: &Request, at: SimTime) -> Result<(Vec<A
             grant,
             service,
             right,
+            usage,
         } => {
+            ensure!(
+                key(usage)
+                    && !b
+                        .usages
+                        .contains(&(actor, service.key.clone(), usage.clone())),
+                "usage already recorded or invalid reference"
+            );
             permitted(w, actor, *grant, service, *right, at)?;
             let (author, g) = b.grant(*grant)?;
             let shares = interests(g, author)?;
@@ -472,7 +487,13 @@ pub(crate) fn verify(w: &World, store: &crate::store::Store) -> Result<()> {
     }
     Ok(())
 }
-pub(crate) fn fold(w: &mut World, r: &Record) {
+pub(crate) fn fold(w: &mut World, at: SimTime, r: &Record) {
+    // World::apply is public and is also used with loose events. Never mutate a wallet
+    // (or panic on a missing target) merely because a caller bypassed saved replay.
+    if replay(w, r.seq, at, r).is_err() {
+        return;
+    }
+
     for x in &r.transfers {
         match x.account {
             Account::Resident(id) => {
@@ -495,6 +516,11 @@ pub(crate) fn fold(w: &mut World, r: &Record) {
 pub enum Mode {
     Init,
     Desk,
+    Statement {
+        world: String,
+        after: i64,
+        limit: usize,
+    },
     View {
         world: String,
         grant: i64,
@@ -574,6 +600,47 @@ where
         Mode::Init | Mode::Desk => {
             json!({"world":scope,"revision":revision,"minute":w.now.0,"actor":actor,"balance_minor":me.cash_minor,"currency":"UAH","works":me.works.iter().filter(|x|x.published.is_some_and(|t|t<=w.now)).map(|x|json!({"id":x.id,"title":x.title})).collect::<Vec<_>>(),
         "grants":w.licensing170.rows.values().filter_map(|r|if let Op::Grant{terms:g}=&r.input.op{(actor==r.actor||actor==g.service.operator).then(||{let mut terms=serde_json::to_value(g).expect("serializable terms");if actor!=r.actor{terms.as_object_mut().unwrap().remove("source");}json!({"id":r.seq,"author":r.actor,"terms":terms,"source_required":g.source.is_some(),"revoked":w.licensing170.revoked.contains(&r.seq)})})}else{None}).collect::<Vec<_>>() })
+        }
+        Mode::Statement {
+            world,
+            after,
+            limit,
+        } => {
+            ensure!(
+                world == scope && after >= 0 && (1..=100).contains(&limit),
+                "wrong world or invalid page"
+            );
+            let mut entries = Vec::new();
+            for (&seq, r) in w
+                .licensing170
+                .rows
+                .range((std::ops::Bound::Excluded(after), std::ops::Bound::Unbounded))
+            {
+                let Some(leg) = r
+                    .transfers
+                    .iter()
+                    .find(|x| x.account == Account::Resident(actor))
+                else {
+                    continue;
+                };
+                let (kind, grant, sale) = match r.input.op {
+                    Op::Use { grant, .. } => ("usage", grant, seq),
+                    Op::Refund { sale } => {
+                        let Op::Use { grant, .. } = w.licensing170.row(sale)?.input.op else {
+                            bail!("invalid refund source")
+                        };
+                        ("refund", grant, sale)
+                    }
+                    _ => continue,
+                };
+                entries.push(json!({"seq":seq,"minute":r.input.minute,"kind":kind,"grant":grant,"sale":sale,"delta_minor":leg.minor}));
+                if entries.len() == limit + 1 {
+                    break;
+                }
+            }
+            let more = entries.len() > limit;
+            entries.truncate(limit);
+            json!({"world":scope,"actor":actor,"currency":"UAH","more":more,"entries":entries})
         }
         Mode::View {
             world,

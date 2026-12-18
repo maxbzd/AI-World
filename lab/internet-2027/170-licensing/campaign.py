@@ -66,14 +66,18 @@ def flow(bin,fix,db,f,damage=False):
     assert o.view(e,g,A)=={'allowed':False}
     assert o.desk(e)['grants']==[] and o.desk(c)['works'][0]['id']==1 # other author same local number
     rejection=dict(mode='view',world='foreign',grant=g,service=A,right='show');o.call(b,rejection,True)
-    reject(b,dict(op='use',grant=g,service=B,right='show'))
-    reject(b,dict(op='use',grant=g,service=A,right='adapt'))
-    reject(e,dict(op='use',grant=g,service=A,right='show'));reject(e,dict(op='revoke',grant=g))
+    reject(b,dict(op='use',usage='incidental',grant=g,service=B,right='show'))
+    reject(b,dict(op='use',usage='incidental',grant=g,service=A,right='adapt'))
+    reject(e,dict(op='use',usage='incidental',grant=g,service=A,right='show'));reject(e,dict(op='revoke',grant=g))
     state=lambda:json.loads(run(fix,'state',db)[0])
-    before=state();purchase=o.req(b,'use-a',dict(op='use',grant=g,service=A,right='show'))
+    before=state();purchase=o.req(b,'use-a',dict(op='use',usage='screening-42',grant=g,service=A,right='show'))
     with concurrent.futures.ThreadPoolExecutor(2) as pool: twins=list(pool.map(lambda _:o.call(b,purchase),range(2)))
     assert sorted(x['duplicate'] for x in twins)==[False,True] and twins[0]['receipt']==twins[1]['receipt']
     sale=twins[0]['receipt'];after=state()
+    reject(b,purchase['request']['op']) # second transport key, same physical use, no duplicate sale
+    statement=lambda who,after,limit:o.call(who,dict(mode='statement',world=scope,after=after,limit=limit))
+    assert statement(b,0,5)['entries'][0]['delta_minor']==-12345 and statement(a,0,1)['entries'][0]['delta_minor']==6172
+    assert statement(e,0,5)['entries']==[]
     delta=[after['balances'][str(id)]-before['balances'][str(id)] for id in (b,a,c)]
     delta.append(after['firms'][str(firm)]-before['firms'][str(firm)])
     assert delta==[-12345,6172,4115,2058] and sum(delta)==0 and sale['rounding']==2
@@ -115,19 +119,20 @@ def flow(bin,fix,db,f,damage=False):
     # Control uses genuine R6 elapsed minutes; no direct SQL clock mutation.
     run(bin,'run','--db',db,'--days',1)
     assert o.desk(a)['minute']==now+1440 and o.view(b,g,A)=={'allowed':False} and o.view(b,h,B)['allowed']
-    reject(b,dict(op='use',grant=g,service=A,right='show'))
+    reject(b,dict(op='use',usage='incidental',grant=g,service=A,right='show'))
     # For a fresh invocation equality of the accepted receipt, not a new grant/charge after expiry.
     assert o.call(b,purchase)['duplicate']
     before=state();ref=o.submit(b,'refund-a',dict(op='refund',sale=sale['seq']));after=state()
     assert [x['minor'] for x in ref['transfers']]==[-x['minor'] for x in sale['transfers']]
     assert [after['balances'][str(id)]-before['balances'][str(id)] for id in (b,a,c)]+[after['firms'][str(firm)]-before['firms'][str(firm)]]==[-x for x in delta]
     reject(b,dict(op='refund',sale=sale['seq']))
+    assert statement(b,0,1)['more'] and statement(b,sale['seq'],1)['entries'][0]['delta_minor']==12345
     moved=json.loads(run(fix,'move',db,a,other)[0]);assert moved['employer']==state()['employers'][str(a)]; genuine_move=bool(f['first_hire'] and moved['accepted'] and moved['employer']==other)
     assert o.view(b,h,B)['title']=='Фонарщики вымышленного порта'
-    later=o.submit(b,'distribution-b',dict(op='use',grant=h,service=B,right='distribute'))
+    later=o.submit(b,'distribution-b',dict(op='use',usage='incidental',grant=h,service=B,right='distribute'))
     assert later['transfers']==sale['transfers'] and o.desk(a)['grants'][0]['author']==a
     o.submit(a,'revoke-b',dict(op='revoke',grant=h))
-    assert o.view(b,h,B)=={'allowed':False};reject(b,dict(op='use',grant=h,service=B,right='show'))
+    assert o.view(b,h,B)=={'allowed':False};reject(b,dict(op='use',usage='incidental',grant=h,service=B,right='show'))
     return dict(wallet_delta=delta,rounding=sale['rounding'],corruption_rejected=force,native_licensing=len([x for x in rows(db) if x[1]=='licensing170']),sale=sale['seq'],refund=ref['seq'],new_employer=moved['employer'],genuine_change=genuine_move)
 
 def campaign(opts,seed):
