@@ -1,0 +1,50 @@
+{
+  "adapter_created": false,
+  "decision": "blocked_pretrained_training",
+  "external_jobs": 0,
+  "lifetime_of_actual_adapter_seconds": 0,
+  "limits": {
+    "additional_private_disk_min_GiB": 2,
+    "available_RAM_min_GiB": 32,
+    "cloud": false,
+    "original_model_files_bytes": 8060896487,
+    "shards_bytes": 8044982000,
+    "wall_seconds": 1800
+  },
+  "live_game_actions": 0,
+  "local_package": "prepared_cpu_fp32_not_end_to_end_validated",
+  "loss_after": null,
+  "loss_before": null,
+  "next_step": "Independently audit packet and clear family IDs without giving the trainer any exam material; provision only a confirmed, separate local CPU host with verified original weights and resource caps.",
+  "observed_host": {
+    "gpu_observed": false,
+    "ram_available_kib_snapshot": 1896636,
+    "ram_total_kib": 10206448,
+    "workspace_free_mib_approx": 130
+  },
+  "optimizer_steps": 0,
+  "packet_tests": 23,
+  "quantized_baseline": {
+    "load12_texts": 12,
+    "open192_errors": 1,
+    "open192_texts": 8,
+    "open192_unstarted": 183,
+    "source_245": "e597c65354608040377906c98472b9a8d90c9756",
+    "usable_as_trainable_baseline": false
+  },
+  "real_pretrained_generations_246": 0,
+  "reasons": [
+    "no matching original-FP32 baseline",
+    "insufficient isolated local memory and workspace disk",
+    "no independent semantic and held-out clearance"
+  ],
+  "schema": "aiworld/246/handoff-v1",
+  "task": 246,
+  "train_rows_available": 40,
+  "train_rows_executed": 0,
+  "train_tokens": 0,
+  "trainable_base": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+  "usd": 0,
+  "validation_rows_available": 16,
+  "weights_published": false
+}

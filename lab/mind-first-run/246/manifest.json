@@ -1,0 +1,47 @@
+{
+  "brief_sha": "0c489d9a5208e2b533baa528bb492a052d0966ab",
+  "inputs": {
+    "226": {
+      "sha": "9d59662d68e4cc377d0df9992c330931567fdbb7",
+      "sha256": {
+        "data-manifest.json": "44f6512fa3303bd30ecba7f2aebf0be89a3fa7eaf15c91fbdc0033099b9ac042",
+        "semantic.md": "759865c464305bd1b91a25252f83445dbca4672dfc5bee4311bedb44bc47102e",
+        "train.jsonl": "956ad7930e8df6dd3a8def624b548417ae070234787abea2ccd4df6fd59c0d5b",
+        "validation.jsonl": "1e2aad3fd83668466b8cb76aa4fd37a6b30047ab3f273dedbb8d0aa64105cc84"
+      }
+    },
+    "227": {
+      "recipe_sha256": "494e2cd7671effff8f6af8523a74464aa11e28ae37ea01c96b088cb375e6cbb5",
+      "sha": "cf6f232726eb5d7d9e2ea49c658d517bafc68321"
+    },
+    "228": {
+      "sha": "59f3d2a4c8f3dafab88669421481ff67b722588b",
+      "stage_training_sha256": "b2199090f9b84cdae954d8d8d61332fadbfee47f25e59e88b1d623939b682494"
+    },
+    "236": {
+      "input": "run236.py:FILES only",
+      "sha": "9417122575528b9f99b4aa035f91d645637c7d26"
+    },
+    "245": {
+      "evidence_index_sha256": "9766267c1a633d0ff55d33e20c3244670af6c126c06fdc625e6c10bce9562a07",
+      "sha": "e597c65354608040377906c98472b9a8d90c9756"
+    }
+  },
+  "package_sha256": {
+    "README.md": "22467b35807889b7baecc2ff440b15f52e518b8fa58e75542fa4473202cb4c7c",
+    "bundle.py": "68926aae01b6ddaaa049929ff8e0ed9b478b8abd18d68aaae66515cf398d6a5b",
+    "handoff.json": "a4cb2de74276717117e376ec62f692467e25fa221ef26cbc7df56d037feb6d34",
+    "packet.py": "c71e75b39c64b843395e4f55796532b87a6d1946ea447efaf264b214adb9fdfc",
+    "snapshot.json": "7147c7881b33d31ab8fcad8448910c63100e1db766bd00d561122f744e261ba0",
+    "test246.py": "e3481bb8250761d27f775e52f5b35a35b365c25d301dd168d5eb07ca4dad3294",
+    "train.py": "b9ea157954459ad9edfd5f53b64ccb69cc78de02b88276927904fa8e557182ab"
+  },
+  "prohibited_inputs": [
+    "open 12/192 and family variants",
+    "hidden material",
+    "real or private game data",
+    "future outcomes",
+    "random model as pretrained baseline"
+  ],
+  "schema": "aiworld/246/manifest-v1"
+}
