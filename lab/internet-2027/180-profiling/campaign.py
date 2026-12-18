@@ -23,15 +23,21 @@ def digest(db):
             raise ValueError('invalid database')
         full, dec = hashlib.sha256(), hashlib.sha256()
         counts, sample = {}, None
+        prev = 0
         for row in c.execute('select seq,t,kind,subject,payload from events order by seq'):
             seq,t,kind,subject,raw = row
+            if seq!=prev+1: raise ValueError('gap in event sequence')
+            prev=seq
+            payload=json.loads(raw)
+            if payload.get('type')!=kind: raise ValueError('journal kind/payload mismatch')
+            if kind in KINDS and payload.get('id')!=subject: raise ValueError('decision owner mismatch')
             encoded = json.dumps(row, ensure_ascii=False, separators=(',', ':')).encode()
             packet = len(encoded).to_bytes(8,'big') + encoded
             full.update(packet)
             counts[kind] = counts.get(kind, 0) + 1
             if kind in KINDS: dec.update(packet)
             if sample is None and kind == 'action_resolved':
-                action = json.loads(raw)
+                action = payload
                 for a in action['actions']:
                     if a['ok'] and a['effects']:
                         sample = dict(seq=seq,t=t,subject=subject,intent=action['intent'],
@@ -117,6 +123,14 @@ def main():
                         'p50_day_us':quant(durations,.5),'p95_day_us':quant(durations,.95)}
             end=digest(db); states.append(end)
             if not all(end['kinds'].get(k,0)>0 for k in KINDS) or end['sample'] is None: raise ValueError('no in-game decisions/effects')
+            if parts:
+                for segment in parts:
+                    # A successful pair cannot rely on two empty/untimed paths.
+                    if any(segment['final']['stages'][s]['calls']<=0 for s in
+                           ('decision','judge','journal_append','feed','inbox','threads')):
+                        raise ValueError('unmeasured critical stage')
+                    if (segment['final']['stages']['prefetch']['calls']==0)!=fast:
+                        raise ValueError('speculation guard not exercised')
             result['state']=end
             # Delete only temporary databases produced by this run; TemporaryDirectory
             # removes the rest even on error. Never accepts caller-supplied saves.
