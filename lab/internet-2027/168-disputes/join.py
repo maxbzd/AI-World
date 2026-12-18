@@ -11,7 +11,7 @@ def git(*a,check=True):
  return v.stdout.decode() if not v.returncode else ''
 # Only required checkout copies, never .git, compiled files or test worlds.
 target.mkdir(); 
-for name in ['Cargo.toml','Cargo.lock','core','server','app/src','app/Cargo.toml','data','lab/idea_diversity','lab/initiatives','lab/world-v6/80-social','lab/internet-2027/168-disputes']:
+for name in ['Cargo.toml','Cargo.lock','core','server','app/src','app/Cargo.toml','data','lab/study-v1.json','lab/idea_diversity','lab/initiatives','lab/world-v6/80-social','lab/internet-2027/168-disputes']:
  p=src/name;q=target/name;q.parent.mkdir(parents=True,exist_ok=True)
  if p.is_dir():shutil.copytree(p,q,ignore=shutil.ignore_patterns('__pycache__','target'))
  else: shutil.copyfile(p,q)
