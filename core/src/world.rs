@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub appstores: crate::appstores::Catalog,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -1532,6 +1533,21 @@ impl World {
                     r.portrait = Some(portrait.clone());
                 }
             }
+            Event::AppstoresV1 { record } => {
+                let r = &record.request;
+                if crate::appstores::Catalog::check(self, r, r.revision, t).ok() == Some(record.paid_minor) {
+                    if record.paid_minor > 0 {
+                        self.apply_delta(t, r.actor, &Delta::Cash { amount: -record.paid_minor });
+                        self.apply_delta(t, r.product.owner, &Delta::Cash { amount: record.paid_minor });
+                        // Attribute the actual sale to the same work; this counter is not a second transfer.
+                        if let Some(work) = self.residents.get_mut(&r.product.owner)
+                            .and_then(|owner| owner.works.iter_mut().find(|work| work.id == r.product.work)) {
+                            work.income_minor += record.paid_minor;
+                        }
+                    }
+                    self.appstores.put(t, record);
+                }
+            }
             Event::God { targets, ops, note } => {
                 for id in targets {
                     for op in ops {
@@ -1564,6 +1580,7 @@ impl World {
             Event::BusinessMonthly { wages, dividends, .. } => wages.iter().chain(dividends.iter()).map(|(r, _)| *r).collect(),
             Event::ActionResolved { actions, .. } => actions.iter().flat_map(|a| a.effects.iter().map(|(r, _)| *r)).collect(),
             Event::God { targets, .. } => targets.clone(),
+            Event::AppstoresV1 { record } if record.paid_minor > 0 => vec![record.request.actor, record.request.product.owner],
             Event::BusinessClosed { .. } => self.residents.keys().copied().collect(),
             e => e.subject().into_iter().collect(),
         };

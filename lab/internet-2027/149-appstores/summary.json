@@ -1,0 +1,159 @@
+{
+  "functional_sha": "6ad6e60021026317ddb27e6c8348148e0a79e257",
+  "pilot": {
+    "seeds": [
+      149001,
+      149002
+    ],
+    "sums": {
+      "base": {
+        "events": 1228,
+        "successful_actions": 588,
+        "action_minutes": 59807,
+        "meet_attempts": 8,
+        "work_income": 1488731
+      },
+      "aa": {
+        "events": 1228,
+        "successful_actions": 588,
+        "action_minutes": 59807,
+        "meet_attempts": 8,
+        "work_income": 1488731
+      },
+      "off": {
+        "events": 1228,
+        "successful_actions": 588,
+        "action_minutes": 59807,
+        "meet_attempts": 8,
+        "work_income": 1488731
+      },
+      "on": {
+        "events": 1256,
+        "successful_actions": 570,
+        "action_minutes": 57089,
+        "meet_attempts": 6,
+        "work_income": 0
+      },
+      "repeat": {
+        "events": 1256,
+        "successful_actions": 570,
+        "action_minutes": 57089,
+        "meet_attempts": 6,
+        "work_income": 0
+      }
+    },
+    "median": {
+      "base": {
+        "ms": 400.76,
+        "peak_kib": 26634,
+        "db_bytes": 561152
+      },
+      "aa": {
+        "ms": 395.34,
+        "peak_kib": 29794,
+        "db_bytes": 561152
+      },
+      "off": {
+        "ms": 353.84000000000003,
+        "peak_kib": 30882,
+        "db_bytes": 561152
+      },
+      "on": {
+        "ms": 318.58,
+        "peak_kib": 31150,
+        "db_bytes": 559104
+      },
+      "repeat": {
+        "ms": 327.335,
+        "peak_kib": 31216,
+        "db_bytes": 559104
+      }
+    },
+    "initial_events": 219,
+    "faults": 16,
+    "license_minor": 49380,
+    "naive_minor": 172830,
+    "known_unique": 4,
+    "owner_ms_median": 13248.8
+  },
+  "holdout": {
+    "seeds": [
+      149011,
+      149012,
+      149013,
+      149014,
+      149015,
+      149016
+    ],
+    "sums": {
+      "base": {
+        "events": 3725,
+        "successful_actions": 1768,
+        "action_minutes": 166370,
+        "meet_attempts": 27,
+        "work_income": 3392015
+      },
+      "aa": {
+        "events": 3725,
+        "successful_actions": 1768,
+        "action_minutes": 166370,
+        "meet_attempts": 27,
+        "work_income": 3392015
+      },
+      "off": {
+        "events": 3725,
+        "successful_actions": 1768,
+        "action_minutes": 166370,
+        "meet_attempts": 27,
+        "work_income": 3392015
+      },
+      "on": {
+        "events": 3829,
+        "successful_actions": 1758,
+        "action_minutes": 162938,
+        "meet_attempts": 20,
+        "work_income": 0
+      },
+      "repeat": {
+        "events": 3829,
+        "successful_actions": 1758,
+        "action_minutes": 162938,
+        "meet_attempts": 20,
+        "work_income": 0
+      }
+    },
+    "median": {
+      "base": {
+        "ms": 375.655,
+        "peak_kib": 26614,
+        "db_bytes": 591872
+      },
+      "aa": {
+        "ms": 343.435,
+        "peak_kib": 30314,
+        "db_bytes": 591872
+      },
+      "off": {
+        "ms": 338.13,
+        "peak_kib": 31206,
+        "db_bytes": 591872
+      },
+      "on": {
+        "ms": 385.375,
+        "peak_kib": 31464,
+        "db_bytes": 571392
+      },
+      "repeat": {
+        "ms": 355.545,
+        "peak_kib": 31504,
+        "db_bytes": 571392
+      }
+    },
+    "initial_events": 701,
+    "faults": 48,
+    "license_minor": 148140,
+    "naive_minor": 518490,
+    "known_unique": 12,
+    "owner_ms_median": 13923.58
+  }
+}
