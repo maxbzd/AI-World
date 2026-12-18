@@ -79,6 +79,7 @@ pub struct Sim {
     scheduled: BTreeSet<ResidentId>,
     pub stats: RunStats,
     pub reading: social::reading::Reading,
+    pub culture_enabled: bool,
     /// Commit granularity of `run_until`, in simulated days. `None` commits once a month. A smaller
     /// step lets a viewer follow a slow run (real models) and bounds what a failure rolls back.
     pub chunk_days: Option<i64>,
@@ -107,7 +108,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
-        Sim { reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+        Sim { culture_enabled: std::env::var("AIWORLD_CULTURE").as_deref()==Ok("1"), reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -167,6 +168,7 @@ impl Sim {
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }
+            crate::culture::check(&sim.world,t,&ev)?;
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
@@ -217,7 +219,9 @@ impl Sim {
         self.emit(now,Event::Effects{id,cause:"Ход игрока".into(),effects:vec![(id,crate::life::delta(crate::life::Change::Turn{choice}))]})
     }
 
-    fn emit(&mut self, t: SimTime, ev: Event) -> Result<()> {
+    fn emit(&mut self, t: SimTime, mut ev: Event) -> Result<()> {
+        if self.culture_enabled {crate::culture::stamp(&self.world,t,&mut ev);}
+        crate::culture::check(&self.world,t,&ev)?;
         self.store.append(t, &ev)?;
         self.world.apply(t, &ev);
         if let Event::ActionResolved { id, actions, .. } = &ev {
@@ -982,7 +986,9 @@ impl Sim {
         if allow_routine && clock < t.plus_days(1) {
             let me = &self.world.residents[&id];
             if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
-                let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
+                let intent = if self.culture_enabled && offline && crate::identity::mode(&self.store)?==crate::identity::Mode::Off && let Some((next,label))=crate::culture::choose(&self.world,me,clock,t.plus_days(1),&action) {
+                    action=next; label
+                } else {crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?};
                 let minutes = action.minutes;
                 self.emit(clock, Event::ActionResolved { id, intent, actions: vec![action] })?;
                 clock = clock.plus_minutes(minutes);

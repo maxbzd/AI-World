@@ -1,0 +1,165 @@
+//! Temporary integration test for the exact pins in joint.py, not built on the feature branch.
+use aiworld_core::{
+    learning::{Op, game},
+    life::Choice,
+    mind::{Brain, CacheMode},
+    mock::MockMind,
+    model::GodOp,
+    pack::Pack,
+    sim::Sim,
+    social::trends::{Access, Admission, Channel, Command, Origin, Request},
+};
+use anyhow::{Result, ensure};
+use std::path::{Path, PathBuf};
+fn brain() -> Brain {
+    Brain::new(Box::new(MockMind), CacheMode::Record)
+}
+struct Temp(PathBuf);
+impl Drop for Temp {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+#[test]
+fn one_world_no_permission_no_cultural_credit_and_private_practice_stays_private() -> Result<()> {
+    let p = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019");
+    let d = Temp(std::env::temp_dir().join(format!("culture175-joint-{}", std::process::id())));
+    std::fs::create_dir(&d.0)?;
+    let db = d.0.join("world.sqlite");
+    let mut s = Sim::create(&db, Pack::load(&p)?, 175001, 16, brain())?;
+    let start = s.world.now;
+    s.god(
+        vec![1, 2, 3, 4],
+        vec![
+            GodOp::MoveCity {
+                city: "kyiv".into(),
+                district: "podilskyi".into(),
+            },
+            GodOp::SetAge { years: 35 },
+            GodOp::SetCash { uah: 4000. },
+        ],
+        "вымышленный контроль",
+    )?;
+    s.culture_enabled = true;
+    let c = Choice {
+        activity: "practice".into(),
+        subject: "craft".into(),
+        ..Default::default()
+    };
+    ensure!(s.act_now(1, "ремесло", vec![c.primitive()], start)?[0].ok);
+    let form = s.world.culture.carriers[&1].2.clone();
+    s.run_until(start.plus_days(1))?;
+    let world = "w175";
+    let req = Command {
+        request: Request {
+            world_id: world.into(),
+            actor: 1,
+            expected_revision: s.world.trends.revision(),
+            expected_minute: s.world.now.0,
+            request_id: "original175".into(),
+            read_event: None,
+            origin: Origin::Independent,
+            channel: Channel {
+                app_id: 1,
+                account_id: 101,
+                service_key: "x".into(),
+            },
+        },
+        title: form.subject.clone(),
+        text: form.register.phrase().into(),
+    };
+    let host = Admission {
+        view: Access {
+            active_world: world,
+            can_show: &|_| true,
+        },
+        actor: 1,
+        read_minutes: 0,
+        free_minutes: 90,
+        approves: &|_| true,
+    };
+    let r = s.publish_trend(&host, req)?;
+    ensure!(r.accepted, "trend not accepted: {:?}", r.reason);
+    let target = r.target.unwrap();
+    ensure!(
+        s.trend_view(
+            &Access {
+                active_world: world,
+                can_show: &|_| false
+            },
+            &target
+        )
+        .is_err()
+    );
+    ensure!(
+        s.world.culture.view(4, s.world.now)["heard_not_enacted"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    drop(s);
+    let key = game::enable(&db, &p)?.0;
+    let act = |id, rq, op| {
+        let (_, rev, t) = game::status(&db)?;
+        game::execute(&db, &p, &key, rev, t, id, rq, op)
+    };
+    let origin = act(
+        3,
+        "intro",
+        Op::Introduce {
+            learner: 2,
+            sourced: true,
+        },
+    )?
+    .seq;
+    let course = act(
+        2,
+        "enroll",
+        Op::Enroll {
+            origin,
+            peer: 3,
+            sourced: true,
+        },
+    )?
+    .seq;
+    let mut s = Sim::open_saved(&db, Pack::load(&p)?, brain())?;
+    s.culture_enabled = false;
+    s.run_until(start.plus_days(2))?;
+    drop(s);
+    let q = act(
+        2,
+        "private-drill",
+        Op::Apply {
+            lesson: course,
+            case: 4,
+            seen: None,
+        },
+    )?;
+    let repeat = act(
+        2,
+        "private-drill",
+        Op::Apply {
+            lesson: course,
+            case: 4,
+            seen: None,
+        },
+    )?;
+    ensure!(q.seq == repeat.seq);
+    ensure!(game::view(&db, &p, &key, 4)?.is_empty());
+    let s = Sim::open_saved(&db, Pack::load(&p)?, brain())?;
+    ensure!(
+        s.world.culture.view(2, s.world.now)["carrier"].is_null(),
+        "private learning became a public cultural origin"
+    );
+    ensure!(
+        s.world.culture.view(4, s.world.now)["heard_not_enacted"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    println!(
+        "130 public gated post #{}, hidden on revoke; 173 private attempt #{} repeat #{}; cultural root #{} with no automatic recipients",
+        target.post_id, q.seq, repeat.seq, form.root
+    );
+    Ok(())
+}

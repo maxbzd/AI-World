@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub culture: crate::culture::State,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -993,6 +994,8 @@ impl World {
     }
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
+        if crate::culture::check(self,t,ev).is_err() { return; }
+        self.culture.record(t,ev);
         match ev {
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
@@ -2121,6 +2124,7 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original=self.culture.fingerprint().map_or(original,|x|mix(original,x));
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }
