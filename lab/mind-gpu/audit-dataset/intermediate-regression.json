@@ -1,0 +1,227 @@
+{
+  "controls": {
+    "flipped_abstention": true,
+    "near_copy_digits": true,
+    "pair_numeric_corruption": true,
+    "renamed_id_exact": true,
+    "split_group_duplicate": true,
+    "unchanged_choice_clean": true,
+    "untouched_pair_clean": true,
+    "wrong_choice": true
+  },
+  "counterfactual": {
+    "train": {
+      "cash": {
+        "changed": 2398,
+        "matched_clusters": 3992
+      },
+      "fact": {
+        "changed": 945,
+        "matched_clusters": 2880
+      },
+      "preference": {
+        "changed": 1057,
+        "matched_clusters": 2528
+      },
+      "profile": {
+        "changed": 2428,
+        "matched_clusters": 2864
+      },
+      "time": {
+        "changed": 2612,
+        "matched_clusters": 3980
+      }
+    },
+    "validation": {
+      "cash": {
+        "changed": 888,
+        "matched_clusters": 1372
+      },
+      "fact": {
+        "changed": 276,
+        "matched_clusters": 1044
+      },
+      "preference": {
+        "changed": 407,
+        "matched_clusters": 896
+      },
+      "profile": {
+        "changed": 959,
+        "matched_clusters": 1100
+      },
+      "time": {
+        "changed": 916,
+        "matched_clusters": 1384
+      }
+    }
+  },
+  "cross_split": {
+    "abstract_states_shared": 170,
+    "exact": 0,
+    "group_ids": 0,
+    "masked": 0,
+    "neutral_distinct_shared": 170,
+    "neutral_validation_groups": 944,
+    "neutral_validation_shared": 944,
+    "protocols": 0,
+    "sources": 0
+  },
+  "files": {
+    "manifest.json": "258f37c83eca62eb13d21d5670ab87f8e133d004f36a03395b8edc83107089f0",
+    "train.jsonl": "7ae2d3992a73dab9822486dc6d5aeccf878704b7569a14bc15e4dca929dd2865",
+    "validation.jsonl": "d484ca50c6f42fba68c29ca93dd97a80137f87982f6a28db3ddbfee0d9ac44c0"
+  },
+  "findings": {
+    "chosen_case_vague_cites": 1565,
+    "clarify_with_certain_alternative": 1172,
+    "fallback_missing_relevant_hold": 4,
+    "literal_goal_in_input": 31416,
+    "zero_quoted_purchase": 128
+  },
+  "lexical": {
+    "open203": {
+      "distinct_observations": 256,
+      "previous_public_exact_overlap": 0,
+      "rows": 256,
+      "splits": {
+        "train": {
+          "at_least_065": 0,
+          "exact": 0,
+          "max_jaccard": 0.004484,
+          "number_masked": 0,
+          "queries": 256
+        },
+        "validation": {
+          "at_least_065": 0,
+          "exact": 0,
+          "max_jaccard": 0.008772,
+          "number_masked": 0,
+          "queries": 256
+        }
+      }
+    },
+    "open212": {
+      "distinct_observations": 192,
+      "previous_public_exact_overlap": 0,
+      "rows": 192,
+      "splits": {
+        "train": {
+          "at_least_065": 0,
+          "exact": 0,
+          "max_jaccard": 0.020408,
+          "number_masked": 0,
+          "queries": 182
+        },
+        "validation": {
+          "at_least_065": 0,
+          "exact": 0,
+          "max_jaccard": 0.010101,
+          "number_masked": 0,
+          "queries": 182
+        }
+      }
+    },
+    "open245_extra": {
+      "distinct_observations": 12,
+      "previous_public_exact_overlap": 0,
+      "rows": 12,
+      "splits": {
+        "train": {
+          "at_least_065": 0,
+          "exact": 0,
+          "max_jaccard": 0.0,
+          "number_masked": 0,
+          "queries": 12
+        },
+        "validation": {
+          "at_least_065": 0,
+          "exact": 0,
+          "max_jaccard": 0.010101,
+          "number_masked": 0,
+          "queries": 12
+        }
+      }
+    },
+    "train_vs_validation": {
+      "at_least_065": 0,
+      "max_jaccard": 0.419355,
+      "queries": 2062
+    }
+  },
+  "sample": {
+    "studio-basket": "basket-20000",
+    "studio-bench": "bench-01311",
+    "studio-book": "book-01313",
+    "studio-choir": "choir-34121",
+    "studio-clay": "clay-30230",
+    "studio-cooking": "cooking-11312",
+    "studio-curtain": "curtain-32032",
+    "studio-duet": "duet-02222",
+    "studio-fabric": "fabric-14000",
+    "studio-folder": "folder-02230",
+    "studio-frame": "frame-14122",
+    "studio-garden": "garden-04101",
+    "studio-guitar": "guitar-03011",
+    "studio-index": "index-31332",
+    "studio-labels": "labels-01010",
+    "studio-map": "map-03101",
+    "studio-notebook": "notebook-12211",
+    "studio-parcel": "parcel-03113",
+    "studio-photos": "photos-21312",
+    "studio-poem": "poem-33113",
+    "studio-pot": "pot-20032",
+    "studio-projector": "projector-23203",
+    "studio-quilt": "quilt-30131",
+    "studio-reading": "reading-04120",
+    "studio-route": "route-24320",
+    "studio-script": "script-23113",
+    "studio-seed": "seed-03100",
+    "studio-sign": "sign-02211",
+    "studio-sound": "sound-30131",
+    "studio-tickets": "tickets-01211",
+    "studio-tiles": "tiles-00032",
+    "studio-trolley": "trolley-01200",
+    "studio-uniform": "uniform-01210",
+    "studio-walk": "walk-33101",
+    "studio-weave": "weave-12221",
+    "studio-wood": "wood-23200"
+  },
+  "sources_with_constant_ru_intent": 36,
+  "train": {
+    "abstract_effective_states": 1096,
+    "first_steps": 412,
+    "full_targets": 4944,
+    "groups": 11632,
+    "literal_input": 23264,
+    "literal_intents": 56,
+    "masked_input": 6396,
+    "outcomes": {
+      "alternatives": 688,
+      "choose": 7777,
+      "defer": 1508,
+      "receipt": 4,
+      "verify": 1655
+    },
+    "protocols": 7,
+    "rows": 23264,
+    "sources": 28
+  },
+  "validation": {
+    "abstract_effective_states": 908,
+    "first_steps": 118,
+    "full_targets": 1544,
+    "groups": 4076,
+    "literal_input": 8152,
+    "literal_intents": 16,
+    "masked_input": 2062,
+    "outcomes": {
+      "alternatives": 260,
+      "choose": 2775,
+      "defer": 492,
+      "verify": 549
+    },
+    "protocols": 2,
+    "rows": 8152,
+    "sources": 8
+  }
+}
