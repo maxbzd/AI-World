@@ -1,0 +1,34 @@
+{
+  "suite": "239 offline game CLI; synthetic worlds",
+  "checks": [
+    "legacy world opt-in; stable scope and unchanged replay",
+    "post-commit SIGKILL with blocked stdout, independent replay, exact original event/receipt",
+    "same arguments and time, two distinct confirmations",
+    "amount, recipient, sender conflicts; malformed IDs; absent sender",
+    "six independent processes, one confirmation",
+    "failure after event append before commit: rollback then same-key retry",
+    "world switch including same seed, key reused in independent world and file fork",
+    "insufficient funds refusal remains final after top-up and reopen",
+    "different concurrent spends serialize before reading balances",
+    "self, zero and missing recipient: terminal game refusals; no money changes",
+    "independent SQLite/event double-entry reconciliation vs two engine balances after reopen",
+    "corrupted single-sided receipt rejected instead of acknowledging success",
+    "recipient wallet overflow rejected without partial debit or panic"
+  ],
+  "observations": [
+    [
+      "lost_response_retried",
+      8987655,
+      9012345,
+      1,
+      10
+    ],
+    [
+      "final_sender_recipient_events",
+      4478743,
+      13521257,
+      11
+    ]
+  ],
+  "cost_usd": 0
+}

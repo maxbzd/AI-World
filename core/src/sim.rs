@@ -23,6 +23,8 @@ use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 use std::path::Path;
 
+pub mod transfer;
+
 const DISTRESS_COOLDOWN_DAYS: i64 = 60;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -152,6 +154,13 @@ impl Sim {
     fn open_inner(db: &Path, pack: Pack, brain: Brain, saved: bool) -> Result<Sim> {
         let store = Store::open(db)?;
         if saved { store.begin()?; }
+        let sim = Self::replay_store(store, pack, brain, saved)?;
+        if saved { sim.store.commit()?; }
+        Ok(sim)
+    }
+
+    // A command can own the SQLite write transaction throughout replay and judgment.
+    fn replay_store(store: Store, pack: Pack, brain: Brain, saved: bool) -> Result<Sim> {
         let mut sim = Sim::new(store, pack, brain);
         let mut check = saved.then(|| sim.store.saved_replay()).transpose()?;
         sim.store.visit_events(|seq, t, ev| {
@@ -175,7 +184,6 @@ impl Sim {
         })?;
         if let Some(check) = check {
             check.finish(&mut sim.world)?;
-            sim.store.commit()?;
         } else if let Some(now) = sim.store.meta_get("now")?.and_then(|s| s.parse::<i64>().ok()) {
             sim.world.now = SimTime(now);
         }
@@ -1098,6 +1106,11 @@ impl Sim {
     /// A resident does something now, as if they had decided it: judged by the same rules, recorded as an action.
     /// Used by tests and by tools that act for a person.
     pub fn act_now(&mut self, id: ResidentId, intent: &str, prims: Vec<Primitive>, t: SimTime) -> Result<Vec<crate::model::ResolvedAction>> {
+        self.act_now_before_commit(id, intent, prims, t, |_| Ok(()))
+    }
+
+    fn act_now_before_commit(&mut self, id: ResidentId, intent: &str, prims: Vec<Primitive>, t: SimTime,
+                              before_commit: impl FnOnce(&Store) -> Result<()>) -> Result<Vec<ResolvedAction>> {
         self.world.price_level = self.pack.inflation_at(t);
         let view = self.full_view(id, t);
         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
@@ -1107,6 +1120,7 @@ impl Sim {
         };
         self.store.begin()?;
         self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })?;
+        before_commit(&self.store)?;
         self.store.commit()?;
         Ok(actions)
     }
