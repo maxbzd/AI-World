@@ -4,6 +4,8 @@ import json
 import sys
 import time
 
+from intent_journal import IntentJournal
+
 from artifact import (Blocked, CAPS, CONFIG, MiB, PROVENANCE, WEIGHTS, canonical, digest,
                       full, h256, integer, need, oid, prepare, repo_id, require_keys)
 
@@ -45,42 +47,60 @@ def verify_version(hub, repo, revision, files):
             "verification": "content_read_at_immutable_revision"}
 
 
-def verify_grant(g, repo, expected_parent, manifest_sha, budget, now, fingerprint):
+def verify_grant(g, repo, expected_parent, manifest_sha, budget, now, fingerprint, journal_id):
     # Only a trusted external authority may supply this under a *held* lock; not editable CLI claims.
     require_keys(g, ("repo_id","owner","credential_scope","credential_sha256","grant_manifest_sha256","expected_parent",
-                     "verified_at","expires_at","account_plan","reserved_free_bytes",
-                     "remaining_private_bytes","hard_zero_cost","visibility_locked","approved_artifact"))
+                     "verified_at","expires_at","account_plan","reserved_free_bytes","intent_journal_id",
+                     "remaining_private_bytes","hard_zero_cost","visibility_locked","approved_artifact","verified_training_run"))
     owner = repo.split("/")[0]
     need(g["repo_id"] == repo and g["owner"] == owner and g["credential_scope"] == [repo] and
-         h256(fingerprint) and g["credential_sha256"] == fingerprint and g["grant_manifest_sha256"] == manifest_sha and g["expected_parent"] == expected_parent,
+         h256(fingerprint) and g["credential_sha256"] == fingerprint and g["grant_manifest_sha256"] == manifest_sha and g["expected_parent"] == expected_parent and
+         g["intent_journal_id"] == journal_id,
          "unbound_grant")
     need(integer(now, 1, 2**53) and integer(g["verified_at"], now-300, now) and
          integer(g["expires_at"], now+1, g["verified_at"]+300), "stale_grant")
     need(g["account_plan"] == "free" and g["hard_zero_cost"] is True and
          g["visibility_locked"] is True and g["approved_artifact"] is True and
+         g["verified_training_run"] is True and
          integer(g["remaining_private_bytes"], budget, 100_000_000_000) and
          integer(g["reserved_free_bytes"], budget, g["remaining_private_bytes"]), "cost_acl_or_capacity")
 
 
-def stage(directory, manifest_sha256, *, repo, parent, authority=None, hub=None, clock=None):
-    """Operator API. External authority holds a repo-visibility + owner-budget lease through readback."""
+def stage(directory, manifest_sha256, *, repo, parent, authority=None, hub=None, journal=None,
+          reconcile_revision=None, clock=None):
+    """Operator API. The grant binds a durable one-shot journal and held privacy/budget lease."""
     need(repo_id(repo) and oid(parent) and h256(manifest_sha256), "target_and_pins")
     files = prepare(directory, manifest_sha256, verified_run_required=(hub is not None and
                     getattr(hub, "offline_test_double", False) is not True))
     need(authority is not None and hub is not None, LIVE)
+    need(isinstance(journal, IntentJournal), "durable_intent_journal_required")
+    need(reconcile_revision is None or oid(reconcile_revision), "immutable_reconcile_revision")
     now = clock or (lambda: int(time.time()))
     budget = bytes_required(files)
+    p = prefix(files)
+    intent = {"schema_version":1, "endpoint":ENDPOINT, "repo_type":"model",
+              "repo":repo, "version":p, "parent":parent, "manifest_sha256":manifest_sha256,
+              "payload":{k:{"size_bytes":len(v),"sha256":digest(v)} for k,v in files.items()}}
     with authority(repo, parent, manifest_sha256, budget) as grant:
-        verify_grant(grant, repo, parent, manifest_sha256, budget, now(), hub.fingerprint)
+        verify_grant(grant, repo, parent, manifest_sha256, budget, now(), hub.fingerprint, journal.journal_id)
+        # An independently obtained candidate OID is strictly read-only. No fallback write.
+        if reconcile_revision is not None:
+            return verify_version(hub, repo, reconcile_revision, files)
+        prior = journal.prior(intent)   # Fail closed on a missing, wrong or inconsistent ledger.
         info = hub.info(repo, "main")
         verify_snapshot(info, repo)
-        p = prefix(files)
         if any(k.startswith(p) for k in info["entries"]):
-            # Reconcile definite OR ambiguous commit. A matching version is never written again.
             return verify_version(hub, repo, info["sha"], files)
+        if prior:
+            # A stale listing/old head does not prove an earlier transmission failed.
+            raise Blocked("intent_reserved_reconcile_only")
         need(info["sha"] == parent, "head_changed_no_retry")
-        verify_grant(grant, repo, parent, manifest_sha256, budget, now(), hub.fingerprint)
-        # This must be a single CAS commit. Network failure (including a lost ACK) is ambiguous.
+        verify_grant(grant, repo, parent, manifest_sha256, budget, now(), hub.fingerprint, journal.journal_id)
+        if not journal.reserve(intent):
+            raise Blocked("intent_reserved_reconcile_only")
+        # reserve() returned only after durable commit. Never release this marker:
+        # a crash even here is indistinguishable from an unacknowledged transfer.
+        verify_grant(grant, repo, parent, manifest_sha256, budget, now(), hub.fingerprint, journal.journal_id)
         try:
             revision = hub.commit(repo, parent, {p+k: files[k] for k in PATHS})
         except Exception:

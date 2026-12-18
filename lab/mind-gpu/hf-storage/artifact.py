@@ -156,6 +156,30 @@ def safe_config(raw, base):
     return out
 
 
+def check_measurements(m, metrics, require_real):
+    need(isinstance(metrics, dict), "metrics_json")
+    state = m["measurements"]
+    markers = {"synthetic_transport_fixture": True, "training_was_not_run": True}
+    if state == {"status":"synthetic_fixture","cost_status":"not_measured"}:
+        need(metrics == markers, "inconsistent_fixture_metrics")
+        need(not require_real, "not_a_verified_training_run")
+        return
+    need(state == {"status":"verified_local_run","cost_status":"provider_unverified"} and
+         full(m["run_id"], "lora-[a-f0-9]{24}") and not (set(markers) & metrics.keys()),
+         "not_a_verified_training_run")
+    probe = metrics.get("probe_linf")
+    need(metrics.get("scope") == "paired_development_only" and
+         integer(metrics.get("optimizer_steps"), 1, 4096) and
+         type(probe) in (int,float) and 0 < probe and
+         (type(probe) is int or math.isfinite(probe)) and
+         metrics.get("provider_billing_measured") is False and
+         metrics.get("baseline") == metrics.get("disabled") and
+         metrics.get("tuned") == metrics.get("reloaded") and
+         all(isinstance(metrics.get(k), dict) and h256(metrics[k].get("score_sha256"))
+             for k in ("baseline", "disabled", "tuned", "reloaded")), "contradictory_training_metrics")
+    # Local consistency only. Provenance, paid status and actual execution need independent authorization.
+
+
 def prepare(directory, manifest_sha256, *, verified_run_required=False):
     need(h256(manifest_sha256), "independent_manifest_pin_required")
     fd = os.open(Path(directory), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -176,9 +200,6 @@ def prepare(directory, manifest_sha256, *, verified_run_required=False):
              h256(m["recipe_sha256"]) and m["adapter_type"] in ("lora", "qlora"), "provenance")
         require_keys(m["measurements"], ("status", "cost_status"))
         need(all(full(s, "[a-zA-Z0-9_-]{1,64}") for s in m["measurements"].values()), "measurement_tokens")
-        if verified_run_required:
-            need(m["measurements"]["status"] == "verified_local_run" and
-                 full(m["run_id"], "lora-[a-f0-9]{24}"), "not_a_verified_training_run")
         need(isinstance(m["files"], list) and len(m["files"]) == 3, "file_list")
         allowed = {CONFIG, METRICS, WEIGHTS}
         data, hashes = {}, {}
@@ -193,7 +214,7 @@ def prepare(directory, manifest_sha256, *, verified_run_required=False):
             if name != METRICS:
                 data[name] = b
             else:
-                need(isinstance(decode(b), dict), "metrics_json")
+                check_measurements(m, decode(b), verified_run_required)
         cfg = safe_config(data[CONFIG], base)
         check_tensors(data[WEIGHTS], cfg)
         data[CONFIG] = canonical(cfg)
