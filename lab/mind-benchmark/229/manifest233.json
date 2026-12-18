@@ -1,0 +1,37 @@
+{
+  "schema_version": "229.phase2.1",
+  "producer": "AI World #229, independent open candidate audit",
+  "inputs": {
+    "233": "3ceb42cbfc29505d86734768a8e5f1b2e3ca8c20",
+    "phase-one": "18d596ee986612df9409d71a7bb337cfd0eac2ba",
+    "brief_base": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3"
+  },
+  "files": {
+    "AUDIT-233.md": {
+      "bytes": 9547,
+      "sha256": "98757cc8548ff7cc384a1d5b2e1a0a7090a33d6c5e4bb81794c02c1569e051c4"
+    },
+    "audit233.py": {
+      "bytes": 11531,
+      "sha256": "59f29e4167a0154d7c2bd4f33b17e2279bf30861003bacf42df1ada457d961ec"
+    },
+    "evidence233.json": {
+      "bytes": 2693,
+      "sha256": "bb40d4f76214ed49b66d2a5693b6e60e72b994f6118483db20637b608540f0fe"
+    }
+  },
+  "stage": "second-stage open, not a release or authority grant",
+  "limits": {
+    "external_jobs": 0,
+    "external_quota": 0,
+    "paid_usd": 0
+  },
+  "environment": "Linux, CPython 3.12.16, Node v24.24.0, separately materialized Git objects",
+  "command": "python3 -B audit233.py CANDIDATE_DIR OBJECTS INPUTS; additional replay in AUDIT-233.md",
+  "scope": "CPU reproducibility and source binding only",
+  "blockers": [
+    "GPU/real operator not qualified",
+    "4B/8B and closed custody unverified",
+    "no Windows or release admission"
+  ]
+}
