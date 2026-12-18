@@ -54,3 +54,9 @@ cargo test --locked -p aiworld-core --test scale_replay
 cargo test --locked -p aiworld-core --test engine replay_miss_fails_cleanly_and_leaves_the_world_untouched -- --exact
 cargo test --locked -p aiworld-core --test engine a_world_refuses_to_run_on_changed_data -- --exact
 ```
+
+Проверка публичного потока и выдачи закрытого текста (Python с пакетом websockets 16):
+
+```sh
+python3 lab/internet-2027/167-consent/public_stream.py --stock /path/to/unchanged/aiworld --server target/debug/aiworld-server
+```
