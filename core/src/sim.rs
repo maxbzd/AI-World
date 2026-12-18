@@ -170,6 +170,9 @@ impl Sim {
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
+            if let Event::Effects { id, cause, effects } = &ev {
+                crate::assistant::verify(&sim.world, *id, seq, t, cause, effects)?;
+            }
             sim.world.apply(t, &ev);
             Ok(())
         })?;

@@ -669,7 +669,7 @@ pub fn experience(
     })
 }
 
-const ACTIVITIES: &[(&str, &str, i64, i64)] = &[
+pub(crate) const ACTIVITIES: &[(&str, &str, i64, i64)] = &[
     ("book", "Почитать книгу", 75, 0),
     ("course", "Пройти урок курса", 90, 150),
     ("video", "Посмотреть лекцию", 45, 0),
@@ -697,7 +697,7 @@ fn learning(a: &str) -> bool {
         "book" | "course" | "video" | "practice" | "mentor" | "conference"
     )
 }
-fn priced(w: &World, r: &Resident, t: SimTime, k: &str, fee: i64) -> i64 {
+pub(crate) fn priced(w: &World, r: &Resident, t: SimTime, k: &str, fee: i64) -> i64 {
     if k == "course"
         && w.paths
             .get(&r.id)
