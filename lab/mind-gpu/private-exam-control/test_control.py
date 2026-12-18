@@ -45,7 +45,10 @@ class Controls(unittest.TestCase):
             self.m["sources"].append(s)
             self.m["catalogs"][filename+":"+family] = self.tax(family)
         self.write("inventory.json", self.m)
-        self.v = c.Vault(self.root, c.digest(c.canonical(self.m["sources"])))
+        self.plan = dict(policy_sha256="4"*64, selection_rule_sha256="5"*64)
+        self.write("evaluation-plan.json", self.plan)
+        self.plan_pin = self.pin(self.plan)
+        self.v = c.Vault(self.root, self.pin(self.m["sources"]), self.plan_pin)
         self.pinpatch = patch.object(c, "PINS", pins)
         self.pinpatch.start()
         self.addCleanup(self.pinpatch.stop)
@@ -65,8 +68,12 @@ class Controls(unittest.TestCase):
         p.write_bytes(value if isinstance(value, bytes) else c.canonical(value))
         p.chmod(0o600)
 
+    @staticmethod
+    def pin(value):
+        return c.digest(c.canonical(value))
+
     def prepared(self):
-        seal, pairs, _, _ = c.candidates(self.v)
+        seal, pairs, _, _, _ = c.candidates(self.v)
         rows = [dict(case=a, kind=b, against=k, decision="distinct") for a,b,k in sorted(pairs)]
         r = {"seal":seal, "ballots":{who:copy.deepcopy(rows) for who in self.guard["reviewers"]}}
         self.write("reviews.json", r)
@@ -76,45 +83,135 @@ class Controls(unittest.TestCase):
         self.prepared()
         return c.run(self.v,"freeze")["commitment"]
 
-    def grade(self, commit):
-        x = dict(commitment=commit, retired=True, released_model=True, model_sha256="3"*64,
-                 policy_sha256="4"*64, grades={r["id"]: i<16 for i,r in enumerate(self.cases)})
+    def selection(self, commit):
+        obj = dict(commitment=commit, plan_sha256=self.plan_pin, **self.plan,
+                   model_sha256="3"*64, selection_evidence_sha256="6"*64)
+        self.write("selection.json", obj)
+        return obj
+
+    def grade(self, selection):
+        provenance = {k:v for k,v in selection.items() if k != "selection_evidence_sha256"}
+        x = dict(**provenance, retired=True, selection_sha256=self.pin(selection),
+                 grading_evidence_sha256="7"*64,
+                 grades={r["id"]: i<16 for i,r in enumerate(self.cases)})
         self.write("retired.json", x)
         return x
 
+    def registered(self):
+        obj = self.selection(self.frozen())
+        self.assertEqual(c.run(self.v, "register-selection", self.pin(obj)),
+                         {"outcome":"selection-registered"})
+        return obj
+
+    def summary(self, selection, approved_grades):
+        return c.run(self.v, "retired-summary", self.pin(selection), self.pin(approved_grades))
+
     def test_roundtrip_no_outbound_detail(self):
-        token = self.frozen()
-        self.assertEqual(len(token), 64)
-        self.grade(token)
-        self.assertEqual(c.run(self.v,"retired-summary"), {"outcome":"retired","percent_band":[80,90]})
-        self.assertEqual(c.run(self.v,"freeze")["commitment"],token)
+        obj = self.registered()
+        grades = self.grade(obj)
+        self.assertEqual(self.summary(obj, grades), {"outcome":"retired","percent_band":[80,90]})
+        self.assertEqual(c.run(self.v,"freeze")["commitment"],obj["commitment"])
+        self.assertEqual(self.summary(obj, grades), {"outcome":"retired","percent_band":[80,90]})
 
     def test_duplicate_retirement_change_rejected(self):
-        g = self.grade(self.frozen())
+        obj = self.registered()
+        g = self.grade(obj)
         g["grades"][self.cases[0]["id"]] = None
         self.write("retired.json", g)
-        self.assertEqual(c.run(self.v,"retired-summary"), {"outcome":"incomplete"})
+        self.assertEqual(self.summary(obj, g), {"outcome":"incomplete"})
         g["grades"][self.cases[0]["id"]] = True
         self.write("retired.json", g)
         with self.assertRaises(c.Stop):
-            c.run(self.v,"retired-summary")
+            self.summary(obj, g)  # Even a new valid independent digest cannot rewrite this release.
 
     def test_small_cohort_or_incomplete_roster(self):
         self.cases.pop()
         self.write("cases.json", self.cases)
-        g = self.grade(self.frozen())
+        obj = self.registered()
+        g = self.grade(obj)
         with self.assertRaises(c.Stop):
-            c.run(self.v,"retired-summary")
+            self.summary(obj, g)
         g["grades"].pop(self.cases[0]["id"])
         self.write("retired.json", g)
         with self.assertRaises(c.Stop):
-            c.run(self.v,"retired-summary")
+            self.summary(obj, g)
 
     def test_no_notional_freeze(self):
         self.prepared()
-        self.grade("2"*64)
+        obj = self.selection("2"*64)
         with self.assertRaises(FileNotFoundError):
-            c.run(self.v,"retired-summary")
+            c.run(self.v, "register-selection", self.pin(obj))
+
+    def test_no_summary_without_previously_registered_choice(self):
+        obj = self.selection(self.frozen())
+        g = self.grade(obj)
+        with self.assertRaises(FileNotFoundError):
+            self.summary(obj, g)
+
+    def test_policy_and_selection_rule_bound_at_freeze(self):
+        original = copy.deepcopy(self.plan)
+        self.frozen()
+        for field in original:
+            plan = dict(original, **{field:"8"*64})
+            self.write("evaluation-plan.json", plan)
+            with self.assertRaises(c.Stop):
+                c.run(self.v,"freeze")  # No with-file/self-provided approvals.
+            new = c.Vault(self.root, self.v.approved_sources, self.pin(plan))
+            with self.assertRaises(c.Stop):
+                c.run(new,"freeze")  # Even a newly witnessed plan needs new ballots and freeze.
+            old, self.v = self.v, new
+            self.prepared()
+            with self.assertRaises(c.Stop):
+                c.run(new,"freeze")  # New matching ballots cannot rewrite an issued commitment.
+            self.v = old
+
+    def test_unpinned_model_or_selection_record_mutations_rejected(self):
+        selected = self.registered()
+        old_pin = self.pin(selected)
+        for field in ("model_sha256", "selection_evidence_sha256"):
+            tampered = dict(selected, **{field:"8"*64})
+            self.write("selection.json", tampered)
+            g = self.grade(tampered)
+            with self.assertRaises(c.Stop):
+                c.run(self.v, "retired-summary", old_pin, self.pin(g))
+            with self.assertRaises(c.Stop):
+                c.run(self.v, "register-selection", self.pin(tampered))
+            with self.assertRaises(c.Stop):
+                self.summary(tampered, g)  # Exact new pin does not replace the earlier selection lock.
+        self.write("selection.json", selected)
+        self.assertEqual(c.run(self.v,"register-selection",old_pin),
+                         {"outcome":"selection-registered"})
+
+    def test_choice_provenance_checked_even_with_matching_independent_pin(self):
+        selected = self.selection(self.frozen())
+        for field in ("commitment","plan_sha256","policy_sha256","selection_rule_sha256"):
+            wrong = dict(selected, **{field:"8"*64})
+            self.write("selection.json", wrong)
+            with self.assertRaises(c.Stop):
+                c.run(self.v, "register-selection", self.pin(wrong))
+        self.assertFalse((self.root/"selection.lock").exists())
+
+    def test_grade_provenance_checked_even_with_matching_independent_pin(self):
+        selected = self.registered()
+        good = self.grade(selected)
+        for field in ("commitment","selection_sha256","plan_sha256","model_sha256",
+                      "policy_sha256","selection_rule_sha256"):
+            wrong = dict(good, **{field:"8"*64})
+            self.write("retired.json", wrong)
+            with self.assertRaises(c.Stop):
+                self.summary(selected, wrong)
+        self.assertFalse((self.root/"retirement.lock").exists())
+
+    def test_faked_pass_with_exact_provenance_rejected(self):
+        selected = self.registered()
+        good = self.grade(selected)
+        tampered = dict(good, grades=dict.fromkeys(good["grades"], True))
+        self.write("retired.json", tampered)
+        with self.assertRaises(c.Stop):
+            self.summary(selected, good)
+        self.assertFalse((self.root/"retirement.lock").exists())
+        self.write("retired.json", good)
+        self.assertEqual(self.summary(selected, good), {"outcome":"retired","percent_band":[80,90]})
 
     def test_review_requires_full_pair_matrix_and_both_readers(self):
         for mutate in (
@@ -189,14 +286,43 @@ class Controls(unittest.TestCase):
 
     def test_real_cli_refuses_fixture_and_does_not_echo(self):
         # Standalone subprocess has the actual #210 pins. There is no fixture flag or env bypass.
-        p = subprocess.run([sys.executable,"-B",c.__file__,"prepare",str(self.root),self.v.approved_sources],
+        p = subprocess.run([sys.executable,"-B",c.__file__,"prepare",str(self.root),self.v.approved_sources,self.plan_pin],
                            capture_output=True, check=False)
         self.assertEqual((p.returncode,p.stdout,p.stderr),(2,b'{"outcome":"blocked"}\n',b""))
         for mode in ("prepare","freeze","retired-summary","invented-mode"):
             self.write("cases.json", b'BROKEN PRIVATE SENTINEL')
             out = io.StringIO()
             with redirect_stdout(out):
-                self.assertEqual(c.main([mode,str(self.root),self.v.approved_sources]),2)
+                self.assertEqual(c.main([mode,str(self.root),self.v.approved_sources,self.plan_pin]),2)
+            self.assertEqual(out.getvalue(),'{"outcome":"blocked"}\n')
+
+    def test_cli_complete_correctly_pinned_flow(self):
+        base = [str(self.root), self.v.approved_sources, self.plan_pin]
+
+        def invoke(mode, *pins):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(c.main([mode,*base,*pins]),0)
+            return json.loads(out.getvalue())
+
+        self.prepared()
+        self.assertEqual(set(invoke("prepare")),{"private_review_binding"})
+        freeze = invoke("freeze")
+        self.assertEqual(freeze["version"],2)
+        obj = self.selection(freeze["commitment"])
+        chosen = self.pin(obj)
+        self.assertEqual(invoke("register-selection", chosen), {"outcome":"selection-registered"})
+        g = self.grade(obj)
+        self.assertEqual(invoke("retired-summary",chosen,self.pin(g)),
+                         {"outcome":"retired","percent_band":[80,90]})
+
+    def test_cli_does_not_accept_missing_independent_pins(self):
+        base = [str(self.root), self.v.approved_sources]
+        for args in (["freeze",*base], ["register-selection",*base,self.plan_pin],
+                     ["retired-summary",*base,self.plan_pin,"8"*64]):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(c.main(args),2)
             self.assertEqual(out.getvalue(),'{"outcome":"blocked"}\n')
 
     def test_storage_paths_permissions_and_duplicate_json(self):
@@ -218,7 +344,7 @@ class Controls(unittest.TestCase):
             c.parse(b'{"a":1,"a":2}')
         (self.root/".git").mkdir()
         with self.assertRaises(c.Stop):
-            c.Vault(self.root,self.v.approved_sources)
+            c.Vault(self.root,self.v.approved_sources,self.plan_pin)
 
     def test_invalid_custody(self):
         self.guard["reviewers"][0] = self.guard["custodian"]
