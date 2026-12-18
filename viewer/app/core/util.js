@@ -1,4 +1,5 @@
 // Общие помощники: экранирование, числа, даты, функции-утилиты.
+import { view } from './view.js';
 import { norm } from './translit.js';
 
 export const $ = (s, r = document) => r.querySelector(s);
@@ -95,9 +96,11 @@ export const ago = ms => {
 };
 
 /** безопасный JSON из localStorage */
+const scoped = new Set(['recent','newsSeen','peopleFilters','newsFilters','bizFilters','exFilters','rankState']);
+const localKey = k => 'aiw.' + (view?.id && scoped.has(k) ? view.id + '.' : '') + k;
 export const ls = {
-  get(k, d) { try { const v = localStorage.getItem('aiw.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('aiw.' + k, JSON.stringify(v)); } catch { /* приватный режим */ } },
+  get(k, d) { try { const v = localStorage.getItem(localKey(k)); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(localKey(k), JSON.stringify(v)); } catch { /* приватный режим */ } },
 };
 
 /** нечёткое совпадение: все токены запроса встречаются как подстроки, с бонусами за начало слова */

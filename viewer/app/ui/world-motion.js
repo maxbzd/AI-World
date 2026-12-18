@@ -440,6 +440,7 @@ export function mountWorldMotion() {
   media.addEventListener?.('change',interrupt);
   new MutationObserver(()=>{ if (document.body.classList.contains('no-motion')) interrupt(); })
     .observe(document.body,{attributes:true,attributeFilter:['class']});
+  bus.on('world-reset', () => { interrupt(); lastDate = null; });
   bus.on('route',changed);
   R.world.subscribe(newDate);
 }
