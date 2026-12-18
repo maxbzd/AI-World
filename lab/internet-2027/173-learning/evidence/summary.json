@@ -1,0 +1,598 @@
+{
+  "metrics": {
+    "base": {
+      "events": 18134,
+      "meetings": 100,
+      "ordinary_leisure_min": 250140,
+      "ordinary_actions_ok": 8591,
+      "run_median_sec": 1.372,
+      "final_three_views_median_sec": 0,
+      "rss_max_kib": 26716,
+      "final_file_median_bytes": 2473984,
+      "direct_net_cost_minor": 0,
+      "expected_no_write_refusals": 0
+    },
+    "off": {
+      "events": 18134,
+      "meetings": 100,
+      "ordinary_leisure_min": 250140,
+      "ordinary_actions_ok": 8591,
+      "run_median_sec": 1.406,
+      "final_three_views_median_sec": 0,
+      "rss_max_kib": 26704,
+      "final_file_median_bytes": 2473984,
+      "direct_net_cost_minor": 0,
+      "expected_no_write_refusals": 0
+    },
+    "lesson": {
+      "events": 18259,
+      "meetings": 96,
+      "ordinary_leisure_min": 261395,
+      "ordinary_actions_ok": 8560,
+      "run_median_sec": 2.6,
+      "final_three_views_median_sec": 0.634,
+      "rss_max_kib": 26696,
+      "final_file_median_bytes": 2506752,
+      "direct_net_cost_minor": 105000,
+      "expected_no_write_refusals": 21
+    },
+    "control": {
+      "events": 18222,
+      "meetings": 105,
+      "ordinary_leisure_min": 269395,
+      "ordinary_actions_ok": 8552,
+      "run_median_sec": 2.467,
+      "final_three_views_median_sec": 0.61,
+      "rss_max_kib": 26748,
+      "final_file_median_bytes": 2551808,
+      "direct_net_cost_minor": 105000,
+      "expected_no_write_refusals": 14
+    },
+    "repeat": {
+      "events": 18259,
+      "meetings": 96,
+      "ordinary_leisure_min": 261395,
+      "ordinary_actions_ok": 8560,
+      "run_median_sec": 2.455,
+      "final_three_views_median_sec": 0.688,
+      "rss_max_kib": 26696,
+      "final_file_median_bytes": 2506752,
+      "direct_net_cost_minor": 105000,
+      "expected_no_write_refusals": 21
+    }
+  },
+  "comparison": [
+    {
+      "seed": 173001,
+      "aa_off": true,
+      "repeat": true,
+      "equal_budget": true,
+      "minutes": {
+        "2": 10,
+        "1": 281
+      },
+      "control_minutes": {
+        "2": 10,
+        "1": 281
+      },
+      "source_ordinary_meeting_delta": 4,
+      "source_ordinary_leisure_delta": -1100,
+      "source_refused": [
+        [
+          "at-180",
+          "Error: action declined: Свободное время уже занято"
+        ]
+      ],
+      "control_refused": [
+        [
+          "at-180",
+          "Error: action declined: Свободное время уже занято"
+        ]
+      ]
+    },
+    {
+      "seed": 173011,
+      "aa_off": true,
+      "repeat": true,
+      "equal_budget": true,
+      "minutes": {
+        "2": 10,
+        "1": 281
+      },
+      "control_minutes": {
+        "2": 10,
+        "1": 281
+      },
+      "source_ordinary_meeting_delta": -4,
+      "source_ordinary_leisure_delta": 5290,
+      "source_refused": [
+        [
+          "at-180",
+          "Error: action declined: Свободное время уже занято"
+        ]
+      ],
+      "control_refused": [
+        [
+          "at-180",
+          "Error: action declined: Свободное время уже занято"
+        ]
+      ]
+    },
+    {
+      "seed": 173012,
+      "aa_off": true,
+      "repeat": true,
+      "equal_budget": true,
+      "minutes": {
+        "2": 10,
+        "1": 281
+      },
+      "control_minutes": {
+        "2": 10,
+        "1": 281
+      },
+      "source_ordinary_meeting_delta": -3,
+      "source_ordinary_leisure_delta": 3915,
+      "source_refused": [
+        [
+          "at-180",
+          "Error: action declined: Свободное время уже занято"
+        ]
+      ],
+      "control_refused": [
+        [
+          "at-180",
+          "Error: action declined: Свободное время уже занято"
+        ]
+      ]
+    },
+    {
+      "seed": 173013,
+      "aa_off": true,
+      "repeat": true,
+      "equal_budget": true,
+      "minutes": {
+        "2": 10,
+        "1": 281
+      },
+      "control_minutes": {
+        "2": 10,
+        "1": 281
+      },
+      "source_ordinary_meeting_delta": 0,
+      "source_ordinary_leisure_delta": -1250,
+      "source_refused": [
+        [
+          "at-180",
+          "Error: action declined: Свободное время уже занято"
+        ]
+      ],
+      "control_refused": [
+        [
+          "at-180",
+          "Error: action declined: Свободное время уже занято"
+        ]
+      ]
+    },
+    {
+      "seed": 173014,
+      "aa_off": true,
+      "repeat": true,
+      "equal_budget": true,
+      "minutes": {
+        "2": 10,
+        "1": 281
+      },
+      "control_minutes": {
+        "2": 10,
+        "1": 281
+      },
+      "source_ordinary_meeting_delta": -3,
+      "source_ordinary_leisure_delta": 3670,
+      "source_refused": [
+        [
+          "at-180",
+          "Error: action declined: Свободное время уже занято"
+        ]
+      ],
+      "control_refused": [
+        [
+          "at-180",
+          "Error: action declined: Свободное время уже занято"
+        ]
+      ]
+    },
+    {
+      "seed": 173015,
+      "aa_off": true,
+      "repeat": true,
+      "equal_budget": true,
+      "minutes": {
+        "2": 10,
+        "1": 281
+      },
+      "control_minutes": {
+        "2": 10,
+        "1": 281
+      },
+      "source_ordinary_meeting_delta": 2,
+      "source_ordinary_leisure_delta": 2690,
+      "source_refused": [
+        [
+          "at-180",
+          "Error: action declined: Свободное время уже занято"
+        ]
+      ],
+      "control_refused": [
+        [
+          "at-180",
+          "Error: action declined: Свободное время уже занято"
+        ]
+      ]
+    },
+    {
+      "seed": 173016,
+      "aa_off": true,
+      "repeat": true,
+      "equal_budget": false,
+      "minutes": {
+        "2": 10,
+        "1": 281
+      },
+      "control_minutes": {
+        "2": 10,
+        "1": 371
+      },
+      "source_ordinary_meeting_delta": 0,
+      "source_ordinary_leisure_delta": -1960,
+      "source_refused": [
+        [
+          "at-180",
+          "Error: action declined: Свободное время уже занято"
+        ]
+      ],
+      "control_refused": []
+    }
+  ],
+  "recall": [
+    {
+      "seed": 173001,
+      "d30_unaided": "recalled",
+      "d30_unaided_correct": false,
+      "d30_reread": "revised",
+      "d30_reread_correct": true,
+      "doubt": "doubtful",
+      "elapsed_doubt": 30,
+      "reported": "no skill award",
+      "report_refused": null,
+      "d180_unaided": null,
+      "d180_reread": null,
+      "later": 181
+    },
+    {
+      "seed": 173011,
+      "d30_unaided": "recalled",
+      "d30_unaided_correct": false,
+      "d30_reread": "revised",
+      "d30_reread_correct": true,
+      "doubt": "doubtful",
+      "elapsed_doubt": 30,
+      "reported": "no skill award",
+      "report_refused": null,
+      "d180_unaided": null,
+      "d180_reread": null,
+      "later": 181
+    },
+    {
+      "seed": 173012,
+      "d30_unaided": "recalled",
+      "d30_unaided_correct": false,
+      "d30_reread": "revised",
+      "d30_reread_correct": true,
+      "doubt": "doubtful",
+      "elapsed_doubt": 30,
+      "reported": "no skill award",
+      "report_refused": null,
+      "d180_unaided": null,
+      "d180_reread": null,
+      "later": 181
+    },
+    {
+      "seed": 173013,
+      "d30_unaided": "recalled",
+      "d30_unaided_correct": false,
+      "d30_reread": "revised",
+      "d30_reread_correct": true,
+      "doubt": "doubtful",
+      "elapsed_doubt": 30,
+      "reported": "no skill award",
+      "report_refused": null,
+      "d180_unaided": null,
+      "d180_reread": null,
+      "later": 181
+    },
+    {
+      "seed": 173014,
+      "d30_unaided": "recalled",
+      "d30_unaided_correct": false,
+      "d30_reread": "revised",
+      "d30_reread_correct": true,
+      "doubt": "doubtful",
+      "elapsed_doubt": 30,
+      "reported": "no skill award",
+      "report_refused": null,
+      "d180_unaided": null,
+      "d180_reread": null,
+      "later": 181
+    },
+    {
+      "seed": 173015,
+      "d30_unaided": "recalled",
+      "d30_unaided_correct": false,
+      "d30_reread": "revised",
+      "d30_reread_correct": true,
+      "doubt": "doubtful",
+      "elapsed_doubt": 30,
+      "reported": "no skill award",
+      "report_refused": null,
+      "d180_unaided": null,
+      "d180_reread": null,
+      "later": 181
+    },
+    {
+      "seed": 173016,
+      "d30_unaided": "recalled",
+      "d30_unaided_correct": false,
+      "d30_reread": "revised",
+      "d30_reread_correct": true,
+      "doubt": "doubtful",
+      "elapsed_doubt": 30,
+      "reported": "no skill award",
+      "report_refused": null,
+      "d180_unaided": null,
+      "d180_reread": null,
+      "later": 181
+    }
+  ],
+  "calendar_slots": [
+    {
+      "seed": 173001,
+      "minute": 1380,
+      "earlier": [
+        [
+          0,
+          [
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ],
+        [
+          6,
+          [
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ],
+        [
+          12,
+          [
+            "action declined: Свободное время уже занято",
+            "available",
+            "available"
+          ]
+        ],
+        [
+          18,
+          [
+            "action declined: Свободное время уже занято",
+            "available",
+            "available"
+          ]
+        ]
+      ],
+      "sourced_correct": true,
+      "unaided": "forgotten",
+      "control_correct": false
+    },
+    {
+      "seed": 173011,
+      "minute": 1080,
+      "earlier": [
+        [
+          0,
+          [
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ],
+        [
+          6,
+          [
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ],
+        [
+          12,
+          [
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ]
+      ],
+      "sourced_correct": true,
+      "unaided": "forgotten",
+      "control_correct": false
+    },
+    {
+      "seed": 173012,
+      "minute": 1380,
+      "earlier": [
+        [
+          0,
+          [
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ],
+        [
+          6,
+          [
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ],
+        [
+          12,
+          [
+            "action declined: Свободное время уже занято",
+            "available",
+            "available"
+          ]
+        ],
+        [
+          18,
+          [
+            "action declined: Свободное время уже занято",
+            "available",
+            "available"
+          ]
+        ]
+      ],
+      "sourced_correct": true,
+      "unaided": "forgotten",
+      "control_correct": false
+    },
+    {
+      "seed": 173013,
+      "minute": 720,
+      "earlier": [
+        [
+          0,
+          [
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ],
+        [
+          6,
+          [
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ]
+      ],
+      "sourced_correct": true,
+      "unaided": "forgotten",
+      "control_correct": false
+    },
+    {
+      "seed": 173014,
+      "minute": 1080,
+      "earlier": [
+        [
+          0,
+          [
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ],
+        [
+          6,
+          [
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ],
+        [
+          12,
+          [
+            "available",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ]
+      ],
+      "sourced_correct": true,
+      "unaided": "forgotten",
+      "control_correct": false
+    },
+    {
+      "seed": 173015,
+      "minute": 1380,
+      "earlier": [
+        [
+          0,
+          [
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ],
+        [
+          6,
+          [
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ],
+        [
+          12,
+          [
+            "available",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ],
+        [
+          18,
+          [
+            "available",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ]
+      ],
+      "sourced_correct": true,
+      "unaided": "forgotten",
+      "control_correct": false
+    },
+    {
+      "seed": 173016,
+      "minute": 720,
+      "earlier": [
+        [
+          0,
+          [
+            "available",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ],
+        [
+          6,
+          [
+            "available",
+            "action declined: Свободное время уже занято",
+            "action declined: Свободное время уже занято"
+          ]
+        ]
+      ],
+      "sourced_correct": true,
+      "unaided": "forgotten",
+      "control_correct": false
+    }
+  ]
+}
