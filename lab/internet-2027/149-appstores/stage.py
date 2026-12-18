@@ -15,7 +15,7 @@ if __name__=="__main__":
     at("core/src/lib.rs","pub mod agenda;","pub mod adoption;\npub mod composer;\npub mod catalog;")
     at("core/src/events.rs","    AppstoresV1 { record:","    AppMarket {entry:Box<crate::adoption::Entry>},\n    ComposerV1 {record:Box<crate::composer::Record>},")
     at("core/src/events.rs",'            Event::God { .. } => "god",','            Event::AppMarket{..}=>"app_market",\n            Event::ComposerV1{..}=>"composer_v1",')
-    at("core/src/events.rs","            Event::Bequest { to: id, .. } => Some(*id),","            Event::AppMarket{..} | Event::ComposerV1{..} => None,")
+    replace("core/src/events.rs","pub fn subject(&self) -> Option<ResidentId> {\n        match self {","pub fn subject(&self) -> Option<ResidentId> {\n        match self {\n            Event::AppMarket{..} | Event::ComposerV1{..} => None,")
     at("core/src/world.rs","    pub appstores:","    pub market: crate::adoption::Market,\n    pub market_seq:i64,")
     replace("core/src/world.rs","    pub fn apply(&mut self, t: SimTime, ev: &Event) {","    pub fn apply(&mut self, t: SimTime, ev: &Event) {\n        self.market_seq+=1;")
     at("core/src/world.rs","            Event::AppstoresV1 { record } => {","            Event::AppMarket {entry}=>{let _=crate::adoption::apply(self,t,entry);}\n            Event::ComposerV1{..}=>{}\n            Event::WorkMonthly{id,work,..} if self.market.managed(*id,*work)=>{}")
