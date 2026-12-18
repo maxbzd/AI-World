@@ -68,14 +68,22 @@ class StoryTests(unittest.TestCase):
     def test_split_by_story_and_entire_domain(self):
         data=c.public()
         a,b=[[json.loads(l) for l in data[k].splitlines()] for k in ("train.jsonl","validation.jsonl")]
-        self.assertEqual((len(a),len(b)),(114,18))
+        self.assertEqual((len(a),len(b)),(111,21))
         for field in ("case_id","family_id","scene_or_world_id","observation"):
             self.assertTrue({r[field] for r in a}.isdisjoint(r[field] for r in b))
         for field in ("source_id","translation_group","causal_template"):
             self.assertTrue({r["provenance"][field] for r in a}.isdisjoint(r["provenance"][field] for r in b))
         for s in self.rows:
             rows=list(c.project(s))
-            self.assertEqual({r["split"] for r in rows},{"validation" if s["domain"]=="commons" else "train"})
+            self.assertEqual({r["split"] for r in rows},{"validation" if s["domain"]=="commons" or s["id"]=="marketday" else "train"})
+    def test_independently_identified_functional_leak_regression(self):
+        r={s["id"]:list(c.project(s)) for s in self.rows}
+        both=r["bookcart"]+r["marketday"]
+        self.assertEqual({x["family_id"] for x in both},{"s1000-audience-flow-vs-offer"})
+        self.assertEqual({x["split"] for x in both},{"validation"})
+        self.assertEqual(len({x["provenance"]["source_id"] for x in both}),2)
+        self.assertFalse(any(x["family_id"]=="s1000-audience-flow-vs-offer"
+                             for values in r.values() for x in values if x["split"]=="train"))
     def test_export_cli_refuses_overwrite(self):
         with tempfile.TemporaryDirectory() as d:
             out=Path(d)/"batch"

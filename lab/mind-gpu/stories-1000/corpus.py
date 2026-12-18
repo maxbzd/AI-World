@@ -107,14 +107,18 @@ def audit(rows, reviews):
             "domain_counts":dict(Counter(r["domain"] for r in rows)),
             "masked_policy_counts":dict(Counter(r["missing"]["kind"] for r in rows))}
 
+# Independent reviewer found these different narratives share a functional contrast.
+# Placement is by the indivisible component, not by the name, city, or lexical match.
+FUNCTIONAL = {"bookcart":"audience-flow-vs-offer", "marketday":"audience-flow-vs-offer"}
 def project(r):
-    split="validation" if r["domain"]=="commons" else "train"
+    family=FUNCTIONAL.get(r["id"], r["id"])
+    split="validation" if r["domain"]=="commons" or family in FUNCTIONAL.values() else "train"
     base="s1000-"+r["id"]
     for view, b in zip(("a","b","masked"),[*r["branches"],r["missing"]]):
         # No mask marker, oracle title, hypothesis, permission, branch label, or consequence in user text.
         obs=r["scene"]+(" "+b["cue"] if "cue" in b else "")
         group=base+"-"+view
-        yield {"schema_version":SCHEMA,"language":"ru","split":split,"family_id":base,
+        yield {"schema_version":SCHEMA,"language":"ru","split":split,"family_id":"s1000-"+family,
                "case_id":group+"-ru","scene_or_world_id":"world-"+base,"observation":obs,
                "target":{"intent":r["intent"],"first_step":b["action"],"rationale":b["reason"],"abstain":b.get("kind")=="defer"},
                "provenance":{"source_id":r["origin"],"causal_template":r["mechanism"],
@@ -129,7 +133,7 @@ def build(rows,reviews):
         require(bool(batch), "missing public split "+k)
         name=k+".jsonl"
         payload[name]="".join(canonical(r)+"\n" for r in batch).encode()
-        metadata[name]={"sha256":digest(payload[name]),"rows":len(batch),"stories":len({r["family_id"] for r in batch})}
+        metadata[name]={"sha256":digest(payload[name]),"rows":len(batch),"stories":len({r["provenance"]["source_id"] for r in batch}),"families":len({r["family_id"] for r in batch})}
     manifest={"schema_version":SCHEMA,"closed_test_included":False,"train_is_open":True,"validation_is_open":True,
               "files":metadata,"audit":summary,"status":"public_development_only",
               "meaning_of_counts":"one source vignette; three views, not three stories", "language":"ru",
