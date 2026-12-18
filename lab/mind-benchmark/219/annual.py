@@ -36,4 +36,3 @@ CHECKS={
 165:"A shared display name alone never reveals alias linkage; compare with an explicit disclosure.",
 167:"After revocation reads requiring a new grant fail; earlier authorized receipts keep their dates.",
 171:"Check all covered observer roles before/after removal and reopening; list surfaces not exercised."}
-

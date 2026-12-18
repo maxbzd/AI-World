@@ -75,7 +75,7 @@ class Bench(unittest.TestCase):
         self.assertEqual([20,36],list(map(len,links(self.atlas))))
         with self.assertRaises(ValueError):links(self.atlas.replace("| 17.1 |","| xx |"))
     def test_log_parser_no_blank_success(self):
-        for s in ("","test result: ok. 0 passed","test a ... ok\ntest x ... FAILED","test a ... ok\ntest a ... ok"):
+        for s in ("","test result: ok. 0 passed","test a ... ok","test a ... ok\ntest x ... FAILED","test a ... ok\ntest a ... ok"):
             with self.assertRaises(ValueError):test_names(s)
     def test_unexpected_example_not_adapted(self):
         with self.assertRaises(ValueError):adapt("for actor in 2..=11 {}")
@@ -91,4 +91,3 @@ class Bench(unittest.TestCase):
         self.assertEqual(20,len({x["check_id"] for x in emitted}))
         self.assertTrue(all(not x["evidence_ref"] for x in emitted if x["state"]=="unrun"))
 if __name__=="__main__":unittest.main()
-

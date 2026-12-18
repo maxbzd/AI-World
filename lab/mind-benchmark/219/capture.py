@@ -26,4 +26,3 @@ def capture(repo,live):
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("repo",type=Path);p.add_argument("live",type=Path);p.add_argument("dest",type=Path);a=p.parse_args()
     a.dest.write_text(dump(capture(a.repo,a.live))+"\n")
-

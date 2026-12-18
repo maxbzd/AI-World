@@ -115,4 +115,3 @@ def rows(root):
             "after_world_switch":switched,"own_world_same_numeric_id_view":own,"before_deletion":s1,"after_deletion":s2,
             "public_instruction_read":inert,"role_after_text":denied,"namesake_after_move":alias_view,"forward_after_revocation":fwd,"digital_view_offline":offline,"transfers":moved,
             "obligations_at_origin":sorted(map(list,obligations)),"known_receipts":sorted(map(list,seen))}
-

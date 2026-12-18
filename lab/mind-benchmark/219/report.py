@@ -111,4 +111,3 @@ def main():
 if __name__=="__main__":
     try: main()
     except (KeyError,ValueError,OSError) as err:raise SystemExit("FAIL: "+str(err))
-

@@ -26,7 +26,8 @@ def adapt(source):
     return source
 def test_names(log):
     names=re.findall(r"^test (\S+) \.\.\. ok$",log,re.M)
-    need(names and not re.search(r"\bFAILED\b",log) and len(names)==len(set(names)),"incomplete native tests")
+    counts=re.findall(r"^test result: ok\. (\d+) passed; (\d+) failed;",log,re.M)
+    need(names and counts and sum(int(n) for n,_ in counts)==len(names) and all(int(f)==0 for _,f in counts) and not re.search(r"\bFAILED\b",log) and len(names)==len(set(names)),"incomplete native tests")
     return sorted(names)
 def project_account(a):
     return {k:a[k] for k in ("world_id","seed","audience","chain","reopened_revision","after_revocation","approved","public","locked","confirmed_actions")}
@@ -58,4 +59,3 @@ def run(repo,root,only=False):
 if __name__=="__main__":
     ap=argparse.ArgumentParser();ap.add_argument("repo",type=Path);ap.add_argument("fresh_dir",type=Path);ap.add_argument("--boundaries-only",action="store_true");a=ap.parse_args()
     run(a.repo.resolve(),a.fresh_dir.resolve(),a.boundaries_only)
-
