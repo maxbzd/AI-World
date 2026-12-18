@@ -1,0 +1,342 @@
+{
+  "fp32": {
+    "cold_ms": 44.531494997499976,
+    "input_sha256": "8349e386a3808d574569555ff155248f58259497e206893134c5d45d276da5f9",
+    "kind": "random CPU miniature, repeated single observation",
+    "load_seconds": 0.07673335399886128,
+    "loads": 1,
+    "max_process_rss_kib_linux": 392824,
+    "mode": "fp32",
+    "p50_ms": 41.52056599559728,
+    "p95_ms": 44.78926699812291,
+    "rejected_need_fallback": 1.0,
+    "runs": [
+      {
+        "eos": false,
+        "game_valid": false,
+        "ms": 44.531494997499976,
+        "source_tokens": 14537,
+        "text": "ݩ\f�ԗ��",
+        "token_ids": [
+          225,
+          173,
+          16,
+          190,
+          216,
+          155,
+          226,
+          244
+        ],
+        "used_tokens": 384
+      },
+      {
+        "eos": false,
+        "game_valid": false,
+        "ms": 42.56887199881021,
+        "source_tokens": 14537,
+        "text": "ݩ\f�ԗ��",
+        "token_ids": [
+          225,
+          173,
+          16,
+          190,
+          216,
+          155,
+          226,
+          244
+        ],
+        "used_tokens": 384
+      },
+      {
+        "eos": false,
+        "game_valid": false,
+        "ms": 39.3225310035632,
+        "source_tokens": 14537,
+        "text": "ݩ\f�ԗ��",
+        "token_ids": [
+          225,
+          173,
+          16,
+          190,
+          216,
+          155,
+          226,
+          244
+        ],
+        "used_tokens": 384
+      },
+      {
+        "eos": false,
+        "game_valid": false,
+        "ms": 44.78926699812291,
+        "source_tokens": 14537,
+        "text": "ݩ\f�ԗ��",
+        "token_ids": [
+          225,
+          173,
+          16,
+          190,
+          216,
+          155,
+          226,
+          244
+        ],
+        "used_tokens": 384
+      },
+      {
+        "eos": false,
+        "game_valid": false,
+        "ms": 41.74084499391029,
+        "source_tokens": 14537,
+        "text": "ݩ\f�ԗ��",
+        "token_ids": [
+          225,
+          173,
+          16,
+          190,
+          216,
+          155,
+          226,
+          244
+        ],
+        "used_tokens": 384
+      },
+      {
+        "eos": false,
+        "game_valid": false,
+        "ms": 41.52056599559728,
+        "source_tokens": 14537,
+        "text": "ݩ\f�ԗ��",
+        "token_ids": [
+          225,
+          173,
+          16,
+          190,
+          216,
+          155,
+          226,
+          244
+        ],
+        "used_tokens": 384
+      },
+      {
+        "eos": false,
+        "game_valid": false,
+        "ms": 40.36139399977401,
+        "source_tokens": 14537,
+        "text": "ݩ\f�ԗ��",
+        "token_ids": [
+          225,
+          173,
+          16,
+          190,
+          216,
+          155,
+          226,
+          244
+        ],
+        "used_tokens": 384
+      }
+    ],
+    "throughput_tokens_s": 191.76721378702499,
+    "warm_n": 6
+  },
+  "game": {
+    "actor": "random-Qwen3-tiny",
+    "additional_calls_in_mock": 0,
+    "after_no_models": {
+      "from": "2019-01-01",
+      "stats": {
+        "actions_ok": 7,
+        "actions_refused": 0,
+        "deaths": 0,
+        "distress": 0,
+        "events": 9,
+        "reflections": 2
+      },
+      "to": "2019-01-02"
+    },
+    "binary_sha256": "cd236facebfae602c0f882888648b85b8baf506602453d84012470e79741b022",
+    "checkpoint_sha256": "fe0b4e82c55f54fdd1335d6ab33b1ac922762c3020a5178c7e84e12ccea9336c",
+    "game_valid": 0,
+    "isolated_copy": true,
+    "kind": "real Linux Desktop on synthetic save; random miniature only",
+    "live_load_seconds": 0.09915837900189217,
+    "observation_sha256": "8349e386a3808d574569555ff155248f58259497e206893134c5d45d276da5f9",
+    "originals": 1,
+    "parent_before_after_sql_sha256": "13ed0b126fc34afcdab02955dd4cc752dc56930919ee868ecbe69eded6385f97",
+    "parent_reopened": true,
+    "provider_http_codes": [
+      422
+    ],
+    "raw_before_fallback": true,
+    "remote_jobs": 0,
+    "simulation": {
+      "http_status": 500
+    },
+    "synthetic_population": 5,
+    "synthetic_seed": 22801
+  },
+  "pre-fallback": [
+    {
+      "eos": false,
+      "load_seconds": 0.09915837900189217,
+      "ms": 61.516835005022585,
+      "source_tokens": 14537,
+      "text": "ݩ\f�ԗ��",
+      "token_ids": [
+        225,
+        173,
+        16,
+        190,
+        216,
+        155,
+        226,
+        244
+      ],
+      "used_tokens": 384
+    }
+  ],
+  "qint8": {
+    "cold_ms": 46.55915100011043,
+    "input_sha256": "8349e386a3808d574569555ff155248f58259497e206893134c5d45d276da5f9",
+    "kind": "random CPU miniature, repeated single observation",
+    "load_seconds": 0.06435720199806383,
+    "loads": 1,
+    "max_process_rss_kib_linux": 396280,
+    "mode": "qint8",
+    "p50_ms": 41.37038399494486,
+    "p95_ms": 57.891614000254776,
+    "rejected_need_fallback": 1.0,
+    "runs": [
+      {
+        "eos": false,
+        "game_valid": false,
+        "ms": 46.55915100011043,
+        "source_tokens": 14537,
+        "text": "ݩ\f�ԗ�",
+        "token_ids": [
+          225,
+          173,
+          16,
+          190,
+          216,
+          155,
+          237,
+          154
+        ],
+        "used_tokens": 384
+      },
+      {
+        "eos": false,
+        "game_valid": false,
+        "ms": 41.37038399494486,
+        "source_tokens": 14537,
+        "text": "ݩ\f�ԗ�",
+        "token_ids": [
+          225,
+          173,
+          16,
+          190,
+          216,
+          155,
+          237,
+          154
+        ],
+        "used_tokens": 384
+      },
+      {
+        "eos": false,
+        "game_valid": false,
+        "ms": 41.34740899462486,
+        "source_tokens": 14537,
+        "text": "ݩ\f�ԗ�",
+        "token_ids": [
+          225,
+          173,
+          16,
+          190,
+          216,
+          155,
+          237,
+          154
+        ],
+        "used_tokens": 384
+      },
+      {
+        "eos": false,
+        "game_valid": false,
+        "ms": 42.38856000301894,
+        "source_tokens": 14537,
+        "text": "ݩ\f�ԗ�",
+        "token_ids": [
+          225,
+          173,
+          16,
+          190,
+          216,
+          155,
+          237,
+          154
+        ],
+        "used_tokens": 384
+      },
+      {
+        "eos": false,
+        "game_valid": false,
+        "ms": 57.891614000254776,
+        "source_tokens": 14537,
+        "text": "ݩ\f�ԗ�",
+        "token_ids": [
+          225,
+          173,
+          16,
+          190,
+          216,
+          155,
+          237,
+          154
+        ],
+        "used_tokens": 384
+      },
+      {
+        "eos": false,
+        "game_valid": false,
+        "ms": 46.24704400339397,
+        "source_tokens": 14537,
+        "text": "ݩ\f�ԗ�",
+        "token_ids": [
+          225,
+          173,
+          16,
+          190,
+          216,
+          155,
+          237,
+          154
+        ],
+        "used_tokens": 384
+      },
+      {
+        "eos": false,
+        "game_valid": false,
+        "ms": 41.059438000957016,
+        "source_tokens": 14537,
+        "text": "ݩ\f�ԗ�",
+        "token_ids": [
+          225,
+          173,
+          16,
+          190,
+          216,
+          155,
+          237,
+          154
+        ],
+        "used_tokens": 384
+      }
+    ],
+    "throughput_tokens_s": 177.57754331486498,
+    "warm_n": 6
+  }
+}
