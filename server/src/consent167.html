@@ -3,8 +3,8 @@
 <style>html{color-scheme:dark;font:16px/1.45 system-ui;background:#101925;color:#e4edf8}body{max-width:56rem;margin:auto;padding:1rem}header{border-bottom:1px solid #466078}small{color:#b4c7da}section,details{margin:1rem 0;padding:1rem;border:1px solid #476079;border-radius:10px;background:#172433}button,input,select,textarea{font:inherit;color:inherit;background:#24354a;border:1px solid #65809b;border-radius:5px;padding:.45rem;margin:.2rem;max-width:100%;box-sizing:border-box}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9ddaff}label{display:block}#text{white-space:pre-wrap;overflow-wrap:anywhere}#list{display:flex;flex-wrap:wrap}button[disabled]{opacity:.55}textarea{width:100%}h1{font-size:clamp(1.5rem,5vw,2.5rem)}.warn{color:#ffcd89}</style>
 <header><small>AI World · локальная симуляция · эксперимент №167</small><h1>Права публикаций</h1></header>
 <main>
-<section><h2>Доступные публикации</h2><p id="status" role="status">Загрузка…</p><div id="list"></div><button id="refresh">Обновить</button></section>
-<section><h2>Просмотр</h2><p id="text" aria-live="polite">Выберите публикацию.</p><label>Представление <select id="surface"><option value="link">Ссылка</option><option value="collection">Коллекция</option><option value="archive">Архив</option><option value="export">Экспорт</option><option value="cache">Кеш</option><option value="history">История вкладки</option><option value="reuse">Повторное использование</option></select></label><button id="save">Сохранить указатель</button><button id="restore">Открыть сохранённое</button><button id="download">Скачать разрешённый текст</button><p><small>Сохранённый указатель не содержит текста. Ранее скачанный файл отозвать нельзя.</small></p></section>
+<section><h2>Доступные публикации</h2><p id="status" role="status">Загрузка…</p><div id="list"></div><button id="refresh">Обновить</button><button id="first">В начало</button><button id="next" disabled>Дальше</button></section>
+<section><h2>Просмотр</h2><p id="text" aria-live="polite">Выберите публикацию.</p><label>Представление <select id="surface"><option value="link">Ссылка</option><option value="collection">Коллекция</option><option value="archive">Архив</option><option value="export">Экспорт</option><option value="cache">Кеш</option><option value="history">История вкладки</option><option value="reuse">Повторное использование</option></select></label><label>Сохранённые указатели <select id="saved"></select></label><button id="save">Сохранить указатель</button><button id="restore">Открыть сохранённое</button><button id="download">Скачать разрешённый текст</button><p><small>Сохранённый указатель не содержит текста. Ранее скачанный файл отозвать нельзя.</small></p></section>
 <details><summary>Управление от имени автора</summary><p>Ручное вмешательство в копию мира. Ключ задаёт владелец при локальном запуске.</p><label>Локальный ключ <input id="token" type="password" autocomplete="off"></label><button id="auth">Войти / обновить</button><button id="logout">Выйти</button>
 <label>Текст новой публикации <textarea id="draft" maxlength="2048"></textarea></label>
 <label>Аудитория <select id="aud"><option value="private">Только автор</option><option value="public">Все</option><option value="readers">Названные жители</option></select></label>
@@ -15,13 +15,13 @@
 <h3>Закрытие публикаций автора</h3><p id="preview">Сначала войдите.</p><button id="inspect">Показать последствия</button><button id="close" disabled>Подтвердить закрытие</button><p class="warn">Исходный журнал и копии остаются. Профили других игровых служб не удаляются.</p></details></main>
 <script>
 const $=id=>document.getElementById(id);
-let state=null, link=null, session='', gen=0, closePreview=null;
+let state=null, link=null, session='', gen=0, closePreview=null, cursor=0, listSignature='';
 function headers(){return session?{Authorization:'Bearer '+session}:{}}
 function hide(){++gen;$('text').textContent='Нет подтверждённого текста.'}
-function forget(){hide();state=null;link=null;closePreview=null;$('close').disabled=true;$('preview').textContent='Сначала проверьте последствия.';$('list').replaceChildren()}
+function forget(){hide();listSignature='';cursor=0;$('saved').replaceChildren();delete $('saved').dataset.sig;$('next').disabled=true;state=null;link=null;closePreview=null;$('close').disabled=true;$('preview').textContent='Сначала проверьте последствия.';$('list').replaceChildren()}
 async function api(url,init={}){const r=await fetch(url,{cache:'no-store',...init,headers:{...headers(),...(init.headers||{})}});if(!r.ok)throw Error(r.status===404?'Недоступно':'Изменение не подтверждено ('+r.status+')');return r.json()}
 function valid(l){return l&&typeof l.world==='string'&&Number.isSafeInteger(l.id)&&l.id>0&&Number.isSafeInteger(l.version)&&l.version>0}
-function key(s){return 'aiworld-consent167:'+state.world+':'+s}
+function key(s){return 'aiworld-consent167:'+state.world+':'+(state.owner?.id||0)+':'+s}
 function hash(l){return '#'+new URLSearchParams(l)}
 function fromUrl(){const h=new URLSearchParams(location.hash.slice(1));const l={world:h.get('world'),id:Number(h.get('id')),version:Number(h.get('version'))};return valid(l)?l:null}
 function params(l,s){return '/api/consent167/open?'+new URLSearchParams({...l,surface:s})}
@@ -30,9 +30,9 @@ async function read(l,s,download=false){hide();link=l;const n=gen;if(!valid(l)||
  if(download){const u=URL.createObjectURL(new Blob([card.text],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='AIWorld-publication-'+l.id+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}}
  catch(e){if(n===gen)$('text').textContent=e.message}}
 let epoch=0;
-async function fresh(show=false){const n=++epoch;try{const result=await api('/api/consent167/state');if(n!==epoch)return;
+async function fresh(show=false){const n=++epoch;try{const result=await api('/api/consent167/state?after='+cursor);if(n!==epoch)return;
  if(state&&state.world!==result.world)forget();state=result;$('status').textContent='Мир '+state.world+' · минута '+state.now+' · доступно: '+state.links.length;
- $('list').replaceChildren(...state.links.map(l=>{let b=document.createElement('button');b.textContent='Публикация '+l.id+' · версия '+l.version;b.onclick=()=>{history.pushState(null,'',hash(l));$('surface').value='link';read(l,'link')};return b}));
+ const sig=JSON.stringify(state.links);if(listSignature!==sig){listSignature=sig;$('list').replaceChildren(...state.links.map(l=>{let b=document.createElement('button');b.textContent='Публикация '+l.id+' · версия '+l.version;b.onclick=()=>{history.pushState(null,'',hash(l));$('surface').value='link';read(l,'link')};return b}));} $('next').disabled=state.next==null;renderSaved();
  if(closePreview?.revision!==state.owner?.preview?.revision){closePreview=null;$('close').disabled=true}
  const current=show?fromUrl():link;if(current)await read(current,$('surface').value);else if(show)hide()
  }catch(e){if(n===epoch){forget();$('status').textContent='Нет соединения или режим отключён.'}}}
@@ -45,8 +45,12 @@ $('refresh').onclick=()=>fresh(true);$('auth').onclick=()=>{++epoch;forget();ses
 $('publish').onclick=()=>state&&action({op:'publish',text:$('draft').value,policy:policy()});$('edit').onclick=()=>link?.world===state?.world&&link&&action({op:'set_policy',id:link.id,version:link.version,policy:policy()});$('withdraw').onclick=()=>link?.world===state?.world&&link&&action({op:'withdraw',id:link.id,version:link.version});
 $('inspect').onclick=async()=>{await fresh();if(!state?.owner)return;closePreview=state.owner.preview;$('preview').textContent='Публикаций: '+closePreview.publications+' · видимых не только автору: '+closePreview.currently_visible+' · с правом повторного использования: '+closePreview.reusable;$('close').disabled=closePreview.closed};
 $('close').onclick=()=>closePreview&&action({op:'close',preview_revision:closePreview.revision,publication_count:closePreview.publications});
-$('surface').onchange=()=>link&&read(link,$('surface').value);$('save').onclick=()=>{if(link&&state&&link.world===state.world){localStorage.setItem(key($('surface').value),JSON.stringify(link));$('status').textContent='Сохранён указатель без текста.'}};
-$('restore').onclick=()=>{if(!state)return;try{const s=$('surface').value;const l=JSON.parse(localStorage.getItem(key(s)));read(l,s)}catch{hide()}};$('download').onclick=()=>link&&read(link,'export',true);
+function saved(){if(!state)return [];try{const x=JSON.parse(localStorage.getItem(key($('surface').value)));return (Array.isArray(x)?x:valid(x)?[x]:[]).filter(l=>valid(l)&&l.world===state.world).slice(0,64)}catch{return []}}
+function renderSaved(){const box=$('saved'),rows=saved(),sig=JSON.stringify(rows);if(box.dataset.sig===sig)return;box.dataset.sig=sig;box.replaceChildren(...rows.map(l=>{let o=document.createElement('option');o.value=JSON.stringify(l);o.textContent='№'+l.id+' · версия '+l.version;return o}))}
+$('next').onclick=()=>{if(state?.next!=null){cursor=state.next;fresh()}};
+$('first').onclick=()=>{cursor=0;fresh()};
+$('surface').onchange=()=>{renderSaved();if(link)read(link,$('surface').value)};$('save').onclick=()=>{if(link&&state&&link.world===state.world){try{const rows=saved().filter(l=>l.id!==link.id||l.version!==link.version);localStorage.setItem(key($('surface').value),JSON.stringify([link,...rows].slice(0,64)));renderSaved();$('status').textContent='Сохранён указатель без текста.'}catch{$('status').textContent='Не удалось сохранить указатель.'}}};
+$('restore').onclick=()=>{if(!state)return;try{const s=$('surface').value;const l=JSON.parse($('saved').value||'null');read(l,s)}catch{hide()}};$('download').onclick=()=>link&&read(link,'export',true);
 addEventListener('popstate',()=>{hide();$('surface').value='history';fresh(true)});addEventListener('pagehide',()=>{++epoch;forget();session='';$('token').value='';$('draft').value=''});addEventListener('pageshow',()=>fresh(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){++epoch;hide()}else fresh(true)});
 setInterval(()=>{if(!document.hidden)fresh()},2000);

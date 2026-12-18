@@ -177,12 +177,12 @@ impl Book {
             text: &p.text,
         })
     }
-    pub fn list(&self, world: &str, viewer: Option<u32>, at: i64) -> Vec<Link> {
+    pub fn list(&self, world: &str, viewer: Option<u32>, at: i64, after: u32) -> Vec<Link> {
         if !self.matches_world(world) {
             return vec![];
         }
         self.entries
-            .iter()
+            .range((std::ops::Bound::Excluded(after), std::ops::Bound::Unbounded))
             .filter_map(|(&id, e)| {
                 let l = Link {
                     world: world.into(),
@@ -191,6 +191,7 @@ impl Book {
                 };
                 self.resolve(&l, viewer, at, Surface::Link).map(|c| c.link)
             })
+            .take(33)
             .collect()
     }
     fn validate<F: Fn(u32) -> bool>(&self, r: &Record, at: i64, eligible: F) -> Result<()> {

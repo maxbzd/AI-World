@@ -52,7 +52,7 @@ def host(exe,db,actor=1,enabled=True):
         p.stdout.close();p.stderr.close()
 def counts(rows):
     actions=[a for _,k,_,e in rows if k=='action_resolved' for a in e['actions']]
-    return {'events':len(rows),'resolved':sum(k=='action_resolved' for _,k,*_ in rows),'successful':sum(bool(a.get('ok')) for a in actions),'meet':sum(a.get('ok') and a['primitive']['type']=='meet' for a in actions)}
+    return {'events':len(rows),'resolved':sum(k=='action_resolved' for _,k,*_ in rows),'successful':sum(bool(a.get('ok')) for a in actions),'meet':sum(a.get('ok') and a['primitive']['kind']=='meet' for a in actions)}
 def run_case(exe,db,seed,extra=False):
     text='Письмо о вымышленном саде №'+str(seed)
     def policy(a='public',reuse=True,end=None):return dict(audience=a,reuse=reuse,expires=end)
@@ -67,6 +67,7 @@ def run_case(exe,db,seed,extra=False):
         for s in SURFACES:assert c.read(l1,s)['text']==text
         old_export=c.read(l1,'export')['text'] # legitimate downloaded copy is NOT recalled
         current=c.read(l1,'link')['link'];assert current==l1
+        copied={s:c.read(l1,s)['text'] for s in SURFACES}
         assert c.write(first)['repeated']
         if extra:
             othercmd={**first,'change':dict(op='publish',text='other',policy=policy())}
@@ -88,6 +89,7 @@ def run_case(exe,db,seed,extra=False):
             assert c.read(l1,s,status=404)==c.read({**l1,'id':9999},s,status=404)
             c.read(l2,s,status=404)
         assert old_export==text
+        copy_after_revoke=sum(v==text for v in copied.values());assert copy_after_revoke==len(SURFACES)
         assert c.write(first)['repeated'] and c.state(True)['owner']['preview']['revision']==2
         assert text not in json.dumps(c.req('/api/world'),ensure_ascii=False)
         feed=c.req('/api/events?limit=5000');assert text not in json.dumps(feed,ensure_ascii=False)
@@ -103,6 +105,10 @@ def run_case(exe,db,seed,extra=False):
         ttl=c.state(True)['now']+1440
         l3=c.write(cmd(2,dict(op='set_policy',id=1,version=2,policy=policy(end=ttl)),'set-ttl'))['link']
         assert c.read(l3,'link')['text']==text
+        # ID-only fallback selects the latest edition after a regrant, not the version originally pinned.
+        by_id=next(x for x in c.state()['links'] if x['id']==l1['id'])
+        id_only_after_regrant=sum(c.read(by_id,s)['text']==text for s in SURFACES)
+        for surface in SURFACES:c.read(l1,surface,status=404)
         c.req('/api/run',body={'days':1})
         assert c.state(True)['now']==ttl
         for s in SURFACES:c.read(l3,s,True,404)
@@ -118,7 +124,7 @@ def run_case(exe,db,seed,extra=False):
             for s in SURFACES:c.read(link,s,True,404)
     rows=journal(db);assert sum(k=='consent167' for _,k,_,_ in rows)==5
     assert text.encode() in raw(db)
-    return dict(routes=len(SURFACES),protected_events=5,origin_still_in_replay=True,expired_at=ttl,race_winners=1,links=[l1,l2,l3,l4])
+    return dict(routes=len(SURFACES),static_copy_stale=copy_after_revoke,id_only_wrong_version=id_only_after_regrant,strict_wrong_version=0,protected_events=5,origin_still_in_replay=True,expired_at=ttl,race_winners=1,links=[l1,l2,l3,l4])
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--stock',required=True,type=pathlib.Path);ap.add_argument('--engine',required=True,type=pathlib.Path);ap.add_argument('--server',required=True,type=pathlib.Path);ap.add_argument('--seeds',nargs='+',type=int,required=True);args=ap.parse_args()
     stock,engine,server=[p.resolve() for p in (args.stock,args.engine,args.server)]
@@ -129,11 +135,12 @@ def main():
                 cli(cmd,'new','--db',p,'--seed',seed,'--residents',16);cli(cmd,'run','--db',p,'--days',7,'--mind','mock')
             assert raw(base)==raw(aa)==raw(off)
             before=journal(base);snapshot(base,on);snapshot(base,repeat)
+            baseline_bytes=base.stat().st_size
             with host(server,off,enabled=False) as c:c.req('/api/consent167/state',expect=404)
             cli(stock,'run','--db',base,'--days',1,'--mind','mock')
             t=time.monotonic();a=run_case(server,on,seed,True);elapsed=time.monotonic()-t;b=run_case(server,repeat,seed)
             assert ordinary(journal(on))==ordinary(journal(repeat))==journal(base)
             assert a['links'][0]['world']!=b['links'][0]['world']
             with host(server,on) as c:c.read(b['links'][-1],'history',True,404)
-            print(json.dumps(dict(seed=seed,base=counts(before),day8=counts(journal(base)),off_equal=True,repeat_native_equal=True,old_export_recall=False,seconds=round(elapsed,3),**{k:v for k,v in a.items() if k!='links'})),flush=True)
+            print(json.dumps(dict(seed=seed,base=counts(before),day8=counts(journal(base)),off_equal=True,repeat_native_equal=True,old_export_recall=False,admitted_extra_bytes=on.stat().st_size-base.stat().st_size,bytes_before=baseline_bytes,seconds=round(elapsed,3),**{k:v for k,v in a.items() if k!='links'})),flush=True)
 if __name__=='__main__':main()

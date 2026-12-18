@@ -70,8 +70,15 @@ pub(super) async fn screen(State(s): State<AppState>) -> Result<Html<&'static st
     scope(&s)?;
     Ok(Html(include_str!("consent167.html")))
 }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Page {
+    #[serde(default)]
+    after: u32,
+}
 pub(super) async fn state(
     State(s): State<AppState>,
+    Query(page): Query<Page>,
     h: HeaderMap,
 ) -> Result<Json<Value>, ApiError> {
     let world = scope(&s)?;
@@ -88,15 +95,22 @@ pub(super) async fn state(
                     .get(id)
                     .is_some_and(|r| r.alive && !r.real)
             });
-            let links: Vec<_> = b
-                .list(origin, viewer, now)
+            let mut links: Vec<_> = b
+                .list(origin, viewer, now, page.after)
                 .into_iter()
                 .map(|mut l| {
                     l.world = world.clone();
                     l
                 })
                 .collect();
-            Ok(json!({"world":world,"now":now,
+            let next = if links.len() > 32 {
+                links.truncate(32);
+                links.last().map(|l| l.id)
+            } else {
+                None
+            };
+            current(sim)?;
+            Ok(json!({"world":world,"now":now,"next":next,
             "links":links,
             "owner":viewer.map(|id|json!({"id":id,"preview":b.preview(id,sim.world.now.0)}))}))
         }))
