@@ -1,0 +1,4 @@
+{"profile": "Qwen/Qwen3-4B-Instruct-2507", "step": 4, "controls": 12, "max_delta": 0.0004906635731458664, "clean_reload": 0.0, "resume_exact": true, "elapsed_s": 6.054, "maxrss_kib_linux": 421116}
+{"profile": "ArityFlow/ArityFlow-Qwen3-4B-Instruct-2507-RolePlay", "step": 4, "controls": 12, "max_delta": 0.0004906484973616898, "clean_reload": 0.0, "resume_exact": true, "elapsed_s": 5.414, "maxrss_kib_linux": 437412}
+{"profile": "Qwen/Qwen3.5-4B", "step": 4, "controls": 12, "max_delta": 0.000334814190864563, "clean_reload": 0.0, "resume_exact": true, "elapsed_s": 5.683, "maxrss_kib_linux": 442640}
+{"profile": "InternScience/Agents-A1-4B", "step": 4, "controls": 12, "max_delta": 0.000334814190864563, "clean_reload": 0.0, "resume_exact": true, "elapsed_s": 6.606, "maxrss_kib_linux": 441648}

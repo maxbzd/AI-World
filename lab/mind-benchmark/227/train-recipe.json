@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "targets": "the two open-selection finalists, not yet known",
+  "supported_fixture_profiles": [
+    "Qwen/Qwen3-4B-Instruct-2507",
+    "ArityFlow/ArityFlow-Qwen3-4B-Instruct-2507-RolePlay",
+    "Qwen/Qwen3.5-4B",
+    "InternScience/Agents-A1-4B"
+  ],
+  "mode": "answer-only SFT",
+  "seed": 227,
+  "optimizer": "AdamW",
+  "weight_decay": 0,
+  "learning_rate": 0.0001,
+  "scheduler_fixture": "next lr=0.0001*(1-0.1*step), only 4 steps",
+  "scheduler_future": "linear decay over registered effective steps; reset at new run; no automatic extrapolation of the smoke schedule",
+  "microbatch": 1,
+  "accumulate": 8,
+  "epochs_proposed": 1,
+  "token_limit": 1024,
+  "on_overlength": "reject/report complete observation+answer; never truncate labels",
+  "rank": 8,
+  "alpha": 16,
+  "dropout": 0.05,
+  "clip_norm": 1,
+  "targets_by_family": {
+    "qwen3": "q_proj/v_proj in full attention only",
+    "qwen3_5": "q_proj/v_proj in full text attention only; no linear attention, vision or MLP"
+  },
+  "fixture": {
+    "steps": 4,
+    "max_trial_seconds": 150,
+    "checkpoint_limit_bytes": 4194304,
+    "device": "cpu",
+    "precision": "float32",
+    "vocab": 256,
+    "hidden": 32
+  },
+  "future": {
+    "real_weights_approved": false,
+    "cloud_approved": false,
+    "estimated_training_rows": 1000,
+    "held_out_validation": 16,
+    "first_baseline_examples": 12,
+    "bf16": "blocked pending hardware probe",
+    "qlora": "blocked; independent profile for NF4/version/delivery quantization",
+    "dpo": "blocked; no preference use"
+  },
+  "atlas": [
+    "04",
+    "29"
+  ]
+}

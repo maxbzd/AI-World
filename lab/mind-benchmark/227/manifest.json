@@ -1,0 +1,109 @@
+{
+  "actor": "fixture",
+  "artifacts": {
+    "FINALS.md": "2627fbe0ee97ffa0e20d3d57b5fc9064a22cdc50210726dd06de05ed4ce868b7",
+    "PLAN.md": "b0bc4b209704c76307d779da75f5d7c8f8547880de7a170c664bbabfb4fdc34a",
+    "README.md": "3191e2f58a59b948cf406c05ac7c4c7fbb413bdb07e066101c5c709ddeed663d",
+    "evidence/cpu-times.jsonl": "64d214dc6ce7e604ea455c8290fc9d2502f2bd34b7f5f8ee6f3fcdad5c0f19b0",
+    "evidence/profile-0.json": "7efe8088fa2fd84452c20668354bc489bbd4b3671d5d0a1f794395242b711386",
+    "evidence/profile-1.json": "26920e83989907deace396565a2f91e7ff8e546a0605359a1e7c245179ed90ca",
+    "evidence/profile-2.json": "d2d291697dafbd6f28d4b480fd524ef8aea4df3f9fdd7b56aa1269eb44513e8a",
+    "evidence/profile-3.json": "ac12cb7594d2ab7e1932589794c1791566b0876796237d6cf045c3e59a0bdf2e",
+    "inputs.py": "3375894718058ad5cebaf1f581c30c770bce0513a7d86bef22357da50f6b657c",
+    "probe.py": "0a50a12bae66893be21ae947ae021436cc90d1cbfc9cbc270b526d70904a91eb",
+    "repeat.sh": "3918cb6ccbc77adee8dca74c43dee3b1b408001a6cc78082023dd1a4ce440331",
+    "resources.json": "3d2d2a211cdb8ca9f96221812480235161cc291ed5c05ce17eaf0bd35e77e64e",
+    "sft.py": "d7e0c1bb3a808586685c9df85a17946d6cc78f163199979698f6169923e56634",
+    "train-recipe.json": "494e2cd7671effff8f6af8523a74464aa11e28ae37ea01c96b088cb375e6cbb5",
+    "validate.py": "b43bbc5c1e598cd626b95123b3ac3a71724739b2fc9e995a4965a94fe115ac45"
+  },
+  "assignment": "docs/mind-benchmark/227.md",
+  "atlas": [
+    "04",
+    "29"
+  ],
+  "base": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+  "environment": "lab.cpu",
+  "exclusions": [
+    "self hash (anchored by Git commit)",
+    "raw targets",
+    "remote weights",
+    "optimizer",
+    "adapter bytes",
+    "secrets",
+    "closed exams"
+  ],
+  "inputs": {
+    "data-manifest.json": [
+      226,
+      "9d59662d68e4cc377d0df9992c330931567fdbb7",
+      "lab/mind-benchmark/226/data-manifest.json",
+      "44f6512fa3303bd30ecba7f2aebf0be89a3fa7eaf15c91fbdc0033099b9ac042"
+    ],
+    "eligibility.json": [
+      208,
+      "0d68d876ae702ad0e0276fa5a38aca76d3457fb1",
+      "lab/mind-benchmark/208/eligibility.json",
+      "fcc3679c25d0eeab7f859f43152f549ad79f21efab0f5e157c9a52a40b384037"
+    ],
+    "engine.py": [
+      209,
+      "90e62743041c8d3593af5984a1c852957359f6ee",
+      "lab/mind-benchmark/209/engine.py",
+      "177fb5620cfb87eb5b59663ec8658bbb6e563b37bdd84ef1c73a56943b2321a0"
+    ],
+    "handoff.json": [
+      209,
+      "90e62743041c8d3593af5984a1c852957359f6ee",
+      "lab/mind-benchmark/209/handoff.json",
+      "ecf32a0a4244fa24162806865ee61f2b97755df0bdea9801cbbd0394fb23a90f"
+    ],
+    "profiles.py": [
+      209,
+      "90e62743041c8d3593af5984a1c852957359f6ee",
+      "lab/mind-benchmark/209/profiles.py",
+      "398f6ba9177904fb293577641b8adb94e806980ec64fec02337133be0d11b497"
+    ],
+    "registry.json": [
+      208,
+      "0d68d876ae702ad0e0276fa5a38aca76d3457fb1",
+      "lab/mind-benchmark/208/registry.json",
+      "9b111803ca9e0df1af35b6ddacf62daa5f343f68ebb6cbb093dacadcc8ec75ae"
+    ],
+    "targets203.jsonl": [
+      203,
+      "522d9169de703aadf66ebd86b2e2e42409e6036b",
+      "lab/mind-free/203/data/train_targets.jsonl",
+      "a98903674ac00b8ddd65dabaf9cb1efc10a6762b0f4287e3d50cc3df0de532be"
+    ],
+    "train.jsonl": [
+      226,
+      "9d59662d68e4cc377d0df9992c330931567fdbb7",
+      "lab/mind-benchmark/226/train.jsonl",
+      "956ad7930e8df6dd3a8def624b548417ae070234787abea2ccd4df6fd59c0d5b"
+    ],
+    "train203.jsonl": [
+      203,
+      "522d9169de703aadf66ebd86b2e2e42409e6036b",
+      "lab/mind-free/203/data/train.jsonl",
+      "75651370f2a28c902a1083cae6ac463e521e8b4fbe58516f4a91a113f0aa24e8"
+    ],
+    "train204.py": [
+      204,
+      "30d1d95ea8cacd3e07ecbe86d30795d5837b4e5f",
+      "lab/mind-free/204/train204.py",
+      "7ce01e6e5f7e94bb861305ebc524aca94f55a1c04f02c645a0bd26f6aa652a60"
+    ],
+    "validation.jsonl": [
+      226,
+      "9d59662d68e4cc377d0df9992c330931567fdbb7",
+      "lab/mind-benchmark/226/validation.jsonl",
+      "1e2aad3fd83668466b8cb76aa4fd37a6b30047ab3f273dedbb8d0aa64105cc84"
+    ]
+  },
+  "launch_authorization": false,
+  "owner": "227 trainer",
+  "real_model_training": false,
+  "remote_jobs": 0,
+  "schema": "aiw.bench227.v1"
+}

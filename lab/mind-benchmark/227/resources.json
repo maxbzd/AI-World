@@ -1,0 +1,58 @@
+{
+  "kind": "upper-level desk estimate, not a measured GPU profile",
+  "assumptions": "num_layers and dimensions from exact pinned configs; projection width checked in tiny native class; same layout at full size is unverified. Indexed weight bytes sum only authoritative model shard names from pinned #208 registry, not adapter/tokenizer.",
+  "profiles": [
+    {
+      "profile": "Qwen/Qwen3-4B-Instruct-2507",
+      "indexed_weight_bytes_reported": 8044982000,
+      "hidden": 2560,
+      "adapted_layers": 36,
+      "out_q": 4096,
+      "out_v": 1024,
+      "adapter_parameters_estimate": 2949120,
+      "fp32_adapter_optimizer_grad_bytes_estimate": 47185920,
+      "peak_gpu_bytes_measured": null,
+      "gpu_seconds_measured": null
+    },
+    {
+      "profile": "ArityFlow/ArityFlow-Qwen3-4B-Instruct-2507-RolePlay",
+      "indexed_weight_bytes_reported": 8044982000,
+      "hidden": 2560,
+      "adapted_layers": 36,
+      "out_q": 4096,
+      "out_v": 1024,
+      "adapter_parameters_estimate": 2949120,
+      "fp32_adapter_optimizer_grad_bytes_estimate": 47185920,
+      "peak_gpu_bytes_measured": null,
+      "gpu_seconds_measured": null
+    },
+    {
+      "profile": "Qwen/Qwen3.5-4B",
+      "indexed_weight_bytes_reported": 9319828096,
+      "hidden": 2560,
+      "adapted_layers": 8,
+      "out_q": 8192,
+      "out_v": 1024,
+      "adapter_parameters_estimate": 917504,
+      "fp32_adapter_optimizer_grad_bytes_estimate": 14680064,
+      "peak_gpu_bytes_measured": null,
+      "gpu_seconds_measured": null
+    },
+    {
+      "profile": "InternScience/Agents-A1-4B",
+      "indexed_weight_bytes_reported": 9078620456,
+      "hidden": 2560,
+      "adapted_layers": 8,
+      "out_q": 8192,
+      "out_v": 1024,
+      "adapter_parameters_estimate": 917504,
+      "fp32_adapter_optimizer_grad_bytes_estimate": 14680064,
+      "peak_gpu_bytes_measured": null,
+      "gpu_seconds_measured": null
+    }
+  ],
+  "estimate": "For 1000 eligible records and accumulation=8: 125 optimizer steps (1 epoch) per finalist, up to 1,024,000 input tokens per epoch including padding, 4 steps in fixture. Real activation/workspace/dequantization are additional; do not infer a feasible GPU from shard bytes. No GPU speed estimate without probe.",
+  "go_no_go": "From separately authorized single pilot: 12 baseline rows, measure load/export, peak allocated AND reserved VRAM, valid tokens/s, remaining quota, cleanup. Add 25% time margin. No go unless hard server caps, permissions, private return, memory margin >=20%, all verified; fail terminal on OOM; no retry/new provider without new approval.",
+  "qlora": "No validation of bitsandbytes or 4-bit/BF16; compare only within matched inference quantization.",
+  "peak_cpu_note": "Observed maximum process RSS, not GPU VRAM or whole-system usage; capture from clean process JSONL stdout."
+}
