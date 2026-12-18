@@ -1,0 +1,177 @@
+{
+  "build_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+  "binary_sha256": "cd236facebfae602c0f882888648b85b8baf506602453d84012470e79741b022",
+  "origin": "Linux Desktop; scripted actions; synthetic local speech and proposer; offline rules simulation",
+  "human_participants": 0,
+  "real_asr": false,
+  "external_model_calls": 0,
+  "paid": 0,
+  "windows_tested": false,
+  "captures": [
+    {
+      "label": "04-voice-consent",
+      "width": 764,
+      "height": 550,
+      "sha256": "b96956096fa52395dfaba2a763f820022aa58c2bc71b5c33585f96dbd2e49ec6"
+    },
+    {
+      "label": "09-confirm",
+      "width": 764,
+      "height": 550,
+      "sha256": "31387b45c03c70849ceba4aca40aa15e03ce0c8bbeea3206e45369a9c151ed01"
+    },
+    {
+      "label": "10-first-day",
+      "width": 764,
+      "height": 550,
+      "sha256": "28519cd0298df2af94262b2476537e95f6327af705212c2d80a7a823fb379d84"
+    },
+    {
+      "label": "12-narrow-after-keyboard",
+      "width": 254,
+      "height": 550,
+      "sha256": "d9b1d22f224c8a6a5de78994f9be46985625c3eb716ec9df2be7085705921e4c"
+    },
+    {
+      "label": "14-month-dossier",
+      "width": 254,
+      "height": 550,
+      "sha256": "4d07692cba5e8e6b0c66ec6c02104f45100ee76e70c410151567d3c963441bf2"
+    }
+  ],
+  "checks": {
+    "negative_duplicate_oracle": "caught",
+    "onboarding": {
+      "state": "pass",
+      "seed": 26001,
+      "elapsed_ms": 21041,
+      "before_900s": true,
+      "resident_count": 6,
+      "UI_cancel_then_confirm": true,
+      "name_age_goal_compared_to_game": true,
+      "local_voice_requests": 1,
+      "fixture_text_calls": 2
+    },
+    "legacy_money": {
+      "before_minor": 21887091,
+      "after_one_minor": 21888428,
+      "after_replay_minor": 21889765,
+      "currency": "UAH",
+      "expected_delta_minor": 1337,
+      "state": "fail",
+      "keyed": false
+    },
+    "narrow": {
+      "state": "pass",
+      "focus": true,
+      "fontRoot": "20px",
+      "viewport": 390,
+      "scroll_width": 390,
+      "dossier_matched": true
+    },
+    "offline_about": {
+      "state": "pass",
+      "auto_update": false,
+      "no_update_submitted": true,
+      "status_control": true
+    },
+    "month_arms": {
+      "untreated": {
+        "elapsed_game_minutes": 44640,
+        "digest": "a6832acc5dbc99c4",
+        "event_rows": 149,
+        "journal_sha256": "a47f77dce97862ccf2746a329afd93d57318be5d1743bca5cf6f22bd23fc3662",
+        "first_resident_cash_minor": 22449317,
+        "event_kinds": {
+          "world_created": 1,
+          "born": 5,
+          "effects": 28,
+          "reflected": 26,
+          "action_resolved": 67,
+          "payday": 5,
+          "living_costs": 5,
+          "distress": 1,
+          "business_monthly": 1,
+          "consumption": 4,
+          "study_monthly": 2,
+          "health_monthly": 1,
+          "work_monthly": 2,
+          "quotes": 1
+        }
+      },
+      "treated": {
+        "elapsed_game_minutes": 44640,
+        "digest": "403cbd982c6049a0",
+        "event_rows": 144,
+        "journal_sha256": "4c73c84f5afae5c16b20e529b1a84e211a28ab6284e7ffcd65e534832130c261",
+        "first_resident_cash_minor": 25263728,
+        "event_kinds": {
+          "world_created": 1,
+          "born": 5,
+          "god": 1,
+          "effects": 28,
+          "reflected": 26,
+          "action_resolved": 64,
+          "payday": 5,
+          "living_costs": 5,
+          "distress": 1,
+          "business_monthly": 1,
+          "consumption": 4,
+          "study_monthly": 1,
+          "health_monthly": 1,
+          "quotes": 1
+        }
+      }
+    },
+    "month_dossier": {
+      "state": "pass",
+      "dossier_matches_current_world": true,
+      "elapsed_days": 31
+    },
+    "language_inventory": {
+      "state": "pass",
+      "document_language": "ru",
+      "named_language_controls": 0,
+      "actual_desktop_locale_switch": false
+    },
+    "copy_isolation": {
+      "distinct_ids": 3,
+      "identical_balance_on_untouched_sibling": true,
+      "unchanged_original_journal_sha256": "2999fb1e3c447bf3d0e4a406aea3cef1182d3337bc8cb02976a57ee7be175808",
+      "unchanged_digest": "9b7ec0ead140c12d",
+      "late_response_injected": false
+    },
+    "city": {
+      "state": "fail",
+      "type": "TimeoutError"
+    }
+  },
+  "chromium": "158.0.8127.0",
+  "blocked_off_origin_browser_requests": 0,
+  "elapsed_ms": 43031,
+  "supplementary_repeat": {
+    "onboarding": {
+      "state": "fail",
+      "elapsed_ms": 11594,
+      "type": "TargetClosedError",
+      "stage": "04-voice-consent"
+    },
+    "city": {
+      "state": "pass",
+      "city": "kyiv",
+      "renderer_errors": [],
+      "canvas_pixels": [
+        390,
+        633
+      ],
+      "screenshot_saved": false,
+      "platform": "headless software rendering; readiness is not GPU performance"
+    },
+    "month_dossier": {
+      "state": "pass",
+      "dossier_matches_current_world": true,
+      "elapsed_days": 31
+    },
+    "month_journals_equal": true
+  }
+}
