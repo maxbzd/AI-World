@@ -1,0 +1,55 @@
+{
+  "author": "233",
+  "base": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+  "files": {
+    "PLAN.md": {
+      "bytes": 1097,
+      "sha256": "f1f8ef73e67183f5dca1e20864fcb66bd70b083bfb72498f256b19a9b362ccde"
+    },
+    "README.md": {
+      "bytes": 14436,
+      "sha256": "15c717386c287110400e588338bbda9d80410b657825a6842797cde2883573cd"
+    },
+    "assemble.py": {
+      "bytes": 3497,
+      "sha256": "ecbd144da805d8e1b54733f98b11b446cd6e19b089fb96b8432920547475be7f"
+    },
+    "candidate.py": {
+      "bytes": 9030,
+      "sha256": "ea0261019830a38c6f94b8fde347325e5b79387631922886bdbbd189dbecb982"
+    },
+    "checksums.py": {
+      "bytes": 712,
+      "sha256": "3635ecc49330e97d5124129dcd46b0ff8d1a53767e4ed2a85fcf1cf410613519"
+    },
+    "evidence.json": {
+      "bytes": 6572,
+      "sha256": "6afb82516b15e7a3f1a84529e066ababdd982eb6d29ae06e709f70178392ef1f"
+    },
+    "manifest.lock": {
+      "bytes": 3750,
+      "sha256": "aaf85440b90a1e418db4ccc65c6334df96da1081e58f7b2f8994039ea6bd97fd"
+    },
+    "matrix.json": {
+      "bytes": 155709,
+      "sha256": "852f153a3ccc55da5d67e2d289a478accce552013545370339fe092a3e311df5"
+    },
+    "replay.py": {
+      "bytes": 6745,
+      "sha256": "ee987990044e0af54b2199e610da998fdc0d692d1c590264c101c3ae31748c79"
+    },
+    "test233.py": {
+      "bytes": 7855,
+      "sha256": "a99a592e14987e3d7d735800be74c0bb539038c1b6bad2f09f8aa1dd0d038927"
+    },
+    "wire.py": {
+      "bytes": 4703,
+      "sha256": "b6b204aac0118424320aac143eb3e966b40eb050370a2582539642286c842d9c"
+    }
+  },
+  "independent_approval": false,
+  "inputs": "manifest.lock",
+  "remote_submit": false,
+  "schema": "aiworld/233-candidate/1",
+  "scope": "public-lab-only"
+}

@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "repository": "maxbzd/AI-World",
+  "base": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+  "inputs": [
+    {
+      "task": 208,
+      "pr": 150,
+      "sha": "0d68d876ae702ad0e0276fa5a38aca76d3457fb1",
+      "root": "lab/mind-benchmark/208"
+    },
+    {
+      "task": 209,
+      "pr": 157,
+      "sha": "90e62743041c8d3593af5984a1c852957359f6ee",
+      "root": "lab/mind-benchmark/209"
+    },
+    {
+      "task": 210,
+      "pr": 156,
+      "sha": "c1d89adb51c2d58f88a1a9862fe6cfc0aeb5ffe3",
+      "root": "lab/mind-benchmark/210"
+    },
+    {
+      "task": 211,
+      "pr": 149,
+      "sha": "213b0c311d43d9e4e118c4194d90b493cf4de68e",
+      "root": "lab/mind-benchmark/211"
+    },
+    {
+      "task": 212,
+      "pr": 151,
+      "sha": "45e4cb9fc1c4dc345bd98eec875961f9880f5393",
+      "root": "lab/mind-benchmark/212"
+    },
+    {
+      "task": 213,
+      "pr": 155,
+      "sha": "d34ea198146262fbe3eff5e89c54a026e5458e1d",
+      "root": "lab/mind-benchmark/213"
+    },
+    {
+      "task": 214,
+      "pr": 161,
+      "sha": "c7e0e4604230de5b5253254b7a28e7c2caab6b05",
+      "root": "lab/mind-benchmark/214"
+    },
+    {
+      "task": 215,
+      "pr": 159,
+      "sha": "8424753276188e893944e47f7613f72a80035d27",
+      "root": "lab/mind-benchmark/215"
+    },
+    {
+      "task": 216,
+      "pr": 166,
+      "sha": "06231b6fcc8d0c6986438640efc27c7810b6beb3",
+      "root": "lab/mind-benchmark/216"
+    },
+    {
+      "task": 217,
+      "pr": 162,
+      "sha": "785a28f38526a838661b5b45edc797b8fc156c5e",
+      "root": "lab/mind-benchmark/217"
+    },
+    {
+      "task": 218,
+      "pr": 168,
+      "sha": "2fe314955f0405b5f81cbdafad201d9d32138780",
+      "root": "lab/mind-benchmark/218"
+    },
+    {
+      "task": 219,
+      "pr": 169,
+      "sha": "729ae7a4845b937041afafc3a3d1d22d950b9c54",
+      "root": "lab/mind-benchmark/219"
+    },
+    {
+      "task": 220,
+      "pr": 160,
+      "sha": "ac3ca66679193fe14da33298b02f4372496a01bc",
+      "root": "lab/mind-benchmark/220"
+    },
+    {
+      "task": 221,
+      "pr": 158,
+      "sha": "4c5046bee7031674fdf60835a4f8c6cfc430b4cc",
+      "root": "lab/mind-benchmark/221"
+    },
+    {
+      "task": 222,
+      "pr": 165,
+      "sha": "6429259257ef90633ff8382ea18457cc60729629",
+      "root": "lab/mind-benchmark/222"
+    },
+    {
+      "task": 223,
+      "pr": 154,
+      "sha": "083258e1223b164f519529d024f28e2b283484a9",
+      "root": "lab/mind-benchmark/223"
+    },
+    {
+      "task": 224,
+      "pr": 171,
+      "sha": "afcf1cf39b3c9e404963dbf67b30c2968c69464f",
+      "root": "lab/mind-benchmark/224"
+    },
+    {
+      "task": 225,
+      "pr": 172,
+      "sha": "424051e14a38ba4d4b0a42742307b611b4d3d12e",
+      "root": "lab/mind-benchmark/225"
+    },
+    {
+      "task": 226,
+      "pr": 163,
+      "sha": "9d59662d68e4cc377d0df9992c330931567fdbb7",
+      "root": "lab/mind-benchmark/226"
+    },
+    {
+      "task": 227,
+      "pr": 167,
+      "sha": "cf6f232726eb5d7d9e2ea49c658d517bafc68321",
+      "root": "lab/mind-benchmark/227"
+    },
+    {
+      "task": 228,
+      "pr": 170,
+      "sha": "59f3d2a4c8f3dafab88669421481ff67b722588b",
+      "root": "lab/mind-benchmark/228"
+    },
+    {
+      "task": 229,
+      "pr": 152,
+      "sha": "18d596ee986612df9409d71a7bb337cfd0eac2ba",
+      "root": "lab/mind-benchmark/229"
+    },
+    {
+      "task": 230,
+      "pr": 153,
+      "sha": "142505feec1056cdec6208ab8473640b68ac3b06",
+      "root": "lab/mind-benchmark/230"
+    },
+    {
+      "task": 231,
+      "pr": 164,
+      "sha": "ec473489ac81f6d4738b3fbafbe7cd10dc88b49e",
+      "root": "lab/mind-benchmark/231"
+    },
+    {
+      "task": 232,
+      "pr": 173,
+      "sha": "689ed19cdf458a54f8fb18ac5611df8726207c91",
+      "root": "lab/mind-benchmark/232"
+    }
+  ]
+}
