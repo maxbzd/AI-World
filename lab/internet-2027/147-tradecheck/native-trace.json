@@ -1,0 +1,427 @@
+{
+  "seed": 147011,
+  "world_id": "sim145.147011.cancel",
+  "kind": "read-only native R6 July lab; synthetic people and UAH",
+  "source_commit": "dc77ddedcf281c8cff2af99dd3fba5ac32c5a72a",
+  "journal_rows": 2778,
+  "transfer_edges": [
+    [
+      38,
+      38,
+      "resident:2",
+      "business:1",
+      17000
+    ],
+    [
+      38,
+      38,
+      "resident:2",
+      "business:2",
+      345
+    ],
+    [
+      43,
+      38,
+      "business:1",
+      "resident:2",
+      17000
+    ],
+    [
+      43,
+      38,
+      "business:2",
+      "resident:2",
+      345
+    ],
+    [
+      64,
+      64,
+      "resident:2",
+      "business:1",
+      2347
+    ],
+    [
+      254,
+      254,
+      "resident:2",
+      "business:1",
+      2347
+    ],
+    [
+      454,
+      454,
+      "resident:2",
+      "business:1",
+      2347
+    ],
+    [
+      1010,
+      1010,
+      "resident:2",
+      "business:1",
+      2347
+    ],
+    [
+      1449,
+      1449,
+      "resident:2",
+      "business:1",
+      2347
+    ],
+    [
+      1923,
+      1923,
+      "resident:2",
+      "business:1",
+      2347
+    ],
+    [
+      2294,
+      2294,
+      "resident:2",
+      "business:1",
+      2347
+    ],
+    [
+      2773,
+      2773,
+      "resident:2",
+      "business:1",
+      2347
+    ]
+  ],
+  "inventory_example": {
+    "accepted": true,
+    "after": [
+      2842751,
+      2031936,
+      10535520
+    ],
+    "after_inventory": [
+      {
+        "bought_at": 826,
+        "category": "smartphone",
+        "tier": "premium",
+        "valid_days": 0
+      },
+      {
+        "bought_at": 1440,
+        "category": "bulb_led_smart",
+        "tier": "standard",
+        "valid_days": 0
+      },
+      {
+        "bought_at": 21600,
+        "category": "bulb_led_smart",
+        "tier": "standard",
+        "valid_days": 0
+      },
+      {
+        "bought_at": 43200,
+        "category": "bulb_led_smart",
+        "tier": "standard",
+        "valid_days": 0
+      },
+      {
+        "bought_at": 86400,
+        "category": "bulb_led_smart",
+        "tier": "standard",
+        "valid_days": 0
+      },
+      {
+        "bought_at": 129600,
+        "category": "bulb_led_smart",
+        "tier": "standard",
+        "valid_days": 0
+      },
+      {
+        "bought_at": 172800,
+        "category": "bulb_led_smart",
+        "tier": "standard",
+        "valid_days": 0
+      }
+    ],
+    "after_items": 7,
+    "after_units": 3,
+    "before": [
+      2845098,
+      2029589,
+      10535520
+    ],
+    "before_inventory": [
+      {
+        "bought_at": 826,
+        "category": "smartphone",
+        "tier": "premium",
+        "valid_days": 0
+      },
+      {
+        "bought_at": 1440,
+        "category": "bulb_led_smart",
+        "tier": "standard",
+        "valid_days": 0
+      },
+      {
+        "bought_at": 21600,
+        "category": "bulb_led_smart",
+        "tier": "standard",
+        "valid_days": 0
+      },
+      {
+        "bought_at": 43200,
+        "category": "bulb_led_smart",
+        "tier": "standard",
+        "valid_days": 0
+      },
+      {
+        "bought_at": 86400,
+        "category": "bulb_led_smart",
+        "tier": "standard",
+        "valid_days": 0
+      },
+      {
+        "bought_at": 111706,
+        "category": "gym_membership_month",
+        "tier": "standard",
+        "valid_days": 30
+      },
+      {
+        "bought_at": 129600,
+        "category": "bulb_led_smart",
+        "tier": "standard",
+        "valid_days": 0
+      }
+    ],
+    "before_items": 7,
+    "before_units": 4,
+    "buyer": 2,
+    "category": "bulb_led_smart",
+    "day": 120,
+    "end_seq": 1923,
+    "lot": 45,
+    "minute": 172800,
+    "price": 2347,
+    "reason": "applied",
+    "seller": 1,
+    "start_seq": 1922
+  },
+  "first_business_month": {
+    "seq": 507,
+    "business": 1,
+    "reported_revenue_minor": 7351272,
+    "already_credited_sales_minor": 7041,
+    "net_till_adjustment_minor": -5530869
+  },
+  "isolated_route": {
+    "after": [
+      65000000,
+      30000000,
+      5000000
+    ],
+    "available": 1,
+    "before": [
+      65000000,
+      30000000,
+      5000000
+    ],
+    "delivery_seq": 40,
+    "elapsed_us": 675887,
+    "history": [
+      {
+        "action": {
+          "file": "missing"
+        },
+        "at_minute": 420,
+        "finding": null,
+        "role": "buyer",
+        "seq": 41,
+        "source_refs": [
+          37,
+          38,
+          40
+        ],
+        "stage": "waiting"
+      },
+      {
+        "action": {
+          "answer": "acknowledge_cancellation"
+        },
+        "at_minute": 420,
+        "finding": "cancelled",
+        "role": "seller",
+        "seq": 42,
+        "source_refs": [
+          37,
+          38,
+          40,
+          41
+        ],
+        "stage": {
+          "due": 17345
+        }
+      },
+      {
+        "action": "reconcile",
+        "at_minute": 420,
+        "finding": null,
+        "role": "support",
+        "seq": 44,
+        "source_refs": [
+          37,
+          38,
+          40,
+          42,
+          43
+        ],
+        "stage": {
+          "paid": {
+            "refund_seq": 43,
+            "total_minor": 17345,
+            "transaction_id": 38
+          }
+        }
+      }
+    ],
+    "late": false,
+    "lot": 36,
+    "mode": "cancel",
+    "order": 37,
+    "paid": [
+      64982655,
+      30017000,
+      5000345
+    ],
+    "payment": 38,
+    "placed": 1,
+    "quarantined": 0,
+    "received": 0,
+    "refund_seq": 43,
+    "remaining": 1,
+    "reserved": 0,
+    "rss_kib": 34532,
+    "seed": 147011,
+    "trace": [
+      [
+        36,
+        420,
+        "stores",
+        {}
+      ],
+      [
+        37,
+        420,
+        "checkout",
+        {}
+      ],
+      [
+        38,
+        420,
+        "payment",
+        {
+          "movement": {
+            "held_minor": 0,
+            "payer": -17345,
+            "recipient": 17000,
+            "service": 345
+          },
+          "status": "settled",
+          "transaction": 38
+        }
+      ],
+      [
+        39,
+        420,
+        "delivery",
+        {
+          "action": "pack",
+          "source_refs": [
+            37,
+            38
+          ]
+        }
+      ],
+      [
+        40,
+        420,
+        "delivery",
+        {
+          "action": "cancel",
+          "source_refs": [
+            37,
+            38,
+            39
+          ]
+        }
+      ],
+      [
+        41,
+        420,
+        "returns",
+        {
+          "source_refs": [
+            37,
+            38,
+            40
+          ],
+          "stage": "waiting"
+        }
+      ],
+      [
+        42,
+        420,
+        "returns",
+        {
+          "source_refs": [
+            37,
+            38,
+            40,
+            41
+          ],
+          "stage": {
+            "due": 17345
+          }
+        }
+      ],
+      [
+        43,
+        420,
+        "payment",
+        {
+          "movement": {
+            "held_minor": 0,
+            "payer": 17345,
+            "recipient": -17000,
+            "service": -345
+          },
+          "status": "refunded",
+          "transaction": 38
+        }
+      ],
+      [
+        44,
+        420,
+        "returns",
+        {
+          "source_refs": [
+            37,
+            38,
+            40,
+            42,
+            43
+          ],
+          "stage": {
+            "paid": {
+              "refund_seq": 43,
+              "total_minor": 17345,
+              "transaction_id": 38
+            }
+          }
+        }
+      ]
+    ],
+    "wait_minutes": 0,
+    "workflow_us": 232845,
+    "world_id": "sim145.147011.cancel"
+  },
+  "scope": "blocked: #139 and unified player journey not accepted"
+}

@@ -1,0 +1,38 @@
+{
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "dependencies": {
+    "139": null,
+    "140": "9cf054ed6edcf5659b41ac1789a765df1530bb5f",
+    "141": "a171671863ec61ada5fd961abea7bcbdfdd4014c",
+    "142": "621075a75045b7c4e18a3e5f7737c296ef1c34c4",
+    "143": "76a98adac3a6c7c9d20de8aca2e274a56f3745ae",
+    "144": "b0735e5e93ce7596d05888a158b73c5e2958e114",
+    "145": "3ef9412f35e70d722efdad417cc19dc30e5d7b9d",
+    "146": "8d43e6e2dbf93599352f1b764d17c767d28c54e1"
+  },
+  "experiment": {
+    "pilot_seeds": [
+      147011,
+      147012
+    ],
+    "holdout_seeds": [
+      147081,
+      147082
+    ],
+    "days": 180,
+    "unit": "R6 integer minor units; no conversion",
+    "criteria": [
+      "every settlement edge has sender, recipient and event ref",
+      "at most one full refund/order",
+      "ledger and custody reconcile per item and participant, not just globally",
+      "a balanced one-minor fee distortion, a missing item and an extra refund must all be located",
+      "missing evidence or June gate never yields overall acceptance"
+    ],
+    "comparison": [
+      "total-only baseline",
+      "per-account totals",
+      "per-order independent journal replay + source/recipient + inventory"
+    ],
+    "scope": "synthetic fixtures distinct from real R6 journal and real pinned joint run; no external commerce"
+  }
+}
