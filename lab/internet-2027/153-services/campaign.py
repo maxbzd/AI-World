@@ -80,6 +80,9 @@ def setup(db):
     fresh=put(1,deliver(l1,o));assert desk(2)['cards'][0]['id']==fresh
     put(2,role(l1,False));assert not desk(2)['cards'];put(2,role(l1));assert not desk(2)['cards']
     v2=put(1,dict(op='revise',link=l1,version=1,**s1));no(1,deliver(l1,o),'StaleOrRetired')
+    hist=['history','--link',l1,'--version',1]
+    assert json.loads(good(call(args.services,env(2,hist))))==dict(link=l1,version=1,source_event=l1,spec=s1['spec'],current=False)
+    assert call(args.services,env(3,hist)).returncode!=0
     no(3,role(l1,False,1),'Unavailable');no(1,deliver(l1,o,2),'NotAccepted');put(2,role(l1,v=2));fresh2=put(1,deliver(l1,o,2))
     assert desk(2)['cards'][0]['id']==fresh2
     no(2,dict(op='close',object=o),'Unavailable');put(1,dict(op='close',object=o));assert not desk(2)['cards']

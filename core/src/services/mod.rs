@@ -157,6 +157,7 @@ struct Obj {
 pub struct Book {
     endpoints: BTreeMap<Id, (u32, String)>,
     links: BTreeMap<Id, Route>,
+    versions: BTreeMap<(Id, u32), (Id, Spec)>,
     objects: BTreeMap<Id, Obj>,
     grants: BTreeMap<(Id, Id), Id>,
     seen: BTreeMap<(u32, String), (Id, i64, Op)>,
@@ -371,6 +372,7 @@ impl Book {
                 self.endpoints.insert(id, (r.actor, label.clone()));
             }
             Op::Link { spec } => {
+                self.versions.insert((id, 1), (id, spec.clone()));
                 self.links.insert(
                     id,
                     Route {
@@ -388,6 +390,8 @@ impl Book {
                 spec,
             } => {
                 if let Some(v) = self.links.get_mut(link) {
+                    self.versions
+                        .insert((*link, version.saturating_add(1)), (id, spec.clone()));
                     v.spec = spec.clone();
                     v.version = version.saturating_add(1);
                     v.approval = None;

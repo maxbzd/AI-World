@@ -96,6 +96,17 @@ impl<'a> Owner<'a> {
         s.commit()?;
         Ok(result)
     }
+    /// Only principals named in THAT historical version see its configuration.
+    /// Never includes source materials and never returns a reusable grant.
+    pub fn history(&self, link: i64, version: u32) -> Result<serde_json::Value> {
+        self.with(|_,w,_|{
+            let b=&w.services;
+            let (seq,spec)=b.versions.get(&(link,version)).context("Unavailable")?;
+            ensure!([spec.from,spec.to].into_iter().any(|e|b.who(e).ok()==Some(self.actor)),"Unavailable");
+            let r=b.links.get(&link).context("Unavailable")?;
+            Ok(serde_json::json!({"link":link,"version":version,"source_event":seq,"spec":spec,"current":!r.retired && r.version==version}))
+        })
+    }
     /// Keyset pages for each collection (seq is stable), bounded response.
     pub fn desk(&self, after: i64) -> Result<Desk> {
         self.with(|_, w, revision| {

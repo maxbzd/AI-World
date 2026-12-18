@@ -22,6 +22,12 @@ struct Cli {
 }
 #[derive(Subcommand)]
 enum Cmd {
+    History {
+        #[arg(long)]
+        link: i64,
+        #[arg(long)]
+        version: u32,
+    },
     Desk {
         #[arg(long, default_value_t = 0)]
         after: i64,
@@ -38,6 +44,7 @@ fn run() -> Result<()> {
     let p = Pack::load(&c.pack)?;
     let owner = Owner::open(&c.db, &p, c.actor, enabled)?;
     match c.cmd {
+        Cmd::History { link, version } => println!("{}", owner.history(link, version)?),
         Cmd::Desk { after } => println!("{}", serde_json::to_string(&owner.desk(after)?)?),
         Cmd::God { confirm } => {
             let mut v = Vec::new();
