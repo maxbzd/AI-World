@@ -10,11 +10,11 @@ def run(a):
         try:
             for width in (390,768,1440):
                 db=pathlib.Path(t)/f'{width}.db';cli(a.stock.resolve(),'new','--db',db,'--seed',167000+width,'--residents',16)
-                with host(a.server.resolve(),db) as c:
+                with host(a.server.resolve(),db,static='viewer') as c:
                     author=b.new_context(viewport={'width':width,'height':900});reader=b.new_context(viewport={'width':width,'height':900})
                     ap=author.new_page();rp=reader.new_page()
                     try:
-                        ap.goto(c.base+'/consent');ap.locator('summary').click();ap.locator('#token').fill(c.token);ap.locator('#auth').click()
+                        ap.goto(c.base+'/#/social');ap.get_by_role('link',name='Права публикаций',exact=True).click(timeout=10000);ap.locator('summary').click();ap.locator('#token').fill(c.token);ap.locator('#auth').click()
                         ap.wait_for_function("document.querySelector('#status').textContent.includes('доступно: 0')")
                         val='Вымышленный городской сад '+str(width);ap.locator('#draft').fill(val);ap.select_option('#aud','public');ap.check('#reuse');ap.locator('#publish').click()
                         expect(ap.locator('#text')).to_have_text(val,timeout=8000);ap.locator('#draft').fill('');link=ap.url

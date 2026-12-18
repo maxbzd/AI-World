@@ -47,6 +47,7 @@ fn current(sim: &aiworld_core::sim::Sim) -> Result<(), (StatusCode, String)> {
         ))
     }
 }
+pub(super) fn enabled_for(s:&AppState)->bool{scope(s).is_ok()}
 fn principal(h: &HeaderMap) -> Option<u32> {
     let configured = std::env::var("AIWORLD_CONSENT_TOKEN").ok()?;
     if !(24..=160).contains(&configured.len()) {

@@ -115,6 +115,7 @@ impl AppState {
         self.tx.send(Cmd::Snapshot(r)).map_err(|_| internal("simulation thread is gone"))?;
         let mut world = rx.await.map_err(|_| internal("simulation thread is gone"))?;
         if let Some(id) = &self.world_id { world["world_id"] = json!(id); }
+        if consent167::enabled_for(self) { world["consent167_available"] = json!(true); }
         Ok(world)
     }
 

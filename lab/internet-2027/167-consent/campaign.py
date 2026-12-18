@@ -31,9 +31,9 @@ class Client:
     def write(self,body,status=200,auth=True):return self.req('/api/consent167/write',auth,body,status)
     def read(self,link,s,auth=False,status=200):return self.req('/api/consent167/open?'+urllib.parse.urlencode({**link,'surface':s}),auth,expect=status)
 @contextlib.contextmanager
-def host(exe,db,actor=1,enabled=True):
+def host(exe,db,actor=1,enabled=True,static='__no_files__'):
     token=secrets.token_hex(24);env={**os.environ,'AIWORLD_CONSENT':'1' if enabled else '0','AIWORLD_CONSENT_TOKEN':token,'AIWORLD_CONSENT_ACTOR':str(actor),'AIWORLD_MIND':'mock'}
-    p=subprocess.Popen([str(exe),'--db',str(db),'--port','0','--static','__no_files__'],env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+    p=subprocess.Popen([str(exe),'--db',str(db),'--port','0','--static',str(static)],env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
     try:
         url=p.stdout.readline().strip().split('http://')[-1].rstrip('/')
         assert ':' in url,(url,p.stderr.readline())
