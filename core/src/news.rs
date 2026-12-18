@@ -122,11 +122,11 @@ pub fn news(world: &World, pack: &Pack, events: &[(i64, SimTime, Event)], quotes
             Event::StatusLost { id, reason, city: c, .. } => {
                 push(&mut items, "legal", "🚫", 2, format!("{} вынужден{} вернуться в {}", name(*id), verb(sex(*id), "", "а"), city(c)), crate::i18n::reason_ru(reason), vec![*id], vec![]);
             }
-            Event::Died { id, cause } => {
+            Event::Died { id, cause, .. } => {
                 let age = who(*id).map(|r| r.age(*t)).unwrap_or(0);
                 push(&mut items, "death", "🕯", 3, format!("Умер{} {}, {} лет", verb(sex(*id), "", "ла"), name(*id), age), crate::i18n::reason_ru(cause), vec![*id], vec![]);
             }
-            Event::BusinessClosed { id, reason } => {
+            Event::BusinessClosed { id, reason, .. } => {
                 push(&mut items, "company", "📉", 2, format!("Компания «{}» закрылась", biz(*id)), crate::i18n::reason_ru(reason), world.businesses.get(id).map(|b| vec![b.owner]).unwrap_or_default(), vec![*id]);
             }
             Event::CreatorIncome { id, amount_minor, followers } if *amount_minor >= 5_000_000 => {

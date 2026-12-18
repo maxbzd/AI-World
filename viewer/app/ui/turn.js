@@ -189,7 +189,7 @@ export function bindTurn(host,st,refresh,load){
   };
   root.onclick=async e=>{
     const button=e.target.closest('[data-turn]');
-    if(!button||st.saving)return;
+    if(!root.isConnected||!button||st.saving)return;
     const op=button.dataset.turn;
     sync();
     if(op==='model'){

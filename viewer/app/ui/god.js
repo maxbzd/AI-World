@@ -7,6 +7,7 @@ import { auto, setAuto } from '../core/live.js';
 import { CITIES, COUNTRIES, DISTRICTS, LANGS, cityName, countryName, distName, possName, profName } from '../core/dict.js';
 import { icon } from './icons.js';
 import { toast } from './toast.js';
+import { prepareConfirmation } from './god-confirmation.js';
 
 const STATS = [['health', 'Здоровье'], ['energy', 'Энергия'], ['fitness', 'Форма'], ['appearance', 'Внешность'], ['mood', 'Настроение'], ['skill', 'Навык']];
 const TRAITS = [['openness', 'Открытость'], ['conscientiousness', 'Добросовестность'], ['extraversion', 'Экстраверсия'], ['agreeableness', 'Доброжелательность'], ['neuroticism', 'Нейротизм']];
@@ -20,7 +21,9 @@ const range = (key, min, max, step, val) => `<input type="range" min="${min}" ma
 
 function opsHtml(D) {
   const mrow = (kind, k, l, min, max, step, val) => fr(`<label><input type="checkbox" data-ck="${kind}:${k}">${l}</label>${range(kind + ':' + k, min, max, step, val)}`);
-  const sel = (items, dflt) => items.map(([v, l]) => opt(v, l, v === dflt)).join('');
+  const sel = (items, dflt) => (dflt != null && !items.some(([v]) => v === dflt) ? opt(dflt,dflt,true) : '') +
+    items.map(([v,l])=>opt(v,l,v===dflt)).join('');
+  const lang = D && Object.keys(D.languages || {}).sort()[0] || 'en';
   return `
   <section class="op off" data-op="money"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Наличные</span><small>set_cash / add_cash</small></div><div class="op-b">
     ${fr(`<select class="select" data-f="mode"><option value="add">Добавить / снять</option><option value="set">Установить сумму</option></select><input class="input" type="number" data-f="uah" placeholder="Сумма" step="any"><span class="dim">грн</span>`)}
@@ -30,12 +33,12 @@ function opsHtml(D) {
   <section class="op off" data-op="traits" data-multi><div class="op-h"><span>Черты характера</span><small>set_trait · 0–1</small></div><div class="op-b">
     ${TRAITS.map(([k, l]) => mrow('trait', k, l, 0, 1, 0.01, D ? D.traits?.[k] ?? 0.5 : 0.5)).join('')}</div></section>
   <section class="op off" data-op="job"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Работа</span><small>set_job</small></div><div class="op-b">
-    ${fr(`<label>Профессия</label><input class="input" type="text" data-f="prof" placeholder="например: software_developer" value="${esc(D?.work?.profession || '')}">`)}
-    ${fr(`<label>Зарплата</label><input class="input" type="number" data-f="wage" value="${esc(D?.work?.wage_uah ?? 30000)}" min="0" step="0.01"><span class="dim">грн/мес</span><label><input type="checkbox" data-f="nojob">уволить</label>`)}</div></section>
+    ${fr(`<label>Профессия</label><input class="input" type="text" data-f="prof" placeholder="например: software_developer" value="${esc(D?.profession || '')}">`)}
+    ${fr(`<label>Зарплата</label><input class="input" type="number" data-f="wage" value="${esc(D?.wage_uah ?? 30000)}" min="0" step="0.01"><span class="dim">грн/мес</span><label><input type="checkbox" data-f="nojob">уволить</label>`)}</div></section>
   <section class="op off" data-op="move"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Переезд</span><small>move_city</small></div><div class="op-b">
-    ${fr(`<label>Город</label><select class="select" data-f="city">${sel(CITIES.map(c => [c[0], `${c[1]} · ${countryName(c[2])}`]), 'berlin')}</select><select class="select" data-f="district">${sel(DISTRICTS, 'pecherskyi')}</select>`)}</div></section>
+    ${fr(`<label>Город</label><select class="select" data-f="city">${sel(CITIES.map(c => [c[0], `${c[1]} · ${countryName(c[2])}`]), D?.city ?? 'berlin')}</select><select class="select" data-f="district">${sel(DISTRICTS, D?.district ?? 'pecherskyi')}</select>`)}</div></section>
   <section class="op off" data-op="citizen"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Гражданство</span><small>set_citizenship</small></div><div class="op-b">
-    ${fr(`<label>Страна</label><select class="select" data-f="country">${sel(COUNTRIES.map(c => [c[0], c[1]]), D?.legal?.citizenship || 'DE')}</select>`)}</div></section>
+    ${fr(`<label>Страна</label><select class="select" data-f="country">${sel(COUNTRIES.map(c => [c[0], c[1]]), D?.citizenship || 'DE')}</select>`)}</div></section>
   <section class="op off" data-op="permit"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Вид на жительство</span><small>grant_permit / clear_permit</small></div><div class="op-b">
     ${fr(`<select class="select" data-f="pmode"><option value="grant">Выдать ВНЖ</option><option value="clear">Отозвать ВНЖ</option></select><select class="select" data-f="country">${sel(COUNTRIES.map(c => [c[0], c[1]]), 'DE')}</select>`)}
     ${fr(`<label>Срок, лет</label><input class="input" type="number" data-f="years" value="5" min="1" max="50" step="any" style="width:90px"><label><input type="checkbox" data-f="work" checked>можно работать</label>`)}</div></section>
@@ -45,23 +48,23 @@ function opsHtml(D) {
   <section class="op off" data-op="item"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Подарить вещь</span><small>give_item</small></div><div class="op-b">
     ${fr(`<label>Категория</label><input class="input" type="text" data-f="cat" placeholder="smartphone, laptop, car…" value="smartphone"><select class="select" data-f="tier" style="width:auto"><option value="budget">эконом</option><option value="standard" selected>стандарт</option><option value="premium">премиум</option></select>`)}</div></section>
   <section class="op off" data-op="misc"><div class="op-h"><span>Прочее</span><small>подписчики · язык · возраст · жильё · имя</small></div><div class="op-b">
-    ${fr(`<label><input type="checkbox" data-ck="followers">Подписчики</label><input class="input" type="number" data-f="followers" value="10000" min="0" max="4294967295" step="1">`)}
-    ${fr(`<label><input type="checkbox" data-ck="lang">Язык</label><select class="select" data-f="lang">${sel(LANGS, 'en')}</select>${range('lang', 0, 1, 0.01, 0.8)}`)}
+    ${fr(`<label><input type="checkbox" data-ck="followers">Подписчики</label><input class="input" type="number" data-f="followers" value="${esc(D?.followers ?? 10000)}" min="0" max="4294967295" step="1">`)}
+    ${fr(`<label><input type="checkbox" data-ck="lang">Язык</label><select class="select" data-f="lang">${sel(LANGS, lang)}</select>${range('lang', 0, 1, 0.01, D ? D.languages?.[lang] ?? 0 : 0.8)}`)}
     ${fr(`<label><input type="checkbox" data-ck="age">Возраст, лет</label><input class="input" type="number" data-f="age" value="${D?.age ?? 30}" min="0" max="120" style="width:90px">`)}
-    ${fr(`<label><input type="checkbox" data-ck="home">Жильё</label><select class="select" data-f="home"><option value="true">есть своё</option><option value="false">нет своего</option></select>`)}
+    ${fr(`<label><input type="checkbox" data-ck="home">Жильё</label><select class="select" data-f="home">${sel([['true','есть своё'],['false','нет своего']],String(D?.owns_home ?? true))}</select>`)}
     ${fr(`<label><input type="checkbox" data-ck="rename">Переименовать</label><input class="input" type="text" data-f="rename" value="${esc(D?.name || '')}" placeholder="новое имя">`)}</div></section>
   <section class="op off" data-op="life"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Жизнь и смерть</span><small>kill / revive</small></div><div class="op-b">
     ${fr(`<select class="select" data-f="life"><option value="kill">Убить</option><option value="revive">Воскресить</option></select><span class="dim">Влияет на жителя симуляции</span>`)}</div></section>
   <section class="op off" data-op="meeting"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Устроить встречу</span><small>2–12 человек</small></div><div class="op-b">
     ${fr(`<textarea class="input" data-f="meeting" maxlength="900" placeholder="Выберите группу и опишите общее событие…"></textarea>`)}</div></section>
   <section class="op off" data-op="stipend"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Ежемесячная выплата</span><small>₴ на человека</small></div><div class="op-b">
-    ${fr(`<input type="number" class="input" data-f="stipend" min="0" max="1000000" value="2000"><small>0 — отменить выплату</small>`)}</div></section>
+    ${fr(`<input type="number" class="input" data-f="stipend" min="0" max="1000000" value="${esc(D ? D.stipend ?? 0 : 2000)}"><small>0 — отменить выплату</small>`)}</div></section>
   <section class="op off" data-op="shock"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Финансовый кризис</span><small>Потеря наличных, %</small></div><div class="op-b">
     ${fr(range('shock',1,100,1,15))}</div></section>
   <section class="op off" data-op="memory"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Долгая память</span><small>Личный опыт</small></div><div class="op-b">
     ${fr(`<textarea class="input" data-f="memory" maxlength="1400" placeholder="Что запомнит каждый выбранный житель? Например, встречу в кафе или чужой секрет."></textarea>`)}</div></section>
   <section class="op off" data-op="attention"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Частота плановых решений ИИ</span></div><div class="op-b">
-    ${fr(`<select class="select" data-f="attention"><option value="1">Каждую неделю</option><option value="2">Раз в две недели</option><option value="4">Раз в четыре недели</option><option value="0">Местная логика решений</option></select>`)}</div></section>
+    ${fr(`<select class="select" data-f="attention">${D && D.attention==null ? '<option value="" selected disabled>По правилам мира</option>':''}${sel([['1','Каждую неделю'],['2','Раз в две недели'],['4','Раз в четыре недели'],['0','Местная логика решений']],D?.attention==null ? null : String(D.attention))}</select>`)}</div></section>
   <section class="op off" data-op="whisper"><div class="op-h"><input type="checkbox" class="en" aria-label="Включить"><span>Внутренний голос</span><small>whisper</small></div><div class="op-b">
     ${fr(`<textarea class="input" data-f="whisper" placeholder="Сообщение, которое человек услышит в голове. Как ответить, решит житель."></textarea>`)}</div></section>`;
 }
@@ -76,7 +79,7 @@ function capture() {
 function restore(o) {
   if ($('#gd-note', box)) $('#gd-note', box).value = o.note || '';
   $$('.op', box).forEach(s => {
-    const v = o.ops[s.dataset.op]; if (!v) return;
+    const v = o.ops[s.dataset.op]; if (!v || !v.on) return;
     s.classList.toggle('on', v.on); s.classList.toggle('off', !v.on);
     $$('[data-f],[data-rg],[data-ck],.en', s).forEach(x => {
       const k = x.dataset.f ? 'f:' + x.dataset.f : x.dataset.rg ? 'r:' + x.dataset.rg : x.dataset.ck ? 'c:' + x.dataset.ck : 'en';
@@ -120,6 +123,12 @@ const targetKey=()=>G.mode==='all'?'all':entities().map(r=>r.id);
 const rsContent=r=>`<span class="gw-portrait" style="--tint:${(r.id*137)%360}">${esc(r.name.split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())}</span><span class="gw-who"><b>${esc(r.name)}</b><small>${esc(cityName(r.city))} · № ${r.id}${r.alive?'':' · умер'}</small></span>`;
 
 function renderGod(keep) {
+  const chosen=entities(), current=chosen.length===1?chosen[0]:null;
+  // One atomic /world response provides both values and god_context. No late
+  // dossier response can paint another person's fields onto this draft.
+  const nextTargets=JSON.stringify([G.mode,chosen.map(r=>r.id)]);
+  if(nextTargets!==G.targets)keep=false;
+  G.targets=nextTargets;G.cur=current;
   const snap=keep&&$('.gd-ops',box)?capture():null,old=keep&&box.contains(document.activeElement)?captureFocus():null;
   const panes=['.gd-list','.gd-ops','.gw-ledger'],scrolls=snap&&panes.map(q=>$(q,box)?.scrollTop||0);
   const aliveN=G.residents.filter(r=>r.alive).length;
@@ -166,6 +175,14 @@ function renderGod(keep) {
    </div>
    <footer class="gw-footer"><div class="gw-status" id="gw-status" role="status"></div>
     <button class="btn" data-gact="close">Отмена</button><button class="btn primary" aria-describedby="gw-status" id="gd-go" data-gact="apply">К подтверждению</button></footer>`;
+  const panel=$('.gw-editor',box);
+  panel.inert=!chosen.length;
+  if(current){
+    const detail=document.createElement('p');
+    detail.className='gw-current';detail.dataset.resident=String(current.id);
+    detail.textContent=current.name+' · наличные сейчас: '+uah(current.cash_uah);
+    panel.prepend(detail);
+  }
   if(snap)restore(snap);
   decorateForm();bind();paintSkill(false,false);update();
   if(scrolls)panes.forEach((q,i)=>{const el=$(q,box);if(el)el.scrollTop=scrolls[i]});
@@ -365,6 +382,7 @@ function update(){
 }
 function bind(){
  box.onclick=e=>{
+   if(e.currentTarget!==box||!box?.isConnected)return;
    const pre=e.target.closest('[data-pre]');
    if(pre){const s=pre.closest('.op'),[m,v]=pre.dataset.pre.split(':');$('[data-f=mode]',s).value=m;$('[data-f=uah]',s).value=v;setOn(s,true);update();return}
    const a=e.target.closest('[data-gact]');
@@ -386,11 +404,12 @@ function bind(){
  box.onchange=e=>{
    const t=e.target;
    if(t.name==='gm'){G.mode=t.value;renderGod(true);return}
-   if(t.dataset.sel){const id=Number(t.dataset.sel);t.checked?G.sel.add(id):G.sel.delete(id);update();return}
+   if(t.dataset.sel){const id=Number(t.dataset.sel);t.checked?G.sel.add(id):G.sel.delete(id);renderGod(true);return}
    const s=t.closest('.op');if(!s)return;
    if(t.classList.contains('en'))setOn(s,t.checked);
    else if(!t.dataset.ck&&!s.hasAttribute('data-multi')&&s.dataset.op!=='misc'&&$('.en',s))setOn(s,true);
    if(t.dataset.f==='city')syncDistrict(s);
+   if(t.dataset.f==='lang'&&G.cur){const v=G.cur.languages?.[t.value]??0,r=$('[data-rg=lang]',s);r.value=v;$('[data-out=lang]',s).textContent=nd(v,2)}
    update()
  };
  box.oninput=e=>{
@@ -429,7 +448,7 @@ function collect() {
     need(Number.isFinite(value) && field.validity.valid && valid(value), message);
     return value;
   };
-  if (on('money')) { const s = S('money'), field=$('[data-f=uah]', s), v = Number(field.value); need(field.value.trim()&&Number.isFinite(v), 'Наличные: введите сумму. Ноль укажите явно.'); ops.push($('[data-f=mode]', s).value === 'set' ? { op: 'set_cash', uah: v } : { op: 'add_cash', uah: v }); }
+  if (on('money')) { const s = S('money'), field=$('[data-f=uah]', s), v = Number(field.value); need(field.value.trim()&&cashMinor(v)!==null&&Number(v.toFixed(2))===v, 'Наличные: укажите сумму с точностью до копейки. Ноль укажите явно.'); ops.push($('[data-f=mode]', s).value === 'set' ? { op: 'set_cash', uah: v } : { op: 'add_cash', uah: v }); }
   const sS = S('stats'); $$('[data-ck^="stat:"]', sS).forEach(c => { if (c.checked) ops.push({ op: 'set_stat', stat: c.dataset.ck.slice(5), value: Number($(`[data-rg="${c.dataset.ck}"]`, sS).value) }); });
   const tS = S('traits'); $$('[data-ck^="trait:"]', tS).forEach(c => { if (c.checked) ops.push({ op: 'set_trait', name: c.dataset.ck.slice(6), value: Number($(`[data-rg="${c.dataset.ck}"]`, tS).value) }); });
   if (on('job')) { const s = S('job'), nojob = $('[data-f=nojob]', s).checked, p = $('[data-f=prof]', s).value.trim(); need(nojob || p, 'Работа: укажите профессию или «уволить»'); ops.push({ op: 'set_job', profession: nojob ? null : p, wage_uah: nojob ? 0 : numeric(s, 'wage', 'Работа: укажите неотрицательную зарплату с точностью до копейки.', v => cashMinor(v) !== null && Number(v.toFixed(2)) === v) }); }
@@ -461,7 +480,7 @@ function collect() {
     need(text,'Заполните воспоминание');
     ops.push({op:'memory',text});
   }
-  if (on('attention')) ops.push({op:'attention',weeks:+$('[data-f=attention]',box).value});
+  if (on('attention')) {const v=$('[data-f=attention]',box).value;need(v!=='','Выберите новую частоту решений.');ops.push({op:'attention',weeks:+v})}
   if (on('whisper')) { const t = $('[data-f=whisper]', S('whisper')).value.trim(); need(t, 'Внутренний голос: введите текст'); ops.push({ op: 'whisper', text: t }); }
   return ops;
 }
@@ -543,17 +562,28 @@ function makeReview(plan){
    review.className='gw-review';
    review.setAttribute('aria-labelledby','gw-review-title');
    const chosen=plan.people;
+   const pending=plan.confirmation?.pending, retry=plan.confirmation?.same;
+   const warning=retry?'Нет ответа на это подтверждение. Повтор с прежним кодом не изменит баланс дважды. Расчёт ниже относится только к новой операции.':
+     pending?'Предыдущее подтверждение было другим. Проверьте журнал: деньги могли измениться. Новая операция заменит предыдущий код.':
+     plan.uncertain?'Ответ на предыдущую попытку не подтверждён. Действия могли записаться. Проверьте историю мира перед повтором.':'';
    const risky=plan.mode==='all'||plan.rows.some(x=>x.cl==='risk');
    const names=chosen.slice(0,8).map(r=>`<span>${esc(r.name)} <small>№ ${r.id}${r.alive?'':' · умер'}</small></span>`).join('');
    review.innerHTML=`<div class="gw-review-content">
     <span class="gw-kicker">AI WORLD　/　ПРОВЕРКА ЧЕРНОВИКА</span><h2 id="gw-review-title">Подтвердить вмешательство?</h2>
     <p>Затронет ${nf(chosen.length)} чел. · ${count(plan.ops.length,'операция','операции','операций')}${plan.mode==='all'?' · все живые':''}.</p>
     <div class="gw-review-targets">${names}${chosen.length>8?`<span>И ещё ${nf(chosen.length-8)}</span>`:''}</div>
-    ${plan.uncertain?'<p class="gw-review-warning" role="note">Ответ на предыдущую попытку не подтверждён. Действия могли записаться. Проверьте историю мира перед повтором.</p>':''}
+    ${warning?`<p class="gw-review-warning" role="note">${esc(warning)}</p>`:''}
     <ol class="gw-review-ops">${plan.rows.map(r=>`<li class="${r.cl}"><b>${esc(r.title)}</b><div>${esc(r.sub)}</div></li>`).join('')}</ol>
     ${plan.note?`<p class="gw-review-note">Заметка: ${esc(plan.note)}</p>`:''}
     <p class="gw-review-hint">Расчёт на ${esc(ruDate(R.world.value?.date))}. Только сервер подтвердит результат.</p>
-    <div class="gw-review-actions"><button class="btn" data-confirm="no">Вернуться к черновику</button><button class="btn ${risky?'danger':'primary'}" data-confirm="yes">Применить</button></div></div>`;
+    ${retry?'<label class="gw-review-warning"><input type="checkbox" data-fresh> Это новая операция. Даже если первая уже записана, изменить баланс ещё раз.</label>':''}
+    <div class="gw-review-actions"><button class="btn" data-confirm="no">${pending?'Назад':'Вернуться к черновику'}</button><button class="btn ${risky?'danger':'primary'}" data-confirm="yes">${retry?'Повторить с тем же кодом':pending?'Новая операция':'Применить'}</button></div></div>`;
+   const fresh=review.querySelector('[data-fresh]');
+   if(fresh)fresh.onchange=()=>{
+     if(review.dataset.stale)return;
+     plan.fresh=fresh.checked;
+     review.querySelector('[data-confirm=yes]').textContent=plan.fresh?'Новая операция':'Повторить с тем же кодом'
+   };
    document.body.append(review);
    let finished=false;
    const finish=v=>{
@@ -593,18 +623,26 @@ async function apply(){
  if(!people.length||!ops.length||people.length>5000)return;
  const note=$('#gd-note',box).value.trim(),rows=describe(ops,people);
  const targets=targetKey(),plan={people,mode,note,ops,rows,uncertain:readyPreview.uncertain};
- const stamp=R.world.version;
+ const stamp=R.world.version, ticket=generation;
  readyPreview.active=true;readyPreview.hint='';
  update();
  let accepted=false,success=false;
  try{
+   const command={targets,ops};if(note)command.note=note;
+   plan.confirmation=await prepareConfirmation(G.scope,R.world.value?.god_context,command);
+   if(ticket!==generation)return;
+   if(stamp!==R.world.version||unstable()){
+     readyPreview.error='Мир обновился. Проверьте состав и расчёт ещё раз.';
+     return
+   }
    accepted=await makeReview(plan);
+   if(ticket!==generation)return;
    if(plan.stale||(accepted&&(unstable()||stamp!==R.world.version))){
       readyPreview.error='Мир обновился. Проверьте состав и расчёт ещё раз.';
       return
    }
    if(!accepted)return;
-   const body={targets,ops};if(note)body.note=note;
+   const body=plan.confirmation?plan.confirmation.reserve(plan.fresh):command;
    readyPreview.request=body;readyPreview.error='';
    $('.gw-body',box).inert=true;
    box.setAttribute('aria-busy','true');
@@ -615,21 +653,35 @@ async function apply(){
    status.tabIndex=-1;
    status.focus({preventScroll:true});
    const r=await api.god(body);
-   if(!Number.isInteger(r?.touched))throw new Error('Unrecognized response');
-   toast.success('Вмешательство применено', `Затронуто: ${count(r.touched,'житель','жителя','жителей')} · ${count(ops.length,'операция','операции','операций')}${r.date?' · '+r.date:''}`);
+   if(ticket!==generation)return;
+   if(!Number.isInteger(r?.touched)||plan.confirmation&&
+     (!r.ok||r.id!==body.confirmation.id||typeof r.replayed!=='boolean'||!Number.isSafeInteger(r.seq))){
+     throw new Error('Unrecognized response')
+   }
+   plan.confirmation?.acknowledge();
+   toast.success(r.replayed?'Уже записано. Повторного изменения нет':'Вмешательство применено', `Затронуто: ${count(r.touched,'житель','жителя','жителей')} · ${count(ops.length,'операция','операции','операций')}${r.date?' · '+r.date:''}`);
    success=true;
    invalidate('world','news','stats','rankings','exchange');
    document.dispatchEvent(new CustomEvent('aiw:god-applied',{detail:{targets,ops}}))
  }catch(e){
+   if(ticket!==generation)return;
+   if(!readyPreview.request){
+     readyPreview.error='Ничего не отправлено. '+(e.name==='Error'?e.message:'Не удалось сохранить код. Проверьте доступ к хранилищу браузера.');
+     return
+   }
    const s=e.status;
    const uncertain=s==null||s===0||s>=500;
    readyPreview.uncertain=readyPreview.uncertain||uncertain;
-   readyPreview.error=s===409?'Мир рассчитывается. Черновик остался. Повторите после расчёта.':
+   if(s===412&&e.body?.code==='stale_god_confirmation'){plan.confirmation?.acknowledge();invalidate('world');}
+   readyPreview.error=plan.confirmation&&(s===409||s===412)?e.message:
+     plan.confirmation&&uncertain?'Нет подтверждения. Ничего не повторяем автоматически. Для проверки оставьте те же данные и выберите повтор с тем же кодом.':
+     s===409?'Мир рассчитывается. Черновик остался. Повторите после расчёта.':
      uncertain?'Ответ об операции не подтверждён. Перед повтором проверьте историю мира.':
      'Не удалось применить: '+errText(e);
    // The draft is still open. Its status line is the single source of feedback;
    // don't leave a global error toast to contradict a later successful retry.
  }finally{
+   if(ticket!==generation)return;
    window.removeEventListener('keydown',pendingKeys,true);
    readyPreview.active=false;readyPreview.request=null;
    if(box){
@@ -646,15 +698,17 @@ async function apply(){
  }
 }
 function syncWorld(w){
- G.residents=(w?.residents||[]).map(r=>({id:r.id,name:r.name,city:r.city,alive:r.alive!==false,nw:r.net_worth_uah,cash_uah:r.cash_uah}));
+ G.scope??=w?.god_context?.scope;
+ G.residents=(w?.residents||[]).map(r=>({...r,alive:r.alive!==false,nw:r.net_worth_uah}));
  sourceVersion=R.world.version;
 }
 let off;
 export async function openGod(o={}){
- if(G.open)return;
+ if(G.open||!R.world.value)return;
  ensureTheme();
  hold='';
  const one=o.id??null,ticket=++generation;
+ G.scope=R.world.value?.god_context?.scope;
  G.one=one;G.mode=one!=null?'one':o.all?'all':'sel';G.cur=null;
  G.sel=new Set(one==null?[]:[one]);
  G.open=true;G.q='';G.focusOp=null;G.lastOp=null;G.domain=0;G.paletteScroll=0;
@@ -695,14 +749,7 @@ export async function openGod(o={}){
  });
  off=()=>{++checkSeq;clearTimeout(checkTimer);unrun();unauto();unworld()};
  if(!R.world.value)R.world.ensure();
- if(one!=null)api.resident(one).then(d=>{
-   if(!G.open||ticket!==generation||G.one!==one)return;
-   G.cur=d;
-   if(!readyPreview.active&&!$('.op.on',box)&&!box.contains(document.activeElement?.closest('.op'))){
-     const f=captureFocus(),memo=$('#gd-note',box)?.value;
-     renderGod(false);if(memo)$('#gd-note',box).value=memo;restoreFocus(f)
-   }
- }).catch(()=>{});
+
 }
 export function closeGod(){
  if(!G.open||readyPreview.active)return;
@@ -712,4 +759,12 @@ export function closeGod(){
  (triggerFocus?.isConnected&&triggerFocus!==document.body?triggerFocus:document.getElementById('god'))?.focus({preventScroll:true});
  triggerFocus=null
 }
+bus.on('world-reset',()=>{
+ if(!G.open)return;
+ review?.dispatchEvent(new Event('cancel'));
+ window.removeEventListener('keydown',pendingKeys,true);
+ readyPreview.active=false;readyPreview.request=null;
+ closeGod();
+ G.cur=null;G.residents=[];G.sel.clear();
+});
 export const godOpen=()=>G.open;

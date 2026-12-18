@@ -31,6 +31,18 @@ export function mountDrawers() {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     if (cur && !godOpen() && !document.querySelector('.modal-back, .menu')) { e.preventDefault(); closeDrawer(); }
   });
+  bus.on('world-reset', () => {
+    cur?.view?.destroy?.();
+    cur = restoreFocus = closing = null;
+    trail.length = 0;
+    panel.querySelector('#dr-body').replaceChildren();
+    panel.querySelector('#dr-crumb').textContent = '';
+    panel.inert = true;
+    panel.setAttribute('aria-hidden', 'true');
+    panel.classList.remove('open');
+    scrim.classList.remove('open');
+    document.body.classList.remove('has-drawer');
+  });
   bus.on('route', sync);
   sync();
 }

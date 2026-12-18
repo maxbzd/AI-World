@@ -89,13 +89,13 @@ pub enum Event {
         dividends: Vec<(ResidentId, i64)>,
         reputation_d: f32,
     },
-    BusinessClosed { id: BusinessId, reason: String },
+    BusinessClosed { id: BusinessId, reason: String, #[serde(default, skip_serializing_if = "Settlement::is_legacy")] settlement: Settlement },
     /// Routine spending of one resident for a month: what they paid to local businesses and what
     /// went to the world outside the simulated businesses.
     Consumption { id: ResidentId, purchases: Vec<(BusinessId, i64)>, outside_minor: i64 },
     /// Sponsorship income of a creator with a large enough audience.
     CreatorIncome { id: ResidentId, amount_minor: i64, followers: u32 },
-    Died { id: ResidentId, cause: String },
+    Died { id: ResidentId, cause: String, #[serde(default, skip_serializing_if = "Settlement::is_legacy")] settlement: Settlement },
     /// A death's property and vehicles go to an heir (their loans were settled from the estate).
     Bequest { from: ResidentId, to: ResidentId, properties: Vec<u32>, vehicles: Vec<u32>, home: bool },
     Reseeded { seed: u64 },

@@ -105,6 +105,22 @@ enum Cmd {
         #[command(flatten)]
         m: MindArgs,
     },
+    /// Получить область команд обычных переводов для выбранного сохранения
+    TransferScope {
+        #[arg(long)] db: PathBuf,
+        #[arg(long, default_value = "data/world/kyiv-2019")] pack: PathBuf,
+    },
+    /// Подтвердить одно намерение. При потере ответа повторить с ТЕМИ ЖЕ полями.
+    Transfer {
+        #[arg(long)] db: PathBuf,
+        #[arg(long, default_value = "data/world/kyiv-2019")] pack: PathBuf,
+        #[arg(long)] scope: String,
+        #[arg(long)] intent: String,
+        #[arg(long)] from: u32,
+        #[arg(long)] to: u32,
+        /// Сумма в копейках, без округления
+        #[arg(long)] amount_minor: i64,
+    },
     /// Прокрутить мир вперёд (до даты, на N месяцев или на N дней)
     Run {
         #[arg(long)]
@@ -182,6 +198,14 @@ fn main() -> Result<()> {
             if counts.get("placeholder").copied().unwrap_or(0) > 0 {
                 println!("ВНИМАНИЕ: часть цен и зарплат — заглушки, а не реальные данные.");
             }
+        }
+        Cmd::TransferScope { db, pack } => {
+            println!("{}", Sim::transfer_scope(&db, Pack::load(&pack)?, brain())?);
+        }
+        Cmd::Transfer { db, pack, scope, intent, from, to, amount_minor } => {
+            let req = aiworld_core::sim::transfer::TransferIntent { scope, intent, from, to, amount_minor };
+            let receipt = Sim::submit_transfer(&db, Pack::load(&pack)?, brain(), &req)?;
+            println!("{}", serde_json::to_string(&receipt)?);
         }
         Cmd::Models { provider, providers } => {
             let all = load_providers(&providers)?;

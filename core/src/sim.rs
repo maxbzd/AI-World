@@ -7,7 +7,7 @@
 
 use crate::business;
 use crate::events::Event;
-use crate::judge::Judge;
+use crate::judge::{Judge, living_actor};
 use crate::market::{self, Pick};
 use crate::mind::{Brain, DecisionContext, ReflectRequest, ReflectResponse};
 use crate::model::*;
@@ -22,6 +22,9 @@ use anyhow::{Result, bail};
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 use std::path::Path;
+
+pub mod god_confirmation;
+pub mod transfer;
 
 const DISTRESS_COOLDOWN_DAYS: i64 = 60;
 
@@ -152,6 +155,13 @@ impl Sim {
     fn open_inner(db: &Path, pack: Pack, brain: Brain, saved: bool) -> Result<Sim> {
         let store = Store::open(db)?;
         if saved { store.begin()?; }
+        let sim = Self::replay_store(store, pack, brain, saved)?;
+        if saved { sim.store.commit()?; }
+        Ok(sim)
+    }
+
+    // A command can own the SQLite write transaction throughout replay and judgment.
+    fn replay_store(store: Store, pack: Pack, brain: Brain, saved: bool) -> Result<Sim> {
         let mut sim = Sim::new(store, pack, brain);
         let mut check = saved.then(|| sim.store.saved_replay()).transpose()?;
         sim.store.visit_events(|seq, t, ev| {
@@ -175,7 +185,6 @@ impl Sim {
         })?;
         if let Some(check) = check {
             check.finish(&mut sim.world)?;
-            sim.store.commit()?;
         } else if let Some(now) = sim.store.meta_get("now")?.and_then(|s| s.parse::<i64>().ok()) {
             sim.world.now = SimTime(now);
         }
@@ -218,6 +227,10 @@ impl Sim {
     }
 
     fn emit(&mut self, t: SimTime, ev: Event) -> Result<()> {
+        // New actor-originated commands only. Replays and system events (e.g. estates) bypass this.
+        if let Event::ActionResolved { id, .. } = &ev {
+            living_actor(&self.world, *id)?;
+        }
         self.store.append(t, &ev)?;
         self.world.apply(t, &ev);
         if let Event::ActionResolved { id, actions, .. } = &ev {
@@ -337,13 +350,11 @@ impl Sim {
         }
     }
 
-    /// The player acts as God on people. Committed at once, as an event like any other.
-    pub fn god(&mut self, targets: Vec<ResidentId>, ops: Vec<GodOp>, note: &str) -> Result<()> {
-        let targets: Vec<ResidentId> = targets.into_iter().filter(|t| self.world.residents.contains_key(t)).collect();
+    fn validate_god(&self, targets: &[ResidentId], ops: &[GodOp]) -> Result<()> {
         if targets.is_empty() || ops.is_empty() {
             bail!("nothing to do: no such residents or no operations");
         }
-        for op in &ops {
+        for op in ops {
             match op {
                 GodOp::Meeting{..} if !(2..=12).contains(&targets.len()) || targets.iter().collect::<BTreeSet<_>>().len()!=targets.len() || targets.iter().any(|id|!self.world.residents[id].alive)=>bail!("Выберите от 2 до 12 живых участников"),
                 GodOp::Memory{replace:Some(i),..} if targets.len()!=1 || self.world.residents[&targets[0]].portrait.as_ref().is_none_or(|p|*i>=p.memories.len())=>bail!("Проверьте воспоминание"),
@@ -354,6 +365,13 @@ impl Sim {
                 _ => {}
             }
         }
+        Ok(())
+    }
+
+    /// The player acts as God on people. Committed at once, as an event like any other.
+    pub fn god(&mut self, targets: Vec<ResidentId>, ops: Vec<GodOp>, note: &str) -> Result<()> {
+        let targets: Vec<ResidentId> = targets.into_iter().filter(|t| self.world.residents.contains_key(t)).collect();
+        self.validate_god(&targets, &ops)?;
         let t = self.world.now;
         self.store.begin()?;
         let res = self.emit(t, Event::God { targets: targets.clone(), ops, note: note.to_string() });
@@ -695,7 +713,10 @@ impl Sim {
             let monthly = if now_r.real { 0.0 } else { 1.0 - libm::pow(1.0 - hazard.min(0.99), 1.0 / 12.0) };
             if rng.chance(monthly) {
                 let cause = if self.world.residents[&id].deployed && rng.chance(0.7) { "killed in action" } else { "natural causes" };
-                self.emit(t, Event::Died { id, cause: cause.into() })?;
+                if !self.world.death_liquidations_fit(id, t) {
+                    bail!("cannot settle businesses of resident {id}: invalid ownership or credit overflow");
+                }
+                self.emit(t, Event::Died { id, cause: cause.into(), settlement: Settlement::LargestRemainderV1 })?;
                 self.stats.deaths += 1;
                 self.estate(t, id)?;
                 self.bequeath(t, id)?;
@@ -1098,6 +1119,14 @@ impl Sim {
     /// A resident does something now, as if they had decided it: judged by the same rules, recorded as an action.
     /// Used by tests and by tools that act for a person.
     pub fn act_now(&mut self, id: ResidentId, intent: &str, prims: Vec<Primitive>, t: SimTime) -> Result<Vec<crate::model::ResolvedAction>> {
+        self.act_now_before_commit(id, intent, prims, t, |_| Ok(()))
+    }
+
+    // Admission for NEW actions, including ordinary keyed transfers. Historical receipt
+    // lookup has already returned before entering this path; it does not require a live actor.
+    fn act_now_before_commit(&mut self, id: ResidentId, intent: &str, prims: Vec<Primitive>, t: SimTime,
+                              before_commit: impl FnOnce(&Store) -> Result<()>) -> Result<Vec<ResolvedAction>> {
+        living_actor(&self.world, id)?; // before changing prices or building a resident view
         self.world.price_level = self.pack.inflation_at(t);
         let view = self.full_view(id, t);
         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
@@ -1107,6 +1136,7 @@ impl Sim {
         };
         self.store.begin()?;
         self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })?;
+        before_commit(&self.store)?;
         self.store.commit()?;
         Ok(actions)
     }
@@ -1131,7 +1161,10 @@ impl Sim {
                 },
             )?;
             if let Some(reason) = business::closure_reason(&self.pack, &self.world.businesses[&id], &mut rng) {
-                self.emit(t, Event::BusinessClosed { id, reason })?;
+                if self.world.checked_liquidation(&self.world.businesses[&id]).is_none() {
+                    bail!("cannot settle business {id}: invalid ownership or credit overflow");
+                }
+                self.emit(t, Event::BusinessClosed { id, reason, settlement: Settlement::LargestRemainderV1 })?;
             }
         }
         Ok(())
@@ -1831,3 +1864,6 @@ impl Sim {
         Event::Born { id, name, sex, born, traits, body, skill, district, profession, occupation: None, wage_minor, cash_minor, owns_home, lifestyle, citizenship, languages, mother: None, father: None, real: false, city: away.map(|s| s.city.clone()) }
     }
 }
+
+#[cfg(test)]
+mod living_actor_tests;

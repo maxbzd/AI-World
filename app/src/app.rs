@@ -58,7 +58,10 @@ pub struct WorldMeta {
     pub last_opened: u64,
 }
 
+#[derive(Clone)]
 pub struct Current {
+    /// One opening, not one save. A restored file can reuse every ID and event number.
+    pub view: String,
     pub id: String,
     pub name: String,
     pub router: Router,
@@ -195,7 +198,7 @@ impl App {
             bail!("файл мира не найден: {}", db.display());
         }
         // Close the old world first so its file is released and its models stop being asked.
-        *self.current.write().unwrap() = None;
+        self.detach_current();
         let pack = dir.join("pack");
         let pack = if pack.is_dir() { pack } else { self.pack_src() };
         self.apply_settings()?;
@@ -206,12 +209,24 @@ impl App {
         m2.last_opened = now_unix();
         let _ = write_meta(&dir, &m2);
         self.log(&format!("world opened: {id} ({})", meta.name));
-        *self.current.write().unwrap() = Some(Current { id: id.to_string(), name: meta.name, router, state });
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let ns = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos();
+        let view = format!("{}-{ns}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
+        *self.current.write().unwrap() = Some(Current { view, id: id.to_string(), name: meta.name, router, state });
         Ok(())
     }
 
+    fn detach_current(&self) -> bool {
+        let old = self.current.write().unwrap().take();
+        if let Some(c) = old {
+            c.state.notify_view_closed();
+            return true;
+        }
+        false
+    }
+
     pub fn close_world(&self) {
-        if self.current.write().unwrap().take().is_some() {
+        if self.detach_current() {
             self.log("world closed");
         }
     }
@@ -228,10 +243,6 @@ impl App {
 
     pub fn current_state(&self) -> Option<(String, String, AppState)> {
         self.current.read().unwrap().as_ref().map(|c| (c.id.clone(), c.name.clone(), c.state.clone()))
-    }
-
-    pub fn current_router(&self) -> Option<Router> {
-        self.current.read().unwrap().as_ref().map(|c| c.router.clone())
     }
 
     pub fn is_running(&self) -> bool {
