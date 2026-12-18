@@ -1,0 +1,241 @@
+{
+  "custodian_receipt": null,
+  "dimensions": {
+    "family": 36,
+    "source": 36,
+    "template": 9,
+    "text": 31416,
+    "translation": 15708,
+    "world": 36
+  },
+  "distinct_first_step_texts_including_translation": 526,
+  "distinct_outcome_and_selected_route_masks_per_family": {
+    "basket": 10,
+    "bench": 9,
+    "book": 10,
+    "choir": 9,
+    "clay": 9,
+    "cooking": 9,
+    "curtain": 9,
+    "duet": 9,
+    "fabric": 9,
+    "folder": 9,
+    "frame": 9,
+    "garden": 9,
+    "guitar": 9,
+    "index": 9,
+    "labels": 9,
+    "map": 9,
+    "notebook": 9,
+    "parcel": 9,
+    "photos": 9,
+    "poem": 9,
+    "pot": 9,
+    "projector": 9,
+    "quilt": 9,
+    "reading": 9,
+    "route": 9,
+    "script": 9,
+    "seed": 9,
+    "sign": 9,
+    "sound": 9,
+    "tickets": 10,
+    "tiles": 9,
+    "trolley": 9,
+    "uniform": 10,
+    "walk": 9,
+    "weave": 9,
+    "wood": 9
+  },
+  "distinct_target_texts_including_translation": 5330,
+  "engine_replays": 0,
+  "independent_review": null,
+  "outcomes_including_both_languages": {
+    "train:act": 15554,
+    "train:alternatives": 1376,
+    "train:defer": 3016,
+    "train:receipt": 8,
+    "train:verify": 3310,
+    "validation:act": 5550,
+    "validation:alternatives": 520,
+    "validation:defer": 984,
+    "validation:verify": 1098
+  },
+  "review_pairs": {
+    "family:basket": [
+      "basket-02223",
+      "basket-00122"
+    ],
+    "family:bench": [
+      "bench-20233",
+      "bench-10230"
+    ],
+    "family:book": [
+      "book-00201",
+      "book-03000"
+    ],
+    "family:choir": [
+      "choir-24102",
+      "choir-23103"
+    ],
+    "family:clay": [
+      "clay-01213",
+      "clay-10020"
+    ],
+    "family:cooking": [
+      "cooking-02122",
+      "cooking-33201"
+    ],
+    "family:curtain": [
+      "curtain-00030",
+      "curtain-33202"
+    ],
+    "family:duet": [
+      "duet-02122",
+      "duet-03210"
+    ],
+    "family:fabric": [
+      "fabric-02120",
+      "fabric-22122"
+    ],
+    "family:folder": [
+      "folder-13010",
+      "folder-22232"
+    ],
+    "family:frame": [
+      "frame-13211",
+      "frame-20223"
+    ],
+    "family:garden": [
+      "garden-00132",
+      "garden-04100"
+    ],
+    "family:guitar": [
+      "guitar-00031",
+      "guitar-31032"
+    ],
+    "family:index": [
+      "index-14100",
+      "index-22231"
+    ],
+    "family:labels": [
+      "labels-24123",
+      "labels-32223"
+    ],
+    "family:map": [
+      "map-02123",
+      "map-13202"
+    ],
+    "family:notebook": [
+      "notebook-10121",
+      "notebook-12131"
+    ],
+    "family:parcel": [
+      "parcel-20233",
+      "parcel-11330"
+    ],
+    "family:photos": [
+      "photos-03213",
+      "photos-21330"
+    ],
+    "family:poem": [
+      "poem-24023",
+      "poem-00132"
+    ],
+    "family:pot": [
+      "pot-30131",
+      "pot-30133"
+    ],
+    "family:projector": [
+      "projector-01310",
+      "projector-00123"
+    ],
+    "family:quilt": [
+      "quilt-23113",
+      "quilt-01200"
+    ],
+    "family:reading": [
+      "reading-33100",
+      "reading-22211"
+    ],
+    "family:route": [
+      "route-22110",
+      "route-24302"
+    ],
+    "family:script": [
+      "script-24121",
+      "script-33012"
+    ],
+    "family:seed": [
+      "seed-03101",
+      "seed-13211"
+    ],
+    "family:sign": [
+      "sign-20220",
+      "sign-02020"
+    ],
+    "family:sound": [
+      "sound-03101",
+      "sound-01310"
+    ],
+    "family:tickets": [
+      "tickets-04123",
+      "tickets-02200"
+    ],
+    "family:tiles": [
+      "tiles-22032",
+      "tiles-31230"
+    ],
+    "family:trolley": [
+      "trolley-31310",
+      "trolley-30121"
+    ],
+    "family:uniform": [
+      "uniform-00122",
+      "uniform-02000"
+    ],
+    "family:walk": [
+      "walk-32010",
+      "walk-10122"
+    ],
+    "family:weave": [
+      "weave-11231",
+      "weave-04000"
+    ],
+    "family:wood": [
+      "wood-04102",
+      "wood-22230"
+    ],
+    "outcome:act": [
+      "curtain-00030",
+      "script-24121"
+    ],
+    "outcome:alternatives": [
+      "photos-03213",
+      "quilt-23113"
+    ],
+    "outcome:defer": [
+      "route-22110",
+      "walk-32010"
+    ],
+    "outcome:receipt": [
+      "uniform-10000",
+      "book-10000"
+    ],
+    "outcome:verify": [
+      "tiles-22032",
+      "labels-24123"
+    ]
+  },
+  "rows": {
+    "train:ru": 11632,
+    "train:uk": 11632,
+    "validation:ru": 4076,
+    "validation:uk": 4076
+  },
+  "source_share_by_split": {
+    "train:authored_synthetic": 23264,
+    "validation:authored_synthetic": 8152
+  },
+  "states_excluding_translations": 15708
+}
