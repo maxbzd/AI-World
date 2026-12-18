@@ -4,6 +4,7 @@
 //! decide what residents want; they never produce the numbers the world runs on.
 
 pub mod agenda;
+pub mod appstores;
 pub mod assets;
 pub mod bank;
 pub mod beliefs;

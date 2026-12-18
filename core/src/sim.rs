@@ -151,6 +151,7 @@ impl Sim {
 
     fn open_inner(db: &Path, pack: Pack, brain: Brain, saved: bool) -> Result<Sim> {
         let store = Store::open(db)?;
+        let saved = saved || store.meta_get(crate::appstores::SEAL)?.is_some();
         if saved { store.begin()?; }
         let mut sim = Sim::new(store, pack, brain);
         let mut check = saved.then(|| sim.store.saved_replay()).transpose()?;
@@ -164,6 +165,7 @@ impl Sim {
                     );
                 }
             }
+            if check.is_none() && matches!(ev, Event::AppstoresV1 { .. }) { bail!("Нет контрольной записи каталога"); }
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }
@@ -1203,6 +1205,7 @@ impl Sim {
         for id in ids {
             let r = self.world.residents[&id].clone();
             for w in &r.works {
+                if self.world.appstores.shops.contains_key(&crate::appstores::Product { owner:id, work:w.id }) { continue; }
                 let Some(k) = crate::works::kind(&w.kind) else { continue };
                 let mut rng = Rng::keyed(seed, &[id as u64, w.id as u64, t.0 as u64, 0x3081]);
                 match w.published {

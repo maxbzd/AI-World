@@ -8,7 +8,7 @@ use crate::{
     world::World,
 };
 use anyhow::{Context, Result, ensure};
-use rusqlite::Connection;
+use rusqlite::{Connection, OptionalExtension};
 
 /// Read the clock and AUTOINCREMENT watermark within the same SQLite read
 /// transaction as the events. A missing clock is not a request to restart.
@@ -17,6 +17,7 @@ pub struct SavedReplay {
     last: i64,
     seen: i64,
     founders: u32,
+    appstores_seal: Option<u64>,
 }
 
 impl SavedReplay {
@@ -38,6 +39,7 @@ impl SavedReplay {
             last,
             seen: 0,
             founders: 0,
+            appstores_seal: c.query_row("SELECT value FROM meta WHERE key=?1", [crate::appstores::SEAL], |r| r.get::<_,String>(0)).optional()?.map(|v| v.parse()).transpose()?,
         })
     }
 
@@ -70,6 +72,10 @@ impl SavedReplay {
                 crate::social::reading::check(world, *id, at, actions)
                     .with_context(|| format!("Ошибка подписки в записи №{seq}"))?;
             }
+            Event::WorkMonthly { id, work, .. } if world.appstores.shops.contains_key(&crate::appstores::Product { owner:*id, work:*work }) => anyhow::bail!("Повторное расчётное начисление управляемому продукту"),
+            Event::AppstoresV1 { record } => {
+                ensure!(crate::appstores::Catalog::check(world, &record.request, seq-1, at)? == record.paid_minor, "Цена не совпадает с лицензией №{seq}");
+            }
             Event::Effects { id, effects, .. } => {
                 validate_receipt(world, *id, effects)
                     .with_context(|| format!("Ошибка квитанции в записи №{seq}"))?;
@@ -90,6 +96,7 @@ impl SavedReplay {
             world.residents.len() >= self.founders as usize,
             "Не хватает начальных записей жителей"
         );
+        ensure!(world.appstores.seal == self.appstores_seal, "Повреждён журнал каталога");
         world.now = self.now;
         Ok(())
     }
