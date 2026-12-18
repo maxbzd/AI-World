@@ -11,7 +11,6 @@ use crate::{
     model::{Delta, Primitive},
     pack::Pack,
     replay::SavedReplay,
-    sim::Sim,
     store::Store,
     time::SimTime,
     world::World,
@@ -52,7 +51,7 @@ fn tip(c: &Connection) -> Result<i64> {
 pub fn enable(db: &Path, pack: &Path) -> Result<(String, i64, i64)> {
     let mut c = existing(db)?;
     let tx = c.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
-    let _ = Sim::open_saved(db, Pack::load(pack)?, brain())?;
+    let _ = verified(&tx, db, &Pack::load(pack)?)?;
     tx.execute(
         "INSERT OR IGNORE INTO meta(key,value) VALUES (?1,lower(hex(randomblob(16))))",
         [KEY],
@@ -139,7 +138,7 @@ fn primitives(op: &Op, peer: u32, plan: u32, a: Option<&Attempt>) -> Result<Vec<
         Op::Counter { case, .. } => {
             let (l, r) = pair(*case)?;
             ensure!(
-                Method::Vocabulary.accepts(l, r) && !Method::Order.accepts(l, r),
+                Method::Vocabulary.accepts(&l, &r) && !Method::Order.accepts(&l, &r),
                 "not a counterexample"
             );
             vec![Primitive::Message {

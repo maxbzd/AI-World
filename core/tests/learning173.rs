@@ -288,6 +288,10 @@ fn damaged_pair_or_consequence_fails_closed() {
         }
         drop(c);
         assert!(l.view(l.a).is_err(), "tamper {test}");
+        assert!(
+            game::enable(&l.db, &l.pack).is_err(),
+            "enable damaged profile {test}"
+        );
     }
 }
 #[test]

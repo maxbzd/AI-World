@@ -26,7 +26,7 @@ impl Method {
 }
 // The case is immutable input to a submitted attempt. The only strings exposed to the runtime are
 // bounded synthetic lesson materials; callers do not submit prompts or real messages.
-pub fn pair(case: u8) -> Result<(&'static str, &'static str)> {
+pub fn pair(case: u8) -> Result<(String, String)> {
     const CASES: &[(&str, &str)] = &[
         ("Маяк сегодня открыт", "Маяк сегодня открыт"),
         ("Редактор правит план", "Редактор правит текст"),
@@ -44,10 +44,35 @@ pub fn pair(case: u8) -> Result<(&'static str, &'static str)> {
         ("Типограф печатает афишу", "Афишу печатает типограф"),
         ("Не нужно пропускать пример", "Нужно не пропускать пример"),
     ];
-    CASES
-        .get(case as usize)
-        .copied()
-        .ok_or_else(|| anyhow::anyhow!("unknown case"))
+    if let Some(&(a, b)) = CASES.get(case as usize) {
+        return Ok((a.into(), b.into()));
+    }
+    // Four reserved IDs fail closed. For new exercises, select fictional copy locally rather
+    // than accepting private text or assigning a grade according to actor or seed.
+    ensure!(case >= 16, "unknown case");
+    let n = (case - 16) as usize;
+    let topic = n / 6;
+    let author = ["редактор", "ученик", "корректор", "издатель", "составитель"][topic % 5];
+    let item = [
+        "статью",
+        "страницу",
+        "заметку",
+        "правку",
+        "заявку",
+        "афишу",
+        "версию",
+        "рукопись",
+    ][topic / 5];
+    let original = format!("Сначала {author} проверяет {item} потом печатает");
+    let copy = match n % 6 {
+        0 => original.to_uppercase(),
+        1 => format!("Сначала {author} печатает {item} потом проверяет"),
+        2 => format!("Сначала {author} отменяет {item} потом печатает"),
+        3 => format!("Сначала {author} проверяет {item} потом потом печатает"),
+        4 => original.replace(" ", "   "),
+        _ => format!("Сначала {author} не проверяет {item} потом печатает"),
+    };
+    Ok((original, copy))
 }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
@@ -104,6 +129,9 @@ pub(super) const INTENT: &str = "Практикум №173";
 // Manually labelled before scoring: only unchanged word order/content counts. Case, leading
 // whitespace and extra spaces alone are allowed. Labels never enter a resident's method choice.
 fn gold(case: u8) -> Result<bool> {
+    if case >= 16 {
+        return Ok(matches!((case - 16) % 6, 0 | 4));
+    }
     [
         true, false, false, false, false, false, true, false, false, false, false, false,
     ]
@@ -128,7 +156,7 @@ pub(super) fn decide(
         (known, "recalled")
     };
     let (left, right) = pair(case)?;
-    let accepts = method.accepts(left, right);
+    let accepts = method.accepts(&left, &right);
     Ok(Attempt {
         method,
         accepts,
@@ -146,13 +174,38 @@ mod tests {
             (0..12)
                 .filter(|&n| {
                     let (a, b) = pair(n).unwrap();
-                    m.accepts(a, b) == gold(n).unwrap()
+                    m.accepts(&a, &b) == gold(n).unwrap()
                 })
                 .count()
         };
         assert_eq!(hits(Method::FirstAndLength), 8);
         assert_eq!(hits(Method::Vocabulary), 6);
         assert_eq!(hits(Method::Order), 12);
+    }
+    #[test]
+    fn transfer_to_unseen_fictional_copy_and_positive_controls() {
+        use std::collections::BTreeSet;
+        let mut originals = BTreeSet::new();
+        let mut correct = [0; 3];
+        let mut positive = 0;
+        for case in 16..=u8::MAX {
+            let (a, b) = pair(case).unwrap();
+            originals.insert(a.clone());
+            let label = gold(case).unwrap();
+            positive += usize::from(label);
+            for (i, m) in [Method::FirstAndLength, Method::Vocabulary, Method::Order]
+                .into_iter()
+                .enumerate()
+            {
+                correct[i] += usize::from(m.accepts(&a, &b) == label);
+            }
+        }
+        assert_eq!(originals.len(), 40);
+        assert_eq!(positive, 80);
+        assert_eq!(correct, [160, 160, 240]);
+        for n in 12..16 {
+            assert!(pair(n).is_err() && gold(n).is_err());
+        }
     }
     #[test]
     fn retains_doubts_forgets_and_revises() {
