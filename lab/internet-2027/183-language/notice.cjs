@@ -1,0 +1,20 @@
+'use strict';
+// Explicit owner interventions in a DISPOSABLE, synthetic copy only. Never run against a user's save.
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{if(process.env.LANG183_DISPOSABLE!=='1')throw Error('Use a disposable synthetic R6 world');
+const origin=process.argv[2],world=await(await fetch(origin+'/api/world')).json();
+assert.equal(world.seed,183012);const actor=world.residents.find(r=>r.alive&&r.city==='kyiv'&&r.profession);
+const request=async ops=>{const r=await fetch(origin+'/api/god',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({targets:[actor.id],ops,note:'language183 controlled test'})});assert.equal(r.status,200,await r.text());};
+const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
+try{const page=await b.newPage();await page.goto(origin+'/#/people');await page.locator('#pp-language').selectOption('uk');
+ await request([{op:'observe',enabled:true},{op:'set_cash',uah:123.45},{op:'rename',name:'@KyIV · оригінал'}]);
+ await page.locator('#pp-view [data-v=cards]').click();await page.locator('#pp-q').fill('@KyIV · оригінал');const card=page.locator('[data-card="'+actor.id+'"]');await card.waitFor();
+ assert.match(await card.innerText(),/123,45\s₴/);await request([{op:'move_city',city:'warsaw',district:'center'}]);
+ const notice=page.locator('#toasts .toast').filter({hasText:'@KyIV · оригінал · Переїзд'});await notice.waitFor();assert.equal(await notice.locator('.t-title').innerText(),'Підписки · 1');
+ assert.equal(await notice.locator('button').getAttribute('aria-label'),'Закрити: Підписки · 1');
+ await page.locator('#pp-language').selectOption('ru');await card.waitFor();assert.equal(await card.locator('.ellipsis').innerText(),'@KyIV · оригінал');
+ await page.reload();await page.locator('#pp-language').waitFor();assert.equal(await page.locator('#pp-q').inputValue(),'@KyIV · оригінал');
+ assert.equal(await card.locator('.ellipsis').innerText(),'@KyIV · оригінал');
+ const w=await(await fetch(origin+'/api/world')).json();const r=w.residents.find(r=>r.id===actor.id);assert.equal(r.name,'@KyIV · оригінал');assert.equal(r.cash_uah,123.45);assert.equal(r.city,'warsaw');
+ console.log(JSON.stringify({seed:w.seed,actor:r.id,exactDisplayed:'123,45 ₴',name:r.name,notice:'Підписки · 1 / Переїзд',city:r.city,loadedAfterRestart:true,manualCommands:2}));
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

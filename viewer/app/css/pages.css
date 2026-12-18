@@ -534,3 +534,8 @@
  .scene-surface .scene-between b { font-size:12px; }
  .scene-surface .scene-stamp { font-size:11px; }
 }
+
+/* Optional locale on the resident list. Keep the amount separate from the
+   estimated net worth and leave the filters usable on a narrow screen. */
+.pp-lang { display: inline-flex; align-items: center; gap: .4rem; flex-wrap: wrap; color: var(--text-2); }
+.pp-cash { display: block; color: var(--text-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

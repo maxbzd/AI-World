@@ -8,17 +8,25 @@ import { runWorld, setAuto, setSpeed, auto, SPEEDS } from '../core/live.js';
 import { openPalette } from './palette.js';
 import { openGod } from './god.js';
 
+import { message,worldDate,hasMessage } from '../language/locale.js';
+export const chromeLanguage=()=>route.page==='people' && ls.get('peopleLanguage','off')==='uk'?'uk':'ru';
+export const navLabel=id=>{
+  const native=NAV.find(n=>n.id===id)?.label??id;
+  const key='nav'+id[0].toUpperCase()+id.slice(1);
+  // Future experiment routes are allowed to keep their own label while awaiting a translation.
+  return chromeLanguage()==='uk'&&hasMessage(key)?message('uk',key):native;
+};
 export const NAV = [
-  { group: 'Главное' },
+  { group: 'Главное', groupKey:'navMain' },
   { id: 'overview', label: 'Сцена', icon: 'overview' },
   { id: 'planet', label: 'Планета', icon: 'world' },
   { id: 'world', label: 'Город 3D', icon: 'pin' },
-  { group: 'Данные' },
+  { group: 'Данные', groupKey:'navData' },
   { id: 'people', label: 'Жители', icon: 'people', badge: () => R.world.value ? R.world.value.residents.filter(r => r.alive !== false).length : null },
   { id: 'rankings', label: 'Рейтинги', icon: 'rankings' },
   { id: 'business', label: 'Бизнес', icon: 'business', badge: () => R.world.value ? R.world.value.businesses.filter(b => b.open).length : null },
   { id: 'exchange', label: 'Биржа', icon: 'exchange' },
-  { group: 'Лента' },
+  { group: 'Лента', groupKey:'navFeed' },
   { id: 'news', label: 'Новости', icon: 'news', badge: () => newsBadge() },
   { id: 'social', label: 'Соцсеть', icon: 'social' },
   { id: 'chats', label: 'Переписки', icon: 'chats' },
@@ -42,10 +50,10 @@ let navEl, topEl;
 export function renderNav() {
   if (!navEl) return;
   navEl.innerHTML = NAV.map(n => {
-    if (n.group) return `<div class="nav-group">${esc(n.group)}</div>`;
+    if (n.group) return `<div class="nav-group">${esc(n.groupKey&&hasMessage(n.groupKey)?message(chromeLanguage(),n.groupKey):n.group)}</div>`;
     if (n.spacer) return '<div class="grow"></div>';
     const b = n.badge?.();
-    return `<a href="${n.url || href(n.id)}" data-nav="${n.id}" class="${route.page === n.id ? 'on' : ''}" data-tip="${esc(n.label)}" aria-label="${esc(n.label)}"${route.page === n.id ? ' aria-current="page"' : ''}>${icon(n.icon)}<span class="nl">${esc(n.label)}</span>${b ? `<span class="badge">${nf(b)}</span>` : ''}</a>`;
+    return `<a href="${n.url || href(n.id)}" data-nav="${n.id}" class="${route.page === n.id ? 'on' : ''}" data-tip="${esc(navLabel(n.id))}" aria-label="${esc(navLabel(n.id))}"${route.page === n.id ? ' aria-current="page"' : ''}>${icon(n.icon)}<span class="nl">${esc(navLabel(n.id))}</span>${b ? `<span class="badge">${nf(b)}</span>` : ''}</a>`;
   }).join('');
 }
 
@@ -83,7 +91,7 @@ export function mountShell() {
   });
   topEl.querySelector('#auto').onclick = () => setAuto(!auto.on);
   topEl.querySelector('#speed').onclick = e => {
-    openMenu(e.currentTarget, [{ header: 'Шаг автопрокрутки' }, ...SPEEDS.map(s => ({ id: s.id, label: s.label, on: s.id === auto.speed }))], it => { setSpeed(it.id); ls.set('speed', it.id); });
+    const l=chromeLanguage();openMenu(e.currentTarget, [{ header: message(l,'step') }, ...SPEEDS.map(s => ({ id: s.id, label: l==='uk'?timeStep(l,s.run)+' · '+message(l,s.wait<500?'fast':'slow'):s.label, on: s.id === auto.speed }))], it => { setSpeed(it.id); ls.set('speed', it.id); });
   };
   const sp = ls.get('speed', null); if (sp && SPEEDS.some(s => s.id === sp)) setSpeed(sp);
 
@@ -99,7 +107,8 @@ export function mountShell() {
   });
 
   renderNav(); renderTop(); renderTime(); renderConn();
-  bus.on('route', renderNav);
+  bus.on('route', () => {renderNav();renderTop();renderTime();});
+  bus.on('people-language',()=>{renderNav();renderTop();renderTime();});
   watch([R.world, R.news], () => { renderNav(); renderTop(); });
   bus.on('conn', renderConn);
   bus.on('run', renderTime); bus.on('auto', renderTime);
@@ -116,7 +125,11 @@ function renderTop() {
   const d = document.getElementById('tb-date'), s = document.getElementById('tb-sub');
   if (!d) return;
   if (!w) { d.textContent = R.world.error ? 'нет данных' : '—'; return; }
-  d.textContent = ruDate(w.date);
+  const lang=chromeLanguage();
+  d.textContent=lang==='uk'?worldDate(lang,w.date):ruDate(w.date);
+  const search=document.querySelector('#tb-search span:not(.kbd)');
+  if(search)search.textContent=message(lang,'searchCommand');
+  if(route.page==='people')document.title=navLabel('people')+' — AI World';
   const alive = w.residents.filter(r => r.alive !== false).length, dead = w.residents.length - alive;
   s.innerHTML = `<span><b class="pos">${nf(alive)}</b> ${plural(alive, 'живой', 'живых', 'живых')}</span><span class="dim">·</span><span><b class="${dead ? 'neg' : 'dim'}">${nf(dead)}</b> ${plural(dead, 'умерший', 'умерших', 'умерших')}</span>`;
   const v = document.getElementById('sb-ver'); if (v) v.textContent = w.digest ? `мир ${String(w.digest).slice(0, 6)}` : '';
@@ -127,19 +140,24 @@ function renderRunText() {
   const sec = (Date.now() - state.run.startedAt) / 1000;
   el.textContent = `${state.run.label || 'расчёт'} · ${sec.toFixed(1).replace('.', ',')} с${state.run.events ? ' · ' + count(state.run.events, 'событие', 'события', 'событий') : ''}`;
 }
+const timeStep=(l,id)=>message(l,{day:'timeDay',week:'timeWeek',month:'timeMonth'}[id]);
 function renderTime() {
   const tb = document.getElementById('timebox'); if (!tb) return;
   const busy = state.run.active;
   tb.classList.toggle('busy', busy);
-  tb.querySelectorAll('[data-run]').forEach(b => { b.disabled = busy; });
+  const l=chromeLanguage();
+  tb.setAttribute('aria-label',message(l,'worldTime'));
+  tb.querySelectorAll('[data-run]').forEach((b,i) => { b.disabled=busy;const step=timeStep(l,b.dataset.run);b.textContent='+'+step;b.dataset.tip=message(l,'advance',{step})+'  <b>Alt '+(i+1)+'</b>'; });
   const a = tb.querySelector('#auto');
   a.classList.toggle('on', auto.on);
-  a.querySelector('span').textContent = auto.on ? 'Пауза' : 'Авто';
+  a.querySelector('span').textContent = message(l,auto.on?'pause':'autoPlay');
   a.querySelector('svg').outerHTML = icon(auto.on ? 'pause' : 'play');
+  a.dataset.tip=message(l,'autoHint')+'  <b>Alt A</b>';
   a.setAttribute('aria-pressed', String(auto.on));
   const sp = SPEEDS.find(s => s.id === auto.speed) || SPEEDS[0];
-  document.getElementById('speed-l').textContent = sp.label.split(' · ')[0] + (sp.wait < 500 ? ' ⏩' : '');
+  document.getElementById('speed-l').textContent = timeStep(l,sp.run) + (sp.wait < 500 ? ' ⏩' : '');
   document.getElementById('tb-progress').hidden = !busy;
+  const speed=document.getElementById('speed');speed.setAttribute('aria-label',message(l,'step'));speed.dataset.tip=message(l,'step');
   if (busy) renderRunText();
   renderConn();
 }
@@ -147,5 +165,5 @@ function renderConn() {
   const c = document.getElementById('conn'); if (!c) return;
   const busy = state.run.active;
   c.className = 'conn' + (state.conn === 'off' ? ' off' : busy ? ' busy' : '');
-  c.querySelector('b').textContent = state.conn === 'off' ? 'нет связи' : state.conn === 'connecting' ? 'подключение…' : busy ? 'идёт расчёт' : 'онлайн';
+  c.querySelector('b').textContent = message(chromeLanguage(),state.conn==='off'?'noConnection':state.conn==='connecting'?'connecting':busy?'running':'online');
 }

@@ -27,7 +27,7 @@ export function mountVTable(host, opts) {
         view = [...rows].sort((a, b) => {
           const x = f(a), y = f(b);
           if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
-          return (typeof x === 'string' ? x.localeCompare(y, 'ru') : x - y) * d;
+          return (typeof x === 'string' ? x.localeCompare(y, o.locale || 'ru') : x - y) * d;
         });
       }
     }

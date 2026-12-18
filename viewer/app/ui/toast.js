@@ -22,7 +22,7 @@ function ensure() {
 }
 const ICONS = { success: 'check', error: 'alert', info: 'info' };
 
-function show(kind, title, msg = '', ms) {
+function show(kind, title, msg = '', ms, closeLabel='Закрыть') {
   const h = ensure();
   // не дублируем одинаковые подряд
   const key = kind + title + msg;
@@ -36,7 +36,7 @@ function show(kind, title, msg = '', ms) {
   el.className = `toast ${kind}`; el.dataset.key = key; el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
   el.innerHTML = `${icon(ICONS[kind], 't-ico')}<div class="t-body"><div class="t-title">${esc(title)}</div>${msg ? `<div class="t-msg">${esc(msg)}</div>` : ''}</div><button class="t-x" aria-label="Закрыть">${icon('close')}</button>`;
   const button = el.querySelector('.t-x');
-  button.setAttribute('aria-label', 'Закрыть: ' + title);
+  button.setAttribute('aria-label', closeLabel+': '+title);
   let t;
   const close = () => {
     if (el.classList.contains('out')) return;
@@ -82,5 +82,5 @@ function show(kind, title, msg = '', ms) {
 export const toast = {
   success: (t, m, ms) => show('success', t, m, ms),
   error: (t, m, ms) => show('error', t, m, ms),
-  info: (t, m, ms) => show('info', t, m, ms),
+  info: (t, m, ms, closeLabel) => show('info', t, m, ms, closeLabel),
 };

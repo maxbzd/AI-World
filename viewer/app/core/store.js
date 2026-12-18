@@ -12,7 +12,8 @@ export const bus = {
 
 /* ---------- ресурс ---------- */
 export class Resource {
-  constructor(name, loader, { ttl = 0 } = {}) {
+  constructor(name, loader, { ttl = 0, prepare = null, preferPush = false } = {}) {
+    this.prepare=prepare; this.preferPush=preferPush;
     this.name = name; this.loader = loader; this.ttl = ttl;
     this.value = null; this.error = null; this.loading = false; this.ts = 0; this.subs = new Set(); this._p = null; this.version = 0; this.dirty = false;
   }
@@ -24,8 +25,12 @@ export class Resource {
   load() {
     if (this._p) return this._p;
     this.loading = true; this.error = null; this.dirty = false; if (this.value == null) this._notify();
-    const p = this.loader().then(v => { this.value = v; this.ts = Date.now(); this.version++; return v; })
-      .catch(e => { this.error = e; console.warn(`[${this.name}]`, e); return null; })
+    // A newer pushed world beats a request started before it, including when the old request fails.
+    // Apply snapshot decoration only to the selected result; discarded replies cannot reset name maps.
+    const started=this.version, superseded=()=>this.preferPush&&this.version!==started;
+    const p = this.loader().then(v => { if(superseded())return this.value;
+      this.value=this.prepare?this.prepare(v):v; this.ts=Date.now(); this.version++; return this.value; })
+      .catch(e => { if(superseded())return this.value; this.error = e; console.warn(`[${this.name}]`, e); return null; })
       .finally(() => { this.loading = false; this._p = null; this._notify(); });
     this._p = p; return p;
   }
@@ -53,7 +58,7 @@ const decorateWorld = w => {
 const decorateExchange = e => { noteArch(e.companies); e._by = new Map((e.companies || []).map(c => [c.id, c])); return e; };
 
 export const R = {
-  world: new Resource('world', () => api.world().then(decorateWorld)),
+  world: new Resource('world', api.world, {prepare:decorateWorld,preferPush:true}),
   news: new Resource('news', () => api.news(300, 1)),
   exchange: new Resource('exchange', () => api.exchange().then(decorateExchange)),
   stats: new Resource('stats', () => api.stats()),
