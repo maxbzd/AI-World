@@ -15,6 +15,8 @@ fn home_country() -> String {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Event {
+    /// Owner-only fictional licence or payment; ordinary feeds must not expose its terms.
+    Licensing170 { record: Box<crate::licensing170::Record> },
     WorldCreated {
         seed: u64,
         residents: u32,
@@ -137,6 +139,7 @@ pub enum Event {
 impl Event {
     pub fn kind(&self) -> &'static str {
         match self {
+            Event::Licensing170 { .. } => "licensing170",
             Event::WorldCreated { .. } => "world_created",
             Event::Born { .. } => "born",
             Event::Reflected { .. } => "reflected",
@@ -192,7 +195,7 @@ impl Event {
             | Event::Died { id, .. }
             | Event::Bequest { to: id, .. } => Some(*id),
             Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } | Event::Estate { .. } | Event::GroupMonthly { .. } => None,
-            Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
+            Event::Licensing170 { .. } | Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
         }
     }
 }
