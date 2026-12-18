@@ -158,8 +158,8 @@ impl AppState {
                     tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
                     let a = after;
                     if let Ok((evs, last)) = s.db(move |db| events_db::events_after(db, a, WS_CHUNK)).await {
+                        after = last;
                         if !evs.is_empty() {
-                            after = last;
                             s.publish(json!({"type": "events", "events": evs, "last_seq": last}));
                         }
                     }

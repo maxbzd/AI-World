@@ -406,3 +406,23 @@ async fn residents_can_have_photos() {
     assert_eq!(http(s.port, "DELETE", "/api/photo/3", None, &[]).await.json()["removed"], false);
     assert_eq!(http(s.port, "GET", "/api/photo/3", None, &[]).await.status, 404);
 }
+
+// Scope: real HTTP route over a synthetic feed fixture, not replay of these stub commands.
+#[tokio::test]
+async fn catalog_private_pages_do_not_hide_next_public_event() {
+    let s=start().await;
+    let initial=http(s.port,"GET","/api/events?after=0&limit=1",None,&[]).await.json();
+    let head=initial["head_seq"].as_i64().unwrap();let db=s._dir.path().join("world.db");
+    let mut c=rusqlite::Connection::open(db).unwrap();
+    let tx=c.transaction().unwrap();
+    for _ in 0..111 {
+        tx.execute("INSERT INTO events (t,kind,subject,payload) VALUES (0,'appstores_v1',NULL,?1)",[r#"{"type":"appstores_v1","private":"NEVER-PUBLIC"}"#]).unwrap();
+    }
+    tx.execute("INSERT INTO events (t,kind,subject,payload) VALUES (0,'quotes',NULL,?1)",[r#"{"type":"quotes","prices":[]}"#]).unwrap();
+    tx.execute("INSERT INTO events (t,kind,subject,payload) VALUES (0,'appstores_v1',NULL,?1)",[r#"{"type":"appstores_v1","private":"NEVER-PUBLIC"}"#]).unwrap();
+    tx.commit().unwrap();drop(c);
+    let r=http(s.port,"GET",&format!("/api/events?after={head}&limit=2"),None,&[]).await;
+    assert_eq!(r.status,200);let page=r.json();assert_eq!(page["events"].as_array().unwrap().len(),1);
+    assert_eq!(page["events"][0]["seq"],head+112);assert_eq!(page["head_seq"],head+113);assert_eq!(page["last_seq"],head+113);
+    assert!(!page.to_string().contains("NEVER-PUBLIC"));
+}
