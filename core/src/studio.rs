@@ -688,6 +688,7 @@ impl Sim {
             let _ = self.store.rollback();
             return Err(e);
         }
+        self.world.disputes.replacing_draft();
         self.world.residents.clear();
         for event in &roster {
             self.world.apply(t, event);

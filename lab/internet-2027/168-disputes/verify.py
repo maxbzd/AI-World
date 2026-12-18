@@ -1,4 +1,5 @@
 """Owner CLI acceptance (Python stdlib). Each subprocess independently opens the R6 save."""
+from concurrent.futures import ThreadPoolExecutor
 import argparse, collections, hashlib, json, os, pathlib, resource, shutil, sqlite3, subprocess, tempfile, time
 P=pathlib.Path
 p=argparse.ArgumentParser();p.add_argument("--target",type=P,required=True);p.add_argument("--stock",type=P,required=True);p.add_argument("--seeds",type=int,nargs="+",required=True);args=p.parse_args()
@@ -47,7 +48,16 @@ def run(seed,folder):
  fact=cmd(2,"check",case=case);cmd(5,"read",case=case,source=fact);after_fact=inspect()
  assert cliop("view",case)["finding"]=="charge_above_stated_threshold"
  assert abs(after_wit["relation"][4]-before["relation"][4]-.03)<.0001 and abs(after_fact["relation"][4]-after_wit["relation"][4]+.10)<.0001
- rejected(req(2,"compensate",case=case));r=req(1,"compensate",case=case);paid=send(r);assert paid["new_paid_minor"]==7 and send(r)["new_paid_minor"]==0;rejected(req(1,"compensate",case=case));cmd(5,"read",case=case,source=paid["seq"])
+ rejected(req(2,"compensate",case=case));r=req(1,"compensate",case=case);# Race two isolated processes. SQLite busy is an explicit retry, never another charge.
+ def racer(_):
+  v=subprocess.run([str(cli),"--db",str(db),"submit","--god","1","--request",json.dumps(r),"--confirm"],text=True,capture_output=True,env={**os.environ,"AIWORLD_DISPUTES":"1"})
+  if v.returncode:
+   assert "locked" in v.stderr.lower() or "busy" in v.stderr.lower(),v.stderr
+   return None
+  return json.loads(v.stdout)
+ with ThreadPoolExecutor(max_workers=2) as ex:answers=list(ex.map(racer,range(2)))
+ wins=[v for v in answers if v and not v["replayed"]];assert len(wins)==1,answers
+ paid=wins[0];assert paid["new_paid_minor"]==7 and send(r)["new_paid_minor"]==0;rejected(req(1,"compensate",case=case));cmd(5,"read",case=case,source=paid["seq"])
  cmd(5,"decline",case=case);af=inspect();assert af["wallets"]==[before["wallets"][0]-7,before["wallets"][1]+7] and af["till"]==before["till"];assert abs(af["relation"][4]-before["relation"][4]+.02)<.0001 and af["relation"][15:]==before["relation"][15:]
  refused=call([rig,"buy",db,5])[0];assert not refused["ok"] and not refused["effects"] and refused["minutes"]==0
  cmd(2,"close",case=case); assert "unavailable" in cliop("view",case,fail=True);rejected(req(5,"read",case=case,source=fact))

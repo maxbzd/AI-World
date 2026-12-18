@@ -56,6 +56,29 @@ fn main() -> Result<()> {
             let a = s.act_now(id, "За чашкой", vec![buy()], s.world.now)?;
             ensure!(a[0].ok, "{}", a[0].note);
         }
+        let live = s
+            .world
+            .disputes
+            .sales_for(2)
+            .map(|(p, _)| p)
+            .collect::<Vec<_>>();
+        drop(s);
+        let reopened = Sim::open_saved(
+            path,
+            Pack::load(Path::new("data/world/kyiv-2019"))?,
+            Brain::new(Box::new(MockMind), CacheMode::Record),
+        )?;
+        ensure!(
+            !live.is_empty()
+                && reopened
+                    .world
+                    .disputes
+                    .sales_for(2)
+                    .map(|(p, _)| p)
+                    .collect::<Vec<_>>()
+                    == live,
+            "studio cursor drift"
+        );
     } else {
         let mut s = Sim::open_saved(path, p, brain)?;
         if args[1] == "buy" {

@@ -124,6 +124,7 @@ struct Case {
 #[derive(Debug, Default, Clone)]
 pub struct Book {
     pub(crate) revision: Seq,
+    header_count: Seq,
     anchor: u64,
     seal: u64,
     sales: Map<Purchase, Sale>,
@@ -185,6 +186,9 @@ fn sale(w: &World, id: Id, t: SimTime, a: &ResolvedAction) -> Option<Sale> {
 }
 pub(crate) fn index(w: &mut World, at: SimTime, ev: &Event) {
     w.disputes.revision += 1;
+    if matches!(ev, Event::WorldCreated { .. } | Event::Reseeded { .. }) {
+        w.disputes.header_count += 1;
+    }
     if let Event::WorldCreated {
         seed, pack_hash, ..
     } = ev
@@ -206,6 +210,10 @@ pub(crate) fn index(w: &mut World, at: SimTime, ev: &Event) {
     }
 }
 impl Book {
+    pub(crate) fn replacing_draft(&mut self) {
+        self.revision = self.header_count;
+    }
+
     pub(crate) fn fingerprint(&self) -> Option<u64> {
         (!self.cases.is_empty()).then_some(self.seal)
     }
