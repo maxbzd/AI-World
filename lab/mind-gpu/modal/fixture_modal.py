@@ -4,17 +4,18 @@ import json
 import sqlite3
 import struct
 from types import SimpleNamespace
-from operator_modal import META, blob, sha, insist
+from operator_modal import META, SYNTHETIC_STATUS, LEGACY_SYNTHETIC_STATUS, blob, sha, insist
 
 
-def bundle(req, cid):
+def bundle(req, cid, status=None):
+    status = SYNTHETIC_STATUS if status is None else status
     header = blob({"fixture_weight": {"dtype":"F32","shape":[1],"data_offsets":[0,4]}})
     header += b" " * (-len(header) % 8)
     files = {"adapter_model.safetensors":struct.pack("<Q", len(header))+header+struct.pack("<f", 0),
              "adapter_config.json":blob({"fixture_only":True, "peft_type":"LORA"}),
              "metrics.json":blob({"real_training":False, "samples":0, "loss":None})}
     m = {k:req[k] for k in ("run_id","base_model","data","code_sha","recipe_sha256","adapter_type")}
-    m.update(schema_version=1, measurements={"status":"synthetic","cost_status":"not_measured"},
+    m.update(schema_version=1, measurements={"status":status,"cost_status":"not_measured"},
              files=[{"name":n,"size_bytes":len(b),"sha256":sha(b)} for n,b in sorted(files.items())])
     files[META] = blob(m)
     proof = {"provider":"modal","mode":"synthetic","private":True,"intent_id":req["run_id"],
@@ -72,9 +73,14 @@ class Fixture:
         parts = PurePosixPath(path).parts
         insist(len(parts) == 4 and parts[0] == "runs", "unsafe artifact path")
         _, intent, cid, name = parts
-        row = self.db.execute("select req from jobs where intent=? and cid=? and cancelled=0", (intent,cid)).fetchone()
+        row = self.db.execute("select req,proof from jobs where intent=? and cid=? and cancelled=0", (intent,cid)).fetchone()
         insist(row is not None, "no synthetic job")
-        files, _ = bundle(json.loads(row[0]), cid)
+        req, receipt = json.loads(row[0]), json.loads(row[1])
+        files, current = bundle(req, cid)
+        if current["result_sha256"] != receipt["result_sha256"]:
+            # A fixture accepted before the upgrade still owns its original manifest bytes.
+            files, legacy = bundle(req, cid, LEGACY_SYNTHETIC_STATUS)
+            insist(legacy["result_sha256"] == receipt["result_sha256"], "unknown stored fixture manifest")
         data = files[name]
         if self.fault == "tamper" and name == "adapter_model.safetensors":
             data = data[:-1]+b"X"
