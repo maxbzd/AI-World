@@ -91,6 +91,8 @@ pub struct Sim {
     pub decision_limit: u64,
     /// Skip provably empty speculative work, never a scheduled decision.
     pub skip_empty_prefetch: bool,
+    /// Materialize the judge's full unchanged view only when the intent needs it.
+    pub lazy_judge_view: bool,
     /// Per-world optional counters, not stored in the save.
     pub profiling180: Option<Box<Counters>>,
     asked_ahead: BTreeSet<(ResidentId, SimTime)>,
@@ -112,7 +114,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
-        Sim { skip_empty_prefetch: std::env::var("AIWORLD_PROFILE180").as_deref() == Ok("1"), profiling180: None, reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+        Sim { lazy_judge_view: std::env::var("AIWORLD_JUDGE180").as_deref() == Ok("1"), skip_empty_prefetch: std::env::var("AIWORLD_PROFILE180").as_deref() == Ok("1"), profiling180: None, reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -976,7 +978,7 @@ impl Sim {
             let judge_timer = profiling180::start(self.profiling180.as_deref());
             let mut actions = {
                 let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
-                judge.resolve(&self.world, id, intent, planned, clock, &context)?
+                judge.resolve_profiled(&self.world, id, intent, planned, clock, &context, self.lazy_judge_view, self.profiling180.as_deref())?
             };
             profiling180::finish(self.profiling180.as_deref(), Stage::Judge, judge_timer);
             if let (Some(c),Some(a))=(&player,actions.first_mut()){

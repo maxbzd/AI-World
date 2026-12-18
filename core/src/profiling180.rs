@@ -13,8 +13,9 @@ pub(crate) enum Stage {
     Payday,
     Append,
     Prefetch,
+    JudgeView,
 }
-const N: usize = 8;
+const N: usize = 9;
 const NAMES: [&str; N] = [
     "inbox",
     "threads",
@@ -24,6 +25,7 @@ const NAMES: [&str; N] = [
     "payday",
     "journal_append",
     "prefetch",
+    "judge_view",
 ];
 #[derive(Default)]
 pub struct Counters {

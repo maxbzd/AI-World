@@ -132,3 +132,28 @@ fn corrupt_old_save_rejected_do_not_treat_as_an_empty_replay() {
     drop(con);
     assert!(Sim::open_saved(&db, pack(), mock()).is_err());
 }
+
+#[test]
+fn deferred_judge_keeps_real_events_and_every_cacheable_request() {
+    // Nonnetwork stand-in writes actual model-call request and response JSON to
+    // SQLite. No ahead-of-turn ambiguity: normal Desktop's mock window is zero.
+    let (a, b) = (Scratch::new(), Scratch::new());
+    let mut outputs = Vec::new();
+    for (dir, lazy) in [(&a, false), (&b, true)] {
+        let mut s = create(dir, Brain::new(Box::new(Cacheable), CacheMode::Record), false);
+        s.prefetch=0; s.lazy_judge_view=lazy;
+        s.run_until(s.world.now.plus_days(15)).unwrap();
+        let trace=serde_json::to_string(&s.store.load_events().unwrap()).unwrap();
+        let (total,views)=(count(&s,"judge"),count(&s,"judge_view"));
+        drop(s);
+        let conn=rusqlite::Connection::open(dir.0.join("world.db")).unwrap();
+        let mut q=conn.prepare("select key,kind,model,request,response from llm_calls order by key").unwrap();
+        let calls=q.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,String>(3)?,r.get::<_,String>(4)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+        assert!(!calls.is_empty());
+        outputs.push((trace,calls,total,views));
+    }
+    assert_eq!(outputs[0].0,outputs[1].0);
+    assert!(outputs[0].1==outputs[1].1,"provider request/response mismatch");
+    assert_eq!(outputs[0].2,outputs[1].2);
+    assert!(outputs[0].3>outputs[1].3 && outputs[1].3>0);
+}
