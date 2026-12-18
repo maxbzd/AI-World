@@ -17,10 +17,10 @@
 
 Для сравнительного прогона передайте в --stock неизменённый **базовый** aiworld с 5f3e190 (не экспериментальный CLI):
     
-    python3 lab/internet-2027/173-learning/run.py --stock /path/to/base-aiworld --candidate target/debug/aiworld-learning --seeds 173001
-    python3 lab/internet-2027/173-learning/run.py --stock /path/to/base-aiworld --candidate target/debug/aiworld-learning --seeds 173011 173012 173013 173014 173015 173016
+    python3 lab/internet-2027/173-learning/run.py --stock /path/to/base-aiworld --runtime target/debug/aiworld --candidate target/debug/aiworld-learning --seeds 173001
+    python3 lab/internet-2027/173-learning/run.py --stock /path/to/base-aiworld --runtime target/debug/aiworld --candidate target/debug/aiworld-learning --seeds 173011 173012 173013 173014 173015 173016
 
-Копия включает обычный журнал и цену свободного времени. В логе проекта нет вторых часов, оплачиваемых API или отдельной таблицы памяти. Для совместного стенда см. joint.py и joined.rs. Это отдельная временная комбинация точных версий, а не предложение сливать четыре ветки. Вся пользовательская проверка здесь — CLI ядра, а не Windows/Desktop/браузер.
+BASE и A/A идут на исходном двоичном файле; OFF и три активных режима идут на заново собранном обычном aiworld кандидата, а действия практикума вызывает отдельный aiworld-learning. Копия включает обычный журнал и цену свободного времени. В логе проекта нет вторых часов, оплачиваемых API или отдельной таблицы памяти. Для совместного стенда см. joint.py и joined.rs. Это отдельная временная комбинация точных версий, а не предложение сливать четыре ветки. Вся пользовательская проверка здесь — CLI ядра, а не Windows/Desktop/браузер.
 
 ## Восстановление, перенос и свободный слот
 Для отдельного сравнения старого навыка и повторного открытия полученного разбора на одном и том же состоянии:

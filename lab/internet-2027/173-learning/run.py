@@ -3,10 +3,10 @@
 import argparse, hashlib, json, os, sys, sqlite3, subprocess, tempfile, time
 from pathlib import Path
 ap=argparse.ArgumentParser()
-ap.add_argument('--stock',required=True,type=Path);ap.add_argument('--candidate',required=True,type=Path)
+ap.add_argument('--stock',required=True,type=Path);ap.add_argument('--runtime',required=True,type=Path,help='rebuilt unmodified-entry-point aiworld from the candidate');ap.add_argument('--candidate',required=True,type=Path)
 ap.add_argument('--seeds',nargs='+',type=int,default=[173001]);ap.add_argument('--keep',type=Path)
 ap.add_argument('--lanes',nargs='+',default=['base','aa','off','control','lesson','repeat'])
-A=ap.parse_args();stock,cli=map(lambda p:str(p.resolve()),[A.stock,A.candidate])
+A=ap.parse_args();stock,engine,cli=map(lambda p:str(p.resolve()),[A.stock,A.runtime,A.candidate])
 rss=[]
 def run(argv):
     cmd=[str(x) for x in argv]
@@ -36,8 +36,8 @@ def metrics(db):
                     actions.append([row[0],a['primitive'].get('kind'),a['minutes']])
     c.close();return dict(events=len(rows),sha256=h.hexdigest(),meetings=meetings,ordinary_leisure_min=free,all_ok=ok,tuition_minor=-cash,owner_actions=actions)
 def trial(path,seed,lane):
-    rss.clear();db=path/f'{seed}-{lane}.db'
-    run([stock,'new','--db',db,'--seed',seed,'--residents',16])
+    rss.clear();db=path/f'{seed}-{lane}.db';runtime=stock if lane in ('base','aa') else engine
+    run([runtime,'new','--db',db,'--seed',seed,'--residents',16])
     c=sqlite3.connect(f'file:{db}?mode=ro',uri=True)
     born=[json.loads(x) for x, in c.execute("select payload from events where kind='born' order by seq")]
     actors=[b['id'] for b in born if b['born']<=-19*365*1440 and b['cash_minor']>=20000]
@@ -69,7 +69,7 @@ def trial(path,seed,lane):
             cmd('busy',learner,dict(op='apply',lesson=l,case=4,seen=None),True)
     start=time.monotonic();previous=0
     for day in [1,30,180]:
-        run([stock,'run','--db',db,'--days',day-previous,'--mind','mock','--parallel',0]);previous=day
+        run([runtime,'run','--db',db,'--days',day-previous,'--mind','mock','--parallel',0]);previous=day
         if do and 'lesson' in seq:
             l=seq['lesson'];case=4
             cmd(f'at-{day}',learner,dict(op='apply',lesson=l,case=case,seen=seq.get('counter') if day==30 else None))
