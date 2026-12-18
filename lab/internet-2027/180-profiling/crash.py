@@ -1,7 +1,7 @@
 """Replay after an actual forced stop of *our own* disposable simulator process."""
 import argparse, contextlib, json, os, pathlib, shutil, sqlite3, subprocess, tempfile, time
 from campaign import digest, require_equal
-def main(stock,bench,scratch,seed):
+def main(stock,bench,scratch,seed,with_judge):
     stock,bench=stock.resolve(),bench.resolve()
     with tempfile.TemporaryDirectory(prefix='kill180-',dir=scratch) as td:
         root=pathlib.Path(td); initial=root/'initial.db'
@@ -11,7 +11,8 @@ def main(stock,bench,scratch,seed):
         for label in ('intact','interrupt-off','interrupt-on'):
             d=root/label;d.mkdir();(d/'.profiling180-disposable').write_text('disposable\n')
             db=d/'sample.db';shutil.copyfile(initial,db)
-            env={**base_env,'AIWORLD_PROFILE180':str(int(label.endswith('-on')))}
+            env={**base_env,'AIWORLD_PROFILE180':str(int(label.endswith('-on'))),
+                 'AIWORLD_JUDGE180':str(int(with_judge and label.endswith('-on')))}
             def cmd(days):
                 return [bench,'--db',db,'--seed',str(seed),'--people','150','--days',str(days)]
             at=0; after=None
@@ -38,9 +39,10 @@ def main(stock,bench,scratch,seed):
             subprocess.run(cmd(14-at),env=env,check=True,stdout=subprocess.DEVNULL,timeout=120)
             result=digest(db);states.append(result);cases[label]={'recovery':after,'state':result}
         require_equal(states)
-        print(json.dumps({'seed':seed,'people':150,'days':14,'status':'equal','cases':cases},ensure_ascii=False))
+        print(json.dumps({'seed':seed,'people':150,'days':14,'judge_in_interrupted_on':with_judge,'status':'equal','cases':cases},ensure_ascii=False))
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for k in ['stock','bench','scratch']: p.add_argument('--'+k,required=True,type=pathlib.Path)
     p.add_argument('--seed',type=int,default=180372)
-    a=p.parse_args();main(a.stock,a.bench,a.scratch,a.seed)
+    p.add_argument('--with-judge',action='store_true')
+    a=p.parse_args();main(a.stock,a.bench,a.scratch,a.seed,a.with_judge)

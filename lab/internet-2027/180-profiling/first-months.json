@@ -1,0 +1,613 @@
+{
+  "source": "first P-control campaign; NOT final joint or J verification",
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "records": {
+    "pilot.json": {
+      "seed": 180001,
+      "people": 150,
+      "days": 2,
+      "stock_parallel": {
+        "a": 5,
+        "aa": 5,
+        "b": 0
+      },
+      "wall_seconds": {
+        "a": 0.259,
+        "b": 0.213
+      },
+      "status": "equal",
+      "states": {
+        "a": {
+          "events": "1773c28fc67bc3d8fc5b90d81fd38f1f4918cec02a98df1e53d65a6b91e48f2c",
+          "decisions": "34daac0f994b075355e38a689418711ef3844195aa23c74040ac5fa4bba604c4",
+          "kinds": {
+            "world_created": 1,
+            "born": 150,
+            "effects": 47,
+            "reflected": 64,
+            "action_resolved": 129
+          },
+          "now": 2880,
+          "db_bytes": 327680,
+          "sample": {
+            "seq": 154,
+            "t": 470,
+            "subject": 134,
+            "intent": "message Людмила Петренко",
+            "effects": [
+              [
+                134,
+                {
+                  "type": "message",
+                  "to": 27,
+                  "text": "Людмила Петренко, привет! Что у тебя интересного за неделю?"
+                }
+              ]
+            ]
+          }
+        },
+        "aa": {
+          "events": "1773c28fc67bc3d8fc5b90d81fd38f1f4918cec02a98df1e53d65a6b91e48f2c",
+          "decisions": "34daac0f994b075355e38a689418711ef3844195aa23c74040ac5fa4bba604c4",
+          "kinds": {
+            "world_created": 1,
+            "born": 150,
+            "effects": 47,
+            "reflected": 64,
+            "action_resolved": 129
+          },
+          "now": 2880,
+          "db_bytes": 327680,
+          "sample": {
+            "seq": 154,
+            "t": 470,
+            "subject": 134,
+            "intent": "message Людмила Петренко",
+            "effects": [
+              [
+                134,
+                {
+                  "type": "message",
+                  "to": 27,
+                  "text": "Людмила Петренко, привет! Что у тебя интересного за неделю?"
+                }
+              ]
+            ]
+          }
+        },
+        "b": {
+          "events": "1773c28fc67bc3d8fc5b90d81fd38f1f4918cec02a98df1e53d65a6b91e48f2c",
+          "decisions": "34daac0f994b075355e38a689418711ef3844195aa23c74040ac5fa4bba604c4",
+          "kinds": {
+            "world_created": 1,
+            "born": 150,
+            "effects": 47,
+            "reflected": 64,
+            "action_resolved": 129
+          },
+          "now": 2880,
+          "db_bytes": 327680,
+          "sample": {
+            "seq": 154,
+            "t": 470,
+            "subject": 134,
+            "intent": "message Людмила Петренко",
+            "effects": [
+              [
+                134,
+                {
+                  "type": "message",
+                  "to": 27,
+                  "text": "Людмила Петренко, привет! Что у тебя интересного за неделю?"
+                }
+              ]
+            ]
+          }
+        }
+      },
+      "query_plan": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE (subquery-1)"
+        ],
+        [
+          10,
+          2,
+          0,
+          "MULTI-INDEX OR"
+        ],
+        [
+          11,
+          10,
+          0,
+          "INDEX 1"
+        ],
+        [
+          47,
+          11,
+          61,
+          "SEARCH events USING INDEX events_subject (subject=?)"
+        ],
+        [
+          52,
+          10,
+          0,
+          "INDEX 2"
+        ],
+        [
+          58,
+          52,
+          62,
+          "SEARCH events USING INDEX events_kind (kind=?)"
+        ],
+        [
+          75,
+          2,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          84,
+          0,
+          58,
+          "SCAN (subquery-1)"
+        ],
+        [
+          93,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ]
+    },
+    "month-180151.json": {
+      "seed": 180151,
+      "people": 150,
+      "mode": "month",
+      "create_us": 123668,
+      "runs": {
+        "stock": {
+          "month_wall_us": 1951021,
+          "state": {
+            "events": "f1817f087c354d21d35ea268f64f650c37741bfc0d98747da9691bb33b95dad7",
+            "decisions": "b52d115c85e487b6942afe25f83c4865d455513d01573ec657ce47c8099db782",
+            "kinds": {
+              "world_created": 1,
+              "born": 150,
+              "effects": 853,
+              "reflected": 1038,
+              "action_resolved": 1982,
+              "payday": 142,
+              "living_costs": 150,
+              "distress": 14,
+              "business_monthly": 13,
+              "consumption": 136,
+              "study_monthly": 11,
+              "health_monthly": 20,
+              "work_monthly": 15,
+              "group_monthly": 1,
+              "quotes": 1
+            },
+            "now": 44640,
+            "db_bytes": 3960832,
+            "sample": {
+              "seq": 155,
+              "t": 490,
+              "subject": 134,
+              "intent": "Поиграть",
+              "effects": [
+                [
+                  134,
+                  {
+                    "type": "stat",
+                    "stat": "energy",
+                    "d": -2.0
+                  }
+                ]
+              ]
+            }
+          }
+        },
+        "off": {
+          "month_wall_us": 2194481,
+          "state": {
+            "events": "f1817f087c354d21d35ea268f64f650c37741bfc0d98747da9691bb33b95dad7",
+            "decisions": "b52d115c85e487b6942afe25f83c4865d455513d01573ec657ce47c8099db782",
+            "kinds": {
+              "world_created": 1,
+              "born": 150,
+              "effects": 853,
+              "reflected": 1038,
+              "action_resolved": 1982,
+              "payday": 142,
+              "living_costs": 150,
+              "distress": 14,
+              "business_monthly": 13,
+              "consumption": 136,
+              "study_monthly": 11,
+              "health_monthly": 20,
+              "work_monthly": 15,
+              "group_monthly": 1,
+              "quotes": 1
+            },
+            "now": 44640,
+            "db_bytes": 3960832,
+            "sample": {
+              "seq": 155,
+              "t": 490,
+              "subject": 134,
+              "intent": "Поиграть",
+              "effects": [
+                [
+                  134,
+                  {
+                    "type": "stat",
+                    "stat": "energy",
+                    "d": -2.0
+                  }
+                ]
+              ]
+            }
+          }
+        },
+        "on": {
+          "month_wall_us": 1998242,
+          "state": {
+            "events": "f1817f087c354d21d35ea268f64f650c37741bfc0d98747da9691bb33b95dad7",
+            "decisions": "b52d115c85e487b6942afe25f83c4865d455513d01573ec657ce47c8099db782",
+            "kinds": {
+              "world_created": 1,
+              "born": 150,
+              "effects": 853,
+              "reflected": 1038,
+              "action_resolved": 1982,
+              "payday": 142,
+              "living_costs": 150,
+              "distress": 14,
+              "business_monthly": 13,
+              "consumption": 136,
+              "study_monthly": 11,
+              "health_monthly": 20,
+              "work_monthly": 15,
+              "group_monthly": 1,
+              "quotes": 1
+            },
+            "now": 44640,
+            "db_bytes": 3960832,
+            "sample": {
+              "seq": 155,
+              "t": 490,
+              "subject": 134,
+              "intent": "Поиграть",
+              "effects": [
+                [
+                  134,
+                  {
+                    "type": "stat",
+                    "stat": "energy",
+                    "d": -2.0
+                  }
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "status": "equal"
+    },
+    "month-180501.json": {
+      "seed": 180501,
+      "people": 500,
+      "mode": "month",
+      "create_us": 357612,
+      "runs": {
+        "stock": {
+          "month_wall_us": 7667018,
+          "state": {
+            "events": "b3f769911b291f26ce306a4d424c077ab1feae33d175250b7a7fdada4e5b5b88",
+            "decisions": "cad75aa2f5aeaa4f47230cf0800e349030df64239e67aba951f67c0ea56280e0",
+            "kinds": {
+              "world_created": 1,
+              "born": 500,
+              "effects": 2824,
+              "reflected": 3574,
+              "action_resolved": 6731,
+              "payday": 468,
+              "living_costs": 500,
+              "distress": 51,
+              "business_monthly": 44,
+              "business_closed": 1,
+              "consumption": 456,
+              "couple_month": 2,
+              "study_monthly": 24,
+              "health_monthly": 56,
+              "work_monthly": 46,
+              "group_monthly": 2,
+              "quotes": 1
+            },
+            "now": 44640,
+            "db_bytes": 13443072,
+            "sample": {
+              "seq": 504,
+              "t": 420,
+              "subject": 245,
+              "intent": "write a song",
+              "effects": [
+                [
+                  245,
+                  {
+                    "type": "start_work",
+                    "work": {
+                      "id": 1,
+                      "title": "Song of Emma Liu",
+                      "kind": "song",
+                      "quality": 0.0,
+                      "months_left": 1,
+                      "published": null,
+                      "income_minor": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        },
+        "off": {
+          "month_wall_us": 8043227,
+          "state": {
+            "events": "b3f769911b291f26ce306a4d424c077ab1feae33d175250b7a7fdada4e5b5b88",
+            "decisions": "cad75aa2f5aeaa4f47230cf0800e349030df64239e67aba951f67c0ea56280e0",
+            "kinds": {
+              "world_created": 1,
+              "born": 500,
+              "effects": 2824,
+              "reflected": 3574,
+              "action_resolved": 6731,
+              "payday": 468,
+              "living_costs": 500,
+              "distress": 51,
+              "business_monthly": 44,
+              "business_closed": 1,
+              "consumption": 456,
+              "couple_month": 2,
+              "study_monthly": 24,
+              "health_monthly": 56,
+              "work_monthly": 46,
+              "group_monthly": 2,
+              "quotes": 1
+            },
+            "now": 44640,
+            "db_bytes": 13443072,
+            "sample": {
+              "seq": 504,
+              "t": 420,
+              "subject": 245,
+              "intent": "write a song",
+              "effects": [
+                [
+                  245,
+                  {
+                    "type": "start_work",
+                    "work": {
+                      "id": 1,
+                      "title": "Song of Emma Liu",
+                      "kind": "song",
+                      "quality": 0.0,
+                      "months_left": 1,
+                      "published": null,
+                      "income_minor": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        },
+        "on": {
+          "month_wall_us": 6991901,
+          "state": {
+            "events": "b3f769911b291f26ce306a4d424c077ab1feae33d175250b7a7fdada4e5b5b88",
+            "decisions": "cad75aa2f5aeaa4f47230cf0800e349030df64239e67aba951f67c0ea56280e0",
+            "kinds": {
+              "world_created": 1,
+              "born": 500,
+              "effects": 2824,
+              "reflected": 3574,
+              "action_resolved": 6731,
+              "payday": 468,
+              "living_costs": 500,
+              "distress": 51,
+              "business_monthly": 44,
+              "business_closed": 1,
+              "consumption": 456,
+              "couple_month": 2,
+              "study_monthly": 24,
+              "health_monthly": 56,
+              "work_monthly": 46,
+              "group_monthly": 2,
+              "quotes": 1
+            },
+            "now": 44640,
+            "db_bytes": 13443072,
+            "sample": {
+              "seq": 504,
+              "t": 420,
+              "subject": 245,
+              "intent": "write a song",
+              "effects": [
+                [
+                  245,
+                  {
+                    "type": "start_work",
+                    "work": {
+                      "id": 1,
+                      "title": "Song of Emma Liu",
+                      "kind": "song",
+                      "quality": 0.0,
+                      "months_left": 1,
+                      "published": null,
+                      "income_minor": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "status": "equal"
+    },
+    "month-181001.json": {
+      "seed": 181001,
+      "people": 1000,
+      "mode": "month",
+      "create_us": 157727,
+      "runs": {
+        "stock": {
+          "month_wall_us": 19420925,
+          "state": {
+            "events": "a97758194d284c0898da3ec7da8dd37357982bd656c5f522e1a85993da647285",
+            "decisions": "f98655747770605965db2d74716e313e0df22ae83cabc13ddc029eec1534493f",
+            "kinds": {
+              "world_created": 1,
+              "born": 1000,
+              "effects": 5660,
+              "reflected": 7164,
+              "action_resolved": 13411,
+              "payday": 944,
+              "bank_monthly": 2,
+              "living_costs": 999,
+              "distress": 82,
+              "died": 1,
+              "business_monthly": 72,
+              "business_closed": 1,
+              "consumption": 910,
+              "case_decided": 3,
+              "couple_month": 2,
+              "study_monthly": 47,
+              "health_monthly": 132,
+              "work_monthly": 81,
+              "group_monthly": 4,
+              "quotes": 1
+            },
+            "now": 44640,
+            "db_bytes": 27000832,
+            "sample": {
+              "seq": 1004,
+              "t": 420,
+              "subject": 245,
+              "intent": "message Дмитро Ткаченко",
+              "effects": [
+                [
+                  245,
+                  {
+                    "type": "message",
+                    "to": 113,
+                    "text": "Дмитро Ткаченко, привет! Что у тебя интересного за неделю?"
+                  }
+                ]
+              ]
+            }
+          }
+        },
+        "off": {
+          "month_wall_us": 18523148,
+          "state": {
+            "events": "a97758194d284c0898da3ec7da8dd37357982bd656c5f522e1a85993da647285",
+            "decisions": "f98655747770605965db2d74716e313e0df22ae83cabc13ddc029eec1534493f",
+            "kinds": {
+              "world_created": 1,
+              "born": 1000,
+              "effects": 5660,
+              "reflected": 7164,
+              "action_resolved": 13411,
+              "payday": 944,
+              "bank_monthly": 2,
+              "living_costs": 999,
+              "distress": 82,
+              "died": 1,
+              "business_monthly": 72,
+              "business_closed": 1,
+              "consumption": 910,
+              "case_decided": 3,
+              "couple_month": 2,
+              "study_monthly": 47,
+              "health_monthly": 132,
+              "work_monthly": 81,
+              "group_monthly": 4,
+              "quotes": 1
+            },
+            "now": 44640,
+            "db_bytes": 27000832,
+            "sample": {
+              "seq": 1004,
+              "t": 420,
+              "subject": 245,
+              "intent": "message Дмитро Ткаченко",
+              "effects": [
+                [
+                  245,
+                  {
+                    "type": "message",
+                    "to": 113,
+                    "text": "Дмитро Ткаченко, привет! Что у тебя интересного за неделю?"
+                  }
+                ]
+              ]
+            }
+          }
+        },
+        "on": {
+          "month_wall_us": 15710035,
+          "state": {
+            "events": "a97758194d284c0898da3ec7da8dd37357982bd656c5f522e1a85993da647285",
+            "decisions": "f98655747770605965db2d74716e313e0df22ae83cabc13ddc029eec1534493f",
+            "kinds": {
+              "world_created": 1,
+              "born": 1000,
+              "effects": 5660,
+              "reflected": 7164,
+              "action_resolved": 13411,
+              "payday": 944,
+              "bank_monthly": 2,
+              "living_costs": 999,
+              "distress": 82,
+              "died": 1,
+              "business_monthly": 72,
+              "business_closed": 1,
+              "consumption": 910,
+              "case_decided": 3,
+              "couple_month": 2,
+              "study_monthly": 47,
+              "health_monthly": 132,
+              "work_monthly": 81,
+              "group_monthly": 4,
+              "quotes": 1
+            },
+            "now": 44640,
+            "db_bytes": 27000832,
+            "sample": {
+              "seq": 1004,
+              "t": 420,
+              "subject": 245,
+              "intent": "message Дмитро Ткаченко",
+              "effects": [
+                [
+                  245,
+                  {
+                    "type": "message",
+                    "to": 113,
+                    "text": "Дмитро Ткаченко, привет! Что у тебя интересного за неделю?"
+                  }
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "status": "equal"
+    }
+  }
+}
