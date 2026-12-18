@@ -1,0 +1,75 @@
+{
+  "schema_version": "blind231.manifest.1",
+  "producer": "231, open method author",
+  "stage": "local synthetic preparation, independent final blocked",
+  "inputs": {
+    "211-plan.jsonl": {
+      "path": "lab/mind-benchmark/211/fixtures/bundle/plan.jsonl",
+      "sha": "213b0c311d43d9e4e118c4194d90b493cf4de68e",
+      "git_blob": "ca6730005d1b714bdd2e6666f27c4aff941de7c0"
+    },
+    "211-attempts.jsonl": {
+      "path": "lab/mind-benchmark/211/fixtures/bundle/attempts.jsonl",
+      "sha": "213b0c311d43d9e4e118c4194d90b493cf4de68e",
+      "git_blob": "48ae373fc57b3f5ab36cd659ac7ab99c19b3c37b"
+    },
+    "229-audit-plan.json": {
+      "path": "lab/mind-benchmark/229/audit-plan.json",
+      "sha": "18d596ee986612df9409d71a7bb337cfd0eac2ba",
+      "git_blob": "4da0c35beb722f863fdab2c0f0ab93411fe6aaa2"
+    },
+    "230-protocol.json": {
+      "path": "lab/mind-benchmark/230/protocol.json",
+      "sha": "142505feec1056cdec6208ab8473640b68ac3b06",
+      "git_blob": "d5fe4cd0b0ff85afca3385cecd17071772c9bb03"
+    }
+  },
+  "prereg": "f7a775f10197e86800790f73d79b5c5e99135688",
+  "scope": "atlas 06,19,25,27, no quality claim",
+  "environment": "Debian Linux Python 3.12.16 stdlib, CPU-only",
+  "limits": "\u2264120s CPU and 256 MiB for routine open tests; no external jobs; private data not tested",
+  "blockers": [
+    "no independently controlled custodial environment or actual human votes",
+    "candidate 233 not yet frozen",
+    "no evidence of model quality or gameplay preference"
+  ],
+  "command": "python3 -B -m unittest -v && python3 -B trial.py && python3 -B verify.py",
+  "files": {
+    "README.md": {
+      "bytes": 11994,
+      "sha256": "13e8014bc088da3fd1920b3e8ef21af8baa74187c934a004434c1774b1619983"
+    },
+    "blind_kit.py": {
+      "bytes": 12173,
+      "sha256": "351fc1140ca8efe540d127b9761c7effcb8f8812e72cc9e93c5c2ca3693d2d08"
+    },
+    "evidence.json": {
+      "bytes": 1132,
+      "sha256": "9c7ac86f4d6a1a61bdd49c0f7b131317e4ff6f70966de965e2637b308fe73afe"
+    },
+    "fixture.json": {
+      "bytes": 4511,
+      "sha256": "92e6011dcfeb7e654cbce0bbad1f2f24cddb2efb1a33df987ee99e5f919b4adb"
+    },
+    "plan.json": {
+      "bytes": 2436,
+      "sha256": "fbb39ad6e1d826d493f289601d0321c9f971ad6b4d6336cfe4ee6e4defac0bab"
+    },
+    "recount.py": {
+      "bytes": 3110,
+      "sha256": "bdcff33fa01595e30a637ee61821e5a6fb0485609596bd0ef678fd3c14dbc5a5"
+    },
+    "test_blind.py": {
+      "bytes": 8380,
+      "sha256": "ff69f98d1432e00408eacab47c01eaca405d60495ad05900192bc96195eadf92"
+    },
+    "trial.py": {
+      "bytes": 4394,
+      "sha256": "635ec159b9086258ab8e9dbadb0ad7e969b4147b6dd26a8447e9c1efab3ff1ac"
+    },
+    "verify.py": {
+      "bytes": 1871,
+      "sha256": "3da57868d168845b0dddb6a381448baa7e180d0efcf78368e9ea283e97c029e0"
+    }
+  }
+}
