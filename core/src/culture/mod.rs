@@ -39,6 +39,38 @@ pub struct Form {
     pub founder: u32,
     pub subject: String,
     pub register: Register,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub saying: Option<String>,
+}
+impl Form {
+    pub fn phrase(&self) -> &str {
+        self.saying
+            .as_deref()
+            .unwrap_or_else(|| self.register.phrase())
+    }
+    fn public_version(&self, text: &str) -> Option<Form> {
+        if text == self.phrase() {
+            return Some(self.clone());
+        }
+        // Ordinary text is not silently reinterpreted as someone's tradition.
+        // Explicit bounded public wording, supplied by a simulated bearer, never a private message.
+        let body = ["Обычай: ", "Звичай: ", "Custom: "]
+            .iter()
+            .find_map(|p| text.strip_prefix(p))?;
+        if !(2..=72).contains(&body.chars().count())
+            || body != body.trim()
+            || !body.chars().any(char::is_alphabetic)
+            || !body
+                .chars()
+                .all(|c| c.is_alphanumeric() || " ,.;:!?-ʼ’'«»".contains(c))
+        {
+            return None;
+        }
+        Some(Self {
+            saying: Some(text.into()),
+            ..self.clone()
+        })
+    }
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "via", rename_all = "snake_case", deny_unknown_fields)]
@@ -170,8 +202,14 @@ fn propose(
                 && x.form.founder != r.id
                 && (choice.activity != "practice" || choice.subject != x.form.subject)
         })?;
+    let register = register(r, t, matches!(old.channel, Channel::GroupMeeting { .. }));
     let new = Form {
-        register: register(r, t, matches!(old.channel, Channel::GroupMeeting { .. })),
+        saying: if register == old.form.register {
+            old.form.saying.clone()
+        } else {
+            None
+        },
+        register,
         ..old.form.clone()
     };
     let a = enact(w, r, t, &drill(&new.subject));
@@ -231,6 +269,16 @@ fn contact(w: &World, from: u32, to: u32, t: SimTime, channel: Channel) -> Optio
     {
         return None;
     }
+    let spoken = w
+        .culture
+        .published
+        .iter()
+        .filter(|(_, (publisher, pinned, ready, _))| {
+            *publisher == from && pinned == carrier && *ready < t
+        })
+        .max_by_key(|(post, (_, _, ready, _))| (*ready, **post))
+        .map(|(_, (_, _, _, f))| f)
+        .unwrap_or(form);
     Some(Receipt::Heard {
         action_key: 0,
         seq: w.culture.seq + 1,
@@ -238,7 +286,7 @@ fn contact(w: &World, from: u32, to: u32, t: SimTime, channel: Channel) -> Optio
             from,
             to,
             carrier: *carrier,
-            form: form.clone(),
+            form: spoken.clone(),
             channel,
         },
     })
@@ -276,6 +324,7 @@ fn passive(w: &World, id: u32, t: SimTime, a: &ResolvedAction) -> Option<Receipt
                     root: w.culture.seq + 1,
                     founder: id,
                     subject: choice.subject.clone(),
+                    saying: None,
                     register: register(r, t, false),
                 },
             })
@@ -348,11 +397,12 @@ fn passive(w: &World, id: u32, t: SimTime, a: &ResolvedAction) -> Option<Receipt
             Some(receipt)
         }
         Primitive::Post { text, topic } => {
+            let (carrier, since, form) = w.culture.carriers.get(&id)?;
+            let form = form.public_version(text)?;
             let native = bare(w, r, t, a)?;
             let a = &native;
-            let (carrier, since, form) = w.culture.carriers.get(&id)?;
             if *since >= t
-                || text != form.register.phrase()
+                || text != form.phrase()
                 || topic != &form.subject
                 || a.minutes != 15 + text.chars().count() as i64 / 12
                 || a.price.is_some()
@@ -403,7 +453,14 @@ fn passive(w: &World, id: u32, t: SimTime, a: &ResolvedAction) -> Option<Receipt
             crate::social::reading::check(w, id, t, std::slice::from_ref(a)).ok()?;
             let (carrier, since, form) = w.culture.carriers.get(who)?;
             let (publisher, pinned, ready, printed) = w.culture.published.get(&origin.post)?;
-            if publisher != who || pinned != carrier || *ready > origin.week || printed != form {
+            if publisher != who
+                || pinned != carrier
+                || *ready > origin.week
+                || printed.root != form.root
+                || printed.founder != form.founder
+                || printed.subject != form.subject
+                || printed.seed != form.seed
+            {
                 return None;
             }
             let p = w.posts.iter().find(|p| {
@@ -411,7 +468,7 @@ fn passive(w: &World, id: u32, t: SimTime, a: &ResolvedAction) -> Option<Receipt
                     && p.author == *who
                     && p.at > *since
                     && p.at <= t
-                    && p.text == form.register.phrase()
+                    && p.text == printed.phrase()
                     && p.topic == form.subject
             })?;
             let mut receipt = contact(
@@ -429,6 +486,9 @@ fn passive(w: &World, id: u32, t: SimTime, a: &ResolvedAction) -> Option<Receipt
             } = &mut receipt
             {
                 *key = action_key(id, t, a);
+            }
+            if let Receipt::Heard { contact, .. } = &mut receipt {
+                contact.form = printed.clone();
             }
             Some(receipt)
         }
@@ -507,7 +567,7 @@ impl State {
         ))
     }
     pub fn view(&self, id: u32, now: SimTime) -> serde_json::Value {
-        let carrier=self.carriers.get(&id).filter(|(_,ready,_)|*ready<=now).map(|(seq,ready,form)|serde_json::json!({"source_seq":seq,"ready":ready,"phrase":form.register.phrase(),"form":form}));
+        let carrier=self.carriers.get(&id).filter(|(_,ready,_)|*ready<=now).map(|(seq,ready,form)|serde_json::json!({"source_seq":seq,"ready":ready,"phrase":form.phrase(),"form":form}));
         let offers: Vec<_> = self
             .offers
             .get(&id)
@@ -748,7 +808,9 @@ mod tests {
         start(&mut s);
         let t = s.world.now;
         let c = &s.world.culture.carriers[&1].2;
-        let txt = c.register.phrase().to_owned();
+        assert!(c.public_version("случайная чужая фраза").is_none());
+        assert!(c.public_version("Custom: line\nsecond").is_none());
+        let txt = "Звичай: Після ремонту ділимося прийомом".to_owned();
         s.act_now(
             1,
             "публичная форма",

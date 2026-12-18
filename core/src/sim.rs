@@ -986,7 +986,7 @@ impl Sim {
         if allow_routine && clock < t.plus_days(1) {
             let me = &self.world.residents[&id];
             if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
-                let intent = if self.culture_enabled && offline && let Some((next,label))=crate::culture::choose(&self.world,me,clock,t.plus_days(1),&action) {
+                let intent = if self.culture_enabled && offline && crate::identity::mode(&self.store)?==crate::identity::Mode::Off && let Some((next,label))=crate::culture::choose(&self.world,me,clock,t.plus_days(1),&action) {
                     action=next; label
                 } else {crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?};
                 let minutes = action.minutes;

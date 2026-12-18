@@ -123,6 +123,22 @@ fn main() -> Result<()> {
     ensure!(act(&mut s, 7, p, "повтор фразы посторонним")?);
     // Give the founders time to finish the practice. A contact during it is not a source.
     s.run_until(start.plus_minutes(246))?;
+    let line = "Звичай: Після ремонту ділимося прийомом";
+    for id in [1, 4] {
+        ensure!(act(
+            &mut s,
+            id,
+            Primitive::Post {
+                text: line.into(),
+                topic: "craft".into()
+            },
+            "явная локальная формулировка"
+        )?);
+    }
+    s.run_until(s.world.now.plus_minutes(30))?;
+    let control = db.with_extension("no-contact.sqlite");
+    ensure!(!control.exists(), "control destination already exists");
+    s.fork(&control, None)?;
     for tries in 0..10 {
         for (from, to) in [(1, 2), (4, 5)] {
             if s.world
@@ -161,6 +177,7 @@ fn main() -> Result<()> {
     let contacts = [2, 5].map(|id| s.world.culture.offers[&id].clone());
     // Wait for conversation to finish before the founders leave the world.
     s.run_until(s.world.now.plus_minutes(195))?;
+    let departure = s.world.now;
     s.god(
         vec![1, 4],
         vec![GodOp::Kill],
@@ -187,7 +204,7 @@ fn main() -> Result<()> {
                         instead,
                     }) => {
                         *marks.entry("adopt").or_insert(0) += 1;
-                        adoptions.push(json!({"seq":n+1,"at":t.0,"actor":id,"founder":new.founder,"contact_seq":heard,"carrier_seq":old.carrier,"root":new.root,"old_meaning":old.form.register,"new_meaning":new.register,"instead":instead,"subject":new.subject,"minutes":a.minutes,"cash_delta":a.cash_delta_for(*id)}))
+                        adoptions.push(json!({"seq":n+1,"at":t.0,"actor":id,"founder":new.founder,"contact_seq":heard,"carrier_seq":old.carrier,"root":new.root,"old_meaning":old.form.register,"new_meaning":new.register,"heard_phrase":old.form.phrase(),"enacted_wording":new.phrase(),"instead":instead,"subject":new.subject,"minutes":a.minutes,"cash_delta":a.cash_delta_for(*id)}))
                     }
                     Some(Receipt::Heard { .. }) => *marks.entry("heard").or_insert(0) += 1,
                     Some(Receipt::Published { .. }) => *marks.entry("published").or_insert(0) += 1,
@@ -197,9 +214,36 @@ fn main() -> Result<()> {
             }
         }
     }
+    let mut other = Sim::open_saved(&control, pack()?, brain())?;
+    other.culture_enabled = true;
+    other.run_until(departure)?;
+    other.god(
+        vec![1, 4],
+        vec![GodOp::Kill],
+        "Контроль ухода двух основателей",
+    )?;
+    other.run_until(start.plus_days(84))?;
+    drop(other);
+    let other = Sim::open_saved(&control, pack()?, brain())?;
+    let mut ctrl = vec![];
+    for (ix, (_, ev)) in other.store.load_events()?.into_iter().enumerate() {
+        if let Event::ActionResolved { id, actions, .. } = ev {
+            for a in actions {
+                if let Some(Receipt::Adopt { new, .. }) = a.culture
+                    && [x.root, y.root].contains(&new.root)
+                {
+                    ctrl.push((ix + 1, id, new.founder))
+                }
+            }
+        }
+    }
+    ensure!(
+        ctrl.is_empty(),
+        "unplanned contact with parent in control: {ctrl:?}"
+    );
     println!(
         "{}",
-        json!({"seed":seed,"families":[{"parent":1,"child":2},{"parent":4,"child":5}],"groups":groups,"origins":[x,y],"contacts":contacts,"outside_repeated_words_without_practice":7,"died":[1,4],"active_months":3,"marks":marks,"adoptions":adoptions})
+        json!({"seed":seed,"no_scheduled_contact_root_adoptions":ctrl,"founder_departure":departure.0,"families":[{"parent":1,"child":2},{"parent":4,"child":5}],"groups":groups,"origins":[x,y],"contacts":contacts,"outside_repeated_words_without_practice":7,"died":[1,4],"active_months":3,"marks":marks,"adoptions":adoptions})
     );
     Ok(())
 }
