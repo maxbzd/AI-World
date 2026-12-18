@@ -1,0 +1,294 @@
+{
+  "format": 1,
+  "revision": "06076c1c2e1a64792af55b99ea06d538af28839a",
+  "cli_sha256": "efae1ddcdae4b68eaa44382dd0fa272038051ee70083e75f901a65dc76daec07",
+  "stock_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+  "require_fixed": false,
+  "worlds": [
+    {
+      "seed": 173701,
+      "population": 16,
+      "pupil_mentor_pairs": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "uninvolved": 5,
+      "rejected_without_event_change": [
+        "unfinished-practice",
+        "other-student",
+        "other-teacher",
+        "own-teacher",
+        "unrelated-lesson-as-practice",
+        "previous-continuation-write",
+        "previous-continuation-retry-practice",
+        "other-learner-counter",
+        "other-pupil-using-lesson",
+        "mistaken-native-action-number",
+        "unrelated-learner-as-sender",
+        "explicit-wrong-addressee",
+        "fresh-id-duplicate",
+        "same-id-different-practice"
+      ],
+      "original_and_sibling_practices": {
+        "at": 1440,
+        "seq": 45,
+        "minutes_each": 90,
+        "case_54": {
+          "accepts": false,
+          "correct": true,
+          "memory": "recalled",
+          "method": "vocabulary"
+        },
+        "case_55": {
+          "accepts": true,
+          "correct": false,
+          "memory": "recalled",
+          "method": "vocabulary"
+        },
+        "native_effect_types": [
+          "stat",
+          "stat",
+          "life"
+        ],
+        "all_native_effects_belong_to_learner": true,
+        "message_effects": 0,
+        "three_nonparticipants_and_mentor_unchanged": true
+      },
+      "restore": {
+        "equal_tip_and_minute": [
+          45,
+          1440
+        ],
+        "different_marker": true,
+        "different_practices": true,
+        "old_view_returned_sibling": true,
+        "old_view_error": null,
+        "old_disable_at_identical_tip_succeeded": true,
+        "old_disable_at_identical_tip_error": null,
+        "old_disable_succeeded": true,
+        "old_disable_error": null
+      },
+      "voluntary_report": {
+        "at": 2880,
+        "seq": 70,
+        "sender": 1,
+        "receiver": 2,
+        "native_reviews": 1,
+        "minutes": 12,
+        "native_messages": 1,
+        "attempt_payload_in_mail": false,
+        "wrong_case_verdict_shared_as_decided_not_silently_corrected": true,
+        "competing_requests": 2,
+        "successes": 1,
+        "exact_retry_extra_events": 0,
+        "recipient_learning_view_adds_only_report_notice": true,
+        "three_uninvolved_views_unchanged": true
+      },
+      "similar_finished_report": {
+        "private_attempt_seq": 72,
+        "practiced_at": 2880,
+        "tried_at": 4320,
+        "r6_decision": "declined_similar_prior_message",
+        "events_or_meta_modified": false,
+        "perspectives_modified": false,
+        "paired_no_prior_report_delivered_seq": 86
+      }
+    },
+    {
+      "seed": 173702,
+      "population": 16,
+      "pupil_mentor_pairs": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "uninvolved": 5,
+      "rejected_without_event_change": [
+        "unfinished-practice",
+        "other-student",
+        "other-teacher",
+        "own-teacher",
+        "unrelated-lesson-as-practice",
+        "previous-continuation-write",
+        "previous-continuation-retry-practice",
+        "other-learner-counter",
+        "other-pupil-using-lesson",
+        "mistaken-native-action-number",
+        "unrelated-learner-as-sender",
+        "explicit-wrong-addressee",
+        "fresh-id-duplicate",
+        "same-id-different-practice"
+      ],
+      "original_and_sibling_practices": {
+        "at": 1440,
+        "seq": 45,
+        "minutes_each": 90,
+        "case_54": {
+          "accepts": false,
+          "correct": true,
+          "memory": "recalled",
+          "method": "vocabulary"
+        },
+        "case_55": {
+          "accepts": true,
+          "correct": false,
+          "memory": "recalled",
+          "method": "vocabulary"
+        },
+        "native_effect_types": [
+          "stat",
+          "stat",
+          "life"
+        ],
+        "all_native_effects_belong_to_learner": true,
+        "message_effects": 0,
+        "three_nonparticipants_and_mentor_unchanged": true
+      },
+      "restore": {
+        "equal_tip_and_minute": [
+          45,
+          1440
+        ],
+        "different_marker": true,
+        "different_practices": true,
+        "old_view_returned_sibling": true,
+        "old_view_error": null,
+        "old_disable_at_identical_tip_succeeded": true,
+        "old_disable_at_identical_tip_error": null,
+        "old_disable_succeeded": true,
+        "old_disable_error": null
+      },
+      "voluntary_report": {
+        "at": 2880,
+        "seq": 70,
+        "sender": 1,
+        "receiver": 2,
+        "native_reviews": 1,
+        "minutes": 12,
+        "native_messages": 1,
+        "attempt_payload_in_mail": false,
+        "wrong_case_verdict_shared_as_decided_not_silently_corrected": true,
+        "competing_requests": 2,
+        "successes": 1,
+        "exact_retry_extra_events": 0,
+        "recipient_learning_view_adds_only_report_notice": true,
+        "three_uninvolved_views_unchanged": true
+      },
+      "similar_finished_report": {
+        "private_attempt_seq": 72,
+        "practiced_at": 2880,
+        "tried_at": 4320,
+        "r6_decision": "declined_similar_prior_message",
+        "events_or_meta_modified": false,
+        "perspectives_modified": false,
+        "paired_no_prior_report_delivered_seq": 86
+      }
+    },
+    {
+      "seed": 173703,
+      "population": 16,
+      "pupil_mentor_pairs": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "uninvolved": 5,
+      "rejected_without_event_change": [
+        "unfinished-practice",
+        "other-student",
+        "other-teacher",
+        "own-teacher",
+        "unrelated-lesson-as-practice",
+        "previous-continuation-write",
+        "previous-continuation-retry-practice",
+        "other-learner-counter",
+        "other-pupil-using-lesson",
+        "mistaken-native-action-number",
+        "unrelated-learner-as-sender",
+        "explicit-wrong-addressee",
+        "fresh-id-duplicate",
+        "same-id-different-practice"
+      ],
+      "original_and_sibling_practices": {
+        "at": 1440,
+        "seq": 52,
+        "minutes_each": 90,
+        "case_54": {
+          "accepts": false,
+          "correct": true,
+          "memory": "recalled",
+          "method": "vocabulary"
+        },
+        "case_55": {
+          "accepts": true,
+          "correct": false,
+          "memory": "recalled",
+          "method": "vocabulary"
+        },
+        "native_effect_types": [
+          "stat",
+          "stat",
+          "life"
+        ],
+        "all_native_effects_belong_to_learner": true,
+        "message_effects": 0,
+        "three_nonparticipants_and_mentor_unchanged": true
+      },
+      "restore": {
+        "equal_tip_and_minute": [
+          52,
+          1440
+        ],
+        "different_marker": true,
+        "different_practices": true,
+        "old_view_returned_sibling": true,
+        "old_view_error": null,
+        "old_disable_at_identical_tip_succeeded": true,
+        "old_disable_at_identical_tip_error": null,
+        "old_disable_succeeded": true,
+        "old_disable_error": null
+      },
+      "voluntary_report": {
+        "at": 2880,
+        "seq": 81,
+        "sender": 1,
+        "receiver": 2,
+        "native_reviews": 1,
+        "minutes": 12,
+        "native_messages": 1,
+        "attempt_payload_in_mail": false,
+        "wrong_case_verdict_shared_as_decided_not_silently_corrected": true,
+        "competing_requests": 2,
+        "successes": 1,
+        "exact_retry_extra_events": 0,
+        "recipient_learning_view_adds_only_report_notice": true,
+        "three_uninvolved_views_unchanged": true
+      },
+      "similar_finished_report": {
+        "private_attempt_seq": 83,
+        "practiced_at": 2880,
+        "tried_at": 4320,
+        "r6_decision": "declined_similar_prior_message",
+        "events_or_meta_modified": false,
+        "perspectives_modified": false,
+        "paired_no_prior_report_delivered_seq": 96
+      }
+    }
+  ]
+}
