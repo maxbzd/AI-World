@@ -1,0 +1,54 @@
+{
+  "schema": "aiworld-244/manifest-v1",
+  "base": "0c489d9a5208e2b533baa528bb492a052d0966ab",
+  "inputs": {
+    "235/README.md": {
+      "commit": "f679768bdafa25647ccbf1610b10144d36ec92fb",
+      "path": "lab/mind-first-run/235/README.md",
+      "git_blob": "6b8628f4ad3431be55463227d907e8d2786bed9e",
+      "sha256": "5281cbb1446a7298a8dc28a4436e94099a39e7e833ae35f61ff3dba2cd956f09"
+    },
+    "234/evidence/attempts.jsonl": {
+      "commit": "0ef6de0613cd7eaae858d6bc3db954500307cfec",
+      "path": "lab/mind-first-run/234/evidence/attempts.jsonl",
+      "git_blob": "7a58bed640d198c72641f28adf313bcc3d818f11",
+      "sha256": "64119850ae320eda2ad66bfd3255bb1bc273d9357aaa969e5e5492a54008124a"
+    },
+    "234/evidence/summary.json": {
+      "commit": "0ef6de0613cd7eaae858d6bc3db954500307cfec",
+      "path": "lab/mind-first-run/234/evidence/summary.json",
+      "git_blob": "156bbf106b3941cd707843fa41163933b63a2d0d",
+      "sha256": "195726f1e3a99dfed7abc1acc3d770f169e683cffaf4897b1b8019bff036d4e2"
+    },
+    "234/evidence/replay.json": {
+      "commit": "0ef6de0613cd7eaae858d6bc3db954500307cfec",
+      "path": "lab/mind-first-run/234/evidence/replay.json",
+      "git_blob": "f05f07c20285bd01c4f26a088fb006483f67a247",
+      "sha256": "26f960f00ef601fcb8af683bc3c54066f3fc60aa412cb3ce57cfc3eb174fc376"
+    },
+    "236/job244.json": {
+      "commit": "4840ee6be0faa34f67b94b170c31c7c0e3aba914",
+      "path": "lab/mind-first-run/236/job244.json",
+      "git_blob": "af9c790992ee0d545789eb6f65d2534633624e73",
+      "sha256": "6678470b0bb8824d80aeeed528a226b8741dfc5fb5326c0ef5067b9ca24143fb"
+    },
+    "236/run236.py": {
+      "commit": "4840ee6be0faa34f67b94b170c31c7c0e3aba914",
+      "path": "lab/mind-first-run/236/run236.py",
+      "git_blob": "286717ba415dfdd1f4a5da014c4b4952114b9d22",
+      "sha256": "8f8a3ee59553d11a4ed7c96930e70003682df2677deb5d4a87aed163821175fd"
+    },
+    "242/admission.json": {
+      "commit": "ef29abf3a29e851dec0d820b1c6336c1b2439766",
+      "path": "lab/mind-first-run/242/admission.json",
+      "git_blob": "358f442e77c375bb80a099415560a021dad86b91",
+      "sha256": "6d51be3e7ad9137bd37b93575b02d1e062a3059585499c1f57e953ce91fdcbaa"
+    }
+  },
+  "outputs_sha256": {
+    "README.md": "b1ea0d7e8b2a173f266e8949260e5b9df1c37f61c76344d67edfff56fa7f666c",
+    "verify244.py": "57cc9aa1f0ce6f18ca45324adc13edc27a8adb23bad926c97fbd14b728d919d9",
+    "decision.json": "cda44c23e46f47953641a8a7b91b9cd44850789ed9d2cf297136ca7d4b01939f"
+  },
+  "self_excluded": "manifest.json"
+}
