@@ -1,0 +1,79 @@
+{
+  "blob_pins": {
+    "220/skill-trace.jsonl": "c10ece30d49d814e9cc91866f7ce53f1f4739ab7",
+    "221/lab221.py": "c05efd67cb0a56b8dcfd7355c1f1af3ab9f92732",
+    "221/public221.py": "e4df53cecadb064f24d8fb4ba847aefa343dd00f",
+    "223/worlds.jsonl": "fe4df1c9e057eb6d2f64171c6b71450fe97be880"
+  },
+  "blockers": [
+    "no neural model, GPU, Windows, game-demography integration, or sealed independent evaluation"
+  ],
+  "command": "python3 -B verify.py",
+  "environment": "Linux Python 3.12.16",
+  "files": {
+    "PLAN.md": {
+      "bytes": 3385,
+      "sha256": "05e751e0900a60b74b86388c4c801aef8300134434919b34952cd1a6cc0d0212"
+    },
+    "README.md": {
+      "bytes": 13911,
+      "sha256": "a5b5f8a6a18c93c4f9974dab5b2aace324271e6bc9429500eaf36731bf9233c4"
+    },
+    "audit_more.py": {
+      "bytes": 2327,
+      "sha256": "9bacb720e1a3c5f5e65392ba4b56517a89b5c4113e6ea6ffc435c55a48a2081e"
+    },
+    "coverage.jsonl": {
+      "bytes": 1198,
+      "sha256": "5cb7190deae5e3708118898fbe7936f7d465b26c17a4e15fb07d656b4098bec6"
+    },
+    "inputs.py": {
+      "bytes": 2341,
+      "sha256": "b2954d8a9dc3c092746eb0993ff5958e99142d7f5c2413d4369038d043b1a89e"
+    },
+    "lineage.jsonl": {
+      "bytes": 777159,
+      "sha256": "659d590c332f4729b985821e173551dd28ad7034e37031a2b091a01a5efffeec"
+    },
+    "materialize.py": {
+      "bytes": 680,
+      "sha256": "1fe7d0dd326f85c16999dfdc712ee63d2df650cf6bddf607bbcd9c24aa5f9f9f"
+    },
+    "paired.jsonl": {
+      "bytes": 34430,
+      "sha256": "afde8a467623e0df4c9f796e9fcb2eed78cb1b418a236e2a70921e0659ad74aa"
+    },
+    "policy.py": {
+      "bytes": 625,
+      "sha256": "0a365b0bcc2d1b6f0815535c4cb99b8cb41e6b6c149f89f764026d6bf4154d94"
+    },
+    "run.py": {
+      "bytes": 10774,
+      "sha256": "edf9e7a194197c7d01022b7a43896c353e1776c35812df3a1055042be9ed64b6"
+    },
+    "test222.py": {
+      "bytes": 4747,
+      "sha256": "e4ffb4e8799e45ab143a8be31d8de6257f26420801a005f1acce2116aec1523a"
+    },
+    "verify.py": {
+      "bytes": 1122,
+      "sha256": "eee47350f766e4f102a559c85fa0e6e6a644bb17810d12e76df9828d21969662"
+    }
+  },
+  "inputs": {
+    "220": "ac3ca66679193fe14da33298b02f4372496a01bc",
+    "221": "4c5046bee7031674fdf60835a4f8c6cfc430b4cc",
+    "223": "083258e1223b164f519529d024f28e2b283484a9"
+  },
+  "limits": {
+    "budget_per_cohort": 2,
+    "cohorts_per_branch": 3,
+    "external_jobs": 0,
+    "model_calls": 0,
+    "worlds": 8
+  },
+  "producer": "bench-222",
+  "schema_version": "222/1",
+  "scope": "synthetic culture receipts; actual 221 measurements, 220/223 pinned fixture joins",
+  "stage": "isolated_lab"
+}
