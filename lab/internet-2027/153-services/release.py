@@ -8,7 +8,7 @@ def call(a,mode,body=None):
         input=json.dumps(body),capture_output=True,text=True);assert p.returncode==0,p.stderr;return json.loads(p.stdout)
 def desk(a):return call(a,['desk'])
 def put(a,**op):
-    d=desk(a);return call(a,['god','--confirm'],dict(request_id='release'+str(d['revision']),actor=a,world_id=d['world_id'],expected_revision=d['revision'],op=op))['event']
+    d=desk(a);return call(a,['god','--confirm'],dict(request_id='release'+str(d['revision']),actor=a,world_id=d['world_id'],expected_revision=d['revision'],expected_minute=d['now'],op=op))['event']
 with closing(sqlite3.connect(db)) as c:
     facts=[(s,t,json.loads(p)) for s,t,p in c.execute("select seq,t,payload from events where kind='work_monthly' order by seq") if json.loads(p)['finished_quality'] is not None]
     games={(id,x['work']['id']) for (p,) in c.execute("select payload from events where kind='action_resolved'") for a in json.loads(p)['actions'] for id,x in a['effects'] if x['type']=='start_work' and x['work']['kind']=='game'}

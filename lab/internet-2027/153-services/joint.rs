@@ -62,6 +62,7 @@ fn op(o: &Owner<'_>, op: Op) -> Result<i64> {
             world_id: d.world_id,
             actor: d.actor,
             expected_revision: d.revision,
+            expected_minute: d.now,
             request_id: format!("j{}", d.revision),
             op,
         },

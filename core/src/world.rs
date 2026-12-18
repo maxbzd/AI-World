@@ -1313,7 +1313,7 @@ impl World {
                 }
                 self.push_diary(*id, format!("{}: died ({cause})", t.date_string()));
             }
-            Event::ServiceTransferV1 { record } => self.services.record(record),
+            Event::ServiceTransferV1 { record } => self.services.record(t,record),
             Event::Reseeded { seed } => self.seed = *seed,
             Event::Quotes { .. } => {}
             Event::GroupMonthly { group, pairs } => {

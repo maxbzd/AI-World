@@ -1,5 +1,5 @@
 """Run from the repo root on disposable local synthetic files. Standard library only."""
-import argparse, concurrent.futures, hashlib, json, os, pathlib, shutil, sqlite3, subprocess, tempfile, time
+import argparse, concurrent.futures, sys, hashlib, json, os, pathlib, shutil, sqlite3, subprocess, tempfile, time
 from contextlib import closing
 
 if not __debug__:
@@ -23,14 +23,19 @@ def metrics(rows):
     return dict(count=len(rows),actions=len(a),meet=sum(z['ok'] and z['primitive']['kind']=='meet' for e in a for z in e['actions']),
         ordinary_minutes=sum(z['minutes'] for e in a for z in e['actions'] if z['ok']),transfers=sum(e[2]=='service_transfer_v1' for e in rows))
 def week(exe,db):
-    start=time.perf_counter();good(call(exe,['run','--mind','mock','--db',db,'--days',7]));return round((time.perf_counter()-start)*1000,2)
+    start=time.perf_counter()
+    with tempfile.TemporaryFile() as log:
+        with subprocess.Popen([str(exe.resolve()),'run','--mind','mock','--db',str(db),'--days','7'],stdout=log,stderr=log) as p:
+            _,status,usage=os.wait4(p.pid,0);p.returncode=os.waitstatus_to_exitcode(status)
+        if p.returncode:log.seek(0);raise RuntimeError(log.read().decode()[-1000:])
+    return [round((time.perf_counter()-start)*1000,2),usage.ru_maxrss]
 def setup(db):
     env=lambda actor,mode: ['--db',db,'--actor',actor,*mode]
     def desk(a):return json.loads(good(call(args.services,env(a,['desk']))))
     keys=iter(range(1000))
     def req(a,op):
         d=desk(a)
-        return dict(world_id=d['world_id'],expected_revision=d['revision'],request_id='test-'+str(next(keys)),actor=a,op=op)
+        return dict(world_id=d['world_id'],expected_revision=d['revision'],expected_minute=d['now'],request_id='test-'+str(next(keys)),actor=a,op=op)
     def send(a,b,yes=True):return call(args.services,env(a,['god']+(['--confirm'] if yes else [])),b)
     def put(a,op):return json.loads(good(send(a,req(a,op))))['event']
     neg=[]
@@ -52,6 +57,7 @@ def setup(db):
     put(1,grant(o,e2));no(1,deliver(l1,private),'Unavailable')
     no(3,role(l1,False),'Unavailable');no(1,deliver(l1,o,2),'StaleOrRetired')
     cmd=req(1,deliver(l1,o)); ordinary=len(read(db))
+    bad=send(1,{**cmd,'expected_minute':cmd['expected_minute']-1});assert bad.returncode!=0 and 'StaleRevision' in bad.stderr
     assert json.loads(good(send(1,cmd,False)))['status']=='Preview' and len(read(db))==ordinary
     with concurrent.futures.ThreadPoolExecutor(2) as pool: res=list(pool.map(lambda _:send(1,cmd),[0,1]))
     accepted=[json.loads(p.stdout) for p in res if p.returncode==0]
@@ -101,11 +107,16 @@ def run(seed):
         for db in [rep,off,on,on2]:shutil.copyfile(base,db)
         times=[week(exe,db) for exe,db in [(args.stock,base),(args.stock,rep),(args.engine,off),(args.engine,on),(args.engine,on2)]]
         rows=read(base);assert rows==read(rep)==read(off)==read(on)==read(on2)
+        original=read(on)
+        crash=subprocess.run([sys.executable,'-c',"""import os,sqlite3,sys
+c=sqlite3.connect(sys.argv[1]);c.execute('begin immediate')
+c.execute("insert into events(t,kind,payload) values (0,'service_transfer_v1','{}')")
+os._exit(27)""",str(on)]);assert crash.returncode==27 and read(on)==original
         a=setup(on);b=setup(on2);assert a==b and read(on)==read(on2)
         week(args.stock,base); week(args.engine,off);week(args.engine,on);week(args.engine,on2)
         assert read(base)==read(off) and read(on)==read(on2)
         after=read(on); normal=[e[1:] for e in after if e[2]!='service_transfer_v1']
         return dict(seed=seed,week=metrics(rows),week2_off=metrics(read(off)),week2_on=metrics(after),
-            same_ordinary_journal=(normal==[e[1:] for e in read(base)]),week_ms=times,
+            same_ordinary_journal=(normal==[e[1:] for e in read(base)]),week_ms=[t[0] for t in times],week_rss_kib=[t[1] for t in times],
             bytes_before=off.stat().st_size,bytes_after=on.stat().st_size,**a)
 for seed in args.seeds:print(json.dumps(run(seed),ensure_ascii=False),flush=True)

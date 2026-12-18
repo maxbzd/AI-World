@@ -11,6 +11,7 @@ pub struct Request {
     pub world_id: String,
     pub actor: u32,
     pub expected_revision: i64,
+    pub expected_minute: i64,
     pub request_id: String,
     pub op: Op,
 }
@@ -188,16 +189,26 @@ impl<'a> Owner<'a> {
                 req.world_id == self.scope && req.actor == self.actor,
                 "WrongContext"
             );
-            if let Some((id, op)) = w.services.seen.get(&(self.actor, req.request_id.clone())) {
+            if let Some((id, minute, op)) =
+                w.services.seen.get(&(self.actor, req.request_id.clone()))
+            {
                 // Never return the original payload or re-grant access on an acknowledgement retry.
-                ensure!(op == &req.op && req.expected_revision == id - 1, "Conflict");
+                ensure!(
+                    op == &req.op
+                        && req.expected_revision == id - 1
+                        && req.expected_minute == *minute,
+                    "Conflict"
+                );
                 return Ok(Reply {
                     status: "PreviouslyApplied",
                     event: Some(*id),
                     revision: rev,
                 });
             }
-            ensure!(req.expected_revision == rev, "StaleRevision");
+            ensure!(
+                req.expected_revision == rev && req.expected_minute == w.now.0,
+                "StaleRevision"
+            );
             let mut r = Record {
                 checksum: 0,
                 seq: rev.checked_add(1).context("SequenceExhausted")?,

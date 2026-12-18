@@ -159,7 +159,7 @@ pub struct Book {
     links: BTreeMap<Id, Route>,
     objects: BTreeMap<Id, Obj>,
     grants: BTreeMap<(Id, Id), Id>,
-    seen: BTreeMap<(u32, String), (Id, Op)>,
+    seen: BTreeMap<(u32, String), (Id, i64, Op)>,
     deliveries: BTreeMap<(Id, u32, Id, Id, Id), Id>,
 }
 fn short(s: &str) -> bool {
@@ -362,10 +362,10 @@ impl Book {
         }
         Ok(())
     }
-    pub(crate) fn record(&mut self, r: &Record) {
+    pub(crate) fn record(&mut self, at: SimTime, r: &Record) {
         let id = r.seq;
         self.seen
-            .insert((r.actor, r.key.clone()), (id, r.op.clone()));
+            .insert((r.actor, r.key.clone()), (id, at.0, r.op.clone()));
         match &r.op {
             Op::Endpoint { label } => {
                 self.endpoints.insert(id, (r.actor, label.clone()));
