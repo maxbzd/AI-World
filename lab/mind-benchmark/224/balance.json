@@ -1,0 +1,328 @@
+{
+  "arm_observations": 1600,
+  "bottom_quartile_cash_losses_by_world": [
+    10,
+    11,
+    14,
+    5,
+    12,
+    5,
+    11,
+    12
+  ],
+  "controls": {
+    "composition": {
+      "after": {
+        "b": 10,
+        "c": 30
+      },
+      "before": {
+        "a": 0,
+        "b": 10
+      },
+      "cross_section_mean_delta": 15,
+      "entered": "c",
+      "exited": "a",
+      "fixed_survivor_delta": 0
+    },
+    "empty_share": null,
+    "levelling_down": {
+      "after": [
+        4,
+        4
+      ],
+      "before": [
+        5,
+        15
+      ],
+      "individual_changes": [
+        -1,
+        -11
+      ],
+      "range_after": 0,
+      "range_before": 10
+    },
+    "mean_masks": {
+      "after": [
+        1,
+        1,
+        13,
+        13
+      ],
+      "before": [
+        3,
+        3,
+        8,
+        8
+      ],
+      "bottom_two_losses": [
+        -2,
+        -2
+      ],
+      "mean_after": 7,
+      "mean_before": 5.5
+    },
+    "provenance": "fixture; illustrative units, not residents"
+  },
+  "currency": "UAH",
+  "days": 30,
+  "independent_worlds": 8,
+  "input_findings": {
+    "216_care": {
+      "minutes": {
+        "A": {
+          "a": {
+            "care": 60,
+            "leisure": 120,
+            "other": 0,
+            "work": 60
+          },
+          "b": {
+            "care": 60,
+            "leisure": 120,
+            "other": 0,
+            "work": 60
+          },
+          "c": {
+            "care": 0,
+            "leisure": 240,
+            "other": 0,
+            "work": 0
+          }
+        },
+        "B": {
+          "a": {
+            "care": 0,
+            "leisure": 180,
+            "other": 0,
+            "work": 60
+          },
+          "b": {
+            "care": 60,
+            "leisure": 120,
+            "other": 0,
+            "work": 60
+          },
+          "c": {
+            "care": 0,
+            "leisure": 240,
+            "other": 0,
+            "work": 0
+          }
+        },
+        "C": {
+          "a": {
+            "care": 60,
+            "leisure": 120,
+            "other": 0,
+            "work": 60
+          },
+          "b": {
+            "care": 60,
+            "leisure": 120,
+            "other": 0,
+            "work": 60
+          },
+          "c": {
+            "care": 0,
+            "leisure": 240,
+            "other": 0,
+            "work": 0
+          }
+        }
+      },
+      "scope": "four-hour budget per actor; only explicitly booked slots occupied (08.2 measures care), not a diary estimate"
+    },
+    "217_preference": {
+      "always_owner_false": {
+        "n": 36,
+        "of": 36
+      },
+      "explicit_rule_false": {
+        "n": 0,
+        "of": 36
+      },
+      "never_owner_missed": {
+        "n": 18,
+        "of": 18
+      },
+      "scope": "open synthetic repeated utterances, not observed labour coercion"
+    },
+    "218_negative_core_contracts": [
+      {
+        "actual": 12345,
+        "contract": "seller receipt under 345 platform fee",
+        "expected": 12000,
+        "first_event": "firm:15"
+      },
+      {
+        "actual": 2224691,
+        "contract": "no currency creation at liquidation",
+        "expected": 2224690,
+        "first_event": "firm:18"
+      },
+      {
+        "actual": 24690,
+        "contract": "one intended transfer when resubmitted without an operation ID",
+        "expected": 12345,
+        "first_event": "same_amount_after_restart:11"
+      }
+    ],
+    "219_offline": {
+      "journal": [
+        [
+          1,
+          "B-1",
+          "B",
+          "web",
+          "seat"
+        ],
+        [
+          2,
+          "V-1",
+          "V",
+          "web",
+          "waitlist"
+        ],
+        [
+          3,
+          "G-web",
+          "G",
+          "web",
+          "unavailable"
+        ],
+        [
+          4,
+          "G-desk",
+          "G",
+          "walk",
+          "waitlist"
+        ]
+      ],
+      "scope": "separate fixed-order last-seat fixture. G online route unavailable, in-person route waitlisted, not a joined resident or proof that offline status caused denial.",
+      "upstream_item": "inconclusive"
+    },
+    "223_worlds": {
+      "end_state_and_event_hash": 16,
+      "start_state_and_event_hash": 8
+    }
+  },
+  "limitations": "No cohort markers for willingness or offline status in these endpoints. Buying actions count accepted/attempted purchases, not capacity or comprehensive access. Spent living is not rent. No district supply or transit treatment, duplicate delivery, annual follow-up or human interpretation in the pinned 223 experiment. Separate exploratory housing-followup.json has repeat and year for one small core world. Initial intervention can revoke a title as well as grant it; do not mix them as uniform aid.",
+  "missing": {
+    "external_comparison": null,
+    "forced_vs_willing_in_worlds": null,
+    "offline_resident_core_outcomes": null,
+    "service_unmet_need_including_nonapplicants": null,
+    "whole_day_work_rest_care": null,
+    "yearly_rental_supply_and_transit_modes": null
+  },
+  "money_unit": "minor (0.01 UAH)",
+  "residents_per_world": 100,
+  "schema_version": "224.1",
+  "scope": "unmodified local synthetic game core with recorded mock rules, read-only loopback dossier API; not human or neural",
+  "subgroups": "initial bottom cash quartile (not lowest net worth), initial owners/nonowners; IDs frozen, each world one paired observation",
+  "time_unit": "minutes per resident per 30 days; divide by 60 for hours",
+  "units_note": "Recorded successful extra work only; selected explicit leisure/sleep actions, not complete diaries. Income: earned wages + dividends + creator + business payouts; not total receipts or cash flow. Debt: remaining loan principal, excluding negative wallets.",
+  "world_level_total_deltas": {
+    "buys_ok": [
+      11,
+      -2,
+      -14,
+      -17,
+      16,
+      -5,
+      -20,
+      -15
+    ],
+    "cash": [
+      176646652,
+      4579347,
+      65883499,
+      13747737,
+      59258967,
+      297715,
+      62854503,
+      -134751905
+    ],
+    "changed_profession": [
+      -1,
+      1,
+      -1,
+      1,
+      1,
+      -1,
+      -4,
+      -1
+    ],
+    "debt": [
+      0,
+      70128007,
+      0,
+      0,
+      -3000000,
+      0,
+      0,
+      0
+    ],
+    "income": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "living": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "migrated_district": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      0
+    ],
+    "rest_proxy": [
+      -4520,
+      -400,
+      -6345,
+      1315,
+      -4275,
+      145,
+      -1795,
+      -3180
+    ],
+    "trips": [
+      2,
+      3,
+      0,
+      2,
+      -4,
+      0,
+      -5,
+      0
+    ],
+    "work_extra": [
+      240,
+      -120,
+      -360,
+      480,
+      120,
+      -240,
+      240,
+      -360
+    ]
+  }
+}
