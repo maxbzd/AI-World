@@ -11,9 +11,13 @@ with sync_playwright() as pw:
   p.on('pageerror',lambda e:errs.append(str(e)));p.on('request',lambda r:out.append(r.url) if r.url.startswith(('http:','https:')) else None)
   p.goto((D/'index.html').as_uri());p.locator('#count').wait_for()
   assert p.locator('#list details').count()==12
+  proof=p.locator('#final-243');assert proof.get_attribute('href')=='https://github.com/maxbzd/AI-World/pull/192#issuecomment-7839815679'
+  assert all(s in proof.locator('..').inner_text() for s in ('286','309','49','46','CI','№247'))
   p.keyboard.press('Tab');assert p.locator(':focus').get_attribute('id')=='skip'
   p.keyboard.press('Tab');assert p.locator(':focus').get_attribute('id')=='lang'
   p.keyboard.press('Enter');assert p.locator('html').get_attribute('lang')=='uk'
+  assert proof.inner_text()=='Підсумкова матриця №243'
+  assert 'GitHub CI не запускався' in proof.locator('..').inner_text()
   for g,expected in [('primary',12),('open',192),('gpu',0),('train',0),('small',0)]:
    p.locator('#group').select_option(g)
    assert p.locator('#list details').count()==expected
