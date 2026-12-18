@@ -1,0 +1,13 @@
+{
+  "source_sha": "61ebc99debe891aec42e8bb087b6c8952a480387",
+  "same_raw_outputs": 12,
+  "same_stop": 12,
+  "primary_raw_sequence_sha256": "51cb66fab9dfd123d8234df434f6f9f4d8344f247740fd94e9a16dd6a1368e27",
+  "replay_raw_sequence_sha256": "51cb66fab9dfd123d8234df434f6f9f4d8344f247740fd94e9a16dd6a1368e27",
+  "repeat_wall_requests_ms": 78040.443,
+  "repeat_model_load_ms": 4738.73,
+  "repeat_peak_rss_kib": 4656200,
+  "counted_as_primary": false,
+  "usd": 0,
+  "gpu_seconds": 0
+}

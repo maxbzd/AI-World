@@ -1,0 +1,34 @@
+{
+  "upstream_public_shard_hashes_by_revision": {
+    "cdbee75f17c01a7cc42f958dc650907174af0554": {
+      "model-00001-of-00003.safetensors": "75311d91bb08cf0b882913da464a1e722a31fb44db35208663487efb7a3d8ed6",
+      "model-00002-of-00003.safetensors": "0b48adbb1f60e901153d91907ba11ce63bd4b8b584482e730f48808d055dfba1",
+      "model-00003-of-00003.safetensors": "7dd39ccca5e4de123c74c14af44c9bf2eb75df33b4614382af0134528e060d5d"
+    },
+    "eb25fbe4f35f7147763bc24445679d1c00588d89": {
+      "model-00001-of-00003.safetensors": "75311d91bb08cf0b882913da464a1e722a31fb44db35208663487efb7a3d8ed6",
+      "model-00002-of-00003.safetensors": "0b48adbb1f60e901153d91907ba11ce63bd4b8b584482e730f48808d055dfba1",
+      "model-00003-of-00003.safetensors": "7dd39ccca5e4de123c74c14af44c9bf2eb75df33b4614382af0134528e060d5d"
+    },
+    "1b4199c4f36b0cef378bfb12390c18780c18af4c": {
+      "model-00001-of-00003.safetensors": "75311d91bb08cf0b882913da464a1e722a31fb44db35208663487efb7a3d8ed6",
+      "model-00002-of-00003.safetensors": "0b48adbb1f60e901153d91907ba11ce63bd4b8b584482e730f48808d055dfba1",
+      "model-00003-of-00003.safetensors": "7dd39ccca5e4de123c74c14af44c9bf2eb75df33b4614382af0134528e060d5d"
+    }
+  },
+  "quantizer_card_base": "Qwen/Qwen3-4B-Instruct-2507",
+  "gguf_header": {
+    "version": 3,
+    "tensor_count": 398,
+    "general.architecture": "qwen3",
+    "general.type": "model",
+    "general.quantized_by": "Unsloth",
+    "general.finetune": "Instruct",
+    "general.version": "2507",
+    "general.license": "apache-2.0",
+    "general.base_model.0.repo_url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+    "general.file_type": 15,
+    "general.quantization_version": 2
+  },
+  "limit": "GGUF metadata attributes the derivative to the named upstream, not a source commit. The three upstream weight hashes did not change across the published weighted snapshots checked; numerical equality with BF16 is not claimed."
+}

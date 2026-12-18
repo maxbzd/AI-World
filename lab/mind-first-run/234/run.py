@@ -8,6 +8,7 @@ BASE='cdbee75f17c01a7cc42f958dc650907174af0554'
 QUANT='a06e946bb6b655725eafa393f4a9745d460374c9'
 WEIGHT='3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597'
 RUNNER='6945e52d64d6efd1290d28e37761dac3fd474ff1ce38ebda6ba3e5f34e4e9a70'
+REFS="75a94b29888bfe7e64c5f983b9ed23d739dd917a385fd051db8ab38d71f3e5d6"
 PUBLIC='4c9de4edc96a4d19c3b2e8f92c6891175d8573cca578d628a98e54769a812a28'
 RUN_ID='open234-q4-free-v1'
 METHOD='Qwen3-4B-Instruct-2507.Q4_K_M@free'
@@ -48,7 +49,11 @@ def publish(p,b):
     # No replacement of primary evidence; write, fsync, then hard-link atomically.
     tmp=p.with_name('.'+p.name+'.'+secrets.token_hex(4))
     with tmp.open('xb') as f:f.write(b);f.flush();os.fsync(f.fileno())
-    try:os.link(tmp,p)
+    try:
+        os.link(tmp,p)
+        fd=os.open(p.parent,os.O_RDONLY|os.O_DIRECTORY)
+        try:os.fsync(fd)
+        finally:os.close(fd)
     finally:tmp.unlink()
 def wr(p,x):publish(p,(canonical(x)+'\n').encode())
 def lines(p,x):
@@ -80,17 +85,16 @@ def run(server,weights,out):
     verify_file(weights,2497281120,WEIGHT)
     if filehash(server)!=RUNNER:raise ValueError('runner mismatch (use entire verified b7300 Linux archive)')
     verify_file(HERE/'public.jsonl',3390,PUBLIC)
+    if filehash(HERE/'refs209.json')!=REFS:raise ValueError('changed #209 tokenizer references')
     fixtures=rows(HERE/'public.jsonl');refs=load((HERE/'refs209.json').read_text())
-    assert len(fixtures)==len(refs)==12
+    if len(fixtures)!=12 or len(refs)!=12:raise ValueError("incomplete corpus")
     prompts=[prompt(r,ref) for r,ref in zip(fixtures,refs)]
     plan=[planned(r) for r in fixtures]
     out.mkdir(parents=True,exist_ok=True)
     lines(out/'plan.jsonl',plan)
     # Before dispatch, persist an exclusive intent. An unresolved intent is not
     # permission to generate again. On crash, reconcile instead of repeating.
-    missing=[p for p in plan if not (out/(p['case_id']+'.done')).exists()]
-    for p in missing:
-        if (out/(p['case_id']+'.intent')).exists():raise ValueError('ambiguous prior request: '+p['case_id'])
+    missing=pending(out,plan)
     if missing:
         with socket.socket() as s:s.bind(('127.0.0.1',0));port=s.getsockname()[1]
         key=secrets.token_hex(32);pid=None;start=time.monotonic();load_ms=None
@@ -131,13 +135,31 @@ def run(server,weights,out):
                 try:pid.wait(4)
                 except subprocess.TimeoutExpired:pid.kill();pid.wait()
     finalize(out,plan)
+def check_receipt(p,x,intent):
+    a=x['attempt'];t=x['trace'];cid=p['case_id']
+    if intent.get('run_id')!=p['run_id'] or intent.get('case_id')!=cid or intent.get('plan_sha256')!=sh(canonical(p).encode()) or t['case_id']!=cid:raise ValueError('receipt/intent mismatch')
+    if t['stop']=='timeout':status,raw,v='timeout',None,None
+    elif t['stop'].startswith('transport_or_response_error:'):status,raw,v='error',None,None
+    elif t['stop'] in ('eos','limit','word'):status,raw,v=classify(a['raw_output'],t['stop'])
+    else:raise ValueError('unknown stop reason')
+    if type(a['latency_ms']) not in (int,float) or a['latency_ms']<0 or a!=record(p,status,raw,v,a['latency_ms']):raise ValueError('receipt content/classification mismatch')
+def pending(out,plan):
+    missing=[]
+    for p in plan:
+        cid=p['case_id'];done=out/(cid+'.done');intent=out/(cid+'.intent')
+        if done.exists():
+            if not intent.is_file():raise ValueError('missing intent')
+            check_receipt(p,load(done.read_text()),load(intent.read_text()))
+        elif intent.exists():raise ValueError('ambiguous prior request: '+cid)
+        else:missing.append(p)
+    return missing
 def finalize(out,plan):
     records=[]
     for p in plan:
         f=out/(p['case_id']+'.done')
         if not f.exists():continue
         x=load(f.read_text());a=x['attempt'];intent=load((out/(p['case_id']+'.intent')).read_text())
-        if intent['plan_sha256']!=sh(canonical(p).encode()) or a['attempt_id']!='primary234-'+p['case_id'] or a['case_id']!=p['case_id'] or a['model_revision']!=p['revision']:raise ValueError('receipt/intent mismatch')
+        check_receipt(p,x,intent)
         records.append(x)
     if len(records)!=len(plan):raise ValueError('incomplete; keep receipts and resume only unstarted cases')
     lines(out/'attempts.jsonl',[v['attempt'] for v in records]);lines(out/'trace.jsonl',[v['trace'] for v in records])
