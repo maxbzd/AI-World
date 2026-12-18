@@ -14,6 +14,13 @@ def call(argv,fail=False,off=False):
 def dbread(path,sql):
  with sqlite3.connect(path.as_uri()+"?mode=ro",uri=True) as c:return c.execute(sql).fetchall()
 def rows(db):return dbread(db,"select seq,t,kind,subject,payload from events order by seq")
+def normal(db):
+ out=hashlib.sha256()
+ for seq,t,k,who,raw in rows(db):
+  v=json.loads(raw)
+  if k=="dispute":v["record"]["request"]["world"]="<local save>"
+  out.update(json.dumps([seq,t,k,who,v],sort_keys=True,separators=(",",":")).encode());out.update(b"\n")
+ return out.hexdigest()
 def stat(db):
  events=rows(db);acts=[a for _,_,k,_,v in events if k=="action_resolved" for a in json.loads(v)["actions"] if a["ok"]]
  return {"events":len(events),"actions":len(acts),"meet":sum(a["primitive"]["kind"]=="meet" for a in acts),"leisure_min":sum(a["minutes"] for a in acts if a["primitive"]["kind"] in ("spend_time","leisure"))}
@@ -34,7 +41,7 @@ def run(seed,folder):
  def rejected(r,**kw):
   old=rows(db);send(r,True,**kw);assert old==rows(db)
  raw=cliop("purchases",2)["sales"][0];sale=raw["purchase"];price=raw["amount_minor"];own=cliop("purchases",3)["sales"][0]["purchase"]
- before=inspect();claim=req(2,"claim",purchase=sale,threshold_minor=price-7);rejected(claim,off=True);rejected({**claim,"world":"a"*32});rejected({**claim,"actor":3})
+ before=inspect();claim=req(2,"claim",purchase=sale,threshold_minor=price-7);rejected(claim,off=True);rejected({**claim,"action":{"op":"claim","purchase":{**sale,"stamp":"0"*16},"threshold_minor":price-7}});rejected({**claim,"world":"a"*32});rejected({**claim,"actor":3})
  preview=cliop("submit","--god",2,"--request",json.dumps(claim));assert preview["preview"] and not preview["validated"]
  case=send(claim)["seq"]; assert send(claim)["replayed"]
  rejected({**claim,"action":{"op":"claim","purchase":sale,"threshold_minor":0}})
@@ -74,7 +81,11 @@ def run(seed,folder):
   cliop("status",d=broken,fail=True)
  assert rows(db)==origrows
  simwk=call([rig,"week",db]);basewk=call([rig,"week",unedited]);on=stat(db);base=stat(unedited)
- return {"seed":seed,"off_events":len(rows(off)),"base_repeat_off_ms":dur,"purchase":sale,"case":case,"check":fact,"real_paid":paid,"copies":len(shares),"alternatives_negative_sources":[1+len(shares),1+len(shares),1],"trust_read":[round(x["relation"][4],5) for x in (before,after_wit,after_fact,af)],"unread_change":round(af["relation"][15]-before["relation"][15],8),"control":base,"assigned":on,"wallet_after_week":[basewk["wallets"],simwk["wallets"]],"rss_kib_children_max":resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss}
+ return {"seed":seed,"normalized_week_sha256":normal(db),"off_events":len(rows(off)),"base_repeat_off_ms":dur,"purchase":sale,"case":case,"check":fact,"real_paid":paid,"copies":len(shares),"alternatives_negative_sources":[1+len(shares),1+len(shares),1],"trust_read":[round(x["relation"][4],5) for x in (before,after_wit,after_fact,af)],"unread_change":round(af["relation"][15]-before["relation"][15],8),"control":base,"assigned":on,"wallet_after_week":[basewk["wallets"],simwk["wallets"]],"rss_kib_children_max":resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss}
 for seed in args.seeds:
- with tempfile.TemporaryDirectory(prefix="r6-dispute168-") as d:print(json.dumps(run(seed,P(d)),sort_keys=True),flush=True)
+ pair=[]
+ for _ in range(2):
+  with tempfile.TemporaryDirectory(prefix="r6-dispute168-") as d:pair.append(run(seed,P(d)))
+ assert pair[0]["normalized_week_sha256"]==pair[1]["normalized_week_sha256"],pair
+ print(json.dumps({**pair[0],"active_repeat":True},sort_keys=True),flush=True)
 

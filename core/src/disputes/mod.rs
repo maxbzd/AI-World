@@ -19,7 +19,28 @@ type Seq = i64;
 pub struct Purchase {
     pub seq: Seq,
     pub action: u16,
+    /// Hex on the wire: a JS or JSON client must not round 64-bit fingerprints.
+    #[serde(with = "hex_stamp")]
+    pub stamp: u64,
 }
+mod hex_stamp {
+    use serde::{Deserialize, Deserializer, Serializer, de::Error};
+    pub fn serialize<S: Serializer>(v: &u64, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(&format!("{v:016x}"))
+    }
+    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<u64, D::Error> {
+        let v = String::deserialize(d)?;
+        if v.len() != 16
+            || !v
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        {
+            return Err(D::Error::custom("invalid receipt fingerprint"));
+        }
+        u64::from_str_radix(&v, 16).map_err(D::Error::custom)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Op {
@@ -135,7 +156,7 @@ pub struct Book {
 fn eligible(w: &World, id: Id, t: SimTime) -> bool {
     w.residents
         .get(&id)
-        .is_some_and(|r| r.alive && !r.real && r.age(t) >= 18)
+        .is_some_and(|r| crate::life::available(r, t) && !r.real && r.age(t) >= 18)
 }
 fn sale(w: &World, id: Id, t: SimTime, a: &ResolvedAction) -> Option<Sale> {
     let Primitive::Buy { seller, .. } = &a.primitive else {
@@ -202,6 +223,7 @@ pub(crate) fn index(w: &mut World, at: SimTime, ev: &Event) {
                     Purchase {
                         seq: w.disputes.revision,
                         action,
+                        stamp: s.stamp,
                     },
                     s,
                 );
@@ -487,5 +509,38 @@ pub(crate) fn apply(w: &mut World, rec: &Record) {
         }
         Op::Close { .. } => c.closed = true,
         Op::Claim { .. } => unreachable!(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    #[test]
+    fn lossless_purchase_reference_only() {
+        let p = Purchase {
+            seq: 128,
+            action: 4,
+            stamp: u64::MAX,
+        };
+        let j = serde_json::to_value(p).unwrap();
+        assert_eq!(j["stamp"], "ffffffffffffffff");
+        assert_eq!(p, serde_json::from_value(j.clone()).unwrap());
+        for stamp in [json!(0), json!("FFFFFFFFFFFFFFFF"), json!("f"), json!(null)] {
+            let mut bad = j.clone();
+            bad["stamp"] = stamp;
+            assert!(serde_json::from_value::<Purchase>(bad).is_err());
+        }
+    }
+    #[test]
+    fn reject_private_sources_and_untrusted_verdicts() {
+        for bad in [
+            json!({"op":"witness","case":2,"group":17}),
+            json!({"op":"check","case":2,"guilty":true}),
+            json!({"op":"compensate","case":2,"amount_minor":9999}),
+            json!({"op":"read","case":2,"source":3,"reader_list":[9]}),
+        ] {
+            assert!(serde_json::from_value::<Op>(bad).is_err());
+        }
     }
 }
