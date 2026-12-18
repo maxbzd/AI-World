@@ -328,3 +328,29 @@ fn synthetic_only_and_available_participant() {
     assert!(desk::view(&other.p, &data(), PROD, None).unwrap()["title"].is_null());
     assert!(desk::view(&other.p, &data(), PROD, Some(1)).is_err());
 }
+#[test]
+fn actual_income_attributed_once_to_the_underlying_work() {
+    let x = Fixture::new();
+    x.setup(101);
+    x.cmd(2, Intent::OpenWeb {}, 101, true);
+    x.cmd(
+        2,
+        Intent::Install {
+            channel: Channel::AppStore,
+            version: 1,
+            allow_reminders: false,
+        },
+        0,
+        true,
+    );
+    let s = Sim::open_saved(&x.p, data(), brain()).unwrap();
+    assert_eq!(
+        s.world.residents[&1]
+            .works
+            .iter()
+            .find(|w| w.id == 149)
+            .unwrap()
+            .income_minor,
+        101
+    );
+}

@@ -26,6 +26,14 @@ enum Cmd {
         #[arg(long)]
         my: Option<u32>,
     },
+    Edition {
+        #[arg(long)]
+        owner: u32,
+        #[arg(long)]
+        work: u32,
+        #[arg(long)]
+        version: u16,
+    },
     God {
         #[arg(long)]
         actor: u32,
@@ -44,6 +52,11 @@ fn run() -> Result<()> {
         Cmd::View { owner, work, my } => {
             appstores::desk::view(&a.db, &pack, Product { owner, work }, my)?
         }
+        Cmd::Edition {
+            owner,
+            work,
+            version,
+        } => appstores::desk::edition(&a.db, &pack, Product { owner, work }, version)?,
         Cmd::God { actor, confirm } => {
             let mut buf = Vec::new();
             std::io::stdin().take(8193).read_to_end(&mut buf)?;

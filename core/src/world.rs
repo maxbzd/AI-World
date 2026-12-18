@@ -1539,6 +1539,11 @@ impl World {
                     if record.paid_minor > 0 {
                         self.apply_delta(t, r.actor, &Delta::Cash { amount: -record.paid_minor });
                         self.apply_delta(t, r.product.owner, &Delta::Cash { amount: record.paid_minor });
+                        // Attribute the actual sale to the same work; this counter is not a second transfer.
+                        if let Some(work) = self.residents.get_mut(&r.product.owner)
+                            .and_then(|owner| owner.works.iter_mut().find(|work| work.id == r.product.work)) {
+                            work.income_minor += record.paid_minor;
+                        }
                     }
                     self.appstores.put(t, record);
                 }

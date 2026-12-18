@@ -79,6 +79,23 @@ pub fn view(path: &Path, pack: &Pack, product: Product, principal: Option<u32>) 
         json!({"simulation":true,"catalogs":{"app_store":"App Store","google_play":"Google Play","independent":"Независимый каталог"},"world_id":scope(path,&w)?,"now":w.now.0,"revision":revision,"product":product,"title":title,"shop":public,"mine":mine}),
     )
 }
+/// Resolve a historical release even after it has disappeared from every shelf.
+pub fn edition(path: &Path, pack: &Pack, p: Product, version: u16) -> Result<Value> {
+    let mut c = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let tx = c.transaction()?;
+    let (w, revision) = read(&tx, pack)?;
+    let s = w
+        .appstores
+        .shops
+        .get(&p)
+        .context("Нет доступного выпуска")?;
+    let b = s.builds.get(&version).context("Нет доступного выпуска")?;
+    Ok(
+        json!({"simulation":true,"world_id":scope(path,&w)?,"revision":revision,"product":p,"version":version,
+      "requirements":b,"released_seq":s.published_seq[&version],"recalled_seq":s.recalled_seq.get(&version),
+      "listed_in":s.listings.iter().filter(|(_,v)|*v==version).map(|(ch,_)|ch).collect::<Vec<_>>() }),
+    )
+}
 pub fn act(path: &Path, pack: &Pack, principal: u32, r: Request, confirm: bool) -> Result<Value> {
     ensure!(r.actor == principal, "Другой исполнитель");
     let mut c = Connection::open_with_flags(

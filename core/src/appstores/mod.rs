@@ -126,6 +126,8 @@ pub struct Shop {
     pub price: i64,
     pub note: Option<(i64, String)>,
     pub builds: BTreeMap<u16, Build>,
+    pub published_seq: BTreeMap<u16, i64>,
+    pub recalled_seq: BTreeMap<u16, i64>,
     pub listings: BTreeSet<(Channel, u16)>,
     pub recalled: BTreeSet<u16>,
     pub licenses: BTreeSet<u32>,
@@ -338,7 +340,9 @@ impl Catalog {
         };
         ensure!(
             charge == 0
-                || (a.cash_minor >= charge && owner.cash_minor.checked_add(charge).is_some()),
+                || (a.cash_minor >= charge
+                    && owner.cash_minor.checked_add(charge).is_some()
+                    && work.income_minor.checked_add(charge).is_some()),
             "Недостаточно средств или переполнение"
         );
         Ok(charge)
@@ -365,6 +369,7 @@ impl Catalog {
                 }
                 Intent::Release { version, build } => {
                     s.builds.insert(version, build);
+                    s.published_seq.insert(version, r.revision + 1);
                 }
                 Intent::List { channel, version } => {
                     s.listings.insert((channel, version));
@@ -374,6 +379,7 @@ impl Catalog {
                 }
                 Intent::Recall { version } => {
                     s.recalled.insert(version);
+                    s.recalled_seq.insert(version, r.revision + 1);
                     s.listings.retain(|(_, v)| *v != version);
                 }
                 Intent::Device { device } => {

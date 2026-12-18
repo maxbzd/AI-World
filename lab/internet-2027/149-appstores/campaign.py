@@ -99,6 +99,8 @@ def route(exe,path):
     stale=s.request(2,"open_web");s.do(1,"recall",version=2)
     s.reject(stale);s.reject(s.request(2,"open_client"));s.reject(s.request(2,"reminder"))
     assert s.view(2)["mine"]["recalled"] is True
+    edition=json.loads(run([exe,"--db",path,"edition","--owner",1,"--work",149,"--version",2],env=s.env).stdout)
+    assert edition["listed_in"]==[] and edition["released_seq"]<edition["recalled_seq"] and edition["requirements"]["reminders"]
     s.do(2,"install",**V(c2,1));s.reject(s.request(2,"reminder"))
     s.do(2,"remove");s.do(2,"install",**V(c1,1));assert s.do(2,"open_client")["page"]==page
     s.do(3,"open_web");s.do(3,"open_client")
