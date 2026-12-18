@@ -3,10 +3,11 @@ import { CITIES,DISTRICTS,PROF } from '../core/dict.js';
 import { fuzzyScore } from '../core/util.js';
 const langs=['ru','uk'], currencies=new Map(), dates=new Map(), integers=new Map();
 const cities=new Map(CITIES.map(([id,ru,,en])=>[id,{ru,en}]));
-const districts=new Map([...DISTRICTS,['center','Центр']]);
+const districts=new Map([...DISTRICTS,['center',messages.center[0]]]);
 const value=(o,k)=>Object.hasOwn(o,k)?o[k]:undefined;
 const idx=l=>l==='uk'?1:0;
 export const languageMode=s=>langs.includes(s)?s:'off';
+export const hasMessage=key=>Object.hasOwn(messages,key);
 export function message(l,k,vars={}) {
   const v=value(messages,k)?.[idx(l)];
   if(typeof v!=='string') throw Error('Missing message: '+k);
@@ -49,13 +50,15 @@ export const district=(l,id)=>districts.has(id)?(l==='uk'?value(ukDistricts,id):
 export const job=(l,id,age)=>!id?message(l,age!=null&&age<18?(age<7?'child':'pupil'):'noneJob'):value(l==='uk'?ukJobs:PROF,id)??id;
 const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/[’ʼ`]/g,"'");
 export function searchFields(r) {
-  return [r.name,r.id,r.city,cities.get(r.city)?.en,city('ru',r.city),city('uk',r.city),r.profession,job('ru',r.profession,r.age),job('uk',r.profession,r.age)].filter(x=>x!=null).map(norm);
+  return {rawName:r.name, tokens:[r.name,r.id,r.city,cities.get(r.city)?.en,city('ru',r.city),city('uk',r.city),r.profession,job('ru',r.profession,r.age),job('uk',r.profession,r.age)].filter(x=>x!=null).map(norm)};
 }
-export function score(q,fields) {
+const exactCities=new Set(CITIES.flatMap(([key,ru,,en])=>[key,ru,en,ukCities[key]].filter(Boolean).map(norm)));
+export function score(q,{rawName,tokens:fields}) {
+  if(q.trim().startsWith('@'))return q.trim()===rawName?1000:0;
   const s=norm(q).trim();if(!s)return 1;
   if(fields.some(x=>x===s))return 1000;
   // Handles are identifiers, never fuzzy/interchangeable; omit the ordinary name fallbacks for @.
-  if(s.startsWith('@'))return 0;
+  if(s.startsWith('@')||exactCities.has(s))return 0;
   return fuzzyScore(s,fields.join(' '));
 }
 const estimates=new Map();

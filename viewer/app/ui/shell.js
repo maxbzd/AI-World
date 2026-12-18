@@ -8,17 +8,25 @@ import { runWorld, setAuto, setSpeed, auto, SPEEDS } from '../core/live.js';
 import { openPalette } from './palette.js';
 import { openGod } from './god.js';
 
+import { message,worldDate,hasMessage } from '../language/locale.js';
+export const chromeLanguage=()=>route.page==='people' && ls.get('peopleLanguage','off')==='uk'?'uk':'ru';
+export const navLabel=id=>{
+  const native=NAV.find(n=>n.id===id)?.label??id;
+  const key='nav'+id[0].toUpperCase()+id.slice(1);
+  // Future experiment routes are allowed to keep their own label while awaiting a translation.
+  return chromeLanguage()==='uk'&&hasMessage(key)?message('uk',key):native;
+};
 export const NAV = [
-  { group: 'Главное' },
+  { group: 'Главное', groupKey:'navMain' },
   { id: 'overview', label: 'Сцена', icon: 'overview' },
   { id: 'planet', label: 'Планета', icon: 'world' },
   { id: 'world', label: 'Город 3D', icon: 'pin' },
-  { group: 'Данные' },
+  { group: 'Данные', groupKey:'navData' },
   { id: 'people', label: 'Жители', icon: 'people', badge: () => R.world.value ? R.world.value.residents.filter(r => r.alive !== false).length : null },
   { id: 'rankings', label: 'Рейтинги', icon: 'rankings' },
   { id: 'business', label: 'Бизнес', icon: 'business', badge: () => R.world.value ? R.world.value.businesses.filter(b => b.open).length : null },
   { id: 'exchange', label: 'Биржа', icon: 'exchange' },
-  { group: 'Лента' },
+  { group: 'Лента', groupKey:'navFeed' },
   { id: 'news', label: 'Новости', icon: 'news', badge: () => newsBadge() },
   { id: 'social', label: 'Соцсеть', icon: 'social' },
   { id: 'chats', label: 'Переписки', icon: 'chats' },
@@ -42,10 +50,10 @@ let navEl, topEl;
 export function renderNav() {
   if (!navEl) return;
   navEl.innerHTML = NAV.map(n => {
-    if (n.group) return `<div class="nav-group">${esc(n.group)}</div>`;
+    if (n.group) return `<div class="nav-group">${esc(n.groupKey&&hasMessage(n.groupKey)?message(chromeLanguage(),n.groupKey):n.group)}</div>`;
     if (n.spacer) return '<div class="grow"></div>';
     const b = n.badge?.();
-    return `<a href="${n.url || href(n.id)}" data-nav="${n.id}" class="${route.page === n.id ? 'on' : ''}" data-tip="${esc(n.label)}" aria-label="${esc(n.label)}"${route.page === n.id ? ' aria-current="page"' : ''}>${icon(n.icon)}<span class="nl">${esc(n.label)}</span>${b ? `<span class="badge">${nf(b)}</span>` : ''}</a>`;
+    return `<a href="${n.url || href(n.id)}" data-nav="${n.id}" class="${route.page === n.id ? 'on' : ''}" data-tip="${esc(navLabel(n.id))}" aria-label="${esc(navLabel(n.id))}"${route.page === n.id ? ' aria-current="page"' : ''}>${icon(n.icon)}<span class="nl">${esc(navLabel(n.id))}</span>${b ? `<span class="badge">${nf(b)}</span>` : ''}</a>`;
   }).join('');
 }
 
@@ -99,7 +107,8 @@ export function mountShell() {
   });
 
   renderNav(); renderTop(); renderTime(); renderConn();
-  bus.on('route', renderNav);
+  bus.on('route', () => {renderNav();renderTop();});
+  bus.on('people-language',()=>{renderNav();renderTop();});
   watch([R.world, R.news], () => { renderNav(); renderTop(); });
   bus.on('conn', renderConn);
   bus.on('run', renderTime); bus.on('auto', renderTime);
@@ -116,7 +125,11 @@ function renderTop() {
   const d = document.getElementById('tb-date'), s = document.getElementById('tb-sub');
   if (!d) return;
   if (!w) { d.textContent = R.world.error ? 'нет данных' : '—'; return; }
-  d.textContent = ruDate(w.date);
+  const lang=chromeLanguage();
+  d.textContent=lang==='uk'?worldDate(lang,w.date):ruDate(w.date);
+  const search=document.querySelector('#tb-search span:not(.kbd)');
+  if(search)search.textContent=message(lang,'searchCommand');
+  if(route.page==='people')document.title=navLabel('people')+' — AI World';
   const alive = w.residents.filter(r => r.alive !== false).length, dead = w.residents.length - alive;
   s.innerHTML = `<span><b class="pos">${nf(alive)}</b> ${plural(alive, 'живой', 'живых', 'живых')}</span><span class="dim">·</span><span><b class="${dead ? 'neg' : 'dim'}">${nf(dead)}</b> ${plural(dead, 'умерший', 'умерших', 'умерших')}</span>`;
   const v = document.getElementById('sb-ver'); if (v) v.textContent = w.digest ? `мир ${String(w.digest).slice(0, 6)}` : '';

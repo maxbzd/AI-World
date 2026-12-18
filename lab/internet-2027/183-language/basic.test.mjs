@@ -45,3 +45,15 @@ test('translation gates reject mutations and new strings',()=>{
  for(const src of ['x.textContent="Готово"','x=`<input title="Адреса">`','x="\\u041f"'])assert.ok(audit(messages,src).length);
  assert.ok(audit(messages,'',['missing']).length);
 });
+test('city alias does not fuzzily match parts of unrelated names and professions',()=>{
+ for(const cityId of ['warsaw','berlin','new_york'])for(const q of ['Kyiv','Київ','Киев'])
+   assert.equal(score(q,searchFields({id:2,name:'K y i v',city:cityId,profession:'driver'})),0);
+});
+test('project inventory detects new literal page, aria and placeholder copy',async()=>{
+ const {staticStrings}=await import('./inventory.mjs');
+ assert.deepEqual([...staticStrings('// Пояснение\n const text = `<label title="Save changes">Новая строчка</label>`')].sort(),['Save changes','Новая строчка'].sort());
+});
+test('look-alike and case-distinct handles never collapse into one identity',()=>{
+ const a=searchFields({name:'@X',id:1}),b=searchFields({name:'@x',id:2}),c=searchFields({name:'@Х',id:3});
+ assert.equal(score('@X',a),1000);assert.equal(score('@X',b),0);assert.equal(score('@Х',a),0);assert.equal(score('@Х',c),1000);
+});

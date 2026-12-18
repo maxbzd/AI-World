@@ -31,7 +31,7 @@ R.world.subscribe(() => {
     next.set(r.id,r);
   }
   watched = next;
-  if (updates.length) toast.info(message(locale,'watched',{n:updates.length}),updates.slice(0,3).join(' / '),7000);
+  if (updates.length) toast.info(message(locale,'watched',{n:updates.length}),updates.slice(0,3).join(' / '),7000,message(locale,'close'));
 });
 
 const loaders = {

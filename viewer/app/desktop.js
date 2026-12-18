@@ -1,7 +1,8 @@
 // Дополнительный слой поверх viewer. Маршруты, API, действия и модель остаются штатными.
 import { bus } from './core/store.js';
 import { href, route, PAGES } from './core/router.js';
-import { NAV } from './ui/shell.js';
+import { message } from './language/locale.js';
+import { NAV,chromeLanguage,navLabel } from './ui/shell.js';
 import { icon } from './ui/icons.js';
 
 const tabs = [
@@ -86,13 +87,20 @@ function install() {
   let focused;
   dialog.addEventListener('focusin', e => { focused = e.target.dataset.nav; });
   const sync = () => {
+    const l=chromeLanguage();
+    dock.setAttribute('aria-label',message(l,'mainSections'));
+    trigger.setAttribute('aria-label',message(l,'sections'));dialog.setAttribute('aria-label',message(l,'sections'));
+    closer.setAttribute('aria-label',message(l,'closeMenu'));sidebar.querySelector('.brand-name').textContent=message(l,'sections');
+    for(const a of dock.children){
+      const label=navLabel(a.dataset.page);a.querySelector('span').textContent=label;a.setAttribute('aria-label',label);
+    }
     if (dialog.open && focused && !dialog.contains(document.activeElement)) {
       sidebar.querySelector(`[data-nav="${CSS.escape(focused)}"]`)?.focus({preventScroll: true});
     }
     const news = dock.querySelector('[data-page=news]');
     const n = sidebar.querySelector('[data-nav=news] .badge')?.textContent;
     news.classList.toggle('unread', Boolean(n));
-    news.setAttribute('aria-label', n ? `Новости, важных: ${n}` : 'Новости');
+    news.setAttribute('aria-label', n?message(l,'newsCount',{n}):navLabel('news'));
   };
   new MutationObserver(sync).observe(byId('nav'), {childList: true});
   const refresh = () => {
@@ -106,6 +114,7 @@ function install() {
     sync();
   };
   bus.on('route', refresh);
+  bus.on('people-language',sync);
   refresh();
   const compact = () => {
     const collapsed = document.body.classList.contains('sb-collapsed');

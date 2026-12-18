@@ -2,7 +2,7 @@ import { languageMode, message, counted, integer, worth, worldDate, cashDisplay,
 import { societyFilters } from '../ui/resident-society.js';
 // ЛЮДИ: поиск, фильтры, сортировка; таблица (виртуализированная) и карточки.
 import { esc, nf, uahc, ls, debounce, fuzzyScore } from '../core/util.js';
-import { R } from '../core/store.js';
+import { R, bus } from '../core/store.js';
 import { lifeTerms } from '../ui/resident-terms.js';
 import { cityName, distName, profName, profOf, avatar } from '../core/dict.js';
 import { pageHead, emptyState, skeletonRows, createPage } from '../ui/kit.js';
@@ -71,10 +71,26 @@ export default function mount(host) {
   const cash=x=>on()?'<small class="pp-cash">'+t('cash')+': '+cashDisplay(lang(),x.r.cash_uah)+'</small>':'';
   const upd=debounce(()=>body(),140);
   page.cleanup(()=>{upd.cancel();vt?.destroy();});
+  function optionLists(w) {
+  const cities = [...new Set(w.residents.map(r => r.city))].sort((a, b) => cityLabel(a).localeCompare(cityLabel(b), lang()));
+  const profs = [...new Set(w.residents.map(r => r.profession || ''))].filter(Boolean).sort((a, b) => jobLabel(a).localeCompare(jobLabel(b), lang()));
+    return {cities,profs};
+  }
+  function reconcileLists(w) {
+    const {cities,profs}=optionLists(w);
+    for(const [field,ids,label,allKey] of [['city',cities,cityLabel,'allCities'],['prof',profs,jobLabel,'allJobs']]){
+      const sel=host.querySelector('#pp-'+field); if(!sel)continue;
+      if(F[field]&&!ids.includes(F[field]))F[field]='';
+      if(sel.options.length!==ids.length+1||ids.some((id,i)=>sel.options[i+1].value!==id)){
+        sel.replaceChildren(new Option(t(allKey),''));
+        for(const id of ids)sel.add(new Option(label(id),id));
+      }
+      sel.value=F[field];
+    }
+  }
   function shell() {
     const w = R.world.value;
-    const cities = [...new Set(w.residents.map(r => r.city))].sort((a, b) => cityLabel(a).localeCompare(cityLabel(b), lang()));
-    const profs = [...new Set(w.residents.map(r => r.profession || ''))].filter(Boolean).sort((a, b) => jobLabel(a).localeCompare(jobLabel(b), lang()));
+    const {cities,profs}=optionLists(w);
     host.innerHTML = `<div class="page fit wide" lang="${lang()}" style="max-width:1560px;margin:0 auto;width:100%">
       ${pageHead(t('title'), `<span id="pp-sub" aria-live="polite"></span><button type="button" id="play-reset" aria-label="${t('reset')}" hidden>${t('reset')}</button>`, `<label class="pp-lang">${t('listLanguage')} <select class="select" id="pp-language">${[['off','standard'],['ru','ru'],['uk','uk']].map(([v,k])=>`<option value="${v}"${mode===v?' selected':''}>${t(k)}</option>`).join('')}</select></label><div id="pp-quick" role="group" aria-label="${t('quick')}">
         <button class="btn" data-status="watch">${icon('star')}${t('watch')}</button>
@@ -96,7 +112,7 @@ export default function mount(host) {
     </div>`;
     const $ = s => host.querySelector(s);
     // Запрос нужен при следующем открытии, даже если список уже закрыт.
-    $('#pp-language').onchange=e=>{mode=languageMode(e.target.value);ls.set('peopleLanguage',mode);upd.cancel();vt?.destroy();vt=null;shell();body(true);$('#pp-language').focus({preventScroll:true});};
+    $('#pp-language').onchange=e=>{mode=languageMode(e.target.value);ls.set('peopleLanguage',mode);bus.emit('people-language',mode);upd.cancel();vt?.destroy();vt=null;shell();body(true);$('#pp-language').focus({preventScroll:true});};
     $('#pp-q').oninput = e => { F.q = e.currentTarget.value; save(); upd(); };
 
     $('#pp-quick').onclick = e => {
@@ -171,11 +187,16 @@ export default function mount(host) {
       ${cash(x)}<div class="mood-cell" style="width:100%"><span class="meter" style="--v:${x.mood};--c:${moodColor(x.mood)}"><i></i></span><b class="num">${x.mood==null?'—':Math.round(x.mood)}</b></div>
       <div class="dim" style="font-size:12px">${icon('pin')} ${esc(x.cityRu)}${x.city === 'kyiv' && x.district ? ' · ' + esc(distLabel(x.district)) : ''}</div></button>`;
 
-  let built=false,lastRows=null,lastMode=null;
+  let built=false,lastRows=null,lastMode=null,boundWorld=null;
   page.watch([R.world], () => {
     const w = R.world.value;
     if (!w || R.world.error) { vt?.destroy();vt=null;lastRows=null;host.innerHTML = `<div class="page">${pageHead(t('title'), R.world.error?'':t('loading'))}${R.world.error ? `<div class="errbox" role="alert">${t('failure')} <button class="btn sm" data-retry="world">${t('retry')}</button></div>` : skeletonRows(10)}</div>`; built = false; return; }
-    if (!built) { shell(); built = true; body(true); } else body();
+    const next=w.world_id??w.seed;
+    if(boundWorld!=null&&boundWorld!==next){
+      Object.assign(F,{q:'',city:'',prof:'',status:'all',age:''});save();vt?.destroy();vt=null;built=false;
+    }
+    boundWorld=next;
+    if (!built) { shell(); built = true; body(true); } else {if(w!==lastRows)reconcileLists(w);body();}
   });
   R.world.ensure();
   return page;
