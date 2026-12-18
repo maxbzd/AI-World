@@ -1,11 +1,19 @@
 """Disposable synthetic R6 saves; drive the user's native CLI as separate processes."""
-import argparse, concurrent.futures, copy, hashlib, json, pathlib, sqlite3, subprocess, tempfile, time
+import argparse, concurrent.futures, copy, hashlib, json, os, pathlib, sqlite3, subprocess, tempfile, time
 
 def run(*a, fail=False):
     t=time.monotonic_ns()
     p=subprocess.run([str(x) for x in a],capture_output=True,text=True)
     if (p.returncode!=0)!=fail: raise AssertionError((a[:3],p.returncode,p.stdout[-260:],p.stderr[-650:]))
     return p.stdout.strip(),(time.monotonic_ns()-t)//1000000
+
+def week_profile(binary,db):
+    # wait4 returns usage for precisely this R6 process (KiB on the Linux acceptance host).
+    t=time.monotonic_ns()
+    with tempfile.TemporaryFile() as err,subprocess.Popen([str(binary),'run','--db',str(db),'--days','7'],stdout=subprocess.DEVNULL,stderr=err) as p:
+        _,status,r=os.wait4(p.pid,0);p.returncode=os.waitstatus_to_exitcode(status)
+        if p.returncode:err.seek(0);raise AssertionError(err.read()[-800:])
+    return (time.monotonic_ns()-t)//1000000,r.ru_maxrss
 
 def backup(src,dst):
     with sqlite3.connect(src) as a, sqlite3.connect(dst) as b:a.backup(b)
@@ -60,6 +68,17 @@ def flow(bin,fix,db,f,damage=False):
     reject(a,dict(op='grant',terms=G|dict(source=dict(world='joint',id=7,version=1,stamp='signed')))) # missing external source must deny
     g=o.submit(a,'permit-a',dict(op='grant',terms=G))['seq']
     reject(a,dict(op='grant',terms=G));h=o.submit(a,'permit-b',dict(op='grant',terms=G|dict(service=B,end=now+75*1440,rights=['show','adapt','distribute'])))['seq']
+    comparison={'n':0,'published_only_false':0,'global_right_false':0,'scoped_false':0}
+    def compare(active):
+        # Same title, author, viewer and tick; competing policies differ ONLY by which contract dimensions they retain.
+        for label,idx,svc in [('A',g,A),('B',h,B)]:
+            for right in ('show','translate','adapt','distribute'):
+                truth=right in active[label]
+                actual=o.view(b,idx,svc,right,scope)['allowed']
+                comparison['n']+=1;comparison['published_only_false']+=int(not truth)
+                comparison['global_right_false']+=int((right in active['A']|active['B'])!=truth)
+                comparison['scoped_false']+=int(actual!=truth);assert actual==truth
+    compare({'A':{'show','translate'},'B':{'show','adapt','distribute'}})
     assert o.view(b,g,A)['allowed'] and o.view(b,h,B)['allowed'] and not o.view(b,g,B)['allowed']
     assert o.view(b,g,A,'translate')['allowed'] and not o.view(b,g,A,'adapt')['allowed']
     assert o.view(b,h,B,'distribute')['allowed'] and not o.view(b,h,B,'translate')['allowed']
@@ -118,6 +137,7 @@ def flow(bin,fix,db,f,damage=False):
         assert new.call(b,re)['duplicate'] is False and new.call(b,re)['duplicate']
     # Control uses genuine R6 elapsed minutes; no direct SQL clock mutation.
     run(bin,'run','--db',db,'--days',1)
+    compare({'A':set(),'B':{'show','adapt','distribute'}})
     assert o.desk(a)['minute']==now+1440 and o.view(b,g,A)=={'allowed':False} and o.view(b,h,B)['allowed']
     reject(b,dict(op='use',usage='incidental',grant=g,service=A,right='show'))
     # For a fresh invocation equality of the accepted receipt, not a new grant/charge after expiry.
@@ -132,8 +152,9 @@ def flow(bin,fix,db,f,damage=False):
     later=o.submit(b,'distribution-b',dict(op='use',usage='incidental',grant=h,service=B,right='distribute'))
     assert later['transfers']==sale['transfers'] and o.desk(a)['grants'][0]['author']==a
     o.submit(a,'revoke-b',dict(op='revoke',grant=h))
+    compare({'A':set(),'B':set()})
     assert o.view(b,h,B)=={'allowed':False};reject(b,dict(op='use',usage='incidental',grant=h,service=B,right='show'))
-    return dict(wallet_delta=delta,rounding=sale['rounding'],corruption_rejected=force,native_licensing=len([x for x in rows(db) if x[1]=='licensing170']),sale=sale['seq'],refund=ref['seq'],new_employer=moved['employer'],genuine_change=genuine_move)
+    return dict(policy_comparison=comparison,wallet_delta=delta,rounding=sale['rounding'],corruption_rejected=force,native_licensing=len([x for x in rows(db) if x[1]=='licensing170']),sale=sale['seq'],refund=ref['seq'],new_employer=moved['employer'],genuine_change=genuine_move)
 
 def campaign(opts,seed):
     with tempfile.TemporaryDirectory() as td:
@@ -144,13 +165,13 @@ def campaign(opts,seed):
         assert out[0]==out[1]==out[2]
         natural=metrics(out[0]);staged=d/'off.db';f=json.loads(run(opts.fixture,'stage',staged)[0]);neutral=d/'matched-control.db';backup(staged,neutral)
         run(opts.bin,'run','--db',neutral,'--days',1);run(opts.fixture,'move',neutral,f['author'],f['other_company'])
-        _,ctlms=run(opts.bin,'run','--db',neutral,'--days',7);control=metrics(rows(neutral))
+        ctlms,ctlrss=week_profile(opts.bin,neutral);control=metrics(rows(neutral))
         runs=[];outputs=[]
         for i in range(2):
             db=d/('active'+str(i)+'.db');backup(staged,db);t=time.monotonic();r=flow(opts.bin,opts.fixture,db,f,damage=i==0);r['workflow_ms']=round((time.monotonic()-t)*1000)
-            _,ms=run(opts.bin,'run','--db',db,'--days',7);r['week_ms']=ms;r['active']=metrics(rows(db));r['size']=db.stat().st_size;runs.append(r);outputs.append(canon(rows(db)))
+            ms,rss=week_profile(opts.bin,db);r['week_ms']=ms;r['week_peak_kib']=rss;r['active']=metrics(rows(db));r['size']=db.stat().st_size;runs.append(r);outputs.append(canon(rows(db)))
         assert outputs[0]==outputs[1]
-        return dict(seed=seed,natural=natural,base_aa_off_ms=baseline_ms,control=control,control_week_ms=ctlms,control_size=neutral.stat().st_size,repeated=True,fixture=f,active=runs)
+        return dict(seed=seed,natural=natural,base_aa_off_ms=baseline_ms,control=control,control_week_ms=ctlms,control_peak_kib=ctlrss,control_size=neutral.stat().st_size,repeated=True,fixture=f,active=runs)
 if __name__=='__main__':
     ap=argparse.ArgumentParser();ap.add_argument('--bin',type=pathlib.Path,required=True);ap.add_argument('--stock',type=pathlib.Path,required=True);ap.add_argument('--fixture',type=pathlib.Path,required=True);ap.add_argument('seeds',type=int,nargs='+');o=ap.parse_args()
     o.bin=o.bin.resolve();o.stock=o.stock.resolve();o.fixture=o.fixture.resolve()

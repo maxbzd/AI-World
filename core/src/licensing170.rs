@@ -85,7 +85,8 @@ pub enum Op {
     },
     Use {
         /// Stable service-side identity of ONE fictional usage, independent of a transport retry key.
-        usage: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        usage: Option<String>,
         grant: i64,
         service: Service,
         right: Right,
@@ -124,6 +125,7 @@ pub struct Record {
 #[derive(Clone, Debug, Default)]
 pub struct Book {
     seal: u64,
+    modern: bool,
     nonce: Option<String>,
     rows: BTreeMap<i64, Record>,
     keys: BTreeMap<(u32, String), i64>,
@@ -148,6 +150,7 @@ impl Book {
     }
     fn insert(&mut self, r: &Record) {
         self.seal = self.next_seal(r);
+        self.modern |= r.schema >= 2;
         self.nonce.get_or_insert_with(|| {
             r.input
                 .world
@@ -157,8 +160,11 @@ impl Book {
                 .to_owned()
         });
         if let Op::Use { usage, service, .. } = &r.input.op {
-            self.usages
-                .insert((r.actor, service.key.clone(), usage.clone()));
+            self.usages.insert((
+                r.actor,
+                service.key.clone(),
+                usage.as_ref().unwrap_or(&r.input.key).clone(),
+            ));
         }
         match r.input.op {
             Op::Revoke { grant } => {
@@ -362,6 +368,7 @@ fn effects(w: &World, actor: u32, input: &Request, at: SimTime) -> Result<(Vec<A
             right,
             usage,
         } => {
+            let usage = usage.as_ref().unwrap_or(&input.key);
             ensure!(
                 key(usage)
                     && !b
@@ -432,7 +439,24 @@ fn checksum(r: &Record) -> Result<u64> {
         (v ^ u64::from(b)).wrapping_mul(0x100000001b3)
     }))
 }
-fn record(w: &World, seq: i64, actor: u32, input: Request, at: SimTime) -> Result<Record> {
+fn record(
+    w: &World,
+    seq: i64,
+    actor: u32,
+    input: Request,
+    at: SimTime,
+    version: u8,
+) -> Result<Record> {
+    ensure!(
+        matches!(version, 1 | 2) && !(version == 1 && w.licensing170.modern),
+        "invalid historical licensing version"
+    );
+    if let Op::Use { usage, .. } = &input.op {
+        ensure!(
+            version == 1 || usage.is_some(),
+            "missing stable usage reference"
+        );
+    }
     ensure!(
         input.expected.checked_add(1) == Some(seq)
             && !w
@@ -454,7 +478,7 @@ fn record(w: &World, seq: i64, actor: u32, input: Request, at: SimTime) -> Resul
     );
     let (transfers, rounding) = effects(w, actor, &input, at)?;
     let mut r = Record {
-        schema: 1,
+        schema: version,
         seq,
         actor,
         input,
@@ -467,7 +491,7 @@ fn record(w: &World, seq: i64, actor: u32, input: Request, at: SimTime) -> Resul
 }
 pub(crate) fn replay(w: &World, seq: i64, at: SimTime, r: &Record) -> Result<()> {
     ensure!(
-        record(w, seq, r.actor, r.input.clone(), at)? == *r,
+        record(w, seq, r.actor, r.input.clone(), at, r.schema)? == *r,
         "invalid licensing receipt or altered payment"
     );
     Ok(())
@@ -475,8 +499,11 @@ pub(crate) fn replay(w: &World, seq: i64, at: SimTime, r: &Record) -> Result<()>
 pub(crate) fn verify(w: &World, store: &crate::store::Store) -> Result<()> {
     let b = &w.licensing170;
     let expected = (!b.rows.is_empty()).then(|| format!("{:016x}", b.seal));
+    let stored = store.meta_get("licensing170-seal")?;
+    // Original unmerged v1 wrote per-receipt checks but no rolling witness.
+    // Reopen those copies without rewriting history; the first v2 command seals the whole prefix.
     ensure!(
-        expected == store.meta_get("licensing170-seal")?,
+        expected == stored || (!b.modern && !b.rows.is_empty() && stored.is_none()),
         "royalty history missing or replaced"
     );
     if let Some(n) = b.nonce.as_deref() {
@@ -702,7 +729,7 @@ where
                     _ => {}
                 }
                 let seq = revision.checked_add(1).context("journal limit")?;
-                let r = record(w, seq, actor, q, w.now)?;
+                let r = record(w, seq, actor, q, w.now, 2)?;
                 let ev = Event::Licensing170 {
                     record: Box::new(r.clone()),
                 };
