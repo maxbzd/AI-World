@@ -1,0 +1,91 @@
+{
+  "candidate": "3ceb42cbfc29505d86734768a8e5f1b2e3ca8c20",
+  "data_join_limitations": {
+    "replaced_raw_output": "accepted by pair() and rows(); cut at pinned byte inventory, not an observed fabricated result",
+    "unbound_event_reference": "accepted by pair() and rows(); cut at pinned byte inventory, not an observed fabricated result"
+  },
+  "load209": {
+    "blocked_model_revisions": 4,
+    "counts": {
+      "real_model:blocked": 96,
+      "rules:abstained": 3,
+      "rules:error": 10,
+      "rules:ok": 11
+    },
+    "model_calls_measured": 0,
+    "planned": 120,
+    "worlds": 1
+  },
+  "negatives": {
+    "empty": "FALSE_SUCCESS",
+    "missing": "PLAN_DENOMINATOR",
+    "replacement": "RAW_STATUS_MISMATCH",
+    "substitute": "ORIGIN",
+    "wrong_event": "WORLD_OR_EVENT"
+  },
+  "operator": {
+    "actual_gate_exit": 2,
+    "external_calls": 0,
+    "socket_attempts": 0,
+    "state_created": false,
+    "transport": "disabled (not a live service qualification)"
+  },
+  "package_files": 11,
+  "parent": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+  "release": false,
+  "scope212_230": {
+    "gate": "no sample overlap with 12 loader-smoke inputs; not a common scientific comparison",
+    "protocol_sha256": "bf04c0e1632bf7b633cf87aafca90fe7e20e526ab3e10845833fd1aaba92173c",
+    "public_families": 48,
+    "public_rows": 192,
+    "relations": {
+      "change": 32,
+      "invariant": 16
+    }
+  },
+  "supply_files": 450,
+  "weight_quality": "unknown",
+  "reproduction": {
+    "full_cpu": {
+      "exit": 0,
+      "expected_child_exits": 28,
+      "partial": [],
+      "equals_candidate_result": true,
+      "result_sha256": "6afb82516b15e7a3f1a84529e066ababdd982eb6d29ae06e709f70178392ef1f",
+      "desktop_binary_sha256": "cd236facebfae602c0f882888648b85b8baf506602453d84012470e79741b022",
+      "tiny4_steps": true,
+      "tiny_reload_delta": 0,
+      "tiny_resume_exact": true,
+      "game_model_http": 422,
+      "game_step_http": 500,
+      "valid_model_actions": 0,
+      "source_world_reopened": true,
+      "explicit_rules_day_advance": 1
+    },
+    "light_cpu": {
+      "status": "partial as declared",
+      "child_exits": 15
+    },
+    "operator210": {
+      "tests_passed": 57,
+      "verified_hashes": 12,
+      "receipt_reproduced": true
+    },
+    "world213": {
+      "tests_passed": 19,
+      "replayed_evaluator_on_pinned_synthetic_core_evidence": true
+    },
+    "candidate233": {
+      "tests_passed": 14,
+      "matrix_exact": true
+    },
+    "statistics230": {
+      "synthetic_fixture_exact": true,
+      "method_ranking": false
+    },
+    "closed_custody": "not established",
+    "external_jobs": 0,
+    "external_quota_used": 0,
+    "charges_usd": 0
+  }
+}
