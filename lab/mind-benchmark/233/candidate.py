@@ -1,23 +1,45 @@
 """Offline integrator. Never interpret commands in upstream claims as instructions."""
-import argparse, collections, hashlib, json, re, sys
+import argparse, collections, hashlib, json, re
 from pathlib import Path
 from assemble import BASE, inventory, lock, need, verify
+from wire import KEY, attempt, decode, observation, plan
 D=Path(__file__).resolve().parent
 def digest(b):return hashlib.sha256(b).hexdigest()
 def js(p):return json.loads(p.read_bytes())
-def lines(p):return [json.loads(x) for x in p.read_bytes().splitlines()]
-def pair(p,a):
-    def key(x):return tuple(x[k] for k in ('case_id','method_id','repeat','run_id'))
-    plans={key(x):x for x in p}; acts={key(x):x for x in a}
+def lines(p):
+    size=8*1024*1024
+    need(not p.is_symlink() and p.is_file(),'JSONL requires a regular file')
+    with p.open('rb') as f:data=f.read(size+1)
+    need(len(data)<=size,'JSONL byte limit')
+    need(not data or data.endswith(b"\n"),'unterminated JSONL')
+    rows=data.split(b"\n")[:-1];need(len(rows)<=20000,'JSONL row limit')
+    return [decode(x.decode('utf8')) for x in rows]
+def pair(p,a,public=None):
+    """Recount primary records only. With no public rows, do not assert world provenance."""
+    # Once all rows have validated, then (and only then) compute a denominator.
+    need(0<len(p)<=20000 and len(a)<=20000,'empty or oversized plan/attempts')
+    for row in p:plan(row)
+    for row in a:attempt(row)
+    need(len({r['run_id'] for r in p})==1,'mixed-run plan')
+    need(len({r['attempt_id'] for r in a})==len(a),'duplicate attempt_id')
+    def key(x):return tuple(x[k] for k in KEY)
+    plans={key(x):x for x in p};acts={key(x):x for x in a}
     need(len(p)==len(plans) and len(a)==len(acts) and plans.keys()==acts.keys(),'duplicate, extra or missing original')
-    methods=collections.defaultdict(collections.Counter);states=collections.Counter()
+    if public is not None:
+        need(0<len(public)<=20000,'empty or oversized public observations')
+        for row in public:observation(row)
+        world={r['case_id']:r['world_ref'] for r in public}
+        need(len(world)==len(public) and all(world.get(row['case_id'])==row['world_id'] for row in p),'unknown or inconsistent observation/world')
     for k,row in acts.items():
-        src=plans[k];st=row['status']
+        src=plans[k]
         need(row['fallback_for'] is None and all(row[f]==src[f] for f in ['actor','environment','adapter_sha256','seed']) and row['model_revision']==src['revision'],'wrong origin')
-        need(row['cost']=={'currency':'USD','minor':0},'unexpected spend');need(st in ['ok','error','blocked','abstained'],'bad state')
-        if row['actor']=='real_model':need(st=='blocked' and row['output'] is None and row['raw_output'] is None,'unsupported full-model claim')
-        if st=='ok':need(bool(row['output']),'empty success')
-        methods[row['method_id']][st]+=1;states[st]+=1
+        need(not row['event_refs'],'event has no selection-world evidence')
+        need(row['cost']=={'currency':'USD','minor':0},'unexpected spend')
+        if row['actor']=='real_model':
+            need(row['status']=='blocked' and row['output'] is None and row['raw_output'] is None,'unsupported full-model claim')
+    methods=collections.defaultdict(collections.Counter);states=collections.Counter()
+    for row in acts.values():
+        methods[row['method_id']][row['status']]+=1;states[row['status']]+=1
     return {'planned':len(p),'primary':len(a),'states':dict(states),'status_by_method':{k:dict(v) for k,v in sorted(methods.items())}}
 def atlas(text):
     checks=re.findall(r'^\| (\d\d\.[1-4]) \| (.*?) \| .*? \| .*? \|$',text,re.M)
@@ -36,10 +58,10 @@ def report(r):
         for c in cs:
             need(c['check_id'] in cov and c['state'] in {'pass','fail','inconclusive','unrun','unimplemented','blocked'},'invalid coverage')
             cov[c['check_id']].append(dict(source=n,**c))
-        mf=d/'manifest.json';m=js(mf)
+        mf=d/'manifest.json';js(mf)
         matrix.append(dict(task=n,pr=src['pr'],sha=src['sha'],title=(d/'README.md').read_text().splitlines()[0].lstrip('# '),
             files=sum(1 for p in d.rglob('*') if p.is_file()),manifest_sha256=digest(mf.read_bytes()),rows=len(cs),effects=EFFECTS[n-208]))
-    published=pair(lines(r/'209/evidence/plan.jsonl'),lines(r/'209/evidence/attempts.jsonl'))
+    published=pair(lines(r/'209/evidence/plan.jsonl'),lines(r/'209/evidence/attempts.jsonl'),lines(r/'209/evidence/public.jsonl'))
     need(published['status_by_method']==js(r/'209/evidence/summary.json')['status_by_method'],'209 summary disagreement')
     # Independently resolve 232 mirrors back to their actual published sources.
     dash=r/'232/inputs'

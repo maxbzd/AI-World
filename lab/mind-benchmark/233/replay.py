@@ -47,7 +47,7 @@ def main():
             cmd(228,['pack.py','run',stage,out/(stage+'.zip'),'--python',a.runtime.resolve(),'--snapshots',a.snapshots.resolve(),'--out',out/folder])
             receipt=js(out/folder/'receipt.json')
             need(receipt==dict(stage=stage,archive_sha256=result['archives'][stage],exit=0,cloud=False,target_quality_measured=False),'receipt')
-        s=out/'select/selection';fresh=pair(lines(s/'plan.jsonl'),lines(s/'attempts.jsonl'))
+        s=out/'select/selection';fresh=pair(lines(s/'plan.jsonl'),lines(s/'attempts.jsonl'),lines(s/'public.jsonl'))
         need(fresh==js(P/'matrix.json')['published_209'] and js(s/'summary.json')==js(r/'209/evidence/summary.json'),'fresh selection mismatch')
         for k in ('public','attempts','plan'):cmd(211,['validate','rows',k,s/(k+'.jsonl')])
         result['fresh_plan']=fresh;v=js(out/'train/training/report.json')
