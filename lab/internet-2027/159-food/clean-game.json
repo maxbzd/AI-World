@@ -1,0 +1,541 @@
+{
+  "clean_checkout": "96bcd501f953cde157a396d90079cc467b60917d",
+  "targeted": "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 113 filtered out; finished in 12.18s",
+  "held_out": [
+    {
+      "control": [
+        140,
+        1,
+        42721
+      ],
+      "digest": "4dddae8ba429749e",
+      "host": "food-159",
+      "normal_retry": [
+        12345,
+        12345
+      ],
+      "normal_simultaneous": [
+        12345,
+        12345
+      ],
+      "order": [
+        134,
+        0,
+        42576
+      ],
+      "restored": [
+        134,
+        0,
+        42578
+      ],
+      "seed": 159011,
+      "trace": {
+        "arrival": [
+          777,
+          797
+        ],
+        "cold": [
+          true,
+          false
+        ],
+        "energy": [
+          50,
+          53
+        ],
+        "hunger": [
+          100,
+          100,
+          0
+        ],
+        "lot": 45,
+        "mood": [
+          50,
+          48
+        ],
+        "nominal_person_minutes": 169,
+        "orders": [
+          46,
+          47
+        ],
+        "paid_and_sales": [
+          12345,
+          12345,
+          24690,
+          24690
+        ],
+        "payments": [
+          48,
+          49
+        ],
+        "ready": [
+          742,
+          762
+        ],
+        "replay_extra": 0,
+        "seq": [
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51
+        ]
+      }
+    },
+    {
+      "control": [
+        125,
+        1,
+        40611
+      ],
+      "digest": "aeaee3a203dd3a91",
+      "host": "food-159",
+      "normal_retry": [
+        12345,
+        12345
+      ],
+      "normal_simultaneous": [
+        12345,
+        12345
+      ],
+      "order": [
+        132,
+        1,
+        49955
+      ],
+      "restored": [
+        132,
+        1,
+        54322
+      ],
+      "seed": 159012,
+      "trace": {
+        "arrival": [
+          777,
+          797
+        ],
+        "cold": [
+          true,
+          false
+        ],
+        "energy": [
+          50,
+          53
+        ],
+        "hunger": [
+          100,
+          100,
+          0
+        ],
+        "lot": 45,
+        "mood": [
+          50,
+          48
+        ],
+        "nominal_person_minutes": 169,
+        "orders": [
+          46,
+          47
+        ],
+        "paid_and_sales": [
+          12345,
+          12345,
+          24690,
+          24690
+        ],
+        "payments": [
+          48,
+          49
+        ],
+        "ready": [
+          742,
+          762
+        ],
+        "replay_extra": 0,
+        "seq": [
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51
+        ]
+      }
+    },
+    {
+      "control": [
+        125,
+        2,
+        50767
+      ],
+      "digest": "ae94874d0f35794e",
+      "host": "food-159",
+      "normal_retry": [
+        12345,
+        12345
+      ],
+      "normal_simultaneous": [
+        12345,
+        12345
+      ],
+      "order": [
+        131,
+        1,
+        53747
+      ],
+      "restored": [
+        131,
+        1,
+        51422
+      ],
+      "seed": 159013,
+      "trace": {
+        "arrival": [
+          777,
+          797
+        ],
+        "cold": [
+          true,
+          false
+        ],
+        "energy": [
+          50,
+          53
+        ],
+        "hunger": [
+          100,
+          100,
+          0
+        ],
+        "lot": 45,
+        "mood": [
+          50,
+          48
+        ],
+        "nominal_person_minutes": 169,
+        "orders": [
+          46,
+          47
+        ],
+        "paid_and_sales": [
+          12345,
+          12345,
+          24690,
+          24690
+        ],
+        "payments": [
+          48,
+          49
+        ],
+        "ready": [
+          742,
+          762
+        ],
+        "replay_extra": 0,
+        "seq": [
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51
+        ]
+      }
+    },
+    {
+      "control": [
+        140,
+        1,
+        43605
+      ],
+      "digest": "34e330c823b65480",
+      "host": "food-159",
+      "normal_retry": [
+        12345,
+        12345
+      ],
+      "normal_simultaneous": [
+        12345,
+        12345
+      ],
+      "order": [
+        136,
+        1,
+        26259
+      ],
+      "restored": [
+        136,
+        1,
+        26459
+      ],
+      "seed": 159014,
+      "trace": {
+        "arrival": [
+          777,
+          797
+        ],
+        "cold": [
+          true,
+          false
+        ],
+        "energy": [
+          50,
+          53
+        ],
+        "hunger": [
+          100,
+          100,
+          0
+        ],
+        "lot": 45,
+        "mood": [
+          50,
+          48
+        ],
+        "nominal_person_minutes": 169,
+        "orders": [
+          46,
+          47
+        ],
+        "paid_and_sales": [
+          12345,
+          12345,
+          24690,
+          24690
+        ],
+        "payments": [
+          48,
+          49
+        ],
+        "ready": [
+          742,
+          762
+        ],
+        "replay_extra": 0,
+        "seq": [
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51
+        ]
+      }
+    },
+    {
+      "control": [
+        135,
+        1,
+        49944
+      ],
+      "digest": "64fca432b929b039",
+      "host": "food-159",
+      "normal_retry": [
+        12345,
+        12345
+      ],
+      "normal_simultaneous": [
+        12345,
+        12345
+      ],
+      "order": [
+        130,
+        2,
+        53551
+      ],
+      "restored": [
+        130,
+        2,
+        45344
+      ],
+      "seed": 159015,
+      "trace": {
+        "arrival": [
+          777,
+          797
+        ],
+        "cold": [
+          true,
+          false
+        ],
+        "energy": [
+          50,
+          53
+        ],
+        "hunger": [
+          100,
+          100,
+          0
+        ],
+        "lot": 44,
+        "mood": [
+          50,
+          48
+        ],
+        "nominal_person_minutes": 169,
+        "orders": [
+          45,
+          46
+        ],
+        "paid_and_sales": [
+          12345,
+          12345,
+          24690,
+          24690
+        ],
+        "payments": [
+          47,
+          48
+        ],
+        "ready": [
+          742,
+          762
+        ],
+        "replay_extra": 0,
+        "seq": [
+          44,
+          45,
+          46,
+          47,
+          48,
+          50,
+          51
+        ]
+      }
+    },
+    {
+      "control": [
+        131,
+        3,
+        38642
+      ],
+      "digest": "3f7b35f0705a6b9d",
+      "host": "food-159",
+      "normal_retry": [
+        12345,
+        12345
+      ],
+      "normal_simultaneous": [
+        12345,
+        12345
+      ],
+      "order": [
+        147,
+        1,
+        35363
+      ],
+      "restored": [
+        147,
+        1,
+        35739
+      ],
+      "seed": 159016,
+      "trace": {
+        "arrival": [
+          777,
+          797
+        ],
+        "cold": [
+          true,
+          false
+        ],
+        "energy": [
+          50,
+          53
+        ],
+        "hunger": [
+          100,
+          100,
+          0
+        ],
+        "lot": 45,
+        "mood": [
+          50,
+          48
+        ],
+        "nominal_person_minutes": 169,
+        "orders": [
+          46,
+          47
+        ],
+        "paid_and_sales": [
+          12345,
+          12345,
+          24690,
+          24690
+        ],
+        "payments": [
+          48,
+          49
+        ],
+        "ready": [
+          742,
+          762
+        ],
+        "replay_extra": 0,
+        "seq": [
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51
+        ]
+      }
+    }
+  ],
+  "smoke_fixture": "synthetic studio seed 159001; this CLI scenario is repeated, not six further worlds",
+  "cli": {
+    "world": "fictional-owner",
+    "lot": 46,
+    "order": 47,
+    "failure": "Нет курьера. Выберите самовывоз или отмените заказ",
+    "paid": [
+      49
+    ],
+    "received": [
+      50
+    ],
+    "sales": 12345,
+    "receipt": {
+      "lot": 46,
+      "order_id": 47,
+      "payment_ref": 49,
+      "kitchen_start_minute": 723,
+      "ready_minute": 743,
+      "arrival_minute": 778,
+      "charged_minor": 12345,
+      "courier_minor": 0,
+      "cost_minutes": 55,
+      "courier_minutes": 0,
+      "cold": null
+    },
+    "hunger": [
+      100,
+      0
+    ],
+    "repeated_charge": 0
+  },
+  "atomic": {
+    "seed": 159001,
+    "order": 47,
+    "receipt": 48,
+    "atomic_faults": 3,
+    "calls": 24,
+    "workers": 3,
+    "applied": 1,
+    "parallel_replayed": 23,
+    "parallel_rejected_or_locked": 0,
+    "elapsed_s": 1.153,
+    "withdrawn": 12345,
+    "restaurant_sales": 12345,
+    "extra_events": 1,
+    "after_reopened_retry_digest": "895ca80383cceb8d24b70b2d02edf1b5f11b8035fac961686fb6414471c904e5",
+    "cross_actor_and_changed_total_rejected": true
+  }
+}

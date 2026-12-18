@@ -164,8 +164,14 @@ impl Sim {
                     );
                 }
             }
+            if let Event::FoodV1 { record } = &ev {
+                record.price(&sim.world, &sim.pack, t)?;
+            }
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
+            }
+            if let Event::FoodV1 { record } = &ev {
+                record.check(&sim.world, t, seq)?;
             }
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
@@ -178,6 +184,7 @@ impl Sim {
             sim.store.commit()?;
         } else if let Some(now) = sim.store.meta_get("now")?.and_then(|s| s.parse::<i64>().ok()) {
             sim.world.now = SimTime(now);
+            sim.world.food.verify(sim.store.meta_get(crate::food::SEAL)?.as_deref(), sim.world.now)?;
         }
         sim.rebuild_queue();
         Ok(sim)
@@ -955,7 +962,7 @@ impl Sim {
         )?;
         self.sync_wake(id);
 
-        let mut clock = t;
+        let mut clock = self.world.food.resume(id, t);
         for (i, intent) in intents.iter().enumerate() {
             let planned: &[Primitive] = plans.get(i).map(|v| v.as_slice()).unwrap_or(&[]);
             let mut actions = {
@@ -1098,6 +1105,9 @@ impl Sim {
     /// A resident does something now, as if they had decided it: judged by the same rules, recorded as an action.
     /// Used by tests and by tools that act for a person.
     pub fn act_now(&mut self, id: ResidentId, intent: &str, prims: Vec<Primitive>, t: SimTime) -> Result<Vec<crate::model::ResolvedAction>> {
+        if self.world.food.blocks(id, t) {
+            bail!("Житель занят заказом");
+        }
         self.world.price_level = self.pack.inflation_at(t);
         let view = self.full_view(id, t);
         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };

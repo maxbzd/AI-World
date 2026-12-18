@@ -1,0 +1,376 @@
+{
+  "head_game": "96bcd501f953cde157a396d90079cc467b60917d",
+  "head_join": "0c3df200d03a9058049a09ed0d94d76cb9dc3c6c",
+  "source_sha": {
+    "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+    "delivery": "76a98adac3a6c7c9d20de8aca2e274a56f3745ae",
+    "maps": "ce126ced21b5078d9d2d308b770fe0b6c0a9305c"
+  },
+  "clean_linux_binary_sha256": {
+    "base": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+    "candidate": "cb5f28bdee0a64c6ac98c3ebd2285fc3677aed312503ad9b7ae1daf3b4874594"
+  },
+  "core": {
+    "passed": 124,
+    "ignored": 2,
+    "failed": 0,
+    "includes_13_targeted": true
+  },
+  "server": {
+    "passed": 5,
+    "failed": 0
+  },
+  "heldout_off": [
+    {
+      "seed": 159011,
+      "events": 123,
+      "off": {
+        "us": 190359,
+        "peak_kib": 26544
+      },
+      "base": {
+        "us": 189285,
+        "peak_kib": 26352
+      },
+      "repeat": {
+        "us": 181636,
+        "peak_kib": 26540
+      },
+      "sha256": "72e61c411c69d30185c00b34e15836b69c133c62f8aec44de62df94be132b385"
+    },
+    {
+      "seed": 159012,
+      "events": 118,
+      "base": {
+        "us": 167915,
+        "peak_kib": 26516
+      },
+      "off": {
+        "us": 376452,
+        "peak_kib": 26344
+      },
+      "repeat": {
+        "us": 198176,
+        "peak_kib": 26344
+      },
+      "sha256": "d316b38d3e82b511a3bfe5d6a5b6c6a24d3631aad0c5c2ec5962f25040737cde"
+    },
+    {
+      "seed": 159013,
+      "events": 109,
+      "off": {
+        "us": 160838,
+        "peak_kib": 26544
+      },
+      "base": {
+        "us": 152429,
+        "peak_kib": 26180
+      },
+      "repeat": {
+        "us": 162870,
+        "peak_kib": 26500
+      },
+      "sha256": "7847b6e8b9c98242509a648246d87f778b278dd0e84ca0b51420d69c6533c6cc"
+    },
+    {
+      "seed": 159014,
+      "events": 117,
+      "base": {
+        "us": 181065,
+        "peak_kib": 26260
+      },
+      "off": {
+        "us": 192638,
+        "peak_kib": 26280
+      },
+      "repeat": {
+        "us": 203523,
+        "peak_kib": 26528
+      },
+      "sha256": "7a01021049f3e79454f71520f50948d9072ce11476f8ef028e8b935e5339e477"
+    },
+    {
+      "seed": 159015,
+      "events": 117,
+      "off": {
+        "us": 176281,
+        "peak_kib": 26440
+      },
+      "base": {
+        "us": 229368,
+        "peak_kib": 26196
+      },
+      "repeat": {
+        "us": 175579,
+        "peak_kib": 26552
+      },
+      "sha256": "4fd83b9157c114a81f54219263d6417aee2b52dcec86c6f5009c2f90618bd754"
+    },
+    {
+      "seed": 159016,
+      "events": 111,
+      "base": {
+        "us": 172726,
+        "peak_kib": 26172
+      },
+      "off": {
+        "us": 144717,
+        "peak_kib": 26456
+      },
+      "repeat": {
+        "us": 142801,
+        "peak_kib": 26472
+      },
+      "sha256": "91c6edaeb428aa63d90cc0c99f904c69e39c7288625bae1ebaea9031213c2dfd"
+    }
+  ],
+  "joint": [
+    {
+      "card": 47,
+      "depart": 52,
+      "eat": 54,
+      "extra": 0,
+      "fee": 0,
+      "lot": 48,
+      "method": "pickup",
+      "order": 49,
+      "pack": 51,
+      "payment": 50,
+      "receive": 53,
+      "sales": 12345,
+      "seed": 159001
+    },
+    {
+      "card": 47,
+      "depart": 54,
+      "eat": 56,
+      "extra": 0,
+      "fee": 1500,
+      "lot": 48,
+      "method": "delivery",
+      "order": 49,
+      "pack": 53,
+      "payment": 52,
+      "receive": 55,
+      "sales": 12345,
+      "seed": 159001
+    },
+    {
+      "card": 47,
+      "depart": 52,
+      "eat": 54,
+      "extra": 0,
+      "fee": 0,
+      "lot": 48,
+      "method": "pickup",
+      "order": 49,
+      "pack": 51,
+      "payment": 50,
+      "receive": 53,
+      "sales": 12345,
+      "seed": 159002
+    },
+    {
+      "card": 47,
+      "depart": 54,
+      "eat": 56,
+      "extra": 0,
+      "fee": 1500,
+      "lot": 48,
+      "method": "delivery",
+      "order": 49,
+      "pack": 53,
+      "payment": 52,
+      "receive": 55,
+      "sales": 12345,
+      "seed": 159002
+    },
+    {
+      "card": 46,
+      "depart": 51,
+      "eat": 53,
+      "extra": 0,
+      "fee": 0,
+      "lot": 47,
+      "method": "pickup",
+      "order": 48,
+      "pack": 50,
+      "payment": 49,
+      "receive": 52,
+      "sales": 12345,
+      "seed": 159011
+    },
+    {
+      "card": 46,
+      "depart": 53,
+      "eat": 55,
+      "extra": 0,
+      "fee": 1500,
+      "lot": 47,
+      "method": "delivery",
+      "order": 48,
+      "pack": 52,
+      "payment": 51,
+      "receive": 54,
+      "sales": 12345,
+      "seed": 159011
+    },
+    {
+      "card": 46,
+      "depart": 51,
+      "eat": 53,
+      "extra": 0,
+      "fee": 0,
+      "lot": 47,
+      "method": "pickup",
+      "order": 48,
+      "pack": 50,
+      "payment": 49,
+      "receive": 52,
+      "sales": 12345,
+      "seed": 159012
+    },
+    {
+      "card": 46,
+      "depart": 53,
+      "eat": 55,
+      "extra": 0,
+      "fee": 1500,
+      "lot": 47,
+      "method": "delivery",
+      "order": 48,
+      "pack": 52,
+      "payment": 51,
+      "receive": 54,
+      "sales": 12345,
+      "seed": 159012
+    },
+    {
+      "card": 46,
+      "depart": 51,
+      "eat": 53,
+      "extra": 0,
+      "fee": 0,
+      "lot": 47,
+      "method": "pickup",
+      "order": 48,
+      "pack": 50,
+      "payment": 49,
+      "receive": 52,
+      "sales": 12345,
+      "seed": 159013
+    },
+    {
+      "card": 46,
+      "depart": 53,
+      "eat": 55,
+      "extra": 0,
+      "fee": 1500,
+      "lot": 47,
+      "method": "delivery",
+      "order": 48,
+      "pack": 52,
+      "payment": 51,
+      "receive": 54,
+      "sales": 12345,
+      "seed": 159013
+    },
+    {
+      "card": 46,
+      "depart": 51,
+      "eat": 53,
+      "extra": 0,
+      "fee": 0,
+      "lot": 47,
+      "method": "pickup",
+      "order": 48,
+      "pack": 50,
+      "payment": 49,
+      "receive": 52,
+      "sales": 12345,
+      "seed": 159014
+    },
+    {
+      "card": 46,
+      "depart": 53,
+      "eat": 55,
+      "extra": 0,
+      "fee": 1500,
+      "lot": 47,
+      "method": "delivery",
+      "order": 48,
+      "pack": 52,
+      "payment": 51,
+      "receive": 54,
+      "sales": 12345,
+      "seed": 159014
+    },
+    {
+      "card": 45,
+      "depart": 50,
+      "eat": 53,
+      "extra": 0,
+      "fee": 0,
+      "lot": 46,
+      "method": "pickup",
+      "order": 47,
+      "pack": 49,
+      "payment": 48,
+      "receive": 51,
+      "sales": 12345,
+      "seed": 159015
+    },
+    {
+      "card": 45,
+      "depart": 52,
+      "eat": 54,
+      "extra": 0,
+      "fee": 1500,
+      "lot": 46,
+      "method": "delivery",
+      "order": 47,
+      "pack": 51,
+      "payment": 50,
+      "receive": 53,
+      "sales": 12345,
+      "seed": 159015
+    },
+    {
+      "card": 46,
+      "depart": 51,
+      "eat": 53,
+      "extra": 0,
+      "fee": 0,
+      "lot": 47,
+      "method": "pickup",
+      "order": 48,
+      "pack": 50,
+      "payment": 49,
+      "receive": 52,
+      "sales": 12345,
+      "seed": 159016
+    },
+    {
+      "card": 46,
+      "depart": 53,
+      "eat": 55,
+      "extra": 0,
+      "fee": 1500,
+      "lot": 47,
+      "method": "delivery",
+      "order": 48,
+      "pack": 52,
+      "payment": 51,
+      "receive": 54,
+      "sales": 12345,
+      "seed": 159016
+    }
+  ],
+  "joint_elapsed_test_s": 8.17,
+  "excluded": [
+    "Windows / Desktop UI",
+    "autonomous restaurant ordering",
+    "population-scale workload",
+    "full September integration / public release"
+  ]
+}

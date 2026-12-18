@@ -1,0 +1,255 @@
+{
+  "candidate": "1205fac8663520560dc44c145cb6c164e0f5080b",
+  "audit": "b0abbd60f2f5112558d1095c3f14e14db21dc6dc",
+  "profile": "Linux Rust 1.100.1 debug, isolated fabricated world, mock, local SQLite; not UI/Windows",
+  "targeted": "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 113 filtered out; finished in 18.34s",
+  "off": [
+    {
+      "seed": 159001,
+      "events": 120,
+      "off": {
+        "us": 332194,
+        "peak_kib": 25912
+      },
+      "base": {
+        "us": 309185,
+        "peak_kib": 25860
+      },
+      "repeat": {
+        "us": 352576,
+        "peak_kib": 25572
+      },
+      "sha256": "e4d1b5fcd3ed5b21710f5ff80892c7f42c75651e32f1d43ed3df02e64664b30c"
+    },
+    {
+      "seed": 159002,
+      "events": 125,
+      "base": {
+        "us": 372403,
+        "peak_kib": 25652
+      },
+      "off": {
+        "us": 343573,
+        "peak_kib": 26100
+      },
+      "repeat": {
+        "us": 350990,
+        "peak_kib": 25928
+      },
+      "sha256": "7a0320011bfa636e242e4b4b77b7d62d0252ccca8e9ac74c73de1c866edb28b3"
+    }
+  ],
+  "controlled_runs": [
+    {
+      "control": [
+        136,
+        4,
+        67667
+      ],
+      "digest": "429c1d908d9e668e",
+      "host": "food-159",
+      "normal_retry": [
+        12345,
+        12345
+      ],
+      "normal_simultaneous": [
+        12345,
+        12345
+      ],
+      "order": [
+        147,
+        5,
+        85502
+      ],
+      "restored": [
+        147,
+        5,
+        93838
+      ],
+      "seed": 159001,
+      "trace": {
+        "arrival": [
+          777,
+          797
+        ],
+        "cold": [
+          true,
+          false
+        ],
+        "energy": [
+          50,
+          53
+        ],
+        "hunger": [
+          100,
+          100,
+          0
+        ],
+        "lot": 46,
+        "mood": [
+          50,
+          48
+        ],
+        "nominal_person_minutes": 169,
+        "orders": [
+          47,
+          48
+        ],
+        "paid_and_sales": [
+          12345,
+          12345,
+          24690,
+          24690
+        ],
+        "payments": [
+          49,
+          50
+        ],
+        "ready": [
+          742,
+          762
+        ],
+        "replay_extra": 0,
+        "seq": [
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    },
+    {
+      "control": [
+        135,
+        0,
+        127184
+      ],
+      "digest": "d49638d2fba01529",
+      "host": "food-159",
+      "normal_retry": [
+        12345,
+        12345
+      ],
+      "normal_simultaneous": [
+        12345,
+        12345
+      ],
+      "order": [
+        147,
+        0,
+        145972
+      ],
+      "restored": [
+        147,
+        0,
+        152178
+      ],
+      "seed": 159002,
+      "trace": {
+        "arrival": [
+          777,
+          797
+        ],
+        "cold": [
+          true,
+          false
+        ],
+        "energy": [
+          50,
+          53
+        ],
+        "hunger": [
+          100,
+          100,
+          0
+        ],
+        "lot": 46,
+        "mood": [
+          50,
+          48
+        ],
+        "nominal_person_minutes": 169,
+        "orders": [
+          47,
+          48
+        ],
+        "paid_and_sales": [
+          12345,
+          12345,
+          24690,
+          24690
+        ],
+        "payments": [
+          49,
+          50
+        ],
+        "ready": [
+          742,
+          762
+        ],
+        "replay_extra": 0,
+        "seq": [
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    }
+  ],
+  "cli_route": {
+    "world": "fictional-owner",
+    "lot": 46,
+    "order": 47,
+    "failure": "Нет курьера. Выберите самовывоз или отмените заказ",
+    "paid": [
+      49
+    ],
+    "received": [
+      50
+    ],
+    "sales": 12345,
+    "receipt": {
+      "lot": 46,
+      "order_id": 47,
+      "payment_ref": 49,
+      "kitchen_start_minute": 723,
+      "ready_minute": 743,
+      "arrival_minute": 778,
+      "charged_minor": 12345,
+      "courier_minor": 0,
+      "cost_minutes": 55,
+      "courier_minutes": 0,
+      "cold": null
+    },
+    "hunger": [
+      100,
+      0
+    ],
+    "repeated_charge": 0
+  },
+  "parallel_black_box": {
+    "seed": 159001,
+    "order": 47,
+    "receipt": 48,
+    "atomic_faults": 3,
+    "calls": 24,
+    "workers": 3,
+    "applied": 1,
+    "parallel_replayed": 23,
+    "parallel_rejected_or_locked": 0,
+    "elapsed_s": 3.96,
+    "withdrawn": 12345,
+    "restaurant_sales": 12345,
+    "extra_events": 1,
+    "after_reopened_retry_digest": "895ca80383cceb8d24b70b2d02edf1b5f11b8035fac961686fb6414471c904e5",
+    "cross_actor_and_changed_total_rejected": true
+  },
+  "first_joint": "Original assembly failed compilation: missing lab/study-v1.json and lab/fixtures.json; fixed in 21ace3d4. No acceptance from that failed run."
+}

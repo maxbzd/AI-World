@@ -641,7 +641,7 @@ impl Judge<'_> {
             a.note = "there is no such person to meet".into();
             return;
         };
-        if t.city != c.me.city || c.me.away_now(c.at).is_some() || t.away_now(c.at).is_some() || t.deployed || t.jail_until.is_some_and(|u| u > c.at) {
+        if c.world.food.blocks(who, c.at) || t.city != c.me.city || c.me.away_now(c.at).is_some() || t.away_now(c.at).is_some() || t.deployed || t.jail_until.is_some_and(|u| u > c.at) {
             a.note = format!("{} is not here to meet", t.name);
             return;
         }

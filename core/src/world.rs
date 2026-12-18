@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub food: crate::food::Book,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -506,6 +507,9 @@ impl World {
             return;
         }
         if let Delta::Life { record } = d {
+            if matches!(record.as_ref(), crate::life::Change::Calendar { attended: true, .. }) {
+                self.food.occupied(rid, t.0.saturating_add(90));
+            }
             self.paths.entry(rid).or_default().apply(t, record);
             return;
         }
@@ -994,6 +998,14 @@ impl World {
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
         match ev {
+            Event::FoodV1 { record } => {
+                for (id, delta) in record.apply(self, t) {
+                    self.apply_delta(t, id, &delta);
+                    if let Some(r) = self.residents.get_mut(&id) {
+                        r.life.peak_cash = r.life.peak_cash.max(r.cash_minor);
+                    }
+                }
+            }
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;
@@ -1559,6 +1571,7 @@ impl World {
                 }
             }
         }
+        self.food.observe(t, ev);
         // Peaks of wealth and audience, noted wherever money or followers may just have changed.
         let touched: Vec<ResidentId> = match ev {
             Event::BusinessMonthly { wages, dividends, .. } => wages.iter().chain(dividends.iter()).map(|(r, _)| *r).collect(),
@@ -2121,6 +2134,7 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = self.food.digest(original);
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }
