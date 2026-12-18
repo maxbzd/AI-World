@@ -323,6 +323,17 @@ class Audit:
         self.verify(case["available"]+case["reserved"]==case["remaining"],"reservation_inventory")
         self.gaps.discard("no independent closing inventory and wallet observation")
 
+    @staticmethod
+    def possession(w):
+        def key(i):
+            return (i["category"],i["tier"],i["bought_at"],i["valid_days"])
+        before,after=w["before_inventory"],w["after_inventory"]
+        if len(before)!=w["before_items"] or len(after)!=w["after_items"]: return False
+        minute=w["minute"]
+        survivors=Counter(key(i) for i in before if i["valid_days"]==0 or i["bought_at"]+1440*i["valid_days"]>minute)
+        survivors[(w["category"],"standard",minute,0)]+=1
+        return survivors==Counter(map(key,after))
+
     def mixed(self,series):
         require(series["seed"]==self.seed and series["world_id"]==self.world,"mixed_snapshot_scope")
         start=series["from"]; require(series["through"]-start==180*1440,"wrong_duration")
@@ -340,10 +351,10 @@ class Audit:
                 seen.add(end); bought+=1
                 delta=[y-x for x,y in zip(before,after)]
                 if delta!=[-w["price"],w["price"],0]: self.fault("window_cash",end)
-                if w["before_items"]+1!=w["after_items"] or w["before_units"]!=w["after_units"]+1:
+                if not self.possession(w) or w["before_units"]!=w["after_units"]+1:
                     self.fault("missing_unit",end)
             else:
-                if start_seq!=end or before!=after or w["before_items"]!=w["after_items"] or w["before_units"]!=w["after_units"]:
+                if start_seq!=end or before!=after or w["before_items"]!=w["after_items"] or w["before_units"]!=w["after_units"] or w["before_inventory"]!=w["after_inventory"]:
                     self.fault("refused_write",end)
         self.verify(seen=={s for s,v in self.store_sales.items() if v[0]==lotid},"unobserved_store_sale")
         self.verify(lot["placed"]==series["placed"] and lot["remaining"]==series["placed"]-bought,"closing_stock")

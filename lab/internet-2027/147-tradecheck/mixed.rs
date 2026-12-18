@@ -6,6 +6,8 @@ fn tradecheck_long(mut s: Sim, path: &std::path::Path, gross_start: i64) -> Resu
     let observer=m::Access::Observe{world_id:world145()};
     let catalog=s.stores_catalog(m::Access::God{world_id:world145(),actor:1})?;
     let product=catalog.products.into_iter().find(|p|p.business_id==1).expect("initial physical product");
+    let category=s.world.businesses[&1].products.iter()
+        .find(|p|p.id==product.product_id).expect("native category").category.clone();
     let price=2347;
     let lot=shop(&mut s,1,None,m::Action::Publish{edition:m::Edition{
        business_id:1,product_id:product.product_id,price_minor:price,variant:"Контроль".into(),
@@ -15,6 +17,7 @@ fn tradecheck_long(mut s: Sim, path: &std::path::Path, gross_start: i64) -> Resu
     for day in [1,15,30,60,90,120,150,179] {
         advance(&mut s,gross_start+day*1440)?;
         let before=balances(&s);
+        let before_inventory=serde_json::to_value(&s.world.residents[&2].items)?;
         let before_items=s.world.residents[&2].items.len();
         let before_units=s.stores_catalog(observer)?.offers.into_iter()
             .find(|p|p.lot_id==lot).map(|p|p.remaining);
@@ -26,7 +29,8 @@ fn tradecheck_long(mut s: Sim, path: &std::path::Path, gross_start: i64) -> Resu
         windows.push(json!({"day":day,"minute":s.world.now.0,"before":before,"after":after,
           "start_seq":revision,"end_seq":s.world.journal_revision,"accepted":out.accepted,"reason":out.reason,
           "lot":lot,"buyer":2,"seller":1,"price":price,"before_units":before_units,"after_units":after_units,
-          "before_items":before_items,"after_items":s.world.residents[&2].items.len()}));
+          "before_items":before_items,"after_items":s.world.residents[&2].items.len(),
+          "before_inventory":before_inventory,"after_inventory":s.world.residents[&2].items,"category":category}));
         // Reopen via the native validator, not a new world or a copied ledger.
         s=open(path)?;
     }

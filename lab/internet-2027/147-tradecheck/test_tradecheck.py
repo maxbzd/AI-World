@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]/"scripts"))
-from tradecheck import inspect, main
+from tradecheck import Audit, inspect, main
 
 
 class World:
@@ -106,6 +106,19 @@ class Tests(unittest.TestCase):
         self.assertTrue(r["gaps"]);self.assertFalse(r["july_accepted"])
     def test_unsupported_float(self):
         self.w.pay("pay","settled",[-12345,12000.0,345,0]);self.assertIn("payment_leg_or_rounding",self.errors())
+    def test_native_expiry_and_same_count_substitution(self):
+        expired=dict(category="old",tier="budget",bought_at=0,valid_days=1)
+        live=dict(category="art",tier="standard",bought_at=1440,valid_days=0)
+        w=dict(before_inventory=[expired],after_inventory=[live],before_items=1,after_items=1,minute=1440,category="art")
+        self.assertTrue(Audit.possession(w))
+        w["after_inventory"]=[expired];self.assertFalse(Audit.possession(w))
+        w["after_inventory"]=[dict(live,tier="premium")];self.assertFalse(Audit.possession(w))
+
+    def test_active_wal_refused_not_silently_ignored(self):
+        side=Path(str(self.w.db)+"-wal"); side.write_bytes(b"not a sealed export")
+        with self.assertRaisesRegex(ValueError,"unsealed"): inspect(self.w.db)
+        side.unlink()
+
     def test_missing_file_not_created(self):
         p=Path(self.tmp.name)/"missing.db"
         with self.assertRaises(sqlite3.OperationalError): inspect(p)
