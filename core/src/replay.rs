@@ -18,6 +18,7 @@ pub struct SavedReplay {
     seen: i64,
     founders: u32,
     appstores_seal: Option<u64>,
+    appstores_snapshot: Option<u64>,
 }
 
 impl SavedReplay {
@@ -34,15 +35,19 @@ impl SavedReplay {
             (0..=SimTime::from_ymd(9999, 12, 31).0).contains(&now.0),
             "Неверная дата сохранения"
         );
+        let appstores_seal:Option<u64>=c.query_row("SELECT value FROM meta WHERE key=?1", [crate::appstores::SEAL], |r| r.get::<_,String>(0)).optional()?.map(|v| v.parse()).transpose()?;
         Ok(Self {
             now,
             last,
             seen: 0,
             founders: 0,
-            appstores_seal: c.query_row("SELECT value FROM meta WHERE key=?1", [crate::appstores::SEAL], |r| r.get::<_,String>(0)).optional()?.map(|v| v.parse()).transpose()?,
+            appstores_seal,
+            appstores_snapshot: appstores_seal.map(|_|149),
         })
     }
 
+    pub(crate) fn track_catalog_snapshot(&mut self){self.appstores_snapshot.get_or_insert(149);}
+    pub(crate) fn catalog_snapshot(&self)->Option<String>{self.appstores_snapshot.map(|n|format!("{n:016x}"))}
     pub fn apply(&mut self, world: &mut World, seq: i64, at: SimTime, ev: &Event) -> Result<()> {
         ensure!(seq == self.seen + 1, "Разрыв журнала перед записью №{seq}");
         ensure!(
@@ -57,6 +62,12 @@ impl SavedReplay {
                 && (at <= self.now || matches!(ev, Event::ActionResolved { .. })),
             "Дата мира отстаёт от журнала в записи №{seq}"
         );
+        if let Some(before)=self.appstores_snapshot {
+            if let Event::AppstoresV1{record}=ev && let Some(expected)=&record.request.snapshot {
+                ensure!(expected == &format!("{before:016x}"), "Квитанция от другого продолжения мира №{seq}");
+            }
+            self.appstores_snapshot=Some(crate::appstores::advance_snapshot(before,seq,at,ev)?);
+        }
         match ev {
             Event::WorldCreated {
                 residents, start, ..

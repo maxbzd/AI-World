@@ -9,7 +9,7 @@ use crate::{
 use rusqlite::{Connection, OpenFlags, TransactionBehavior, params};
 use serde_json::{Value, json};
 use std::path::Path;
-fn read(c: &Connection, pack: &Pack) -> Result<(World, i64)> {
+fn read(c: &Connection, pack: &Pack) -> Result<(World, i64, String)> {
     ensure!(
         !c.query_row(
             "SELECT EXISTS(SELECT 1 FROM meta WHERE key='studio' AND value='pending')",
@@ -19,6 +19,7 @@ fn read(c: &Connection, pack: &Pack) -> Result<(World, i64)> {
         "Мир ещё не запущен"
     );
     let mut rep = SavedReplay::read(c)?;
+    rep.track_catalog_snapshot();
     let mut w = World::default();
     let mut rev = 0;
     let mut st = c.prepare("SELECT seq,t,kind,subject,payload FROM events ORDER BY seq")?;
@@ -35,8 +36,9 @@ fn read(c: &Connection, pack: &Pack) -> Result<(World, i64)> {
         );
         rep.apply(&mut w, rev, SimTime(row.get(1)?), &ev)?;
     }
+    let snapshot = rep.catalog_snapshot().context("Нет снимка")?;
     rep.finish(&mut w)?;
-    Ok((w, rev))
+    Ok((w, rev, snapshot))
 }
 fn scope(path: &Path, w: &World) -> Result<String> {
     let p = path.canonicalize()?;
@@ -59,7 +61,7 @@ fn scope(path: &Path, w: &World) -> Result<String> {
 pub fn view(path: &Path, pack: &Pack, product: Product, principal: Option<u32>) -> Result<Value> {
     let mut c = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     let tx = c.transaction()?;
-    let (w, revision) = read(&tx, pack)?;
+    let (w, revision, snapshot) = read(&tx, pack)?;
     let title = w
         .residents
         .get(&product.owner)
@@ -76,14 +78,14 @@ pub fn view(path: &Path, pack: &Pack, product: Product, principal: Option<u32>) 
     let public=shop.map(|s|json!({"website":true,"price_minor":s.price,"known_unique_users":s.readers.len(),"listings":s.listings.iter().map(|(channel,version)|json!({"channel":channel,"version":version,"requirements":s.builds[version]})).collect::<Vec<_>>() }));
     let mine=principal.map(|id|->Result<Value>{let a=person(&w,id)?;let own=w.appstores.shops.get(&product);let cl=own.and_then(|s|s.clients.get(&id));Ok(json!({"resident":id,"balance_minor":a.cash_minor,"device":w.appstores.devices.get(&id),"licensed":own.is_some_and(|s|s.licenses.contains(&id)),"client":cl,"publisher_available":title.is_some(),"recalled":own.zip(cl).is_some_and(|(s,cl)|s.recalled.contains(&cl.version)),"last_reminder_minute":own.and_then(|s|s.reminders.get(&id))}))}).transpose()?;
     Ok(
-        json!({"simulation":true,"catalogs":{"app_store":"App Store","google_play":"Google Play","independent":"Независимый каталог"},"world_id":scope(path,&w)?,"now":w.now.0,"revision":revision,"product":product,"title":title,"shop":public,"mine":mine}),
+        json!({"simulation":true,"catalogs":{"app_store":"App Store","google_play":"Google Play","independent":"Независимый каталог"},"world_id":scope(path,&w)?,"snapshot":snapshot,"now":w.now.0,"revision":revision,"product":product,"title":title,"shop":public,"mine":mine}),
     )
 }
 /// Resolve a historical release even after it has disappeared from every shelf.
 pub fn edition(path: &Path, pack: &Pack, p: Product, version: u16) -> Result<Value> {
     let mut c = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     let tx = c.transaction()?;
-    let (w, revision) = read(&tx, pack)?;
+    let (w, revision, snapshot) = read(&tx, pack)?;
     let s = w
         .appstores
         .shops
@@ -91,7 +93,7 @@ pub fn edition(path: &Path, pack: &Pack, p: Product, version: u16) -> Result<Val
         .context("Нет доступного выпуска")?;
     let b = s.builds.get(&version).context("Нет доступного выпуска")?;
     Ok(
-        json!({"simulation":true,"world_id":scope(path,&w)?,"revision":revision,"product":p,"version":version,
+        json!({"simulation":true,"world_id":scope(path,&w)?,"snapshot":snapshot,"revision":revision,"product":p,"version":version,
       "requirements":b,"released_seq":s.published_seq[&version],"recalled_seq":s.recalled_seq.get(&version),
       "listed_in":s.listings.iter().filter(|(_,v)|*v==version).map(|(ch,_)|ch).collect::<Vec<_>>() }),
     )
@@ -111,7 +113,7 @@ pub fn act(path: &Path, pack: &Pack, principal: u32, r: Request, confirm: bool) 
     } else {
         TransactionBehavior::Deferred
     })?;
-    let (w, rev) = read(&tx, pack)?;
+    let (w, rev, snapshot) = read(&tx, pack)?;
     ensure!(scope(path, &w)? == r.world_id, "Другой файл или мир");
     if let Some(old) = w
         .appstores
@@ -123,6 +125,10 @@ pub fn act(path: &Path, pack: &Pack, principal: u32, r: Request, confirm: bool) 
             json!({"accepted":true,"reason":"replayed","event_ref":r.revision+1,"paid_minor":old.paid_minor,"new_charge_minor":0,"revision":rev}),
         );
     }
+    ensure!(
+        r.snapshot.as_deref() == Some(snapshot.as_str()),
+        "Состояние восстановлено из другого продолжения"
+    );
     let cost = if confirm {
         Catalog::check(&w, &r, rev, w.now)?
     } else {

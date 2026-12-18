@@ -46,7 +46,7 @@ class Owner:
     def request(self,actor,k,**opts):
         v=self.view(actor); self.n+=1
         price=v["shop"]["price_minor"] if k in ("open_web","install","switch") and v["shop"] and not v["mine"]["licensed"] else 0
-        return dict(actor=actor,approved_minor=price,product=PRODUCT,request_id=f"k{self.n}",world_id=v["world_id"],revision=v["revision"],now=v["now"],intent=dict(kind=k,**opts))
+        return dict(actor=actor,snapshot=v["snapshot"],approved_minor=price,product=PRODUCT,request_id=f"k{self.n}",world_id=v["world_id"],revision=v["revision"],now=v["now"],intent=dict(kind=k,**opts))
     def send(self,r,*,who=None,write=True,ok=True):
         cmd=[self.exe,"--db",self.path,"god","--actor",r["actor"] if who is None else who]+(["--confirm"] if write else [])
         x=run(cmd,env=self.env,body=json.dumps(r),ok=ok)

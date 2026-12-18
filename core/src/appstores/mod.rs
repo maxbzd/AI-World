@@ -105,6 +105,8 @@ pub struct Request {
     pub request_id: String,
     pub approved_minor: i64,
     pub world_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub snapshot: Option<String>,
     pub revision: i64,
     pub now: i64,
     pub intent: Intent,
@@ -434,4 +436,31 @@ impl Catalog {
             ),
         )
     }
+}
+
+/// A guard against restoring a different continuation over the very same file.
+/// Not a signature: the file owner is trusted. Only requested on the owner path
+/// or while replaying an existing managed save. Normalize the file-local scope
+/// to compare the authoritative facts across independent copies.
+pub(crate) fn advance_snapshot(
+    previous: u64,
+    seq: i64,
+    t: SimTime,
+    ev: &crate::events::Event,
+) -> Result<u64> {
+    use crate::{
+        events::Event,
+        rng::{fnv1a, mix},
+    };
+    let bytes = if let Event::AppstoresV1 { record } = ev {
+        let mut normalized = record.clone();
+        normalized.request.world_id.clear();
+        serde_json::to_vec(&Event::AppstoresV1 { record: normalized })?
+    } else {
+        serde_json::to_vec(ev)?
+    };
+    Ok(mix(
+        previous,
+        mix(seq as u64, mix(t.0 as u64, fnv1a(&bytes))),
+    ))
 }

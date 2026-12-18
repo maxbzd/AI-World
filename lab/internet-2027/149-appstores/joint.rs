@@ -50,6 +50,7 @@ fn cmd(p: &Path, actor: u32, intent: z::Intent, approved_minor: i64) -> Result<s
             actor,
             request_id: format!("x{rev}"),
             world_id: v["world_id"].as_str().unwrap().into(),
+            snapshot: Some(v["snapshot"].as_str().unwrap().into()),
             now: v["now"].as_i64().unwrap(),
             revision: rev,
             approved_minor,

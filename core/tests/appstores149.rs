@@ -78,6 +78,7 @@ impl Fixture {
             actor,
             product: PROD,
             world_id: v["world_id"].as_str().unwrap().into(),
+            snapshot: Some(v["snapshot"].as_str().unwrap().into()),
             now: v["now"].as_i64().unwrap(),
             revision: v["revision"].as_i64().unwrap(),
             request_id: format!("a{}", v["revision"]),
@@ -353,4 +354,37 @@ fn actual_income_attributed_once_to_the_underlying_work() {
             .income_minor,
         101
     );
+}
+#[test]
+fn changed_continuation_at_same_path_inode_clock_and_revision_rejects_old_intent() {
+    let x = Fixture::new();
+    x.setup(25);
+    x.ordinary(Event::Effects {
+        id: 1,
+        cause: "left".into(),
+        effects: vec![(1, Delta::Cash { amount: 1 })],
+    });
+    let stale = x.req(2, Intent::OpenWeb {}, 25);
+    let c = rusqlite::Connection::open(&x.p).unwrap();
+    // Equivalent to restoring another legitimate branch's last ordinary row
+    // via SQLite backup over the same destination file.
+    let alt = Event::Effects {
+        id: 1,
+        cause: "right".into(),
+        effects: vec![(1, Delta::Cash { amount: 2 })],
+    };
+    c.execute(
+        "UPDATE events SET payload=?1 WHERE seq=(SELECT MAX(seq) FROM events)",
+        [serde_json::to_string(&alt).unwrap()],
+    )
+    .unwrap();
+    drop(c);
+    let fresh = x.req(2, Intent::OpenWeb {}, 25);
+    assert_eq!(stale.world_id, fresh.world_id);
+    assert_eq!(stale.now, fresh.now);
+    assert_eq!(stale.revision, fresh.revision);
+    assert_ne!(stale.snapshot, fresh.snapshot);
+    assert!(desk::act(&x.p, &data(), 2, stale, true).is_err());
+    assert_eq!(x.view(2)["revision"], fresh.revision);
+    assert!(desk::act(&x.p, &data(), 2, fresh, true).is_ok());
 }
