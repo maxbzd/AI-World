@@ -63,6 +63,7 @@ pub enum Receipt {
         form: Form,
     },
     Heard {
+        seq: u64,
         contact: Exposure,
     },
     Adopt {
@@ -205,10 +206,18 @@ fn contact(w: &World, from: u32, to: u32, t: SimTime, channel: Channel) -> Optio
     resident(w, from, t)?;
     resident(w, to, t)?;
     let (carrier, at, form) = w.culture.carriers.get(&from)?;
-    if *at >= t || form.founder == to {
+    if *at >= t
+        || form.founder == to
+        || w.culture.offers.get(&to).is_some_and(|row| {
+            row.iter().any(|(_, ready, old)| {
+                old.form.root == form.root && old.form.founder == form.founder && *ready >= t
+            })
+        })
+    {
         return None;
     }
     Some(Receipt::Heard {
+        seq: w.culture.seq + 1,
         contact: Exposure {
             from,
             to,
@@ -245,13 +254,51 @@ fn passive(w: &World, id: u32, t: SimTime, a: &ResolvedAction) -> Option<Receipt
             }) =>
         {
             let other = resident(w, *who, t)?;
+            if a.minutes
+                != (if r.district == other.district {
+                    120
+                } else {
+                    190
+                })
+                || a.price.is_some()
+                || a.follow_origin.is_some()
+                || a.effects.iter().any(|(i, d)| match d {
+                    Delta::Cash { amount } => {
+                        *i != id || *amount >= 0 || r.district == other.district
+                    }
+                    Delta::Relation { with, d } => {
+                        !((*i == id && *with == *who || *i == *who && *with == id)
+                            && (*d == 0.01 || *d == 0.1))
+                    }
+                    Delta::Stat { stat, d } => {
+                        !([id, *who].contains(i)
+                            && match stat {
+                                crate::model::Stat::Mood => *d == 3.5 || *d == -0.5,
+                                crate::model::Stat::Energy => {
+                                    *d == if *i == id { -3. } else { -2. }
+                                }
+                                _ => false,
+                            })
+                    }
+                    Delta::Remember { .. } => *i != *who,
+                    _ => true,
+                })
+                || a.effects.len() != if r.district == other.district { 7 } else { 8 }
+            {
+                return None;
+            }
             if r.away_now(t).is_some() || other.away_now(t).is_some() || r.city != other.city {
                 return None;
             }
             let ch = w
                 .groups
                 .values()
-                .find(|g| g.founded <= t && g.members.contains(&id) && g.members.contains(who))
+                .find(|g| {
+                    g.founded <= t
+                        && w.society.may_join(0, g.id, t)
+                        && g.members.contains(&id)
+                        && g.members.contains(who)
+                })
                 .map_or(Channel::Meeting, |g| Channel::GroupMeeting { group: g.id });
             contact(w, id, *who, t, ch.clone()).or_else(|| contact(w, *who, id, t, ch))
         }
@@ -299,13 +346,14 @@ pub(crate) fn check(w: &World, t: SimTime, ev: &Event) -> Result<()> {
         return Ok(());
     };
     let marked = actions.iter().any(|a| a.culture.is_some());
-    if !marked && intent != INTENT {
+    if !marked {
         return Ok(());
     }
     let [a] = actions.as_slice() else {
         anyhow::bail!("№175: неоднозначное действие")
     };
-    let expected = if intent == INTENT {
+    let expected = if matches!(a.culture, Some(Receipt::Adopt { .. })) {
+        ensure!(intent == INTENT, "№175: подмена намерения");
         let r = resident(w, *id, t).ok_or_else(|| anyhow::anyhow!("№175: нет участника"))?;
         let base = enact(w, r, t, &life::habit(w, r, t));
         let (mut native, tag) = propose(w, r, t, &base)
@@ -331,20 +379,256 @@ impl State {
         let [a] = actions.as_slice() else { return };
         match a.culture.as_ref() {
             Some(Receipt::Origin { form }) | Some(Receipt::Adopt { new: form, .. }) => {
-                self.carriers.insert(*id, (self.seq, t, form.clone()));
+                self.carriers
+                    .insert(*id, (self.seq, t.plus_minutes(a.minutes), form.clone()));
                 self.offers.remove(id);
             }
-            Some(Receipt::Heard { contact }) => {
+            Some(Receipt::Heard { contact, .. }) => {
                 let row = self.offers.entry(contact.to).or_default();
                 row.retain(|(_, _, x)| {
                     x.form.root != contact.form.root || x.form.founder != contact.form.founder
                 });
-                if row.len() >= 4 {
+                row.push((self.seq, t.plus_minutes(a.minutes), contact.clone()));
+                row.sort_by_key(|(seq, ready, _)| (*ready, *seq));
+                if row.len() > 4 {
                     row.remove(0);
                 }
-                row.push((self.seq, t, contact.clone()))
             }
             _ => {}
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        mind::{Brain, CacheMode},
+        mock::MockMind,
+        model::GodOp,
+        pack::Pack,
+        sim::Sim,
+    };
+    use std::{
+        path::{Path, PathBuf},
+        sync::atomic::{AtomicUsize, Ordering},
+    };
+    static N: AtomicUsize = AtomicUsize::new(0);
+    struct Dir(PathBuf);
+    impl Drop for Dir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+    fn pack() -> Pack {
+        Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019")).unwrap()
+    }
+    fn new(seed: u64) -> (Sim, Dir) {
+        let d = Dir(std::env::temp_dir().join(format!(
+            "r6cult-{}-{}",
+            std::process::id(),
+            N.fetch_add(1, Ordering::Relaxed)
+        )));
+        std::fs::create_dir(&d.0).unwrap();
+        let mut s = Sim::create(
+            &d.0.join("w.sqlite"),
+            pack(),
+            seed,
+            8,
+            Brain::new(Box::new(MockMind), CacheMode::Record),
+        )
+        .unwrap();
+        s.culture_enabled = true;
+        s.god(
+            (1..=8).collect(),
+            vec![
+                GodOp::MoveCity {
+                    city: "kyiv".into(),
+                    district: "podilskyi".into(),
+                },
+                GodOp::SetAge { years: 35 },
+                GodOp::SetTrait {
+                    name: "openness".into(),
+                    value: 0.9,
+                },
+            ],
+            "только вымышленная контрольная группа",
+        )
+        .unwrap();
+        (s, d)
+    }
+    fn start(s: &mut Sim) -> Event {
+        let t = s.world.now;
+        let a = s
+            .act_now(1, "выучить приём", vec![drill("craft").primitive()], t)
+            .unwrap();
+        assert!(a[0].ok);
+        let (_, e) = s.store.load_events().unwrap().pop().unwrap();
+        e
+    }
+    fn basic(s: &mut Sim) -> Event {
+        let t = s.world.start.plus_minutes(180);
+        for n in 0..64 {
+            let a = s
+                .act_now(
+                    1,
+                    &format!("встреча #{n}"),
+                    vec![Primitive::Meet {
+                        who: 2,
+                        place: "мастерская".into(),
+                    }],
+                    t,
+                )
+                .unwrap();
+            if a[0]
+                .effects
+                .iter()
+                .any(|(i, d)| *i == 2 && matches!(d, Delta::Relation { .. }))
+            {
+                let (_, e) = s.store.load_events().unwrap().pop().unwrap();
+                return e;
+            }
+        }
+        panic!("no attended meeting")
+    }
+    #[test]
+    fn nonmatching_source_equal_text_and_before_completion_do_not_transfer() {
+        let (mut s, _d) = new(175901);
+        let e = start(&mut s);
+        let t = s.world.start;
+        assert!(contact(&s.world, 1, 2, t.plus_minutes(89), Channel::Meeting).is_none());
+        let phrase = s.world.culture.carriers[&1].2.register.phrase();
+        s.act_now(
+            2,
+            "пересказ",
+            vec![Primitive::Post {
+                text: phrase.into(),
+                topic: "craft".into(),
+            }],
+            t.plus_minutes(91),
+        )
+        .unwrap();
+        assert!(!s.world.culture.carriers.contains_key(&2));
+        assert!(s.world.culture.offers.is_empty());
+        assert!(
+            check(&s.world, t, &e).is_err(),
+            "duplicate origin must be refused"
+        );
+    }
+    #[test]
+    fn preserved_world_rejects_repeated_contact_and_changed_headers() {
+        let (mut s, _d) = new(175902);
+        start(&mut s);
+        let before = s.world.clone();
+        let mut e = basic(&mut s);
+        let t = s.world.start.plus_minutes(180);
+        // Rebuild the exact state immediately before the successful contact, including no-shows.
+        let rows = s.store.load_events().unwrap();
+        let mut pre = World::default();
+        for (at, row) in rows.iter().take(rows.len() - 1) {
+            pre.apply(*at, row)
+        }
+        assert!(check(&pre, t, &e).is_ok());
+        assert!(check(&s.world, t, &e).is_err());
+        let Event::ActionResolved { actions, .. } = &mut e else {
+            panic!()
+        };
+        let a = &mut actions[0];
+        a.minutes = 1;
+        assert!(check(&pre, t, &e).is_err());
+        let mut other = before;
+        other.culture.carriers.get_mut(&1).unwrap().2.seed += 1;
+        assert!(check(&other, t, rows.last().map(|p| &p.1).unwrap()).is_err());
+    }
+    #[test]
+    fn old_saves_and_coincident_free_text_are_not_cultural_commands() {
+        let (mut s, d) = new(175903);
+        s.culture_enabled = false;
+        let e = start(&mut s);
+        assert!(s.world.culture.carriers.is_empty());
+        let mut same = e.clone();
+        if let Event::ActionResolved { intent, .. } = &mut same {
+            *intent = INTENT.into();
+        }
+        assert!(check(&s.world, s.world.now, &same).is_ok());
+        drop(s);
+        assert!(
+            Sim::open_saved(
+                &d.0.join("w.sqlite"),
+                pack(),
+                Brain::new(Box::new(MockMind), CacheMode::Record)
+            )
+            .unwrap()
+            .world
+            .culture
+            .carriers
+            .is_empty()
+        );
+    }
+    #[test]
+    fn failed_group_access_and_private_read_are_not_exposures() {
+        let (mut s, _d) = new(175904);
+        start(&mut s);
+        let t = s.world.now.plus_minutes(200);
+        let a = ResolvedAction::new(Primitive::Meet {
+            who: 2,
+            place: "".into(),
+        });
+        assert!(passive(&s.world, 1, t, &a).is_none());
+        let mut bare = ResolvedAction::new(Primitive::Follow { who: 1 });
+        bare.ok = true;
+        assert!(passive(&s.world, 2, t, &bare).is_none());
+        assert!(contact(&s.world, 1, 1, t, Channel::Meeting).is_none());
+        s.god(vec![1], vec![GodOp::Kill], "уход").unwrap();
+        assert!(contact(&s.world, 1, 2, t, Channel::Meeting).is_none());
+    }
+    #[test]
+    fn reading_requires_native_read_receipt_matching_version_and_original_speaker() {
+        let (mut s, _d) = new(175905);
+        start(&mut s);
+        let t = s.world.now;
+        let c = &s.world.culture.carriers[&1].2;
+        let txt = c.register.phrase().to_owned();
+        s.act_now(
+            1,
+            "публичная форма",
+            vec![Primitive::Post {
+                text: txt,
+                topic: "craft".into(),
+            }],
+            t.plus_minutes(100),
+        )
+        .unwrap();
+        let p = s.world.posts.last().unwrap();
+        let week = t.plus_days(1);
+        let at = week.plus_minutes(10);
+        s.world.paths.entry(2).or_default().last_week = Some(week);
+        let mut a = ResolvedAction::new(Primitive::Follow { who: 1 });
+        a.ok = true;
+        a.minutes = 2;
+        a.effects.push((2, Delta::Follow { target: 1 }));
+        a.follow_origin = Some(crate::social::reading::Origin {
+            reader: 2,
+            author: 1,
+            post: p.id,
+            published: p.at,
+            week,
+            decision: format!("follow:2:1:{}:{}:{}:{}", p.id, p.at.0, week.0, at.0),
+        });
+        assert!(matches!(
+            passive(&s.world, 2, at, &a),
+            Some(Receipt::Heard {
+                contact: Exposure {
+                    channel: Channel::PublicReading { .. },
+                    ..
+                },
+                ..
+            })
+        ));
+        a.follow_origin.as_mut().unwrap().post += 1;
+        assert!(passive(&s.world, 2, at, &a).is_none());
+        a.follow_origin.as_mut().unwrap().post -= 1;
+        s.world.posts.last_mut().unwrap().topic = "repair".into();
+        assert!(passive(&s.world, 2, at, &a).is_none());
     }
 }
