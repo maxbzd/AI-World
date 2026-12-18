@@ -48,7 +48,12 @@ def child(a, plan, deadline):
 
 def execute(a, plan, profile):
     need(a.snapshot and a.out and a.permit, "training needs local snapshot, private out, and independently granted permit")
-    permit(plan,loadjson(a.permit))
+    if a.resume:
+        need(a.out.is_dir() and not a.out.is_symlink() and a.out.stat().st_uid==os.getuid()
+             and not a.out.stat().st_mode&0o077,"resume requires an existing private run directory")
+    authority=loadjson(a.permit)
+    old=loadjson(a.out/"intent.json") if a.resume else None
+    reservation=permit(plan,authority,intent=old)
     from code_proof import verify as verify_code
     need(a.code_proof, "missing independent Git source proof")
     verify_code(loadjson(a.code_proof,4*1024**2),plan["code_sha"])
@@ -71,15 +76,12 @@ def execute(a, plan, profile):
         complete=a.out/"export"/"artifact_manifest.json"
         need(not complete.exists(), "already completed; do not repeat")
         if a.resume:
-            old=loadjson(intent)
-            need(old["recipe_sha256"]==plan["recipe_sha256"] and type(old["deadline_unix"]) is int and
-                 old["started_unix"]<=time.time() and old["deadline_unix"]==old["started_unix"]+plan["seconds"],
-                 "resume manifest mismatch")
-            deadline=old["deadline_unix"]
+            need(loadjson(intent)==old,"intent changed before lock")
+            reservation=permit(plan,authority,intent=old)
         else:
-            now=int(time.time())
-            deadline=now+plan["seconds"]
-            save(intent,dict(recipe_sha256=plan["recipe_sha256"],started_unix=now,deadline_unix=deadline))
+            # Reserve once before launch. Allocation delay never extends the original permit.
+            save(intent,reservation)
+        deadline=reservation["deadline_unix"]
         need(deadline>time.time(), "original wall budget exhausted")
         # Monotonic deadline prevents extending this invocation on a wall-clock adjustment.
         stop=time.monotonic()+min(deadline-time.time(),plan["seconds"])

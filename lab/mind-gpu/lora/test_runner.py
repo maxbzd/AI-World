@@ -147,6 +147,19 @@ class Contracts(unittest.TestCase):
                       ("expires_unix",10050),("approved_training",1),("account_limit_ref",""),("auditor_ref"," "),
                       ("max_seconds",1801),("confirmed_capacity_seconds",1799),("no_overage",0)]:
             with self.subTest(key=key), self.assertRaises(ValueError): c.permit(plan,{**good,key:v},now)
+    def test_resume_uses_only_original_wall_and_same_permit(self):
+        plan=self.plan()
+        approval=dict(run_id=plan["run_id"],recipe_sha256=plan["recipe_sha256"],confirmed_max_usd=0,
+                      approved_training=True,expires_unix=11800,account_limit_ref="A",auditor_ref="B",
+                      max_seconds=1800,confirmed_capacity_seconds=1800,no_overage=True)
+        intent=c.permit(plan,approval,10000)
+        self.assertEqual(c.permit(plan,approval,10060,intent),intent)
+        self.assertEqual(intent["deadline_unix"]-10060,1740)
+        for now,bad,orig in [(11800,approval,intent),(10060,{**approval,"expires_unix":11801},intent),
+                             (10060,approval,{**intent,"deadline_unix":11860}),
+                             (10060,approval,{**intent,"recipe_sha256":"d"*64}),
+                             (9999,approval,intent),(10060,approval,{**intent,"permit_sha256":"c"*64})]:
+            with self.subTest(now=now),self.assertRaises(ValueError):c.permit(plan,bad,now,orig)
     def test_export_allowlist(self):
         d=self.root/"export";d.mkdir();plan=self.plan()
         for name in ["adapter_model.safetensors","adapter_config.json","metrics.json"]: (d/name).write_bytes(b"synthetic not weights")
@@ -154,7 +167,7 @@ class Contracts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"not verified"):c.artifact(plan,d)
         m=c.artifact(plan,d,synthetic=True);self.assertEqual({f["name"] for f in m["files"]},set(p.name for p in d.iterdir()))
         self.assertEqual(m["measurements"],{"status":"synthetic_fixture","cost_status":"not_measured"})
-        metric={"score_sha256":"9"*64}
+        metric={"score_sha256":"9"*64,"dev_cases":plan["validation_n"],"response_tokens":30,"mean_response_ce":1.1}
         c.save(d/"metrics.json",dict(scope="paired_development_only",optimizer_steps=1,probe_linf=0.01,
                provider_billing_measured=False,baseline=metric,tuned=metric,disabled=metric,reloaded=metric))
         with self.assertRaisesRegex(ValueError,"live worker evidence"):c.artifact(plan,d)
@@ -162,6 +175,15 @@ class Contracts(unittest.TestCase):
                loaded_weights_sha256=c.filehash(d/"adapter_model.safetensors"),metrics_sha256=c.filehash(d/"metrics.json"))
         self.assertEqual(c.artifact(plan,d,evidence=e)["measurements"],{"status":"verified_local_run","cost_status":"provider_unverified"})
         with self.assertRaises(ValueError):c.artifact(plan,d,evidence={**e,"loaded_weights_sha256":"9"*64})
+        for bad in [{**plan,"steps":2},{**plan,"validation_n":3}]:
+            with self.assertRaisesRegex(ValueError,"not verified"):c.artifact(bad,d,evidence=e)
+        valid=c.loadjson(d/"metrics.json")
+        for key, value in [("mean_response_ce","1.0"),("mean_response_ce",-1),("response_tokens",0),("dev_cases",True)]:
+            invalid=copy.deepcopy(valid)
+            for kind in ("baseline","disabled","tuned","reloaded"):invalid[kind][key]=value
+            c.save(d/"metrics.json",invalid)
+            with self.assertRaisesRegex(ValueError,"not verified"):c.artifact(plan,d,evidence=e)
+        c.save(d/"metrics.json",valid)
         with self.assertRaises(ValueError):c.artifact(plan,d,synthetic=True)
         (d/"optimizer.pt").write_text("private")
         with self.assertRaises(ValueError):c.artifact(plan,d)

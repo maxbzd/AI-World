@@ -175,8 +175,19 @@ def recipe(size, mode, steps, wall, val_n, code_sha, data, hashes):
     return {**conf,"recipe_sha256":sha,"run_id":"lora-"+sha[:24]}
 
 
-def permit(plan, p, now=None):
+def permit(plan, p, now=None, intent=None):
     now=time.time() if now is None else now
+    if intent is None:
+        original_start=int(now)
+    else:
+        need(set(intent)=={"recipe_sha256","started_unix","deadline_unix","permit_sha256"} and
+             intent["recipe_sha256"]==plan["recipe_sha256"] and
+             intent["permit_sha256"]==digest(canon(p).encode()) and
+             number(intent["started_unix"],1,int(now)) and type(intent["deadline_unix"]) is int and
+             intent["deadline_unix"]==intent["started_unix"]+plan["seconds"] and now<intent["deadline_unix"],
+             "expired or altered original intent/permit")
+        original_start=intent["started_unix"]
+    deadline=original_start+plan["seconds"]
     need(set(p)=={"run_id","recipe_sha256","expires_unix","account_limit_ref","auditor_ref",
                   "confirmed_max_usd","max_seconds","confirmed_capacity_seconds","no_overage","approved_training"} and
          p["run_id"]==plan["run_id"] and p["recipe_sha256"]==plan["recipe_sha256"] and
@@ -184,10 +195,12 @@ def permit(plan, p, now=None):
          p["no_overage"] is True and p["approved_training"] is True and
          number(p["max_seconds"],plan["seconds"],plan["seconds"]) and
          number(p["confirmed_capacity_seconds"],plan["seconds"],7*86400) and
-         number(p["expires_unix"],math.ceil(now)+plan["seconds"], math.ceil(now)+7*86400) and
+         number(p["expires_unix"],deadline,original_start+7*86400) and
          all(isinstance(p[k],str) and bool(p[k].strip()) for k in ("account_limit_ref","auditor_ref")),
          "no valid run-specific approval / verified zero-cost capacity")
     # Evidence references alone do not query a provider or prove a credit balance.
+    return dict(recipe_sha256=plan["recipe_sha256"],started_unix=original_start,deadline_unix=deadline,
+                permit_sha256=digest(canon(p).encode()))
 
 
 def peft_config(profile):
@@ -205,10 +218,14 @@ def artifact(plan, root, *, synthetic=False, evidence=None):
         measurements={"status":"synthetic_fixture","cost_status":"not_measured"}
     else:
         need("training_was_not_run" not in metrics and "synthetic_transport_fixture" not in metrics and
-             metrics.get("scope")=="paired_development_only" and number(metrics.get("optimizer_steps"),1,CAP_STEPS) and
+             metrics.get("scope")=="paired_development_only" and number(metrics.get("optimizer_steps"),plan["steps"],plan["steps"]) and
              metrics.get("tuned")==metrics.get("reloaded") and metrics.get("baseline")==metrics.get("disabled") and
-             all(isinstance(metrics.get(k),dict) and hexstr(metrics[k].get("score_sha256"),64)
-                 for k in ("baseline","disabled","tuned","reloaded")) and
+             all(isinstance(metrics.get(k),dict) and hexstr(metrics[k].get("score_sha256"),64) and
+                 number(metrics[k].get("dev_cases"),plan["validation_n"],plan["validation_n"]) and
+                 number(metrics[k].get("response_tokens"),plan["validation_n"],plan["validation_n"]*CAP_SEQ) and
+                 type(metrics[k].get("mean_response_ce")) in (int,float) and math.isfinite(metrics[k]["mean_response_ce"]) and
+                 metrics[k]["mean_response_ce"]>=0 for k in ("baseline","disabled","tuned","reloaded")) and
+             len({metrics[k]["response_tokens"] for k in ("baseline","disabled","tuned","reloaded")})==1 and
              type(metrics.get("probe_linf")) in (int,float) and math.isfinite(metrics["probe_linf"]) and metrics["probe_linf"]>0 and
              metrics.get("provider_billing_measured") is False, "not verified training metrics")
         need(isinstance(evidence,dict) and set(evidence)=={"run_id","recipe_sha256","step","scores","probe_linf","loaded_weights_sha256","metrics_sha256"} and
