@@ -38,6 +38,7 @@ impl Source {
         match self {
             Self::Appointment { title, minute } => Some((title.clone(), *minute)),
             Self::Plan { plan, due, steps } => {
+                w.agendas.get(&owner)?.experience.plan_event(*plan, at)?;
                 let p = w
                     .agendas
                     .get(&owner)?
@@ -114,6 +115,14 @@ pub struct Record {
     pub actor: u32,
     pub key: String,
     pub op: Op,
+    checksum: u64,
+}
+impl Record {
+    fn checksum(&self, at: SimTime) -> Result<u64> {
+        Ok(crate::rng::fnv1a(&serde_json::to_vec(&(
+            at, self.seq, self.actor, &self.key, &self.op,
+        ))?))
+    }
 }
 #[derive(Clone, Debug)]
 struct Route {
@@ -151,7 +160,7 @@ pub struct Book {
     objects: BTreeMap<Id, Obj>,
     grants: BTreeMap<(Id, Id), Id>,
     seen: BTreeMap<(u32, String), (Id, Op)>,
-    deliveries: BTreeMap<(Id, u32, Id, Id), Id>,
+    deliveries: BTreeMap<(Id, u32, Id, Id, Id), Id>,
 }
 fn short(s: &str) -> bool {
     !s.trim().is_empty() && s.chars().count() <= 96 && !s.chars().any(char::is_control)
@@ -336,9 +345,13 @@ impl Book {
                     "NotPermitted"
                 );
                 ensure!(
-                    !self
-                        .deliveries
-                        .contains_key(&(*link, *version, epoch, *object)),
+                    !self.deliveries.contains_key(&(
+                        *link,
+                        *version,
+                        epoch,
+                        self.grants[&(root, route.spec.to)],
+                        *object
+                    )),
                     "AlreadyDelivered"
                 );
             }
@@ -453,13 +466,16 @@ impl Book {
                         },
                     );
                     self.deliveries
-                        .insert((*link, *version, approval, *object), id);
+                        .insert((*link, *version, approval, grant, *object), id);
                 }
             }
         }
     }
 }
 pub(crate) fn check(w: &World, seq: i64, at: SimTime, r: &Record) -> Result<()> {
-    ensure!(seq == r.seq, "Service reference mismatch");
+    ensure!(
+        seq == r.seq && r.checksum == r.checksum(at)?,
+        "Service reference mismatch"
+    );
     w.services.validate(w, at, r)
 }

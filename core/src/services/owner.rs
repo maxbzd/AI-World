@@ -170,12 +170,14 @@ impl<'a> Owner<'a> {
                 });
             }
             ensure!(req.expected_revision == rev, "StaleRevision");
-            let r = Record {
+            let mut r = Record {
+                checksum: 0,
                 seq: rev.checked_add(1).context("SequenceExhausted")?,
                 actor: self.actor,
                 key: req.request_id,
                 op: req.op,
             };
+            r.checksum = r.checksum(w.now)?;
             check(w, r.seq, w.now, &r)?;
             if !confirm {
                 return Ok(Reply {
