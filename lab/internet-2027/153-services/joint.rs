@@ -15,6 +15,8 @@ struct Adapter<'a, 'b> {
     owner: &'a Owner<'b>,
     world: String,
     actor: u32,
+    leaf: i64,
+    created_minute: i64,
 }
 impl p::Source for Adapter<'_, '_> {
     fn head(&self) -> Option<p::Head<'_>> {
@@ -34,6 +36,9 @@ impl p::Source for Adapter<'_, '_> {
             return None;
         }
         let id = i64::try_from(l.target.id).ok()?;
+        if id != self.leaf {
+            return None;
+        }
         let d = self.owner.desk(id.checked_sub(1)?).ok()?;
         let v = d
             .cards
@@ -43,7 +48,7 @@ impl p::Source for Adapter<'_, '_> {
         // revalidates the underlying route and all grants before exposing ANY title.
         Some(p::Entry {
             target: l.target.clone(),
-            created_minute: 0,
+            created_minute: self.created_minute,
             expires_minute: None,
             rights: p::Rights {
                 readable: true,
@@ -194,6 +199,8 @@ fn main() -> Result<()> {
         owner: &b,
         world: b.desk(0)?.world_id,
         actor: b_id,
+        leaf,
+        created_minute: b.desk(0)?.now,
     };
     let policy = p::Policy::new(Some(&adapter), p::Viewer::Resident(b_id));
     let t = p::Target {
