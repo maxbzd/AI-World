@@ -7,9 +7,12 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
+import signal
 import sys
 import tempfile
+import time
+from types import SimpleNamespace
+from unittest.mock import patch
 import unittest
 
 HERE=Path(__file__).resolve().parent
@@ -19,6 +22,27 @@ args=argparse.ArgumentParser()
 args.add_argument("--src",type=Path,required=True)
 args.add_argument("--data",type=Path,required=True)
 opts,rest=args.parse_known_args()
+
+def cpu_exit_worker(a, plan, deadline):
+    """An OS process exit fixture, not a trainer, model or cloud double."""
+    if a.resume:
+        (a.out/"entered-second").touch()
+        if a.second_code==0:
+            export=a.out/"export";export.mkdir()
+            (export/"artifact_manifest.json").write_text("{}")
+        raise SystemExit(a.second_code)
+    if a.marker!="missing":
+        payload=b"opaque CPU fixture, not a model"
+        h=p.sha(payload)
+        (a.out/(h+".pt")).write_bytes(payload if a.marker!="corrupt" else b"damaged")
+        runtime={"fixture":"cpu-process-exit"}
+        data={"baseline.json":{"runtime":runtime},
+              "checkpoint.json":{"sha256":h,"step":2},
+              "step-2.json":{"nonce":a.nonce,"checkpoint":h,"step":2,"segment":1},
+              "stage-two.json":{"checkpoint":h,"step":2,"nonce":"stale" if a.marker=="stale" else a.nonce,"runtime":runtime}}
+        for n,v in data.items(): (a.out/n).write_text(json.dumps(v))
+    if a.first_code<0: os.kill(os.getpid(),-a.first_code)
+    raise SystemExit(a.first_code)
 
 class Pilot(unittest.TestCase):
     @classmethod
@@ -78,6 +102,43 @@ class Pilot(unittest.TestCase):
         train,dev=self.sample.values()
         self.assertTrue({r["family_id"] for r in train}.isdisjoint(r["family_id"] for r in dev))
         self.assertTrue(all(r["split"]=="validation" for r in dev))
+    def test_supervisor_overlay_refuses_modified_upstream(self):
+        b=p.instrument_supervisor(self.blobs["prepare.py"])
+        self.assertIn(b"classify_child_exit(proc.exitcode, complete, a.resume)",b)
+        self.assertEqual(p.sha(b),"617af69920f9add80767e9720ad3667efd0dbe23a13bce41c3871beae3f711c2")
+        with self.assertRaisesRegex(ValueError,"supervisor pin"):p.instrument_supervisor(self.blobs["prepare.py"]+b" ")
+    def run_cpu_segments(self,codec,marker="valid",second_code=0,expected_error=None,enters_second=False):
+        c,cp,prep=p.parts(opts.src,self.blobs)
+        with tempfile.TemporaryDirectory() as dirname:
+            d=Path(dirname);snap=d/"snapshot";snap.mkdir()
+            (d/"permit").write_text("{}");(d/"proof").write_text("{}")
+            a=SimpleNamespace(snapshot=snap,out=d/"run",permit=d/"permit",data=opts.data,code_proof=d/"proof",
+                              resume=False,nonce="cpu-fixture",first_code=codec,marker=marker,second_code=second_code)
+            deadline=int(time.time())+30
+            # Isolate resource/proof dependencies; execute both real supervisor process/join paths.
+            # These empty test files are not an operator permit or Git proof.
+            with patch.object(prep,"child",cpu_exit_worker), patch.object(cp,"verify"), \
+                 patch.object(prep,"permit",return_value={"deadline_unix":deadline}), \
+                 patch.object(prep,"memory_available",return_value=16*c.GIB), \
+                 patch.object(prep.shutil,"disk_usage",return_value=SimpleNamespace(free=20*c.GIB)):
+                if expected_error:
+                    with self.assertRaisesRegex(ValueError,expected_error):p.run_segments(a,self.plan,{"host_ram_gib":8},prep,c,deadline)
+                else:p.run_segments(a,self.plan,{"host_ram_gib":8},prep,c,deadline)
+            self.assertEqual((a.out/"stage-two.json").is_file(),marker!="missing")
+            self.assertEqual((a.out/"entered-second").is_file(),enters_second)
+            self.assertEqual(a.resume,enters_second)
+    def test_real_exit_75_with_verified_checkpoint_can_continue(self):
+        self.run_cpu_segments(75,enters_second=True)
+    def test_real_sigkill_after_valid_marker_refuses_resume(self):
+        self.run_cpu_segments(-signal.SIGKILL,expected_error="worker exit -9")
+    def test_other_real_exit_statuses_with_same_marker_refuse_resume(self):
+        for code in (0,1,2,74,76,137,-signal.SIGTERM):
+            with self.subTest(exitcode=code):self.run_cpu_segments(code,expected_error=f"worker exit {code}")
+    def test_real_exit_75_without_matching_marker_or_checkpoint_refuses_resume(self):
+        for marker,error in (("missing","missing"),("stale","invalid deliberate pause marker"),("corrupt","checkpoint corruption before resume")):
+            with self.subTest(marker=marker):self.run_cpu_segments(75,marker=marker,expected_error=error)
+    def test_real_exit_75_on_second_segment_is_not_completion(self):
+        self.run_cpu_segments(75,second_code=75,expected_error="second segment did not complete",enters_second=True)
     def test_dependency_and_image_locks(self):
         lock=(HERE/"wheels.lock").read_text().splitlines()
         direct=dict(re.match(r"([\w-]+)==([^ ]+)",r).groups() for r in lock)

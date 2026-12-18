@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 TRAINER = "21730ee4d3318ddb57cdc2b218486d1d69246d4f"
 DATA = "9340350649847699e55991dfde364b8c8b67452f"
 MODEL = "7ae557604adf67be50417f59c2c2f167def9a775"
+PAUSE_EXIT = 75
 BASE_IMAGE = "pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee"
 # This is NOT a sample permit. Only a separately reviewed release may pin a real
 # private operator control envelope and a final image. No CLI/env substitution.
@@ -56,8 +57,32 @@ def parts(src, blobs):
     # Never put lab, current directory, data or model snapshot on the import path.
     c=module("contract",blobs["contract.py"],src/"contract.py")
     cp=module("code_proof",blobs["code_proof.py"],src/"code_proof.py")
-    prep=module("prepare",blobs["prepare.py"],src/"prepare.py")
+    prep=module("prepare",instrument_supervisor(blobs["prepare.py"]),src/"prepare.py")
+    prep.classify_child_exit=classify_child_exit
     return c,cp,prep
+
+def classify_child_exit(exitcode,complete,resume):
+    """Called under the pinned supervisor's lock after joining the actual process."""
+    need(type(exitcode) is int and type(resume) is bool,"worker exit status unavailable")
+    if not resume:
+        need(exitcode==PAUSE_EXIT and not complete.parent.exists() and not complete.parent.is_symlink(),
+             f"first segment did not deliberately pause (worker exit {exitcode})")
+        return {"status":"checkpoint_pause","exitcode":exitcode}
+    need(exitcode==0 and complete.is_file() and not complete.is_symlink(),
+         f"second segment did not complete (worker exit {exitcode})")
+    return None
+
+def instrument_supervisor(blob):
+    """Expose the OS exit status rather than inferring a pause from an error string."""
+    need(sha(blob)==SRC["prepare.py"],"supervisor pin")
+    source=blob.decode()
+    anchor='        need(proc.exitcode==0 and complete.is_file(), "GPU worker did not complete; no valid export")'
+    need(source.count(anchor)==1,"supervisor instrumentation anchor")
+    source=source.replace(anchor,
+        '        paused = classify_child_exit(proc.exitcode, complete, a.resume)\n'
+        '        if paused is not None: return paused')
+    compile(source,"<sealed-206-supervisor>","exec")
+    return source.encode()
 
 def instrument(blob):
     """Small fail-closed overlay on exact upstream source. Never modify its checkout."""
@@ -127,7 +152,7 @@ class Observation:
             need(not self.resume,"unexpected duplicate pause")
             self.c.save(self.out/"stage-two.json",dict(checkpoint=ptr["sha256"],step=2,nonce=self.nonce,runtime=runtime))
             # Only after checkpoint() has atomically saved optimizer, scaler, RNG and adapter.
-            raise SystemExit(75)
+            raise SystemExit(PAUSE_EXIT)
 
 def cuda_child(a,plan,deadline):
     blobs=loader(a.src); c,_,_=parts(a.src,blobs)
@@ -141,6 +166,7 @@ def preflight(a):
     c=sys.modules["contract"]
     out=dict(status="prepared_not_run",trainer_sha=TRAINER,dataset_sha=DATA,model=plan["base_model"],
              operator_base_image=BASE_IMAGE,approved_final_image=APPROVED_FINAL_IMAGE,source=sha(instrument(blobs["worker.py"])),
+             supervisor_overlay_sha256=sha(instrument_supervisor(blobs["prepare.py"])),
              plan=plan,case_ids_sha256=ids,snapshot_bytes=sum(x["size"] for x in model["files"].values()),
              train_rows=32,dev_rows=8,authorized_gpu_seconds=0,cloud_submissions=0)
     if a.tokenizer:
@@ -169,8 +195,9 @@ def checked_control(a,c,plan,blobs):
     need(all(p is not None and mount_ro(p) for p in (a.control,a.permit,a.src,a.snapshot,a.data,a.code_proof,HERE)),"operator inputs and executable must have read-only mounts")
     need(not a.out.exists(),"one single-use private run; do not resubmit on ambiguity")
     meta=c.strict(checked(a.control,APPROVED_CONTROL_SHA256,16384))
-    need(set(meta)=={"run_permit","provider_deadline_unix","image","derived_worker_sha256","provider_job_ref","egress_disabled","retry_limit","external_cost_cap_usd"},"control fields")
+    need(set(meta)=={"run_permit","provider_deadline_unix","image","derived_worker_sha256","derived_supervisor_sha256","provider_job_ref","egress_disabled","retry_limit","external_cost_cap_usd"},"control fields")
     need(meta["image"]==APPROVED_FINAL_IMAGE and meta["derived_worker_sha256"]==sha(instrument(blobs["worker.py"]))
+         and meta["derived_supervisor_sha256"]==sha(instrument_supervisor(blobs["prepare.py"]))
          and meta["egress_disabled"] is True and type(meta["retry_limit"]) is int and meta["retry_limit"]==0
          and type(meta["external_cost_cap_usd"]) is int and meta["external_cost_cap_usd"]==0
          and isinstance(meta["provider_job_ref"],str) and meta["provider_job_ref"].strip(),"operator attestation")
@@ -218,6 +245,27 @@ def aggregate(c,out,plan,nonce):
                 excludes=["provisioning","teardown","validation","future length shift","non-PyTorch VRAM"],
                 provider_billing_measured=False,quality_claim=False)
 
+def run_segments(a,plan,profile,prep,c,deadline):
+    paused=prep.execute(a,plan,profile)
+    need(paused=={"status":"checkpoint_pause","exitcode":PAUSE_EXIT},"missing confirmed deliberate pause")
+    clockcheck(deadline)
+    mark=c.loadjson(a.out/"stage-two.json");ptr=c.loadjson(a.out/"checkpoint.json")
+    step=c.loadjson(a.out/"step-2.json");base=c.loadjson(a.out/"baseline.json")
+    checkpoint=ptr["sha256"]
+    need(c.hexstr(checkpoint,64) and ptr=={"sha256":checkpoint,"step":2}
+         and type(ptr["step"]) is int and type(mark["step"]) is int and type(step["step"]) is int
+         and mark==dict(step=2,checkpoint=checkpoint,nonce=a.nonce,runtime=base["runtime"])
+         and isinstance(mark["runtime"],dict) and bool(mark["runtime"])
+         and step["nonce"]==a.nonce and step["step"]==2 and step["segment"]==1 and step["checkpoint"]==checkpoint
+         and all(not (a.out/n).exists() and not (a.out/n).is_symlink()
+                 for n in ("export","step-3.json","step-4.json","restored.json")),"invalid deliberate pause marker")
+    file=a.out/(checkpoint+".pt")
+    c.regular(file,192*1024**2)
+    need(c.filehash(file)==checkpoint,"checkpoint corruption before resume")
+    clockcheck(deadline)
+    a.resume=True
+    prep.execute(a,plan,profile)
+
 def run(a):
     # Before parsing any operator path, loading CUDA, reserving space or instantiating a client.
     need(APPROVED_CONTROL_SHA256 is not None and APPROVED_FINAL_IMAGE is not None,"disabled: prepare only; no permit, no cloud or GPU submission")
@@ -229,19 +277,10 @@ def run(a):
     a.size,a.mode,a.steps,a.seconds,a.validation_n,a.code_sha="0.5B","qlora",4,1800,8,TRAINER
     prep.child=cuda_child
     profile=c.loadjson(a.src/"profiles.json")[a.size]
-    try:
-        prep.execute(a,plan,profile)
-    except ValueError as e:
-        need(str(e)=="GPU worker did not complete; no valid export","first segment failed: "+str(e))
-    else:
-        raise ValueError("worker failed to pause at step 2")
-    mark=c.loadjson(a.out/"stage-two.json");ptr=c.loadjson(a.out/"checkpoint.json")
-    need(mark["nonce"]==a.nonce and mark["step"]==ptr["step"]==2 and mark["checkpoint"]==ptr["sha256"]
-         and not (a.out/"export").exists(),"refuse retry after unclassified termination")
-    clockcheck(deadline);a.resume=True
-    prep.execute(a,plan,profile)
+    run_segments(a,plan,profile,prep,c,deadline)
     result=aggregate(c,a.out,plan,a.nonce)
     result.update(overlay_source_sha256=sha(instrument(blobs["worker.py"])), launcher_sha256=sha(Path(__file__).read_bytes()),
+                  supervisor_overlay_sha256=sha(instrument_supervisor(blobs["prepare.py"])), checkpoint_pause_exitcode=PAUSE_EXIT,
                   final_image=APPROVED_FINAL_IMAGE, operator_control_sha256=APPROVED_CONTROL_SHA256,
                   stop_unix=deadline, dataset_commit=DATA, base_image=BASE_IMAGE)
     clockcheck(deadline)
