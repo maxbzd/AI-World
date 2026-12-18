@@ -71,10 +71,11 @@ pub fn enable(db: &Path, pack: &Path) -> Result<(String, i64, i64)> {
     tx.commit()?;
     Ok(ret)
 }
-fn leisure(activity: &str, subject: &str) -> Primitive {
+fn leisure(activity: &str, subject: &str, text: String) -> Primitive {
     Choice {
         activity: activity.into(),
         subject: subject.into(),
+        text,
         ..Default::default()
     }
     .primitive()
@@ -101,12 +102,23 @@ fn next(a: &Attempt) -> String {
 }
 fn primitives(op: &Op, peer: u32, plan: u32, a: Option<&Attempt>) -> Result<Vec<Primitive>> {
     Ok(match op {
-        Op::Introduce { learner } => vec![Primitive::Message {
+        Op::Introduce { learner, sourced } => vec![Primitive::Message {
             to: *learner,
-            text: "Познакомимся в редакционной мастерской?".into(),
+            text: if *sourced {
+                "Курс редактуры: сравните наборы слов оригинала и копии."
+            } else {
+                "Мастерская открыта: приносите новые черновики на разбор."
+            }
+            .into(),
         }],
-        Op::Enroll { sourced, .. } => vec![
-            leisure("course", if *sourced { "editing" } else { "writing" }),
+        Op::Enroll {
+            sourced, origin, ..
+        } => vec![
+            leisure(
+                "course",
+                if *sourced { "editing" } else { "writing" },
+                format!("Из личного письма №{origin}"),
+            ),
             Primitive::Plan {
                 goal: "Проверять копию перед печатью".into(),
                 next: if *sourced {
@@ -121,7 +133,8 @@ fn primitives(op: &Op, peer: u32, plan: u32, a: Option<&Attempt>) -> Result<Vec<
         ],
         Op::CheckIn { .. } => vec![Primitive::Message {
             to: peer,
-            text: "В мастерской спокойно. Пришлите итог следующей сверки.".into(),
+            text: "В редакционной мастерской на сегодня закончили. Пришлите итоги после практики."
+                .into(),
         }],
         Op::Counter { case, .. } => {
             let (l, r) = pair(*case)?;
@@ -131,13 +144,23 @@ fn primitives(op: &Op, peer: u32, plan: u32, a: Option<&Attempt>) -> Result<Vec<
             );
             vec![Primitive::Message {
                 to: peer,
-                text: "В разборе нашлось расхождение. Сверьте порядок и повторы.".into(),
+                text: format!(
+                    "Разбор №{case}: «{l}» → «{r}». Слова прежние, порядок или повторы иные."
+                ),
             }]
         }
-        Op::Try { .. } => {
+        Op::Try { lesson, case, seen } => {
+            let (left, right) = pair(*case)?;
             let a = a.context("attempt missing")?;
             vec![
-                leisure("practice", "editing"),
+                leisure(
+                    "practice",
+                    "editing",
+                    format!(
+                        "Урок #{lesson}, пример #{case}, поправка {:?}: «{left}» → «{right}»",
+                        seen
+                    ),
+                ),
                 Primitive::Review {
                     id: plan,
                     update: report_text(a),
@@ -151,11 +174,25 @@ fn primitives(op: &Op, peer: u32, plan: u32, a: Option<&Attempt>) -> Result<Vec<
 type Ledger = BTreeMap<i64, Row>;
 fn derive(rows: &Ledger, actor: u32, at: i64, op: &Op) -> Result<(u32, u32, Option<Attempt>)> {
     match op {
-        Op::Introduce { learner } => Ok((*learner, 0, None)),
-        Op::Enroll { peer, .. } => Ok((*peer, 0, None)),
+        Op::Introduce { learner, .. } => Ok((*learner, 0, None)),
+        Op::Enroll {
+            origin,
+            peer,
+            sourced,
+        } => {
+            let r = rows.get(origin).context("unknown or inaccessible source")?;
+            ensure!(
+                r.out.at <= at
+                    && r.out.actor == *peer
+                    && r.out.peer == actor
+                    && matches!(r.op,Op::Introduce{learner,sourced:s} if learner==actor && s==*sourced),
+                "wrong source edition, recipient or date"
+            );
+            Ok((*peer, 0, None))
+        }
         Op::Counter { lesson, .. } | Op::CheckIn { lesson } | Op::Try { lesson, .. } => {
             let l = rows.get(lesson).context("unknown or inaccessible lesson")?;
-            let Op::Enroll { peer, sourced } = l.op else {
+            let Op::Enroll { peer, sourced, .. } = l.op else {
                 bail!("not a lesson")
             };
             ensure!(l.out.at <= at, "future lesson");
@@ -457,16 +494,17 @@ pub fn view(db: &Path, pack: &Path, world: &str, viewer: u32) -> Result<Vec<serd
         enabled(&tx)? && id(&tx, db)? == world,
         "experiment off or wrong world"
     );
-    let now: i64 = tx.query_row(
-        "SELECT CAST(value AS INTEGER) FROM meta WHERE key='now'",
-        [],
-        |r| r.get(0),
-    )?;
-    Ok(verified(&tx,db,&Pack::load(pack)?)?.0.into_values().filter(|r|r.out.at<=now && (r.out.actor==viewer || r.out.peer==viewer)).map(|r|{
-        if r.out.actor==viewer{serde_json::json!({"receipt":r.out,"operation":r.op})}
-        else if matches!(r.op,Op::Counter{..}){serde_json::json!({"shared":r.out.seq,"from":r.out.actor,"at":r.out.at,"message":r.op})}
-        else{serde_json::json!({"shared":r.out.seq,"from":r.out.actor,"at":r.out.at})}
-    }).collect())
+    let (records, w) = verified(&tx, db, &Pack::load(pack)?)?;
+    records.into_values().filter(|r|r.out.at<=w.now.0&&(r.out.actor==viewer||r.out.peer==viewer)).map(|r|{
+        Ok(if r.out.actor==viewer {
+            serde_json::json!({"receipt":r.out,"operation":r.op})
+        } else if matches!(r.op,Op::Counter{..}|Op::Introduce{..}|Op::CheckIn{..}){
+            let p=primitives(&r.op,r.out.peer,r.out.plan,None)?;
+            let Some(Primitive::Message{text,..})=p.first() else{bail!("missing shared message")};
+            serde_json::json!({"shared":r.out.seq,"from":r.out.actor,"at":r.out.at,"message":r.op,"text":text})
+        } else {serde_json::json!({"shared":r.out.seq,"from":r.out.actor,"at":r.out.at})}
+        )
+    }).collect()
 }
 pub fn execute(
     db: &Path,

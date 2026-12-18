@@ -52,8 +52,8 @@ def trial(path,seed,lane):
     if lane=='off':assert call('status')[0] is None
     if do:
         key,_,_=call('enable')
-        cmd('intro',teacher,dict(op='introduce',learner=learner))
-        cmd('lesson',learner,dict(op='enroll',peer=teacher,sourced=source))
+        cmd('intro',teacher,dict(op='introduce',learner=learner,sourced=source))
+        cmd('lesson',learner,dict(op='enroll',peer=teacher,sourced=source,origin=seq['intro']))
         if 'lesson' in seq:
             l=seq['lesson']
             cmd('foreign',actors[2],dict(op='try',lesson=l,case=4,seen=None),True)

@@ -62,12 +62,22 @@ impl Lab {
         game::execute(&self.db, &self.pack, &self.key, rev, t, n, id, op)
     }
     fn course(&self) -> i64 {
-        self.act(self.b, "intro", Op::Introduce { learner: self.a })
-            .unwrap();
+        let origin = self
+            .act(
+                self.b,
+                "intro",
+                Op::Introduce {
+                    learner: self.a,
+                    sourced: true,
+                },
+            )
+            .unwrap()
+            .seq;
         self.act(
             self.a,
             "enroll",
             Op::Enroll {
+                origin,
                 peer: self.b,
                 sourced: true,
             },
@@ -99,6 +109,7 @@ fn replay_conflict_clock_and_insufficient_rights() {
             l.a,
             "enroll",
             Op::Enroll {
+                origin: course - 2,
                 peer: l.b,
                 sourced: true,
             },
@@ -110,6 +121,7 @@ fn replay_conflict_clock_and_insufficient_rights() {
             l.a,
             "enroll",
             Op::Enroll {
+                origin: course - 2,
                 peer: l.b,
                 sourced: false
             }
@@ -281,7 +293,10 @@ fn damaged_pair_or_consequence_fails_closed() {
 #[test]
 fn rollback_second_insert_and_race_same_session() {
     let lab = Lab::new();
-    let intro = Op::Introduce { learner: lab.a };
+    let intro = Op::Introduce {
+        learner: lab.a,
+        sourced: true,
+    };
     let (_, rev, t) = game::status(&lab.db).unwrap();
     let c = Connection::open(&lab.db).unwrap();
     c.execute_batch("CREATE TRIGGER t173 BEFORE INSERT ON events WHEN NEW.kind='effects' BEGIN SELECT RAISE(ABORT,'interrupted'); END;").unwrap();

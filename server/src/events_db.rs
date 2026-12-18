@@ -72,6 +72,17 @@ mod tests {
     use super::*;
 
     #[test]
+    fn learning173_redacts_both_native_action_and_bound_receipt() {
+        for mut payload in [json!({"intent":"Практикум №173","actions":[{"note":"private draft"}]}),
+            json!({"cause":"learning173/v1:{private course receipt}","effects":[]})] {
+            public_effects(&mut payload);
+            assert_eq!(payload,json!({"private":true}));
+        }
+        let mut ordinary=json!({"intent":"Иной практикум","actions":[]});let original=ordinary.clone();
+        public_effects(&mut ordinary);assert_eq!(ordinary,original);
+    }
+
+    #[test]
     fn replay_only_research_values_are_absent_from_public_events() {
         let mut payload = json!({"actions":[{"effects":[
             [1,{"type":"cash","amount":-2000}],

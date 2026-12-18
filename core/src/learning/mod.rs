@@ -54,8 +54,10 @@ pub fn pair(case: u8) -> Result<(&'static str, &'static str)> {
 pub enum Op {
     Introduce {
         learner: u32,
+        sourced: bool,
     },
     Enroll {
+        origin: i64,
         peer: u32,
         sourced: bool,
     },
