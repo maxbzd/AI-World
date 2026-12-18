@@ -43,6 +43,11 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
 // The SQLite log is trusted replay input. The public event feed can show
 // an action and its costs, but never the hidden truth or individual verdict.
 fn public_effects(payload: &mut Value) {
+    if payload.get("intent").and_then(Value::as_str)==Some("Практикум №173") ||
+       payload.get("cause").and_then(Value::as_str).is_some_and(|v|v.starts_with("learning173/v1:")) {
+        *payload=json!({"private":true});
+        return;
+    }
     fn redact(record: &mut Value) {
         if let Some(effects) = record.get_mut("effects").and_then(Value::as_array_mut) {
             for pair in effects {
