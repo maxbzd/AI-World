@@ -169,6 +169,9 @@ impl Store {
     /// Events about one resident (and the God events that touched them), oldest first. Reflections
     /// are left out unless asked for: they are the bulk of the log. `limit` keeps the newest.
     pub fn events_of(&self, id: u32, with_reflections: bool, limit: usize) -> Result<Vec<(SimTime, Event)>> {
+        if std::env::var_os("AIWORLD_STORAGE181").as_deref() == Some(std::ffi::OsStr::new("1")) {
+            return crate::storage181::history(&self.conn, id, with_reflections, limit);
+        }
         let mut st = self.conn.prepare(
             "SELECT t, payload FROM (SELECT seq, t, payload FROM events WHERE (subject = ?1 AND (?2 OR kind <> 'reflected') AND kind NOT IN ('payday','living_costs','consumption'))
                 OR kind = 'god' ORDER BY seq DESC LIMIT ?3 * 4) ORDER BY seq",
