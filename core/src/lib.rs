@@ -13,6 +13,7 @@ pub mod casting;
 pub mod city_catalog;
 pub mod discovery;
 pub mod dossier;
+pub mod disputes;
 pub mod education;
 pub mod events;
 pub mod exchange;

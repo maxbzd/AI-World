@@ -33,6 +33,11 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        if kind == "dispute" || payload.get("type").and_then(Value::as_str) == Some("dispute") {
+            out.push(json!({"seq":seq,"t":t,"date":format_time(t),"kind":"dispute","subject":null,"payload":{"type":"dispute"}}));
+            last = seq;
+            continue;
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
@@ -65,6 +70,22 @@ fn public_effects(payload: &mut Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dispute_feed_never_exposes_even_an_inconsistent_subject() {
+        let db=std::env::temp_dir().join(format!("r6-dispute-feed-{}.sqlite",std::process::id()));
+        // Unique filename per process; fail rather than overwrite a prior fixture.
+        let guard=std::fs::OpenOptions::new().write(true).create_new(true).open(&db).unwrap();
+        drop(guard);
+        let c=Connection::open(&db).unwrap();
+        c.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT)").unwrap();
+        for (k,p) in [("dispute",json!({"type":"dispute","record":{"actor":123,"group":456}})),("effects",json!({"type":"dispute","actor":789})),("dispute",json!({"type":"effects","subject":77}))] {
+            c.execute("INSERT INTO events(t,kind,subject,payload) VALUES(0,?,123,?)",params![k,p.to_string()]).unwrap();
+        }
+        drop(c);let (out,last)=events_after(&db,0,100).unwrap();
+        std::fs::remove_file(db).unwrap();assert_eq!((out.len(),last),(3,3));
+        for v in out {assert_eq!(v["payload"],json!({"type":"dispute"}));assert!(v["subject"].is_null());}
+    }
 
     #[test]
     fn replay_only_research_values_are_absent_from_public_events() {
