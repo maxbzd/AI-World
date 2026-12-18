@@ -1,0 +1,117 @@
+{
+  "blockers": [
+    "Absent all-day time/care records, natural preference and connectivity labels, unmet service need, district rental stock and transit mode.",
+    "No independent blinded human study, closed final/model or Windows/game release.",
+    "Upstream 218 fee, repeated transfer and one-minor-unit conservation failures remain visible."
+  ],
+  "command": "See README.md for verification, setup, clean replay and negative control.",
+  "created_at": "2026-12-18T10:05:00+00:00",
+  "environment": "core",
+  "files": [
+    {
+      "bytes": 1315,
+      "path": "PLAN.md",
+      "sha256": "8caa924deaf00b453145c08295429022e0d9de75255bd4cd3c1aa7b506cfb1ca"
+    },
+    {
+      "bytes": 15086,
+      "path": "README.md",
+      "sha256": "e54549a4a2debbb21e170cb328535f341f6718bcfec78a47c61d75c1cedfb659"
+    },
+    {
+      "bytes": 6891,
+      "path": "balance.json",
+      "sha256": "e15d5b9a23a949b8f7dc268eaef1396602ee899965eca5964eb2142055f89150"
+    },
+    {
+      "bytes": 10053,
+      "path": "balance.py",
+      "sha256": "cdd28bf46e6a0339d72694beee6fa481cd12f9ab43d9b61e26beecb88ba3c0f3"
+    },
+    {
+      "bytes": 14178,
+      "path": "coverage.jsonl",
+      "sha256": "d2237551ea29706e80c8703106eb8772636278c21f74f0fe77fb98e9a72c7b6e"
+    },
+    {
+      "bytes": 34576,
+      "path": "housing-followup.json",
+      "sha256": "d5f1553e5b6c99f94041ac37fbbc1f7d0819246bff6b35df41d49c1f49f558cd"
+    },
+    {
+      "bytes": 1871,
+      "path": "manifest.py",
+      "sha256": "5c83c640f816c6729bf6f7f33ce71738137d3eee60bc6478a7e300fcf2e7c4b6"
+    },
+    {
+      "bytes": 1332,
+      "path": "pins.json",
+      "sha256": "99299348bb71cf956e3dad8c3821eeafedf4082c1600d5d08877089bf3fb7399"
+    },
+    {
+      "bytes": 605,
+      "path": "prepare.py",
+      "sha256": "5c86034994099d208b584de65a817a2a82d28c054484c55d33abb2df1ab7271f"
+    },
+    {
+      "bytes": 5407,
+      "path": "run.py",
+      "sha256": "1105025aecb1827b42e0e39081a69c535ce3a26d54f7a3b241856927b2ff2433"
+    },
+    {
+      "bytes": 3977,
+      "path": "study.py",
+      "sha256": "3ef30e526b9cab373754187964ae9078d47f01ca9a0179878f254aa401d1cdd4"
+    },
+    {
+      "bytes": 2019,
+      "path": "test_journal.py",
+      "sha256": "4732d6d6cbf273838338bd75d5e0ec26f09c1c95045bdcad09e7580d0fcb4c4b"
+    },
+    {
+      "bytes": 2709,
+      "path": "tests.py",
+      "sha256": "bfdbf1194d0574c861ce98b7ef9a9ad8853ab025a75e8c1d7e394968534f36d8"
+    },
+    {
+      "bytes": 32464,
+      "path": "world-deltas.jsonl",
+      "sha256": "7c69744f6cdba70ce37a3f2071fb0f20a35df925b7cc12e28a60d0de65a70bd0"
+    }
+  ],
+  "inputs": [
+    {
+      "sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+      "source": "game and brief"
+    },
+    {
+      "sha": "213b0c311d43d9e4e118c4194d90b493cf4de68e",
+      "source": "211 contract validator"
+    },
+    {
+      "sha": "06231b6fcc8d0c6986438640efc27c7810b6beb3",
+      "source": "GitHub maxbzd/AI-World #216"
+    },
+    {
+      "sha": "785a28f38526a838661b5b45edc797b8fc156c5e",
+      "source": "GitHub maxbzd/AI-World #217"
+    },
+    {
+      "sha": "2fe314955f0405b5f81cbdafad201d9d32138780",
+      "source": "GitHub maxbzd/AI-World #218"
+    },
+    {
+      "sha": "729ae7a4845b937041afafc3a3d1d22d950b9c54",
+      "source": "GitHub maxbzd/AI-World #219"
+    },
+    {
+      "sha": "083258e1223b164f519529d024f28e2b283484a9",
+      "source": "GitHub maxbzd/AI-World #223"
+    }
+  ],
+  "limits": "local CPU; 8 × 100 × 30-day worlds × two arms; 1 × 12 × 365-day world × three arms; remote jobs, payments and model calls: zero",
+  "producer": "AI World №224",
+  "schema_version": "2.0.0",
+  "scope": "Direct evidence from pinned mock-rule core and local dossiers; dependency cases and analytic fixtures labelled separately.",
+  "stage": "open research: primary eight paired reproductions plus one separate exploratory annual core intervention"
+}
