@@ -127,6 +127,7 @@ def flow(bin,fix,db,f,damage=False):
             q=pathlib.Path(td)/'fork.db';backup(db,q);otherdesk=Owner(bin,q)
             otherdesk.call(b,purchase,True);otherdesk.call(b,dict(mode='view',world=scope,grant=g,service=A,right='show'),True)
             assert otherdesk.desk(b)['world']!=scope
+            assert json.loads(run(fix,'stale',q,b,sale['seq'])[0])['stale_writes_rejected']==3
     # Test aborted commit using a TEMPORARY synthetic DB clone, not public or primary user data.
     with tempfile.TemporaryDirectory() as td:
         q=pathlib.Path(td)/'abort.db';backup(db,q);new=Owner(bin,q);re=new.req(b,'crash',dict(op='refund',sale=sale['seq']))

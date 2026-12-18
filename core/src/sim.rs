@@ -296,6 +296,17 @@ impl Sim {
         }
     }
 
+    /// A second owner process may have committed royalties since this Sim opened. Read the witness
+    /// inside the same SQLite transaction as the next write: a stale world must be reopened.
+    fn begin_with_current_royalties(&self) -> Result<()> {
+        self.store.begin()?;
+        if let Err(cause) = crate::licensing170::verify(&self.world, &self.store) {
+            self.store.rollback()?;
+            return Err(cause.context("royalties changed in another process; reopen this world"));
+        }
+        Ok(())
+    }
+
     /// Runs the world up to and including `until`. All-or-nothing: if anything fails (for example a
     /// model call), nothing from this run is kept and the file stays at its previous state.
     pub fn run_until(&mut self, until: SimTime) -> Result<RunStats> {
@@ -309,7 +320,7 @@ impl Sim {
                 None => self.world.now.next_monthly(1, 0),
             };
             let chunk_end = step_end.min(until);
-            self.store.begin()?;
+            self.begin_with_current_royalties()?;
             match self.run_inner(chunk_end) {
                 Ok(()) => {
                     self.store.meta_set("now", &chunk_end.0.to_string())?;
@@ -359,7 +370,7 @@ impl Sim {
             }
         }
         let t = self.world.now;
-        self.store.begin()?;
+        self.begin_with_current_royalties()?;
         let res = self.emit(t, Event::God { targets: targets.clone(), ops, note: note.to_string() });
         match res {
             Ok(()) => self.store.commit()?,
@@ -404,7 +415,7 @@ impl Sim {
             *traits = Traits { openness: t.openness.clamp(0.02, 0.98), conscientiousness: t.conscientiousness.clamp(0.02, 0.98), extraversion: t.extraversion.clamp(0.02, 0.98), agreeableness: t.agreeableness.clamp(0.02, 0.98), neuroticism: t.neuroticism.clamp(0.02, 0.98) };
             *real = spec.real;
         }
-        self.store.begin()?;
+        self.begin_with_current_royalties()?;
         self.emit(now, ev)?;
         self.store.commit()?;
         // The portrait: written from the user's description. A failing model leaves the person
@@ -432,7 +443,7 @@ impl Sim {
             if !spec.about.trim().is_empty() && portrait.biography.len() < 400 {
                 portrait.biography = format!("{} {}", spec.about.trim(), portrait.biography);
             }
-            self.store.begin()?;
+            self.begin_with_current_royalties()?;
             self.emit(now, Event::Portrait { id, portrait, initial_skill: None })?;
             self.store.commit()?;
         }
@@ -477,7 +488,7 @@ impl Sim {
             let name = r.name.clone();
             let portrait = if offline { crate::casting::rule_based(&req) } else { self.brain.create_character(&self.store, &req)? };
             let t = self.world.now;
-            self.store.begin()?;
+            self.begin_with_current_royalties()?;
             self.emit(t, Event::Portrait { id, portrait, initial_skill: None })?;
             self.store.commit()?;
             done += 1;
@@ -1109,7 +1120,7 @@ impl Sim {
             let judge = Judge { pack: &self.pack, brain: &self.brain, store: &self.store };
             judge.resolve(&self.world, id, intent, &prims, t, &context)?
         };
-        self.store.begin()?;
+        self.begin_with_current_royalties()?;
         self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })?;
         self.store.commit()?;
         Ok(actions)

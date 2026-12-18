@@ -106,6 +106,40 @@ fn main() -> Result<()> {
                 json!({"accepted":changed,"employer":s.world.residents[&person].employer})
             );
         }
+        "stale" => {
+            use aiworld_core::licensing170 as l;
+            let who: u32 = args[3].parse()?;
+            let sale: i64 = args[4].parse()?;
+            let db = Path::new(&args[2]);
+            let pack = Path::new("data/world/kyiv-2019");
+            let mode = |m: serde_json::Value| -> Result<serde_json::Value> {
+                l::local(db, pack, who, serde_json::from_value(m)?, true)
+            };
+            let d = mode(json!({"mode":"desk"}))?;
+            let result = mode(
+                json!({"mode":"submit","request":{"world":d["world"],"key":"fresh-owner","expected":d["revision"],"minute":d["minute"],"op":{"op":"refund","sale":sale}}}),
+            )?;
+            let committed = result["receipt"]["seq"].as_i64().context("no refund")?;
+            ensure!(
+                s.god(vec![who], vec![GodOp::AddCash { uah: 1.0 }], "stale writer")
+                    .is_err()
+            );
+            ensure!(
+                s.act_now(
+                    who,
+                    "stale action",
+                    vec![Primitive::Post {
+                        text: "must not publish".into(),
+                        topic: "fixture".into()
+                    }],
+                    s.world.now
+                )
+                .is_err()
+            );
+            ensure!(s.run_until(s.world.now.plus_days(1)).is_err());
+            ensure!(mode(json!({"mode":"desk"}))?["revision"] == committed);
+            println!("{}", json!({"stale_writes_rejected":3,"refund":committed}));
+        }
         "state" => {
             println!(
                 "{}",
