@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
 import argparse, collections, hashlib, json, os, pathlib, resource, shutil, sqlite3, subprocess, tempfile, time
 P=pathlib.Path
-p=argparse.ArgumentParser();p.add_argument("--target",type=P,required=True);p.add_argument("--stock",type=P,required=True);p.add_argument("--heavy-lock",type=P,help="Optional shared Unix lock for weekly simulation. Measure only after acquisition.");p.add_argument("--seeds",type=int,nargs="+",required=True);args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument("--target",type=P,required=True);p.add_argument("--stock",type=P,required=True);p.add_argument("--functional",action="store_true",help="Small worlds only; do not collect or report timing evidence.");p.add_argument("--heavy-lock",type=P,help="Optional shared Unix lock for weekly simulation. Measure only after acquisition.");p.add_argument("--seeds",type=int,nargs="+",required=True);args=p.parse_args()
 T=args.target.resolve(); cli=T/"aiworld-disputes"; rig=T/"examples/disputes168_trial"; stock=args.stock.resolve()
 
 @contextmanager
@@ -40,7 +40,10 @@ def run(seed,folder):
  dur=[]
  for path,exe in [(legacy,stock),(repeat,stock),(off,T/"aiworld")]:
   with heavy():
-   start=time.perf_counter();call([exe,"run","--db",path,"--days",7,"--mind","mock"]);dur.append(round((time.perf_counter()-start)*1000,2))
+   run=[exe,"run","--db",path,"--days",7,"--mind","mock"]
+   if args.functional:call(run)
+   else:
+    start=time.perf_counter();call(run);dur.append(round((time.perf_counter()-start)*1000,2))
  assert rows(legacy)==rows(repeat)==rows(off)
  call([rig,"setup",db,seed]);snapshot(db,unedited)
  def cliop(*a,fail=False,d=db,off=False):return call([cli,"--db",d,*a],fail=fail,off=off)
@@ -94,7 +97,7 @@ def run(seed,folder):
  with heavy():
   simwk=call([rig,"week",db]);basewk=call([rig,"week",unedited]);
  on=stat(db);base=stat(unedited)
- return {"seed":seed,"normalized_week_sha256":normal(db),"off_events":len(rows(off)),"base_repeat_off_ms":dur,"purchase":sale,"case":case,"check":fact,"real_paid":paid,"copies":len(shares),"alternatives_negative_sources":[1+len(shares),1+len(shares),1],"trust_read":[round(x["relation"][4],5) for x in (before,after_wit,after_fact,af)],"unread_change":round(af["relation"][15]-before["relation"][15],8),"control":base,"assigned":on,"wallet_after_week":[basewk["wallets"],simwk["wallets"]],"rss_kib_children_max":resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss}
+ return {"seed":seed,"normalized_week_sha256":normal(db),"off_events":len(rows(off)),"base_repeat_off_ms":None if args.functional else dur,"timed":not args.functional,"purchase":sale,"case":case,"check":fact,"real_paid":paid,"copies":len(shares),"alternatives_negative_sources":[1+len(shares),1+len(shares),1],"trust_read":[round(x["relation"][4],5) for x in (before,after_wit,after_fact,af)],"unread_change":round(af["relation"][15]-before["relation"][15],8),"control":base,"assigned":on,"wallet_after_week":[basewk["wallets"],simwk["wallets"]],"rss_kib_children_max":resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss}
 for seed in args.seeds:
  pair=[]
  for _ in range(2):
