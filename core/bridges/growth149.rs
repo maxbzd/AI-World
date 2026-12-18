@@ -138,7 +138,8 @@ pub fn plan(path: &Path, p: &Pack, actor: u32, cap: i64, m: Mode) -> Result<Valu
 }
 pub fn apply(path: &Path, p: &Pack, actor: u32, cap: i64, m: Mode, q: Request) -> Result<Value> {
     ensure!(
-        std::env::var("AIWORLD_GROWTH").as_deref() == Ok("1"),
+        std::env::var("AIWORLD_GROWTH").as_deref() == Ok("1")
+            && std::env::var("AIWORLD_APPSTORES").as_deref() == Ok("1"),
         "Эксперимент выключен"
     );
     ensure!(
@@ -239,7 +240,8 @@ pub fn window(
     m: Mode,
 ) -> Result<Value> {
     ensure!(
-        std::env::var("AIWORLD_GROWTH").as_deref() == Ok("1"),
+        std::env::var("AIWORLD_GROWTH").as_deref() == Ok("1")
+            && std::env::var("AIWORLD_APPSTORES").as_deref() == Ok("1"),
         "Эксперимент выключен"
     );
     ensure!((0..=100_000_000).contains(&cap), "Лимит вне диапазона");
