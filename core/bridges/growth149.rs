@@ -112,7 +112,7 @@ pub fn plan(path: &Path, p: &Pack, actor: u32, cap: i64, m: Mode) -> Result<Valu
     };
     let Some((key, f, outside)) = growth::choose(ctx, &offers, &h, m) else {
         return Ok(
-            json!({"status":"outside_or_already_active","ticket":null,"eligible_offers":offers.len()}),
+            json!({"status":"outside_or_already_active","world_id":scope,"snapshot":snap,"now":now,"ticket":null,"eligible_offers":offers.len()}),
         );
     };
     let product = Product {
@@ -184,22 +184,27 @@ pub fn summary(path: &Path, p: &Pack) -> Result<Value> {
     let t = w.now.0;
     let mut active: BTreeMap<u32, BTreeSet<(u32, u32)>> = BTreeMap::new();
     let mut products = vec![];
-    for k in w.appstores.shops.keys() {
-        let mut hist: BTreeMap<u32, Vec<i64>> = BTreeMap::new();
-        let mut paid: i64 = 0;
-        for v in w
-            .appstores
-            .receipts
-            .values()
-            .filter(|v| v.request.product == *k && v.request.now <= t)
-        {
-            paid = paid
-                .checked_add(v.paid_minor)
-                .context("Слишком большая сумма")?;
-            if visit(&v.request.intent) {
-                hist.entry(v.request.actor).or_default().push(v.request.now);
-            }
+    // Group actual receipts once; enumerating the entire history per product would scale quadratically.
+    let mut histories = BTreeMap::<Product, BTreeMap<u32, Vec<i64>>>::new();
+    let mut totals = BTreeMap::<Product, i64>::new();
+    for record in w.appstores.receipts.values().filter(|r| r.request.now <= t) {
+        let q = &record.request;
+        let paid = totals.entry(q.product).or_default();
+        *paid = paid
+            .checked_add(record.paid_minor)
+            .context("Слишком большая сумма")?;
+        if visit(&q.intent) {
+            histories
+                .entry(q.product)
+                .or_default()
+                .entry(q.actor)
+                .or_default()
+                .push(q.now);
         }
+    }
+    for k in w.appstores.shops.keys() {
+        let mut hist = histories.remove(k).unwrap_or_default();
+        let paid = totals.get(k).copied().unwrap_or(0);
         let (mut recent, mut churn, mut delayed, mut back_gap, mut opens) = (0, 0, 0, 0, 0);
         for (id, m) in &mut hist {
             m.sort_unstable();
@@ -260,18 +265,42 @@ pub fn window(
             .collect::<Vec<_>>()
     };
     let (mut used, mut outside, mut paid) = (0, 0, 0i64);
+    let mut expected_snap = snapshot.to_string();
     for actor in actors {
         let plan = plan(path, p, actor, cap, m)?;
         if plan["ticket"].is_null() {
+            ensure!(
+                plan["world_id"] == scope_id
+                    && plan["now"] == at
+                    && plan["snapshot"] == expected_snap,
+                "Непредвиденное изменение между решениями"
+            );
             outside += 1;
             continue;
         }
         let q: Request = serde_json::from_value(plan["ticket"].clone())?;
         ensure!(
-            q.world_id == scope_id && q.now == at,
+            q.world_id == scope_id
+                && q.now == at
+                && q.snapshot.as_deref() == Some(expected_snap.as_str()),
             "Смена мира или времени: окно остановлено"
         );
+        // Derive only the snapshot of our own anticipated native receipt, never trust a
+        // freshly reopened file as the allowed successor to the reviewed continuation.
+        let ev = crate::events::Event::AppstoresV1 {
+            record: Box::new(super::Record {
+                paid_minor: q.approved_minor,
+                request: q.clone(),
+            }),
+        };
+        let next = crate::appstores::advance_snapshot(
+            u64::from_str_radix(&expected_snap, 16)?,
+            q.revision + 1,
+            crate::time::SimTime(at),
+            &ev,
+        )?;
         let result = apply(path, p, actor, cap, m, q)?;
+        expected_snap = format!("{next:016x}");
         if result["status"] == "committed" {
             used += 1;
             paid = paid
@@ -281,7 +310,7 @@ pub fn window(
     }
     let after = summary(path, p)?;
     ensure!(
-        after["world_id"] == scope_id && after["at"] == at,
+        after["world_id"] == scope_id && after["at"] == at && after["snapshot"] == expected_snap,
         "Мир изменился"
     );
     Ok(
