@@ -1,0 +1,5 @@
+test disputes::tests::reject_private_sources_and_untrusted_verdicts ... ok
+test disputes::tests::lossless_purchase_reference_only ... ok
+test result: ok. 113 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 17.10s
+test events_db::tests::dispute_feed_never_exposes_even_an_inconsistent_subject ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
