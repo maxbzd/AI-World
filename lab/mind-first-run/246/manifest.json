@@ -1,0 +1,51 @@
+{
+  "brief_sha": "0c489d9a5208e2b533baa528bb492a052d0966ab",
+  "inputs": {
+    "226": {
+      "sha": "9d59662d68e4cc377d0df9992c330931567fdbb7",
+      "sha256": {
+        "data-manifest.json": "44f6512fa3303bd30ecba7f2aebf0be89a3fa7eaf15c91fbdc0033099b9ac042",
+        "semantic.md": "759865c464305bd1b91a25252f83445dbca4672dfc5bee4311bedb44bc47102e",
+        "train.jsonl": "956ad7930e8df6dd3a8def624b548417ae070234787abea2ccd4df6fd59c0d5b",
+        "validation.jsonl": "1e2aad3fd83668466b8cb76aa4fd37a6b30047ab3f273dedbb8d0aa64105cc84"
+      }
+    },
+    "227": {
+      "recipe_sha256": "494e2cd7671effff8f6af8523a74464aa11e28ae37ea01c96b088cb375e6cbb5",
+      "sha": "cf6f232726eb5d7d9e2ea49c658d517bafc68321"
+    },
+    "228": {
+      "sha": "59f3d2a4c8f3dafab88669421481ff67b722588b",
+      "stage_training_sha256": "b2199090f9b84cdae954d8d8d61332fadbfee47f25e59e88b1d623939b682494"
+    },
+    "236": {
+      "blob": "286717ba415dfdd1f4a5da014c4b4952114b9d22",
+      "input": "MODEL, REV, FILES (AST literals only)",
+      "path": "lab/mind-first-run/236/run236.py",
+      "sha": "4840ee6be0faa34f67b94b170c31c7c0e3aba914",
+      "sha256": "8f8a3ee59553d11a4ed7c96930e70003682df2677deb5d4a87aed163821175fd"
+    },
+    "245": {
+      "evidence_index_sha256": "9766267c1a633d0ff55d33e20c3244670af6c126c06fdc625e6c10bce9562a07",
+      "sha": "e597c65354608040377906c98472b9a8d90c9756"
+    }
+  },
+  "package_sha256": {
+    "README.md": "79b9c66fee3700c291634b7da972eb7616060b0f1ea1edd18f44cafef3fe3958",
+    "bundle.py": "fef5f11cf388d7c0f63c55caae101cdf889bfcf823d4b0c68d647ad27fc2810e",
+    "handoff.json": "0844e8681c3e86629a42cdb58eda83d946faef6e87ccf4dde4a1e7870d098585",
+    "packet.py": "c71e75b39c64b843395e4f55796532b87a6d1946ea447efaf264b214adb9fdfc",
+    "provenance.py": "3d59d72e1b8efedb0cb3537d1bc97cd255f28a964664c53263bedcb3b9d3b8fc",
+    "snapshot.json": "7147c7881b33d31ab8fcad8448910c63100e1db766bd00d561122f744e261ba0",
+    "test246.py": "24c29f5c21d95a7cad290cd2da94e86e15e581d9c1d19df2959fba2e447ef762",
+    "train.py": "b2905ce51de48ce4f77d5267acc08297ea5c57a6e81229fd7991f46556b9f553"
+  },
+  "prohibited_inputs": [
+    "open 12/192 and family variants",
+    "hidden material",
+    "real or private game data",
+    "future outcomes",
+    "random model as pretrained baseline"
+  ],
+  "schema": "aiworld/246/manifest-v1"
+}
