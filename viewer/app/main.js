@@ -12,28 +12,26 @@ import { landContent } from './ui/flow.js';
 import { icon } from './ui/icons.js';
 import { applySettings } from './core/settings.js';
 import './core/social.js';
+import { watchChange, message, languageMode } from './language/locale.js';
 import { toast } from './ui/toast.js';
 
-let watched = new Map();
+let watched = new Map(), watchWorld=null;
 R.world.subscribe(() => {
   const snapshot = R.world.value;
   if (!snapshot) return;
+  const worldKey=snapshot.world_id??snapshot.seed;
+  if (worldKey!==watchWorld) { watched.clear();watchWorld=worldKey; }
+  const locale=route.page==='people'&&languageMode(ls.get('peopleLanguage','off'))==='uk'?'uk':'ru';
   const next = new Map(), updates = [];
   for (const r of snapshot.residents) {
     if (!r.observed) continue;
     const before = watched.get(r.id);
-    const latest = r.diary?.at(-1);
-    if (before && before.name === r.name) {
-      const change = before.alive && !r.alive ? 'Умер' : before.city !== r.city ? 'Переезд' :
-        before.profession !== r.profession ? 'Смена работы' :
-        before.unread_messages < r.unread_messages ? 'Новое сообщение' :
-        latest && latest !== before.diary?.at(-1) ? latest : '';
-      if (change) updates.push(r.name+' · '+change);
-    }
+    const change=watchChange(locale,before,r);
+    if(change)updates.push(change);
     next.set(r.id,r);
   }
   watched = next;
-  if (updates.length) toast.info('Подписки · '+updates.length,updates.slice(0,3).join(' / '),7000);
+  if (updates.length) toast.info(message(locale,'watched',{n:updates.length}),updates.slice(0,3).join(' / '),7000);
 });
 
 const loaders = {

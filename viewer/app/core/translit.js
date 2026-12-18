@@ -27,7 +27,7 @@ export function cyrToLat(s) {
   return String(s ?? '').split(/(\s+|-)/).map(w => {
     const low = w.toLowerCase();
     let out;
-    if (RU_ALIAS[low]) out = RU_ALIAS[low];
+    if (Object.hasOwn(RU_ALIAS,low)) out = RU_ALIAS[low];
     else { out = ''; for (const ch of low) out += ch in C2L ? C2L[ch] : ch; }
     return w && w[0] !== low[0] && out ? out[0].toUpperCase() + out.slice(1) : out;
   }).join('');
@@ -52,8 +52,8 @@ const L2C_RULES = [
   ['n', 'н'], ['o', 'о'], ['p', 'п'], ['q', 'к'], ['r', 'р'], ['s', 'с'], ['t', 'т'], ['u', 'у'], ['v', 'в'], ['w', 'в'], ['x', 'кс'], ['y', 'и'], ['z', 'з'],
 ];
 function latWord(w) {
-  if (FIRST[w]) return FIRST[w];
-  if (SUR[w]) return SUR[w];
+  if (Object.hasOwn(FIRST,w)) return FIRST[w];
+  if (Object.hasOwn(SUR,w)) return SUR[w];
   const low = w.toLowerCase(); let out = '';
   for (let i = 0; i < low.length;) {
     const r = L2C_RULES.find(([k]) => low.startsWith(k, i));
