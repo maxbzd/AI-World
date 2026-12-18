@@ -130,7 +130,7 @@ impl Store {
             SELECT ?1,'consent167',NULL,?2 WHERE
             (SELECT COUNT(*) FROM events WHERE kind='consent167')=?3 AND
             (SELECT value FROM meta WHERE key='now')=?4",
-            params![t.0,serde_json::to_string(event)?,expected,t.0.to_string()])?;
+            params![t.0,serde_json::to_string(event)?,i64::try_from(expected)?,t.0.to_string()])?;
         anyhow::ensure!(n==1,"world changed; reopen before retry");
         Ok(())
     }
