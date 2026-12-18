@@ -1,0 +1,96 @@
+{
+  "answer_stops": {
+    "eos": 1,
+    "limit": 7
+  },
+  "attempted": 9,
+  "business": {
+    "off": {
+      "error_rate": null,
+      "planned": 6,
+      "response": 0
+    },
+    "on": {
+      "error_rate": null,
+      "planned": 2,
+      "response": 0
+    }
+  },
+  "cloud_jobs": 0,
+  "cohort": "open212",
+  "diagnostic209": {
+    "abstention": 192
+  },
+  "engine_executions_witnessed": 0,
+  "families": 48,
+  "inference": "inconclusive",
+  "model_by_language": {
+    "ru": {
+      "error": 1,
+      "partial": 3,
+      "pass": 1,
+      "unstarted": 91
+    },
+    "uk": {
+      "fail": 1,
+      "pass": 2,
+      "unknown": 1,
+      "unstarted": 92
+    }
+  },
+  "neural_latency_ms": {
+    "mean_returned": 15030.385,
+    "p50_all_attempts": 14469.078,
+    "p95_all_attempts_nearest_rank": 16264.556
+  },
+  "pair_languages": {
+    "known_no_pair_credit": 4,
+    "unresolved": 92
+  },
+  "peak_server_rss_kib": 4683636,
+  "planned": 192,
+  "returned": 8,
+  "rules203": {
+    "StopIteration": 192
+  },
+  "rules_ms": {
+    "diagnostic209": {
+      "p50": 0.003926,
+      "p95_nearest_rank": 0.006
+    },
+    "rules203": {
+      "p50": 0.001843,
+      "p95_nearest_rank": 0.003
+    }
+  },
+  "smoke_separate": {
+    "explicit_no_business": 1,
+    "explicit_pro_business": 0,
+    "ignored_refusal": 0,
+    "imposed_business": 0,
+    "language": {
+      "ru": 6,
+      "uk": 6
+    },
+    "missed_business": null,
+    "n": 12,
+    "narrative_first_step": {
+      "absent": 11,
+      "feasible": 1
+    },
+    "p50_ms": 5205.3345,
+    "p95_ms": 11210.371,
+    "peak_server_rss_kib": 4656256,
+    "refusal_opportunities": 2
+  },
+  "stages": {
+    "real_response": 8,
+    "transport_error": 1,
+    "unstarted": 183
+  },
+  "total_pairs": 96,
+  "upper_possible_pairs": 92,
+  "usd": 0,
+  "verified_pairs": 0,
+  "winner": null
+}
