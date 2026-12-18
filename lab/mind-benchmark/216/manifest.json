@@ -1,0 +1,111 @@
+{
+  "schema_version": "2.0.0",
+  "created_at": "2026-12-18T09:49:00Z",
+  "producer": "AI World 216",
+  "inputs": [
+    {
+      "source": "brief and tested core",
+      "sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3"
+    },
+    {
+      "source": "211 contract validator",
+      "sha": "213b0c311d43d9e4e118c4194d90b493cf4de68e"
+    }
+  ],
+  "files": [
+    {
+      "path": "PLAN.md",
+      "bytes": 1810,
+      "sha256": "a20ff4ade002f831d5ae0c9e66477faba54f6fea453a618ea4c3f2d10eb2f203"
+    },
+    {
+      "path": "README.md",
+      "bytes": 11778,
+      "sha256": "2d3ef8b56d58bf559b308bc8f5592538b2915c6b1533ea6038a869dd65659f96"
+    },
+    {
+      "path": "acceptance.py",
+      "bytes": 314,
+      "sha256": "695bfe008efc94fd2bed5de16f8a55f2d9ec48585f0ef44feed78cb63c2b311e"
+    },
+    {
+      "path": "build.sh",
+      "bytes": 612,
+      "sha256": "42ca6e663ea04ef2834dc6a2772beb523bd2c0cf8110b7e73349f0ce56b8431c"
+    },
+    {
+      "path": "cases.py",
+      "bytes": 4988,
+      "sha256": "840c1920391ca91aeddae8abf592e8ea68b4682bbf9027b3380a5890d9622f99"
+    },
+    {
+      "path": "core.json",
+      "bytes": 13048,
+      "sha256": "9a42e0fe92cb0f22b36700ed08153678b2dddfa3bcef19ebd6d0dc4ec90cb701"
+    },
+    {
+      "path": "coverage.jsonl",
+      "bytes": 4710,
+      "sha256": "19a164fba337f75e9c1ceddcd62296e8ea7d6403fd52862c24e1db92536e402f"
+    },
+    {
+      "path": "dev-key.jsonl",
+      "bytes": 41762,
+      "sha256": "43f894566033632795342d282b5bbb0cec725d0a803e3d92ef2b76cb1e3570a7"
+    },
+    {
+      "path": "export216.py",
+      "bytes": 6217,
+      "sha256": "45bda45b901f4b8e06e1082f2fd831e2be54fe3e7fe3fc96508cd8807414bd30"
+    },
+    {
+      "path": "groups.json",
+      "bytes": 11070,
+      "sha256": "46e083ba82991f52f2136f3c8160b82c0c73dd51630a342ba9131b96928dc1ab"
+    },
+    {
+      "path": "lab.py",
+      "bytes": 13529,
+      "sha256": "ed7cb4d4e81c4f47cd8a82134091ab7e95ab36d07b0da173c54d5c82d0a0eacb"
+    },
+    {
+      "path": "manifest216.py",
+      "bytes": 1466,
+      "sha256": "12f07d9c26c71e0784ff60b024a4f916c5e5968f49ff9a8114d600869049da21"
+    },
+    {
+      "path": "public.jsonl",
+      "bytes": 34104,
+      "sha256": "5ef8ccd571f1c7cd33aeb5132f93f327c7a12ab94501f2f79224f96ecdb23b36"
+    },
+    {
+      "path": "run_core.py",
+      "bytes": 608,
+      "sha256": "4abbcd54636d0c8feb252a2c4179b6d9d0c9cea1a80c37882b5f8b66a582d8c8"
+    },
+    {
+      "path": "social.jsonl",
+      "bytes": 38702,
+      "sha256": "9a754056b083a5bfa90e838e95a78b1d038de15f67aee3d8ca96adbd4e062c04"
+    },
+    {
+      "path": "social216.rs",
+      "bytes": 3860,
+      "sha256": "1a1140da02a2e882a4fd8153759c7c6deb20d5e0bda04971791eec13d147028a"
+    },
+    {
+      "path": "test216.py",
+      "bytes": 3590,
+      "sha256": "44fcd2b338faebe686d4d6f7480926cd74494243743309cbf6af35fdc2769637"
+    }
+  ],
+  "stage": "open laboratory and isolated core probes",
+  "limits": "One seed, 5 fresh worlds, 4 recorded actors among 8 synthetic residents; 16 authored reference families, 48 arms; offline only; no external model or score.",
+  "environment": "lab",
+  "command": "python3 -B lab.py check . && python3 -B -m unittest test216",
+  "scope": "Atlas 07–10; between-arm rule illustrations, real SQLite save/reopen actions; not model or population evidence.",
+  "blockers": [
+    "08.4 direct action accepted after synthetic death",
+    "No independent final key, human audit, natural longitudinal care or closed comparison."
+  ]
+}
