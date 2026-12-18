@@ -1,0 +1,79 @@
+{
+  "id": 153,
+  "mode": "local_owner_cli_opt_in",
+  "draft_pr": "https://github.com/maxbzd/AI-World/pull/175",
+  "base_sha": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "tested_game_sha": "c4920928a5cb8256f08ffa182b7e627bbd381e29",
+  "recommend_default": "off",
+  "solo": {
+    "seeds": [
+      153001,
+      153002,
+      153011,
+      153012,
+      153013,
+      153014,
+      153015,
+      153016
+    ],
+    "same_ordinary_events_in_holdouts": true,
+    "holdout_off_events": 1183,
+    "race_checks": 16,
+    "duplicate_effects": 0,
+    "denied_without_write": 288,
+    "case_data": "final-campaign.jsonl",
+    "core_unit_passed": 111,
+    "server_unit_passed": 5,
+    "core_unit_ignored": 2
+  },
+  "native": {
+    "engine_release": 3961,
+    "actor": 1,
+    "work": 1,
+    "source": 4439,
+    "route": 4440,
+    "page": {
+      "id": 4443,
+      "endpoint": 4438,
+      "kind": "page",
+      "title": "Двор созвездий",
+      "minute": 393120
+    },
+    "closed": true
+  },
+  "joint": {
+    "composer_sha": "cd23bcaf005d18948f0334483646df6242bb8901",
+    "policy_sha": "cecf59ed282840a0f1580a3e5c0981c8fc394854",
+    "cases": 3,
+    "receipts": "joint-live.jsonl",
+    "disposable_binary_sha256": "3434bf71de55cfd00139a8bc0ac426ee260a271e3c41a1872f8f201518d0ba8c"
+  },
+  "portability": {
+    "stock_rejected_new_event": true,
+    "native_fork_reopened": true,
+    "fork_revision": 4444,
+    "fork_visible_cards": 0,
+    "same_path_refused": true,
+    "same_path_revision": 4444
+  },
+  "checks_not_run": [
+    "windows",
+    "desktop UI",
+    "public store",
+    "external forms",
+    "autonomous demand",
+    "August acceptance",
+    "GitHub CI"
+  ],
+  "expanded_rust": {
+    "file": "rust-tests.json",
+    "tested_sha": "c4920928a5cb8256f08ffa182b7e627bbd381e29",
+    "includes_unit_totals": true,
+    "totals": {
+      "passed": 253,
+      "failed": 0,
+      "ignored": 5,
+      "filtered": 0
+    }
+  }
+}

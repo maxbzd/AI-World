@@ -33,6 +33,12 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        if kind == "service_transfer_v1" || payload.get("type").and_then(Value::as_str)==Some("service_transfer_v1") {
+            // Preserve cursor progress but never publish participants, payload, type, or source IDs.
+            out.push(json!({"seq":seq,"t":t,"date":format_time(t),"kind":"private","subject":null,"payload":null}));
+            last=seq;
+            continue;
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
@@ -65,6 +71,22 @@ fn public_effects(payload: &mut Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn service_records_are_opaque_with_cursor_even_when_header_disagrees() {
+        use std::time::{SystemTime, UNIX_EPOCH};
+        let path=std::env::temp_dir().join(format!("service-feed-{}-{}.db",std::process::id(),SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
+        let c=Connection::open(&path).unwrap();
+        c.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT)").unwrap();
+        for (i,kind,tag) in [(1,"service_transfer_v1","service_transfer_v1"),(2,"god","service_transfer_v1"),(3,"service_transfer_v1","god")]{
+            let payload=json!({"type":tag,"record":{"title":"PRIVATE","actor":7}});
+            c.execute("INSERT INTO events VALUES (?1,0,?2,7,?3)",params![i,kind,payload.to_string()]).unwrap();
+        }
+        drop(c);
+        let (rows,end)=events_after(&path,0,20).unwrap();assert_eq!((rows.len(),end),(3,3));
+        for r in rows {assert_eq!(r["kind"],"private");assert!(r["subject"].is_null() && r["payload"].is_null());}
+        std::fs::remove_file(path).unwrap();
+    }
 
     #[test]
     fn replay_only_research_values_are_absent_from_public_events() {

@@ -42,7 +42,7 @@ impl Experience {
         }
     }
 
-    pub(super) fn plan_event(&self, id: u32, t: SimTime) -> Option<u64> {
+    pub(crate) fn plan_event(&self, id: u32, t: SimTime) -> Option<u64> {
         let (at, serial) = *self.plans.get(&id)?;
         (at <= t).then_some(serial)
     }
