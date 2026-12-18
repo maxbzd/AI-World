@@ -1,0 +1,83 @@
+{
+  "housing_source": "63c70a1428d01690689da5e0b2716755ac61473e",
+  "donors": {
+    "104": "301e55c94ed8b87bad9bcc0131b243a8e9abe7d8",
+    "142": "621075a75045b7c4e18a3e5f7737c296ef1c34c4",
+    "156": "ce126ced21b5078d9d2d308b770fe0b6c0a9305c"
+  },
+  "scope": "local synthetic R6 kernel, one suite of explicitly authorized commands; not a Desktop session. alternative_hold happened in a separate history; equal revision numbers in forked histories are not the same payment.",
+  "unchanged_positive_test": [
+    {
+      "seed": 158001,
+      "public_desk": 119,
+      "listing": 120,
+      "form": 121,
+      "viewing": 122,
+      "alternative_hold": 123,
+      "price": 12345,
+      "accepted_booking": 123,
+      "final": 169
+    },
+    {
+      "seed": 158011,
+      "public_desk": 124,
+      "listing": 125,
+      "form": 126,
+      "viewing": 127,
+      "alternative_hold": 128,
+      "price": 12345,
+      "accepted_booking": 128,
+      "final": 184
+    },
+    {
+      "seed": 158012,
+      "public_desk": 118,
+      "listing": 119,
+      "form": 120,
+      "viewing": 121,
+      "alternative_hold": 122,
+      "price": 12345,
+      "accepted_booking": 122,
+      "final": 185
+    },
+    {
+      "seed": 158013,
+      "public_desk": 119,
+      "listing": 120,
+      "form": 121,
+      "viewing": 122,
+      "alternative_hold": 123,
+      "price": 12345,
+      "accepted_booking": 123,
+      "final": 176
+    },
+    {
+      "seed": 158014,
+      "positive_path": "failed",
+      "error": "Только свободный взрослый наниматель в том же городе, без выселения",
+      "expected": "reported negative result, not a successful booking"
+    },
+    {
+      "seed": 158015,
+      "public_desk": 126,
+      "listing": 127,
+      "form": 128,
+      "viewing": 129,
+      "alternative_hold": 130,
+      "price": 12345,
+      "accepted_booking": 130,
+      "final": 182
+    },
+    {
+      "seed": 158016,
+      "public_desk": 124,
+      "listing": 125,
+      "form": 126,
+      "viewing": 127,
+      "alternative_hold": 128,
+      "price": 12345,
+      "accepted_booking": 128,
+      "final": 178
+    }
+  ]
+}
