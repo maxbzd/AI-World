@@ -1,0 +1,9 @@
+# Linux CUDA, pinned operator image only; install nothing at run time.
+torch==2.6.0
+transformers==4.53.2
+peft==0.16.0
+accelerate==1.8.1
+bitsandbytes==0.46.1
+safetensors==0.5.3
+tokenizers==0.21.2
+huggingface-hub==0.33.4

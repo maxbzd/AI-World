@@ -1,0 +1,182 @@
+{
+  "0.5B": {
+    "files": {
+      "LICENSE": {
+        "algorithm": "git-blob-sha1",
+        "digest": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab",
+        "size": 11343
+      },
+      "config.json": {
+        "algorithm": "git-blob-sha1",
+        "digest": "0dbb161213629a23f0fc00ef286e6b1e366d180f",
+        "size": 659
+      },
+      "generation_config.json": {
+        "algorithm": "git-blob-sha1",
+        "digest": "dfc11073787daf1b0f9c0f1499487ab5f4c93738",
+        "size": 242
+      },
+      "merges.txt": {
+        "algorithm": "git-blob-sha1",
+        "digest": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+        "size": 1671839
+      },
+      "model.safetensors": {
+        "algorithm": "sha256",
+        "digest": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+        "size": 988097824
+      },
+      "tokenizer.json": {
+        "algorithm": "git-blob-sha1",
+        "digest": "443909a61d429dff23010e5bddd28ff530edda00",
+        "size": 7031645
+      },
+      "tokenizer_config.json": {
+        "algorithm": "git-blob-sha1",
+        "digest": "07bfe0640cb5a0037f9322287fbfc682806cf672",
+        "size": 7305
+      },
+      "vocab.json": {
+        "algorithm": "git-blob-sha1",
+        "digest": "4783fe10ac3adce15ac8f358ef5462739852c569",
+        "size": 2776833
+      }
+    },
+    "host_ram_gib": 8,
+    "license": "Apache-2.0",
+    "model_type": "qwen2",
+    "parameters": 494032768,
+    "repo_id": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "source": "https://huggingface.co/api/models/Qwen/Qwen2.5-0.5B-Instruct/revision/7ae557604adf67be50417f59c2c2f167def9a775?blobs=true",
+    "vram_gib": {
+      "lora": 5,
+      "qlora": 4
+    }
+  },
+  "1.5B": {
+    "files": {
+      "LICENSE": {
+        "algorithm": "git-blob-sha1",
+        "digest": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab",
+        "size": 11343
+      },
+      "config.json": {
+        "algorithm": "git-blob-sha1",
+        "digest": "f81ead14ab072d65a07817f83a3ee0e5a1890d10",
+        "size": 660
+      },
+      "generation_config.json": {
+        "algorithm": "git-blob-sha1",
+        "digest": "dfc11073787daf1b0f9c0f1499487ab5f4c93738",
+        "size": 242
+      },
+      "merges.txt": {
+        "algorithm": "git-blob-sha1",
+        "digest": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+        "size": 1671839
+      },
+      "model.safetensors": {
+        "algorithm": "sha256",
+        "digest": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+        "size": 3087467144
+      },
+      "tokenizer.json": {
+        "algorithm": "git-blob-sha1",
+        "digest": "443909a61d429dff23010e5bddd28ff530edda00",
+        "size": 7031645
+      },
+      "tokenizer_config.json": {
+        "algorithm": "git-blob-sha1",
+        "digest": "07bfe0640cb5a0037f9322287fbfc682806cf672",
+        "size": 7305
+      },
+      "vocab.json": {
+        "algorithm": "git-blob-sha1",
+        "digest": "4783fe10ac3adce15ac8f358ef5462739852c569",
+        "size": 2776833
+      }
+    },
+    "host_ram_gib": 12,
+    "license": "Apache-2.0",
+    "model_type": "qwen2",
+    "parameters": 1543714304,
+    "repo_id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "source": "https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct/revision/989aa7980e4cf806f80c7fef2b1adb7bc71aa306?blobs=true",
+    "vram_gib": {
+      "lora": 8,
+      "qlora": 6
+    }
+  },
+  "4B": {
+    "files": {
+      "LICENSE": {
+        "algorithm": "git-blob-sha1",
+        "digest": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab",
+        "size": 11343
+      },
+      "config.json": {
+        "algorithm": "git-blob-sha1",
+        "digest": "6988f134db143052042f2bd6e0c897bc6a605189",
+        "size": 727
+      },
+      "generation_config.json": {
+        "algorithm": "git-blob-sha1",
+        "digest": "432531a002c181a19de338313d2375e9d7494d7e",
+        "size": 238
+      },
+      "merges.txt": {
+        "algorithm": "git-blob-sha1",
+        "digest": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+        "size": 1671839
+      },
+      "model-00001-of-00003.safetensors": {
+        "algorithm": "sha256",
+        "digest": "75311d91bb08cf0b882913da464a1e722a31fb44db35208663487efb7a3d8ed6",
+        "size": 3957900840
+      },
+      "model-00002-of-00003.safetensors": {
+        "algorithm": "sha256",
+        "digest": "0b48adbb1f60e901153d91907ba11ce63bd4b8b584482e730f48808d055dfba1",
+        "size": 3987450520
+      },
+      "model-00003-of-00003.safetensors": {
+        "algorithm": "sha256",
+        "digest": "7dd39ccca5e4de123c74c14af44c9bf2eb75df33b4614382af0134528e060d5d",
+        "size": 99630640
+      },
+      "model.safetensors.index.json": {
+        "algorithm": "git-blob-sha1",
+        "digest": "4747b0297d3109f14db49886972e3369c9a00b2a",
+        "size": 32819
+      },
+      "tokenizer.json": {
+        "algorithm": "sha256",
+        "digest": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "size": 11422654
+      },
+      "tokenizer_config.json": {
+        "algorithm": "git-blob-sha1",
+        "digest": "51c1be0d9192e7f6e6596de71d0f07d58fbc32ac",
+        "size": 9377
+      },
+      "vocab.json": {
+        "algorithm": "git-blob-sha1",
+        "digest": "4783fe10ac3adce15ac8f358ef5462739852c569",
+        "size": 2776833
+      }
+    },
+    "host_ram_gib": 20,
+    "license": "Apache-2.0",
+    "model_type": "qwen3",
+    "parameters": 4022468096,
+    "repo_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "source": "https://huggingface.co/api/models/Qwen/Qwen3-4B-Instruct-2507/revision/cdbee75f17c01a7cc42f958dc650907174af0554?blobs=true",
+    "vram_gib": {
+      "lora": 14,
+      "qlora": 10
+    }
+  }
+}
