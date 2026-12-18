@@ -196,5 +196,5 @@ def main():
  summary['controls']=controls(r,uk);summary['lexical']=lexical(props,[(k,Path(f)) for k,f in args.public])
  summary['files']={k:sha((root/k).read_bytes()) for k in ('train.jsonl','validation.jsonl','manifest.json')}
  print(json.dumps(summary,sort_keys=True,indent=2,ensure_ascii=False))
- if any(summary['findings'].get(k,0) for k in ('bad_language_pair','oracle_mismatch','duplicate_id_or_input','wrong_split')):raise SystemExit(2)
+ if any(summary['findings'].get(k,0) for k in ('bad_language_pair','oracle_mismatch','duplicate_id_or_input','wrong_split','unconfirmed_receipt_suggested','verify_implies_no_feasible_choice','fallback_labeled_current_choice','fallback_missing_relevant_hold')):raise SystemExit(2)
 if __name__=='__main__':main()
