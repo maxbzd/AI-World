@@ -42,7 +42,10 @@ def main():
         assert all(x not in json.dumps(pub,ensure_ascii=False) for x in ('Тестовая памятка','request_id','balance_minor','readers'))
         tamper=root/'bad.db';cp(p,tamper)
         with sqlite3.connect(tamper) as c:
-            c.execute("update events set subject=subject+1 where seq=(select max(seq) from events where kind='appstores_v1')")
+            target,old=c.execute("select seq,subject from events where kind='appstores_v1' order by seq desc limit 1").fetchone()
+            assert old is None   # #149 intentionally hides its subject in the public header.
+            n=c.execute("update events set subject=777 where seq=? and subject is null",(target,)).rowcount
+            assert n==1 and c.execute("select subject from events where seq=?",(target,)).fetchone()==(777,)
         damaged=sig(tamper);run(a.growth,'--db',tamper,'summary',ok=False);assert sig(tamper)==damaged
         # Valid #149 native game can open and continue the post-window save.
         run(a.game,'run','--db',p,'--days',7,'--mind','mock','--parallel',0)
