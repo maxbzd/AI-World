@@ -231,7 +231,7 @@ pub fn split(price: i64, shares: &[(Account, u16)]) -> Result<(Vec<Amount>, u8)>
     }
     Ok((out, left as u8))
 }
-pub fn permitted<'a>(
+fn permitted<'a>(
     w: &'a World,
     actor: u32,
     grant: i64,
@@ -325,7 +325,21 @@ fn effects(w: &World, actor: u32, input: &Request, at: SimTime) -> Result<(Vec<A
         } => {
             permitted(w, actor, *grant, service, *right, at)?;
             let (author, g) = b.grant(*grant)?;
-            let (mut legs, rem) = split(g.price_minor, &interests(g, author)?)?;
+            let shares = interests(g, author)?;
+            for &(account, _) in &shares {
+                match account {
+                    Account::Resident(id) => {
+                        person(w, id)?;
+                    }
+                    Account::Company(id) => {
+                        ensure!(
+                            w.businesses.get(&id).is_some_and(|c| c.open),
+                            "publisher closed; issue new terms"
+                        );
+                    }
+                }
+            }
+            let (mut legs, rem) = split(g.price_minor, &shares)?;
             legs.insert(
                 0,
                 Amount {
@@ -426,6 +440,7 @@ pub enum Mode {
     Init,
     Desk,
     View {
+        world: String,
         grant: i64,
         service: Service,
         right: Right,
@@ -489,13 +504,17 @@ pub fn local(db: &Path, pack: &Path, actor: u32, mode: Mode, enable: bool) -> Re
         "grants":w.licensing170.rows.values().filter_map(|r|if let Op::Grant{terms:g}=&r.input.op{(actor==r.actor||actor==g.service.operator).then(||json!({"id":r.seq,"author":r.actor,"terms":g,"revoked":w.licensing170.revoked.contains(&r.seq)}))}else{None}).collect::<Vec<_>>() })
         }
         Mode::View {
+            world,
             grant,
             service,
             right,
-        } => match permitted(w, actor, grant, &service, right, w.now) {
-            Ok(title) => json!({"allowed":true,"title":title}),
-            Err(_) => json!({"allowed":false}),
-        },
+        } => {
+            ensure!(world == scope, "wrong or replaced world");
+            match permitted(w, actor, grant, &service, right, w.now) {
+                Ok(title) => json!({"allowed":true,"title":title}),
+                Err(_) => json!({"allowed":false}),
+            }
+        }
         Mode::Submit { request: q } => {
             ensure!(q.world == scope, "wrong or replaced world");
             if let Some(id) = w.licensing170.keys.get(&(actor, q.key.clone())) {
@@ -524,4 +543,69 @@ pub fn local(db: &Path, pack: &Path, actor: u32, mode: Mode, enable: bool) -> Re
     drop(sim);
     tx.commit()?;
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn account(i: u32) -> Account {
+        Account::Resident(i)
+    }
+    #[test]
+    fn every_minor_unit_is_conserved_even_at_split_limits() {
+        for cents in [
+            0,
+            1,
+            2,
+            3,
+            9,
+            999,
+            10_000,
+            12_345,
+            99_999_991,
+            1_000_000_000_000,
+        ] {
+            for b1 in (1..9900).step_by(47) {
+                let b2 = (10_000 - b1) / 3;
+                let s = vec![
+                    (account(8), b1),
+                    (account(2), b2),
+                    (Account::Company(8), 10_000 - b1 - b2),
+                ];
+                let (amounts, left) = split(cents, &s).unwrap();
+                assert_eq!(cents, amounts.iter().map(|x| x.minor).sum::<i64>());
+                assert_eq!(
+                    amounts
+                        .iter()
+                        .zip(&s)
+                        .filter(|(a, (_, bp))| i128::from(a.minor)
+                            > i128::from(cents) * i128::from(*bp) / 10_000)
+                        .count(),
+                    usize::from(left)
+                );
+                for (x, (_, bp)) in amounts.iter().zip(s) {
+                    let n = i128::from(cents) * i128::from(bp);
+                    assert!((i128::from(x.minor) * 10_000 - n).abs() < 10_000);
+                }
+            }
+        }
+    }
+    #[test]
+    fn tied_remainders_use_stable_role_precedence_and_never_generate_currency() {
+        let s = [
+            (account(8), 2500),
+            (account(2), 2500),
+            (account(3), 2500),
+            (Account::Company(2), 2500),
+        ];
+        let (a, r) = split(2, &s).unwrap();
+        assert_eq!(r, 2);
+        assert_eq!(a.iter().map(|x| x.minor).collect::<Vec<_>>(), [1, 1, 0, 0]);
+        for price in [-1, 1_000_000_000_001, i64::MAX] {
+            assert!(split(price, &s).is_err())
+        }
+        for shares in [&[][..], &[(account(1), 0)][..], &[(account(1), 9999)][..]] {
+            assert!(split(1, shares).is_err())
+        }
+    }
 }
