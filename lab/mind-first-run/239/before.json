@@ -1,0 +1,21 @@
+{
+  "source": "218 original standalone client + unchanged game core",
+  "note": "unknown supplied intent_id ignored by legacy wrapper; no established shipping GUI bug",
+  "sender_recipient_event_count": [
+    [
+      9000000,
+      9000000,
+      0
+    ],
+    [
+      8987655,
+      9012345,
+      1
+    ],
+    [
+      8975310,
+      9024690,
+      2
+    ]
+  ]
+}

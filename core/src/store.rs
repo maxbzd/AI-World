@@ -9,6 +9,8 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::path::Path;
 
+mod transfer;
+
 struct LlmRow {
     kind: String,
     model: String,

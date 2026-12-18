@@ -1,0 +1,60 @@
+{
+  "task": 239,
+  "currency": "fictional UAH minor units",
+  "billed_usd": 0,
+  "external_jobs": 0,
+  "input_commits": {
+    "base": "0c489d9a5208e2b533baa528bb492a052d0966ab",
+    "witness218": "2fe314955f0405b5f81cbdafad201d9d32138780",
+    "god196": "eaa11d08dfc8d720d1219d7a4319d592c604e6a3",
+    "switch201": "546fbfba2aa74ace4287e62b346befdcb820840a"
+  },
+  "input_git_objects": {
+    "base_tree": "397788c92705296259c91a2e425edf13d2d756ab",
+    "game_core_tree_218_and_base": "6c882973584f26534ac514e1d99ad6e3427bedd6",
+    "game_data_tree_218_and_base": "8bcda8ca96657177c88dc06b764a9a59e3b02d60",
+    "probe218_blob": "e046f6393e52414194c243ae6e62c5d6187b03b0",
+    "cargo_lock": "94ac6bac9004e04fecc9f9e61694439f3f383d40",
+    "protocol196_blob": "086592bf08f0f66faef668a54cfabda11ea80719",
+    "report201_blob": "a1486c22fd7bd2239d1d0b44da733a8c5c8a46eb"
+  },
+  "deliverable_sha256": {
+    "core/src/main.rs": "0edf7575d0c3247a933bc28e44de48e2e5764e1b39257b20f140d1a6889012a6",
+    "core/src/sim.rs": "8cf5284559765747ee0b4a4fcd3b480640d1ebe1d5a219a48e6567c29f5dacd3",
+    "core/src/store.rs": "1397bde5982ac6f417fc6d2be202b0039256d912d889847255bc9de04cdaa51f",
+    "core/src/sim/transfer.rs": "22ac00a87ae22815d46638b453f71127bbd399853cc5ec1a401fa54eab26d7ef",
+    "core/src/store/transfer.rs": "d1e8e26385f02710c4d977d9510d407834fe3f422222d47515250afe1a5115e2",
+    "lab/mind-first-run/239/README.md": "f9505be7a52a15e1ba2fb6fcf855f28e6ed1ec1668d8e42304ded34e04fa28a8",
+    "lab/mind-first-run/239/after.json": "9e7ec9daa1c08023a4c4420827f730c9c034914e5c152884b1db1f923dd4752a",
+    "lab/mind-first-run/239/before.json": "53a2d72ab3f120657088f83348f3e2cdecde67bf249078053078ca189f83288b",
+    "lab/mind-first-run/239/before.py": "2dd7237ebf8165c6ed613596b8f4b226fe2637c6577869cb1c5d13fcc61de2ab",
+    "lab/mind-first-run/239/reproduce.sh": "3e6f35da3a8d95e9a840c98144a1543b5b7e1130ac5e875179261541de8d5fd8",
+    "lab/mind-first-run/239/verify.py": "796e2d4d1dc0dbe3b98fa8982e242e661d83429f5bcb71e27a7ac7ce8cadd480"
+  },
+  "runtime": {
+    "rustc": "1.100.1",
+    "python": "3.12.16",
+    "os": "Linux x86_64",
+    "brain": "MockMind, ordinary transfers never call a model",
+    "gpu": false
+  },
+  "commands": [
+    {
+      "step": "negative control, exact 218 binary, no keyed API",
+      "command": "before.py PROBE",
+      "exit": 0
+    },
+    {
+      "step": "new game CLI and independent 218 snapshots on synthetic saves",
+      "command": "verify.py GAME PROBE",
+      "exit": 0
+    },
+    {
+      "step": "existing integration suites",
+      "command": "cargo test --locked --offline -p aiworld-core --test personal --test scale_replay",
+      "exit": 0,
+      "passed": 12
+    }
+  ],
+  "published_repeat": "Exact delivery SHA and clean rerun result are recorded on the Draft PR; no self-referential hash."
+}
