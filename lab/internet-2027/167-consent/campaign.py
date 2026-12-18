@@ -10,6 +10,19 @@ def journal(p):
     with sqlite3.connect(p) as c:
         return [(t,k,s,json.loads(v)) for t,k,s,v in c.execute('select t,kind,subject,payload from events order by seq')]
 def ordinary(rows):return [r for r in rows if r[1]!='consent167']
+def canonical_protected(rows):
+    # Different files deliberately mint distinct edit stamps. Preserve their
+    # relationships, all commands, bodies, authors, ticks and versions.
+    seen={};out=[]
+    for t,k,subject,payload in rows:
+        if k!='consent167':continue
+        r=json.loads(json.dumps(payload['record']));stamp=r.pop('stamp');r.pop('checksum')
+        assert stamp not in seen;seen[stamp]=len(seen)+1;r['edition']=seen[stamp]
+        c=r['command'];c['world']='<this synthetic save>'
+        if c['request_id'] in ('raceA','raceB'):c['request_id']='<single winning request>'
+        if 'stamp' in c['change']:c['change']['stamp']=seen[c['change']['stamp']]
+        out.append([t,k,subject,r])
+    return out
 def raw(p):
     return json.dumps(journal(p),ensure_ascii=False,separators=(',',':')).encode()
 def snapshot(p,q):
@@ -146,7 +159,8 @@ def main():
             cli(stock,'run','--db',base,'--days',1,'--mind','mock')
             t=time.monotonic();a=run_case(server,on,seed,True);elapsed=time.monotonic()-t;b=run_case(server,repeat,seed)
             assert ordinary(journal(on))==ordinary(journal(repeat))==journal(base)
+            assert canonical_protected(journal(on))==canonical_protected(journal(repeat))
             assert a['links'][0]['world']!=b['links'][0]['world']
             with host(server,on) as c:c.read(b['links'][-1],'history',True,404)
-            print(json.dumps(dict(seed=seed,base=counts(before),day8=counts(journal(base)),off_equal=True,repeat_native_equal=True,old_export_recall=False,admitted_extra_bytes=on.stat().st_size-base.stat().st_size,bytes_before=baseline_bytes,seconds=round(elapsed,3),**{k:v for k,v in a.items() if k!='links'})),flush=True)
+            print(json.dumps(dict(seed=seed,base=counts(before),day8=counts(journal(base)),off_equal=True,repeat_native_equal=True,repeat_protected_canonical_equal=True,old_export_recall=False,admitted_extra_bytes=on.stat().st_size-base.stat().st_size,bytes_before=baseline_bytes,seconds=round(elapsed,3),**{k:v for k,v in a.items() if k!='links'})),flush=True)
 if __name__=='__main__':main()
