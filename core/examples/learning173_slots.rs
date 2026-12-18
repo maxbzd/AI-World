@@ -51,119 +51,151 @@ fn main() -> Result<()> {
     ensure!(people.len() >= 2, "no eligible pair");
     let (learner, teacher) = (people[0], people[1]);
     drop(s);
-    game::enable(&db, pack)?;
-    let source = act(
-        &db,
-        pack,
-        teacher,
-        "intro",
-        Op::Introduce {
-            learner,
-            sourced: true,
-        },
-    )?;
-    let lesson = act(
-        &db,
-        pack,
-        learner,
-        "course",
-        Op::Enroll {
-            origin: source.seq,
-            peer: teacher,
-            sourced: true,
-        },
-    )?
-    .seq;
+
+    let neutral = dir.join("neutral.db");
+    fork(&db, &neutral, pack)?;
     let case = 17 + (seed % 40) as u8 * 6;
-    advance(&db, pack, 1440)?;
-    let original = act(
-        &db,
-        pack,
-        learner,
-        "test-1",
-        Op::Apply {
-            lesson,
-            case,
-            seen: None,
-        },
-    )?;
-    ensure!(!original.attempt.as_ref().unwrap().correct);
-    let counter = act(
-        &db,
-        pack,
-        teacher,
-        "errata",
-        Op::Counter { lesson, case: 2 },
-    )?
-    .seq;
-    advance(&db, pack, 30 * 1440)?;
-    let revised = act(
-        &db,
-        pack,
-        learner,
-        "test-30",
-        Op::Apply {
-            lesson,
-            case,
-            seen: Some(counter),
-        },
-    )?;
-    ensure!(revised.attempt.as_ref().unwrap().correct);
-    advance(&db, pack, 180 * 1440)?;
-    let other = dir.join("reread.db");
-    fork(&db, &other, pack)?;
-    let mut refusals = Vec::new();
-    for h in [0, 6, 12, 18, 23] {
-        let at = 180 * 1440 + h * 60;
-        if h > 0 {
-            advance(&db, pack, at)?;
-            advance(&other, pack, at)?
-        }
-        let a = act(
-            &db,
+    fn teach(
+        db: &Path,
+        pack: &Path,
+        learner: u32,
+        teacher: u32,
+        sourced: bool,
+        case: u8,
+    ) -> Result<(i64, i64, Receipt, Receipt, [i64; 2])> {
+        game::enable(db, pack)?;
+        let intro = act(
+            db,
+            pack,
+            teacher,
+            "intro",
+            Op::Introduce { learner, sourced },
+        )?;
+        let enrolled = act(
+            db,
             pack,
             learner,
-            "attempt-180",
+            "course",
+            Op::Enroll {
+                origin: intro.seq,
+                peer: teacher,
+                sourced,
+            },
+        )?;
+        let lesson = enrolled.seq;
+        advance(db, pack, 1440)?;
+        let first = act(
+            db,
+            pack,
+            learner,
+            "test-1",
             Op::Apply {
                 lesson,
                 case,
                 seen: None,
             },
-        );
-        let b = act(
-            &other,
+        )?;
+        let note = act(
+            db,
+            pack,
+            teacher,
+            "feedback",
+            if sourced {
+                Op::Counter { lesson, case: 2 }
+            } else {
+                Op::CheckIn { lesson }
+            },
+        )?;
+        advance(db, pack, 30 * 1440)?;
+        let next = act(
+            db,
             pack,
             learner,
-            "attempt-180",
+            "test-30",
             Op::Apply {
                 lesson,
                 case,
-                seen: Some(counter),
+                seen: sourced.then_some(note.seq),
             },
+        )?;
+        let time = [
+            intro.minutes + note.minutes,
+            enrolled.minutes + first.minutes + next.minutes,
+        ];
+        ensure!(
+            !first.attempt.as_ref().unwrap().correct
+                && next.attempt.as_ref().unwrap().correct == sourced
         );
-        match (a, b) {
-            (Ok(a), Ok(b)) => {
-                ensure!(
-                    a.minutes == b.minutes
-                        && a.at == b.at
-                        && !a.attempt.as_ref().unwrap().correct
-                        && b.attempt.as_ref().unwrap().correct
-                );
-                println!(
-                    "{}",
-                    serde_json::json!({"seed":seed,"minute_180":h*60,"prior_refusals":refusals,"day_1":original,"day_30":revised,"unaided_180":a,"reread_180":b})
-                );
-                return Ok(());
-            }
-            (Err(a), Err(b)) => {
-                refusals.push((h, a.to_string(), b.to_string()));
-            }
-            _ => anyhow::bail!("the two equal-time branches disagreed about availability"),
+        advance(db, pack, 180 * 1440)?;
+        Ok((lesson, note.seq, first, next, time))
+    }
+    let (lesson, counter, original, revised, time) =
+        teach(&db, pack, learner, teacher, true, case)?;
+    let (neutral_lesson, _, _, _, neutral_time) =
+        teach(&neutral, pack, learner, teacher, false, case)?;
+    ensure!(time == neutral_time, "unequal budget before day 180");
+    let mut traces = Vec::new();
+    for h in [0, 6, 12, 18, 23] {
+        let at = 180 * 1440 + h * 60;
+        if h > 0 {
+            advance(&db, pack, at)?;
+            advance(&neutral, pack, at)?
         }
+        // Never contaminate the next appointment when only some worlds had free time.
+        let mut results = Vec::new();
+        for (n, (home, l, seen)) in [
+            (&neutral, neutral_lesson, None),
+            (&db, lesson, None),
+            (&db, lesson, Some(counter)),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let child = dir.join(format!("day180-{h}-{n}.db"));
+            fork(home, &child, pack)?;
+            results.push(act(
+                &child,
+                pack,
+                learner,
+                "attempt-180",
+                Op::Apply {
+                    lesson: l,
+                    case,
+                    seen,
+                },
+            ));
+            std::fs::remove_file(child)?;
+        }
+        if results.iter().all(|r| r.is_ok()) {
+            let a = results.remove(0)?;
+            let b = results.remove(0)?;
+            let c = results.remove(0)?;
+            ensure!(
+                a.at == b.at && b.at == c.at && a.minutes == b.minutes && b.minutes == c.minutes
+            );
+            ensure!(
+                !a.attempt.as_ref().unwrap().correct
+                    && !b.attempt.as_ref().unwrap().correct
+                    && c.attempt.as_ref().unwrap().correct
+            );
+            println!(
+                "{}",
+                serde_json::json!({"seed":seed,"minute_180":h*60,"earlier_slots":traces,"teacher_learner_minutes_before":time,"day_1":original,"day_30":revised,"no_source_180":a,"unaided_180":b,"reread_180":c})
+            );
+            return Ok(());
+        }
+        let outcomes: Vec<_> = results
+            .into_iter()
+            .map(|r| match r {
+                Ok(_) => "available".into(),
+                Err(e) => e.to_string(),
+            })
+            .collect();
+        traces.push((h, outcomes));
     }
     println!(
         "{}",
-        serde_json::json!({"seed":seed,"outcome":"unavailable","prior_refusals":refusals})
+        serde_json::json!({"seed":seed,"outcome":"no_common_slot","earlier_slots":traces})
     );
     Ok(())
 }
