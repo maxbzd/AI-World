@@ -53,8 +53,8 @@ def run_case(p,damage):
             with sqlite3.connect(target) as c:
                 rows=list(c.execute("select seq,t,payload from events where kind='payment' order by seq"))
                 refunded=[(s,t,json.loads(raw)) for s,t,raw in rows
-                          if json.loads(raw)["record"]["status"]=="refunded"]
-                if len(refunded)!=1: raise ValueError("requires the actual full-refund route")
+                          if json.loads(raw)["record"]["status"] in ("refunded","partially_refunded")]
+                if len(refunded)!=1: raise ValueError("requires exactly one actual refund")
                 s,t,f=refunded[0]
                 if "double" in damage:
                     dup=copy.deepcopy(f);r=dup["record"];highest=c.execute("select max(seq) from events").fetchone()[0]
@@ -64,13 +64,20 @@ def run_case(p,damage):
                             (highest+1,mix["through"],json.dumps(dup)))
                 if "paired" in damage:
                     ps,_,raw=next(row for row in rows if json.loads(row[2])["record"]["status"]=="settled")
-                    opening=json.loads(raw);opening["record"]["movement"]["recipient"]+=1
-                    opening["record"]["movement"]["service"]-=1
+                    opening=json.loads(raw);opening["record"]["movement"]["recipient"]-=1
+                    opening["record"]["movement"]["service"]+=1
                     c.execute("update events set payload=? where seq=?",(json.dumps(opening),ps))
                 if "round" in damage or "paired" in damage:
-                    # Same globally conserved amount. Wrong *individual* fee leg by 1.
-                    f["record"]["movement"]["recipient"]-=1
-                    f["record"]["movement"]["service"]+=1
+                    # In the partial route use the actual round-half-up fee instead
+                    # of the specified cumulative floor. The full route is a
+                    # separate one-minor fee drift control, NOT a fractional tie.
+                    rr=f["record"];tm=rr["command"]["terms"]
+                    if rr["status"]=="partially_refunded":
+                        num=rr["refunded_minor"]*tm["fee_minor"];den=tm["amount_minor"]
+                        if (2*num+den)//(2*den)-num//den!=1:
+                            raise ValueError("selected native fraction has no rounding distinction")
+                    f["record"]["movement"]["recipient"]+=1
+                    f["record"]["movement"]["service"]-=1
                     c.execute("update events set payload=? where seq=?",(json.dumps(f),s))
                 if "unit" in damage:
                     w=next((w for w in mix["windows"] if w["accepted"]),None)

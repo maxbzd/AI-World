@@ -16,6 +16,7 @@ def main():
     p.add_argument("repo",type=Path); p.add_argument("output",type=Path)
     p.add_argument("--seeds",type=int,nargs="+",required=True)
     p.add_argument("--mixed",action="store_true",help="also run 180-day mixed R6 capture on the cancellation path")
+    p.add_argument("--mixed-mode",choices=("cancel","partial"),default="cancel",help="native full or fractional refund at the start of the long series")
     a=p.parse_args(); repo=a.repo.resolve(); out=a.output.resolve()
     out.mkdir(exist_ok=False,parents=True)
     pin=json.loads((HERE/"manifest.json").read_text())["dependencies"]["144"]
@@ -51,7 +52,7 @@ def main():
                 for mode in ("cancel","partial","exchange","appeal"):
                     name=f"{seed}-{mode}"; db=out/f"{name}.db"
                     env=dict(os.environ,AIWORLD_SOCIAL="OFF",CASE145=mode,DELIVERY_SEED=str(seed),TRADECHECK_DB=str(db))
-                    if a.mixed and mode=="cancel":
+                    if a.mixed and mode==a.mixed_mode:
                         env["TRADECHECK_LONG_DB"]=str(out/f"{seed}-mixed.db")
                     log=run(*cmd,"checks::joint::support145","--","--exact","--nocapture","--test-threads=1",cwd=dst,env=env)
                     if "1 passed; 0 failed" not in log or not db.is_file(): raise ValueError(name)
@@ -60,7 +61,7 @@ def main():
                         if len(rows)!=1: raise ValueError((name,tag))
                         return rows[0]
                     case=record("CASE145"); rev=record("REVIEW144")
-                    if a.mixed and mode=="cancel":
+                    if a.mixed and mode==a.mixed_mode:
                         mix=record("MIXED147")
                         with sqlite3.connect(db.resolve().as_uri()+"?mode=ro",uri=True) as conn:
                             mix["case_revision"]=conn.execute("select max(seq) from events").fetchone()[0]
