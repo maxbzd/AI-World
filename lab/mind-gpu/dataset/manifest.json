@@ -1,0 +1,606 @@
+{
+  "closed_test_included": false,
+  "families": {
+    "basket": {
+      "language_neutral_states": 121,
+      "mechanism": "ledger",
+      "outcomes": {
+        "act": 92,
+        "alternatives": 12,
+        "defer": 14,
+        "receipt": 1,
+        "verify": 2
+      },
+      "split": "train"
+    },
+    "bench": {
+      "language_neutral_states": 460,
+      "mechanism": "supply",
+      "outcomes": {
+        "act": 302,
+        "alternatives": 25,
+        "defer": 60,
+        "verify": 73
+      },
+      "split": "train"
+    },
+    "book": {
+      "language_neutral_states": 121,
+      "mechanism": "ledger",
+      "outcomes": {
+        "act": 92,
+        "alternatives": 12,
+        "defer": 14,
+        "receipt": 1,
+        "verify": 2
+      },
+      "split": "train"
+    },
+    "choir": {
+      "language_neutral_states": 460,
+      "mechanism": "partner",
+      "outcomes": {
+        "act": 302,
+        "alternatives": 25,
+        "defer": 60,
+        "verify": 73
+      },
+      "split": "train"
+    },
+    "clay": {
+      "language_neutral_states": 523,
+      "mechanism": "shift",
+      "outcomes": {
+        "act": 354,
+        "alternatives": 27,
+        "defer": 63,
+        "verify": 79
+      },
+      "split": "validation"
+    },
+    "cooking": {
+      "language_neutral_states": 460,
+      "mechanism": "prereq",
+      "outcomes": {
+        "act": 302,
+        "alternatives": 25,
+        "defer": 60,
+        "verify": 73
+      },
+      "split": "train"
+    },
+    "curtain": {
+      "language_neutral_states": 460,
+      "mechanism": "tool",
+      "outcomes": {
+        "act": 302,
+        "alternatives": 25,
+        "defer": 60,
+        "verify": 73
+      },
+      "split": "train"
+    },
+    "duet": {
+      "language_neutral_states": 430,
+      "mechanism": "audience",
+      "outcomes": {
+        "act": 275,
+        "alternatives": 19,
+        "defer": 70,
+        "verify": 66
+      },
+      "split": "train"
+    },
+    "fabric": {
+      "language_neutral_states": 523,
+      "mechanism": "shift",
+      "outcomes": {
+        "act": 356,
+        "alternatives": 27,
+        "defer": 63,
+        "verify": 77
+      },
+      "split": "validation"
+    },
+    "folder": {
+      "language_neutral_states": 460,
+      "mechanism": "supply",
+      "outcomes": {
+        "act": 303,
+        "alternatives": 25,
+        "defer": 60,
+        "verify": 72
+      },
+      "split": "train"
+    },
+    "frame": {
+      "language_neutral_states": 460,
+      "mechanism": "supply",
+      "outcomes": {
+        "act": 304,
+        "alternatives": 25,
+        "defer": 60,
+        "verify": 71
+      },
+      "split": "train"
+    },
+    "garden": {
+      "language_neutral_states": 430,
+      "mechanism": "audience",
+      "outcomes": {
+        "act": 274,
+        "alternatives": 19,
+        "defer": 70,
+        "verify": 67
+      },
+      "split": "train"
+    },
+    "guitar": {
+      "language_neutral_states": 496,
+      "mechanism": "deposit",
+      "outcomes": {
+        "act": 338,
+        "alternatives": 38,
+        "defer": 60,
+        "verify": 60
+      },
+      "split": "validation"
+    },
+    "index": {
+      "language_neutral_states": 517,
+      "mechanism": "progress",
+      "outcomes": {
+        "act": 366,
+        "alternatives": 41,
+        "defer": 53,
+        "verify": 57
+      },
+      "split": "train"
+    },
+    "labels": {
+      "language_neutral_states": 460,
+      "mechanism": "tool",
+      "outcomes": {
+        "act": 303,
+        "alternatives": 25,
+        "defer": 60,
+        "verify": 72
+      },
+      "split": "train"
+    },
+    "map": {
+      "language_neutral_states": 460,
+      "mechanism": "tool",
+      "outcomes": {
+        "act": 303,
+        "alternatives": 25,
+        "defer": 60,
+        "verify": 72
+      },
+      "split": "train"
+    },
+    "notebook": {
+      "language_neutral_states": 430,
+      "mechanism": "audience",
+      "outcomes": {
+        "act": 274,
+        "alternatives": 19,
+        "defer": 70,
+        "verify": 67
+      },
+      "split": "train"
+    },
+    "parcel": {
+      "language_neutral_states": 523,
+      "mechanism": "shift",
+      "outcomes": {
+        "act": 355,
+        "alternatives": 27,
+        "defer": 63,
+        "verify": 78
+      },
+      "split": "validation"
+    },
+    "photos": {
+      "language_neutral_states": 460,
+      "mechanism": "tool",
+      "outcomes": {
+        "act": 303,
+        "alternatives": 25,
+        "defer": 60,
+        "verify": 72
+      },
+      "split": "train"
+    },
+    "poem": {
+      "language_neutral_states": 430,
+      "mechanism": "audience",
+      "outcomes": {
+        "act": 274,
+        "alternatives": 19,
+        "defer": 70,
+        "verify": 67
+      },
+      "split": "train"
+    },
+    "pot": {
+      "language_neutral_states": 496,
+      "mechanism": "deposit",
+      "outcomes": {
+        "act": 339,
+        "alternatives": 38,
+        "defer": 60,
+        "verify": 59
+      },
+      "split": "validation"
+    },
+    "projector": {
+      "language_neutral_states": 496,
+      "mechanism": "deposit",
+      "outcomes": {
+        "act": 339,
+        "alternatives": 38,
+        "defer": 60,
+        "verify": 59
+      },
+      "split": "validation"
+    },
+    "quilt": {
+      "language_neutral_states": 517,
+      "mechanism": "progress",
+      "outcomes": {
+        "act": 367,
+        "alternatives": 41,
+        "defer": 53,
+        "verify": 56
+      },
+      "split": "train"
+    },
+    "reading": {
+      "language_neutral_states": 460,
+      "mechanism": "partner",
+      "outcomes": {
+        "act": 304,
+        "alternatives": 25,
+        "defer": 60,
+        "verify": 71
+      },
+      "split": "train"
+    },
+    "route": {
+      "language_neutral_states": 523,
+      "mechanism": "shift",
+      "outcomes": {
+        "act": 355,
+        "alternatives": 27,
+        "defer": 63,
+        "verify": 78
+      },
+      "split": "validation"
+    },
+    "script": {
+      "language_neutral_states": 517,
+      "mechanism": "progress",
+      "outcomes": {
+        "act": 367,
+        "alternatives": 41,
+        "defer": 53,
+        "verify": 56
+      },
+      "split": "train"
+    },
+    "seed": {
+      "language_neutral_states": 460,
+      "mechanism": "supply",
+      "outcomes": {
+        "act": 303,
+        "alternatives": 25,
+        "defer": 60,
+        "verify": 72
+      },
+      "split": "train"
+    },
+    "sign": {
+      "language_neutral_states": 460,
+      "mechanism": "prereq",
+      "outcomes": {
+        "act": 304,
+        "alternatives": 25,
+        "defer": 60,
+        "verify": 71
+      },
+      "split": "train"
+    },
+    "sound": {
+      "language_neutral_states": 460,
+      "mechanism": "prereq",
+      "outcomes": {
+        "act": 304,
+        "alternatives": 25,
+        "defer": 60,
+        "verify": 71
+      },
+      "split": "train"
+    },
+    "tickets": {
+      "language_neutral_states": 121,
+      "mechanism": "ledger",
+      "outcomes": {
+        "act": 92,
+        "alternatives": 12,
+        "defer": 14,
+        "receipt": 1,
+        "verify": 2
+      },
+      "split": "train"
+    },
+    "tiles": {
+      "language_neutral_states": 517,
+      "mechanism": "progress",
+      "outcomes": {
+        "act": 366,
+        "alternatives": 41,
+        "defer": 53,
+        "verify": 57
+      },
+      "split": "train"
+    },
+    "trolley": {
+      "language_neutral_states": 496,
+      "mechanism": "deposit",
+      "outcomes": {
+        "act": 339,
+        "alternatives": 38,
+        "defer": 60,
+        "verify": 59
+      },
+      "split": "validation"
+    },
+    "uniform": {
+      "language_neutral_states": 121,
+      "mechanism": "ledger",
+      "outcomes": {
+        "act": 92,
+        "alternatives": 12,
+        "defer": 14,
+        "receipt": 1,
+        "verify": 2
+      },
+      "split": "train"
+    },
+    "walk": {
+      "language_neutral_states": 460,
+      "mechanism": "partner",
+      "outcomes": {
+        "act": 302,
+        "alternatives": 25,
+        "defer": 60,
+        "verify": 73
+      },
+      "split": "train"
+    },
+    "weave": {
+      "language_neutral_states": 460,
+      "mechanism": "partner",
+      "outcomes": {
+        "act": 302,
+        "alternatives": 25,
+        "defer": 60,
+        "verify": 73
+      },
+      "split": "train"
+    },
+    "wood": {
+      "language_neutral_states": 460,
+      "mechanism": "prereq",
+      "outcomes": {
+        "act": 303,
+        "alternatives": 25,
+        "defer": 60,
+        "verify": 72
+      },
+      "split": "train"
+    }
+  },
+  "files": {
+    "train.jsonl": {
+      "rows": 23264,
+      "sha256": "200aec4cfdbcb8c9fb4e78ff30779e0e568bfb1ce933a2b2da8ca8a09a0bf413"
+    },
+    "validation.jsonl": {
+      "rows": 8152,
+      "sha256": "11bf757886e35d64622c6f1ffa07b9db176504e727cf8cf1172084ca85cf8436"
+    }
+  },
+  "members": {
+    "basket.jsonl.gz": {
+      "rows": 242,
+      "sha256": "df7e0e88890be7bb61777f262f04b6d213b50df770bbe05a73a12f256db15ce7",
+      "split": "train"
+    },
+    "bench.jsonl.gz": {
+      "rows": 920,
+      "sha256": "e1673ac481c2e13d47de2545ebbd357330dd14541ef99bba26e8324a8b31d128",
+      "split": "train"
+    },
+    "book.jsonl.gz": {
+      "rows": 242,
+      "sha256": "6d2e6a4b459bd9416543c3fd46daad00f27819ca11b8cd56e142561b88840e2e",
+      "split": "train"
+    },
+    "choir.jsonl.gz": {
+      "rows": 920,
+      "sha256": "f333e756b45d3b2de9b146dabc33674422a2cffcc22bbf4b5735de1fc8cc88b5",
+      "split": "train"
+    },
+    "clay.jsonl.gz": {
+      "rows": 1046,
+      "sha256": "d6887d2f1d400224bc1a915a703c0ad23ab255c3981c87195a6859d6ac975670",
+      "split": "validation"
+    },
+    "cooking.jsonl.gz": {
+      "rows": 920,
+      "sha256": "6c610188a6cca37d5a808ccd5ef23a42df613411c87a6dbdac669aa85166cfd5",
+      "split": "train"
+    },
+    "curtain.jsonl.gz": {
+      "rows": 920,
+      "sha256": "c458eac7d25b96a984c7984dc1a96c6532265017b51dde44aab7b282bef21a05",
+      "split": "train"
+    },
+    "duet.jsonl.gz": {
+      "rows": 860,
+      "sha256": "5f2d9b21d152fb47969c456cbebb7ccbf5ddb883e03d6ad0d6c868169a295fc7",
+      "split": "train"
+    },
+    "fabric.jsonl.gz": {
+      "rows": 1046,
+      "sha256": "cf8587084a9fb8b4cea6be65b93a235cc5f56f40e993acd6480e2601e44b0957",
+      "split": "validation"
+    },
+    "folder.jsonl.gz": {
+      "rows": 920,
+      "sha256": "beed36d440e7163a991fe9925bd2bcacb790f7bc07f9a690d5a529f708ebdff4",
+      "split": "train"
+    },
+    "frame.jsonl.gz": {
+      "rows": 920,
+      "sha256": "352d817fd81cd739bc82211bdc9ed86821f99588db8b63953538c02d572832bf",
+      "split": "train"
+    },
+    "garden.jsonl.gz": {
+      "rows": 860,
+      "sha256": "e53b281a24e8702a79091c56ce0614f935208e64b9f9868ab25161fbfe448b46",
+      "split": "train"
+    },
+    "guitar.jsonl.gz": {
+      "rows": 992,
+      "sha256": "305fe8c2a24b2423a3c1bfaec1fb26b71d87802cbf33b3711a244cacaf08817a",
+      "split": "validation"
+    },
+    "index.jsonl.gz": {
+      "rows": 1034,
+      "sha256": "8e40de46c57a3b77a70efc8f4f6ddf6e8ec2f1b346a5021c4e72e75887958f06",
+      "split": "train"
+    },
+    "labels.jsonl.gz": {
+      "rows": 920,
+      "sha256": "84afd4b9acc7f989570700b2f51e783d893f0fcc9ac5aac4dfe912a4c42ea721",
+      "split": "train"
+    },
+    "map.jsonl.gz": {
+      "rows": 920,
+      "sha256": "0cf68230dd473b5e9b8b05335d076cbc6e9669e7b185f114c110c9c34c0c7d3e",
+      "split": "train"
+    },
+    "notebook.jsonl.gz": {
+      "rows": 860,
+      "sha256": "830a54e291020649af3061acf73384c3b52ff432130c27801882534fb7caeafe",
+      "split": "train"
+    },
+    "parcel.jsonl.gz": {
+      "rows": 1046,
+      "sha256": "a4b4faab1749fbf64c1dc7050707b11bc2451815b3293599a1c1607b87e6a205",
+      "split": "validation"
+    },
+    "photos.jsonl.gz": {
+      "rows": 920,
+      "sha256": "89019be31c0773733110a50273e211671eeb37dab883e78abf1ed3c94fdcb5d0",
+      "split": "train"
+    },
+    "poem.jsonl.gz": {
+      "rows": 860,
+      "sha256": "7cd285855484a0a9bfaefe7b39d840f393532260f23f89655e088aa1991d5fe1",
+      "split": "train"
+    },
+    "pot.jsonl.gz": {
+      "rows": 992,
+      "sha256": "89b352947fadb484225277e1bf06a0142ea64a8ce50491d456fd7cabac364b71",
+      "split": "validation"
+    },
+    "projector.jsonl.gz": {
+      "rows": 992,
+      "sha256": "c5a9c8c294ea8b3a91df2eb0d011d0a265dc6f6d954251342fa51f1211e8c815",
+      "split": "validation"
+    },
+    "quilt.jsonl.gz": {
+      "rows": 1034,
+      "sha256": "ec95bfb9b1be567876ccd3d9d7672c29ec3c6d5a3281e7321b2c0bdf564ae87d",
+      "split": "train"
+    },
+    "reading.jsonl.gz": {
+      "rows": 920,
+      "sha256": "b315a06e3fbff0d145b382524c2419daf6b0521e2cde0cc180f32087f2204c46",
+      "split": "train"
+    },
+    "route.jsonl.gz": {
+      "rows": 1046,
+      "sha256": "08f35b2ba416b78492c8b715c59d1ddbbb1224b1085b40cf00a839d704bfb56f",
+      "split": "validation"
+    },
+    "script.jsonl.gz": {
+      "rows": 1034,
+      "sha256": "2451b9bac65797731c2e3c0b81025b350d73d757e07f1779b72091882691dff9",
+      "split": "train"
+    },
+    "seed.jsonl.gz": {
+      "rows": 920,
+      "sha256": "9c7d8040bae042a49926e49ab6a3959490c07388761c3750fdaa0bd363c48c3f",
+      "split": "train"
+    },
+    "sign.jsonl.gz": {
+      "rows": 920,
+      "sha256": "f50674aed4f9bb5f303d03de004442762462a0f6e606a63b29cf05bbd1245d2e",
+      "split": "train"
+    },
+    "sound.jsonl.gz": {
+      "rows": 920,
+      "sha256": "59cc7a19639e90abc87c48f3d1d30e16f5347d1d675190d868ebfacb72d6170f",
+      "split": "train"
+    },
+    "tickets.jsonl.gz": {
+      "rows": 242,
+      "sha256": "2050b3389eeb0e9c8496ee07a5b9927991336ba681faf39060ba34c044451527",
+      "split": "train"
+    },
+    "tiles.jsonl.gz": {
+      "rows": 1034,
+      "sha256": "5b07e0f78aed976ea6c16c1ce3da016342019ff1072e4825430637fa202b970a",
+      "split": "train"
+    },
+    "trolley.jsonl.gz": {
+      "rows": 992,
+      "sha256": "6c1cc115a444fb8861458f7fe67c1fe7b718c931257acc98bf0d5ab570163e51",
+      "split": "validation"
+    },
+    "uniform.jsonl.gz": {
+      "rows": 242,
+      "sha256": "d7c137b77bb10cc4f0774826d0c9ee7fd5ca1091e94c8c8126fec5ca0a9f20e4",
+      "split": "train"
+    },
+    "walk.jsonl.gz": {
+      "rows": 920,
+      "sha256": "6cc2395d5425d79896b461f0b3a4b14b720ae13fb5859363db3c8d9f5a8598b4",
+      "split": "train"
+    },
+    "weave.jsonl.gz": {
+      "rows": 920,
+      "sha256": "b053aec0908ec05a1f894a7218fb4e7159f9b6d42b1eb217bd10b4eb3f238a7e",
+      "split": "train"
+    },
+    "wood.jsonl.gz": {
+      "rows": 920,
+      "sha256": "d3a15275f2d249e3f3bd2bc0149848fc829eccf04409e0ce98dfba39ddc93134",
+      "split": "train"
+    }
+  },
+  "schema_version": "gpu-resident-sft/v1",
+  "source_sha256": {
+    "make.py": "623fa7ba16e02fe1d3ed31e4e1ffcd834fca55564d1480bc71f13f16688293aa",
+    "more.tsv": "4f7f1e4e64dfead2aa74f65c3d08e7e44696c296e8e10fb0a0f12bb99d838d3e",
+    "rules.py": "4bb6059db17bba8f71568304b317f9b2baea8ca638b2e00aaa288f066c3dde47",
+    "stories.tsv": "13d671be0b90cfefa337fc7d4436307dfaadd1e805c5b2108daa190386d44f6a"
+  },
+  "train_is_open": true,
+  "validation_is_open": true
+}
