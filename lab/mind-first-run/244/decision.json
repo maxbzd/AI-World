@@ -1,0 +1,62 @@
+{
+  "attempt_consumed_by_this_task": false,
+  "authoritative_intent_status": null,
+  "automatic_resubmit": false,
+  "base": "0c489d9a5208e2b533baa528bb492a052d0966ab",
+  "by_244": {
+    "generations": 0,
+    "gpu_seconds": 0,
+    "provider_calls": 0,
+    "remaining_of_12_unperformed": 12,
+    "retries": 0,
+    "spend_usd": 0,
+    "submissions": 0
+  },
+  "comparison": {
+    "automatic_rerun": false,
+    "available": "CPU/GGUF/Q4_K_M",
+    "cpu_primary": 12,
+    "cpu_strict_invalid": 12,
+    "game_events_by_244": 0,
+    "gpu_quality": null,
+    "remote_primary": 0,
+    "requested": "Kaggle/full weights/float16",
+    "shared_case_ids": 12,
+    "source": "lab/mind-first-run/234/evidence/attempts.jsonl",
+    "source_sha": "0ef6de0613cd7eaae858d6bc3db954500307cfec"
+  },
+  "first_missing_action": "Obtain separate approval to connect a protected, read-only preflight operator in AI-World-Training; the installed identity check cannot deliver account-scoped, provider-attested constraints. This is not a job submission.",
+  "inputs_at": {
+    "234": "0ef6de0613cd7eaae858d6bc3db954500307cfec",
+    "235": "f679768bdafa25647ccbf1610b10144d36ec92fb",
+    "236": "4840ee6be0faa34f67b94b170c31c7c0e3aba914",
+    "242": "ef29abf3a29e851dec0d820b1c6336c1b2439766"
+  },
+  "intent_reserved_by_this_task": false,
+  "owner_permission": "conditional; one private, strictly free run after positive review",
+  "provider": {
+    "charge": null,
+    "metered_gpu_seconds": null,
+    "quota_remaining": null,
+    "result_files": [],
+    "session_id": null,
+    "version_id": null
+  },
+  "runner_sha256": "8f8a3ee59553d11a4ed7c96930e70003682df2677deb5d4a87aed163821175fd",
+  "schema": "aiworld-244/blocked-v1",
+  "status": "blocked",
+  "unverified": [
+    "approved_full_wire_digest",
+    "current_account_and_unused_intent",
+    "device_count_and_effective_server_timeout",
+    "independent_download_digests",
+    "official_pinned_kaggle_asset",
+    "private_isolated_destination",
+    "remaining_gpu_quota",
+    "runtime_image",
+    "unmodified_approved_transport",
+    "version_to_compute_session_and_cancellation",
+    "zero_price_no_auto_renew"
+  ],
+  "verdict": "NO_SUBMIT"
+}
