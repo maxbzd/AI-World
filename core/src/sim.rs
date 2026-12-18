@@ -6,6 +6,7 @@
 //! world reopened from its file continues exactly where it stopped.
 
 use crate::business;
+use crate::profiling180::{self, Counters, Stage};
 use crate::events::Event;
 use crate::judge::Judge;
 use crate::market::{self, Pick};
@@ -88,6 +89,10 @@ pub struct Sim {
     pub prefetch: usize,
     /// Soft request ceiling per open session. Zero means unlimited.
     pub decision_limit: u64,
+    /// Skip provably empty speculative work, never a scheduled decision.
+    pub skip_empty_prefetch: bool,
+    /// Per-world optional counters, not stored in the save.
+    pub profiling180: Option<Box<Counters>>,
     asked_ahead: BTreeSet<(ResidentId, SimTime)>,
 }
 
@@ -107,7 +112,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
-        Sim { reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+        Sim { skip_empty_prefetch: std::env::var("AIWORLD_PROFILE180").as_deref() == Ok("1"), profiling180: None, reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -218,7 +223,9 @@ impl Sim {
     }
 
     fn emit(&mut self, t: SimTime, ev: Event) -> Result<()> {
+        let timer = profiling180::start(self.profiling180.as_deref());
         self.store.append(t, &ev)?;
+        profiling180::finish(self.profiling180.as_deref(), Stage::Append, timer);
         self.world.apply(t, &ev);
         if let Event::ActionResolved { id, actions, .. } = &ev {
             for a in actions.iter().filter(|a| a.ok) {
@@ -505,13 +512,19 @@ impl Sim {
                     }
                 }
                 TaskKind::Payday => {
+                    let timer = profiling180::start(self.profiling180.as_deref());
                     self.payday(task.at)?;
+                    profiling180::finish(self.profiling180.as_deref(), Stage::Payday, timer);
                     self.queue.push(Reverse(Task { at: task.at.next_monthly(5, 8 * 60), ..task }));
                 }
                 TaskKind::Reflect(reason) => {
                     if reason == WakeReason::Weekly && self.prefetch > 0 && self.decision_limit==0 {
-                        self.top_up_questions(task, until);
-                        self.asked_ahead.remove(&(task.id, task.at));
+                        if !self.skip_empty_prefetch || !self.brain.no_speculative_work() {
+                            let timer = profiling180::start(self.profiling180.as_deref());
+                            self.top_up_questions(task, until);
+                            self.asked_ahead.remove(&(task.id, task.at));
+                            profiling180::finish(self.profiling180.as_deref(), Stage::Prefetch, timer);
+                        }
                     }
                     self.reflect(task.at, task.id, reason)?;
                     let alive = self.world.residents.get(&task.id).map(|r| r.alive).unwrap_or(false);
@@ -811,7 +824,7 @@ impl Sim {
 
     /// What a resident sees: the world's view plus what only the scheduler knows (the law and the money picture).
     fn full_view(&self, id: ResidentId, t: SimTime) -> crate::mind::ResidentView {
-        let mut view = self.world.view_at(id, t, self.reading.rule.is_some());
+        let mut view = self.world.view_at_profiled(id, t, self.reading.rule.is_some(), self.profiling180.as_deref());
         crate::beliefs::inform(&self.world.residents[&id], &mut view);
         if let Some(path)=self.world.paths.get(&id){
             let tr=&mut view.traits;
@@ -899,6 +912,7 @@ impl Sim {
         if mind.allows_lookup(id, reason) {
             req.view.lookup = Some(String::new());
         }
+        let decision_timer = profiling180::start(self.profiling180.as_deref());
         let (mut resp,mut source) = if let Some(c)=&player {
             (ReflectResponse{lookup:None,thought:format!("Мой выбор — {}",c.label()),intents:vec![c.label()],actions:vec![vec![c.primitive()]]},"player".to_string())
         }else{mind.reflect_with_source(&self.store, &req)?};
@@ -917,6 +931,7 @@ impl Sim {
         if weekly && player.is_none() && offline {
             crate::initiative_runtime::offline(&self.world, &req.view, t, &mut resp);
         }
+        profiling180::finish(self.profiling180.as_deref(), Stage::Decision, decision_timer);
         if weekly {
             let effects=crate::life::week(&self.world,&self.world.residents[&id],t);
             self.emit(t,Event::Effects{id,cause:"Ритм недели".into(),effects})?;
@@ -958,10 +973,12 @@ impl Sim {
         let mut clock = t;
         for (i, intent) in intents.iter().enumerate() {
             let planned: &[Primitive] = plans.get(i).map(|v| v.as_slice()).unwrap_or(&[]);
+            let judge_timer = profiling180::start(self.profiling180.as_deref());
             let mut actions = {
                 let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
                 judge.resolve(&self.world, id, intent, planned, clock, &context)?
             };
+            profiling180::finish(self.profiling180.as_deref(), Stage::Judge, judge_timer);
             if let (Some(c),Some(a))=(&player,actions.first_mut()){
                 let entry=crate::life::Entry{at:t,activity:c.activity.clone(),subject:c.subject.clone(),note:a.note.clone(),minutes:a.minutes,change:a.effects.iter().find_map(|(_,d)|match d{
                     Delta::Life{record}=>match record.as_ref(){crate::life::Change::Session{entry,..}=>Some(entry.change),_=>None},_=>None

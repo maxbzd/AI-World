@@ -353,6 +353,7 @@ impl Mind for MockMind {
         "mock-v1"
     }
 
+    fn never_prefetches(&self) -> bool { true }
     fn cacheable(&self) -> bool {
         false
     }
