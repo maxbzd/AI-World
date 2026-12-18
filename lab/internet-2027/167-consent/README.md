@@ -43,3 +43,14 @@ target/debug/examples/consent167_joint /tmp/aiworld-167-joint.db
 ```
 
 В проверочном адаптере доступно только пересечение действующей читательской политики №96, издания и разрешения повторного использования №105, конечного объекта/права №153 и точной разрешённой версии №167. Он не регистрирует чужие движки или UI в игровой сборке. См. [результаты](RESULTS.md) и [протокол до настройки](PROTOCOL.md).
+
+Независимая проверка двух публичных линий одного мира и обычного перезапуска (на новых временных базах, локальный сервер, без внешнего трафика):
+
+```sh
+L=lab/internet-2027/167-consent
+python3 "$L/verify_public_branches.py" --root . --stock /path/to/unchanged/aiworld --server target/debug/aiworld-server --seed 811671
+cargo test --locked -p aiworld-server --test api
+cargo test --locked -p aiworld-core --test scale_replay
+cargo test --locked -p aiworld-core --test engine replay_miss_fails_cleanly_and_leaves_the_world_untouched -- --exact
+cargo test --locked -p aiworld-core --test engine a_world_refuses_to_run_on_changed_data -- --exact
+```

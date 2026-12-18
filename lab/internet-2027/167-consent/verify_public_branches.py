@@ -16,6 +16,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('root', 'stock', 'server'):
         parser.add_argument('--' + name, type=Path, required=True)
+    parser.add_argument('--seed', type=int, default=716711)
     args = parser.parse_args()
     root, stock, server = (p.resolve(strict=True) for p in (args.root, args.stock, args.server))
     if not __debug__:
@@ -37,7 +38,7 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix='fictional-r6-branches-') as td:
         base, live, trunk, a, b = (Path(td) / n for n in ('base.db','live.db','trunk.db','a.db','b.db'))
-        cli(stock, 'new', '--db', base, '--residents', 12, '--seed', 716711)
+        cli(stock, 'new', '--db', base, '--residents', 12, '--seed', args.seed)
         cli(stock, 'run', '--db', base, '--days', 1, '--mind', 'mock')
         original = rows(base)
         snapshot(base, live)
@@ -80,7 +81,7 @@ def main():
             assert rows(live) == before and before[:len(original)] == original
             assert len(before) == len(original) + 2 and rows(base) == original
         n = 2 * len(routes)
-        print(json.dumps(dict(seed=716711, minute=1440, id=2, version=2, same_inode=True,
+        print(json.dumps(dict(seed=args.seed, minute=1440, id=2, version=2, same_inode=True,
                               restarts_ok=n, common_ok=n, current_ok=n, stale_404=n,
                               source_rows=len(original), branch_rows=len(before), journals_unchanged=True)))
 

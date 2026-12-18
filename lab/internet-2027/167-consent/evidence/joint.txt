@@ -1,0 +1,2 @@
+seed=167141 real #96/#105/#153/#167: initial allowed; library view-only denied; reuse restored; old publication version denied; new version allowed; service grant revoked denied. root=22, leaf=26, document=19, publication=1
+seed=167142 real #96/#105/#153/#167: initial allowed; library view-only denied; reuse restored; old publication version denied; new version allowed; service grant revoked denied. root=22, leaf=26, document=19, publication=1
