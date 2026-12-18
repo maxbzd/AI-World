@@ -1997,9 +1997,13 @@ impl Judge<'_> {
             a.note = "that is not your open business".into();
             return;
         };
+        if c.world.checked_liquidation(b).is_none() {
+            a.note = "invalid ownership or an unrepresentable liquidation credit".into();
+            return;
+        }
         a.ok = true;
         a.minutes = 60;
-        a.effects.push((c.me.id, Delta::CloseBiz { id: business }));
+        a.effects.push((c.me.id, Delta::CloseBiz { id: business, settlement: Settlement::LargestRemainderV1 }));
         a.effects.push((c.me.id, stat(Stat::Mood, -5.0)));
         a.note = format!("closed {}", b.name);
     }

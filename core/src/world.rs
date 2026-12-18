@@ -455,18 +455,64 @@ impl World {
         }
     }
 
+    /// Same succession rule for recording and replay: partner, then oldest living adult child.
+    pub(crate) fn business_heir(&self, id: ResidentId, t: SimTime) -> Option<ResidentId> {
+        self.residents.get(&id).and_then(|r| {
+            r.partner.filter(|p| self.residents.get(p).is_some_and(|x| x.alive))
+                .or_else(|| r.children.iter().copied().filter(|k| self.residents.get(k).is_some_and(|x| x.alive && x.age(t) >= 18)).min_by_key(|k| self.residents[k].born))
+        })
+    }
+
+    /// A single death may liquidate several companies. Check the combined exposure before
+    /// emitting the event, not just each individual credit against the same opening balance.
+    pub(crate) fn death_liquidations_fit(&self, owner: ResidentId, t: SimTime) -> bool {
+        if self.business_heir(owner, t).is_some() { return true; }
+        let mut total: BTreeMap<ResidentId, i128> = BTreeMap::new();
+        for b in self.businesses.values().filter(|b| b.open && b.owner == owner) {
+            let Some(credits) = self.checked_liquidation(b) else { return false };
+            for (id, value) in credits { *total.entry(id).or_default() += i128::from(value); }
+        }
+        total.into_iter().all(|(id, amount)| {
+            let r = &self.residents[&id];
+            i128::from(r.cash_minor) + amount <= i128::from(i64::MAX)
+                && i128::from(r.life.earned_business_payout) + amount <= i128::from(i64::MAX)
+        })
+    }
+
+    /// Check every named wallet and its lifetime counter before changing anything.
+    pub(crate) fn checked_liquidation(&self, b: &Business) -> Option<Vec<(ResidentId, i64)>> {
+        let credits = crate::business::ownership_payouts(b, b.cash_minor.max(0))?;
+        for (id, amount) in &credits {
+            let r = self.residents.get(id)?;
+            r.cash_minor.checked_add(*amount)?;
+            r.life.earned_business_payout.checked_add(*amount)?;
+        }
+        Some(credits)
+    }
+
     /// Closes a business: positive cash is paid out by ownership share, staff lose their jobs.
-    fn close_business(&mut self, id: BusinessId, t: SimTime, reason: &str) {
-        let Some(b) = self.businesses.get_mut(&id) else { return };
+    fn close_business(&mut self, id: BusinessId, t: SimTime, reason: &str, settlement: Settlement) {
+        let Some(b) = self.businesses.get(&id) else { return };
         if !b.open {
             return;
         }
+        let payouts = match settlement {
+            Settlement::Legacy => {
+                // Historical events did not carry payout amounts; preserve old saves verbatim.
+                let cash = b.cash_minor.max(0);
+                let mut payouts: Vec<_> = b.stakes.iter().map(|(r, s)| (*r, (cash as f64 * *s as f64).round() as i64)).collect();
+                payouts.push((b.owner, (cash as f64 * b.owner_share() as f64).round() as i64));
+                payouts
+            }
+            Settlement::LargestRemainderV1 => {
+                let Some(credits) = self.checked_liquidation(b) else { return };
+                credits
+            }
+        };
+        let b = self.businesses.get_mut(&id).expect("checked above");
         b.open = false;
         b.closed = Some(t);
         b.funding_ask = None;
-        let cash = b.cash_minor.max(0);
-        let mut payouts: Vec<(ResidentId, i64)> = b.stakes.iter().map(|(r, s)| (*r, (cash as f64 * *s as f64).round() as i64)).collect();
-        payouts.push((b.owner, (cash as f64 * b.owner_share() as f64).round() as i64));
         b.cash_minor = 0;
         let staff: Vec<ResidentId> = b.employees.keys().copied().collect();
         b.employees.clear();
@@ -765,8 +811,8 @@ impl World {
                 }
                 return;
             }
-            Delta::CloseBiz { id } => {
-                self.close_business(*id, t, "closed by the owner");
+            Delta::CloseBiz { id, settlement } => {
+                self.close_business(*id, t, "closed by the owner", *settlement);
                 return;
             }
             Delta::MoveCity { .. } => self.leave_employer(rid),
@@ -1272,7 +1318,7 @@ impl World {
                 }
                 self.push_diary(*id, format!("{}: had to leave: {reason}", t.date_string()));
             }
-            Event::BusinessClosed { id, reason } => self.close_business(*id, t, reason),
+            Event::BusinessClosed { id, reason, settlement } => self.close_business(*id, t, reason, *settlement),
             Event::CreatorIncome { id, amount_minor, followers } => {
                 if let Some(r) = self.residents.get_mut(id) {
                     r.cash_minor += amount_minor;
@@ -1280,14 +1326,9 @@ impl World {
                 }
                 self.push_diary(*id, format!("{}: sponsors paid me {:.0} UAH ({} followers).", t.date_string(), *amount_minor as f64 / 100.0, followers));
             }
-            Event::Died { id, cause } => {
+            Event::Died { id, cause, settlement } => {
                 self.close_commitments(*id, t);
-                // A business passes to the partner or the oldest living child; with no heir it closes.
-                let heir = self.residents.get(id).and_then(|r| {
-                    r.partner
-                        .filter(|p| self.residents.get(p).is_some_and(|x| x.alive))
-                        .or_else(|| r.children.iter().copied().filter(|k| self.residents.get(k).is_some_and(|x| x.alive && x.age(t) >= 18)).min_by_key(|k| self.residents[k].born))
-                });
+                let heir = self.business_heir(*id, t);
                 let owned: Vec<BusinessId> = self.businesses.values().filter(|b| b.open && b.owner == *id).map(|b| b.id).collect();
                 for bid in owned {
                     match heir {
@@ -1296,7 +1337,7 @@ impl World {
                                 b.owner = h;
                             }
                         }
-                        None => self.close_business(bid, t, "the owner died"),
+                        None => self.close_business(bid, t, "the owner died", *settlement),
                     }
                 }
                 let partner = self.residents.get(id).and_then(|r| r.partner);
@@ -2127,5 +2168,28 @@ impl World {
 
     pub fn alive_ids(&self) -> Vec<ResidentId> {
         self.residents.values().filter(|r| r.alive).map(|r| r.id).collect()
+    }
+}
+
+#[cfg(test)]
+mod liquidation_checks {
+    use super::*;
+
+    #[test]
+    fn cumulative_credit_checked_before_recording_multi_firm_death() {
+        let mut world = World::default();
+        let birth = serde_json::json!({"type":"born","id":1,"name":"Test","sex":"male","born":-1000,
+            "traits":{"openness":0.5,"conscientiousness":0.5,"extraversion":0.5,"agreeableness":0.5,"neuroticism":0.5},
+            "body":{"health":80.0,"energy":80.0,"fitness":80.0,"appearance":80.0,"mood":80.0},
+            "skill":40.0,"district":"test","profession":null,"wage_minor":0,"cash_minor":0,"owns_home":false,"lifestyle":"standard"});
+        world.apply(SimTime(0), &serde_json::from_value(birth).unwrap());
+        for id in 1..=2 {
+            world.apply_delta(SimTime(0),1,&Delta::FoundBusiness {id, name:format!("Test {id}"),archetype:"consulting".into(),pitch:"".into(),city:"kyiv".into(),district:"pecherskyi".into(),fit:0.9,capital_minor:75,target_staff:1,wage_minor:0});
+        }
+        world.residents.get_mut(&1).unwrap().cash_minor=i64::MAX-100;
+        assert!(world.businesses.values().all(|b|world.checked_liquidation(b).is_some()));
+        assert!(!world.death_liquidations_fit(1,SimTime(1)));
+        world.residents.get_mut(&1).unwrap().cash_minor=i64::MAX-150;
+        assert!(world.death_liquidations_fit(1,SimTime(1)));
     }
 }

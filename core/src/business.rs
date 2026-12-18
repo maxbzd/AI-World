@@ -21,6 +21,42 @@ pub struct MonthResult {
     pub reputation_d: f32,
 }
 
+/// Hamilton apportionment of ONE integer pool. Domain shares are stored f32;
+/// scaling by a power of two exactly represents every live stake (the engine
+/// removes stakes <= 1e-6). Integer products fit u128 even at i64::MAX.
+/// Equal remainders: smaller resident ID first, anonymous public float last.
+/// Public ownership participates in the split but has no personal wallet.
+pub(crate) fn ownership_payouts(b: &Business, pool: i64) -> Option<Vec<(ResidentId, i64)>> {
+    use std::collections::BTreeMap;
+    const UNIT: u128 = 1 << 63;
+    let weight = |s: f32| (s.is_finite() && (0.0..=1.0).contains(&s))
+        .then(|| (f64::from(s) * UNIT as f64) as u128);
+    let pool = u64::try_from(pool).ok()? as u128;
+    let public = weight(b.float_pct)?;
+    let mut sum = public;
+    let mut named = BTreeMap::new();
+    for (&id, &share) in &b.stakes {
+        let w = weight(share)?;
+        sum += w;
+        named.insert(id, w);
+    }
+    // Ordinary f32 market updates can exceed 100% by a rounding sliver.
+    // Normalize only that sliver, never legitimize materially over-issued shares.
+    if sum > UNIT + UNIT / 1_000_000 { return None; }
+    let den = UNIT.max(sum);
+    *named.entry(b.owner).or_default() += den - sum;
+    // u64::MAX cannot collide with a u32 resident ID.
+    let mut parts: Vec<_> = named.into_iter().map(|(id,w)| (u64::from(id), w))
+        .chain(std::iter::once((u64::MAX,public)))
+        .map(|(id,w)| (id, pool*w/den, pool*w%den)).collect();
+    let left = pool - parts.iter().map(|p| p.1).sum::<u128>();
+    parts.sort_unstable_by_key(|&(id,_,r)| (std::cmp::Reverse(r), id));
+    for p in parts.iter_mut().take(usize::try_from(left).ok()?) { p.1 += 1; }
+    parts.sort_unstable_by_key(|p| p.0);
+    Some(parts.into_iter().filter(|p| p.0 != u64::MAX)
+        .map(|(id,amount,_)| (id as ResidentId, amount as i64)).collect())
+}
+
 fn archetype_of<'a>(pack: &'a Pack, b: &Business) -> &'a Archetype {
     pack.archetype(&b.archetype).or_else(|| pack.archetype("other")).expect("pack has an 'other' archetype")
 }
@@ -96,11 +132,12 @@ pub fn month(pack: &Pack, world: &World, b: &Business, t: SimTime, rng: &mut Rng
     // Profit is paid out only when the business keeps a cushion of two months' fixed costs and wages.
     let mut dividends = Vec::new();
     if profit > 0.0 && (b.cash_minor as f64 + profit) > 2.0 * (fixed + gross_wages) {
-        let pool = profit * pack.social.dividend_share;
-        for (rid, share) in &b.stakes {
-            dividends.push((*rid, (pool * *share as f64).round() as i64));
+        let pool = (profit * pack.social.dividend_share).round();
+        // Monthly events already journal concrete payments. The anonymous public
+        // allocation stays in the firm; only actual named dividends are debited.
+        if pool.is_finite() && (0.0..(i64::MAX as f64)).contains(&pool) {
+            dividends = ownership_payouts(b, pool as i64).unwrap_or_default();
         }
-        dividends.push((b.owner, (pool * b.owner_share() as f64).round() as i64));
     }
 
     let reputation_d = ((if profit > 0.0 { 1.5 } else { -2.0 }) + rng.normal()).clamp(-6.0, 6.0) as f32;
@@ -210,6 +247,53 @@ mod tests {
             }
             println!("{:18} alive after 12 months {:>3.0}%  after 24 months {:>3.0}%  avg owner payout over 24m {:>9.0} UAH", a.id, alive12 as f64 / 3.0, alive24 as f64 / 3.0, total_profit / 300.0);
         }
+    }
+
+    #[test]
+    fn ownership_conserves_an_integer_pool() {
+        let mut b = biz("consulting", 0, 0.9, SimTime(0));
+        for a in 0..=16u32 {
+            for c in 0..=16-a {
+                for public in 0..=16-a-c {
+                    for pool in [0, 1, 2, 3, 7, 15, 16, 17, 1_000_003, 2_224_690, i64::MAX] {
+                        // Public competes as a distinct holder and receives the last tie.
+                        b.float_pct = public as f32 / 16.;
+                        b.stakes = [(3, c as f32/16.), (2, a as f32/16.)].into();
+                        let actual = ownership_payouts(&b, pool).unwrap();
+                        let weights = [16-a-c-public, a, c, public];
+                        let exact = weights.map(|n| i128::from(n)*i128::from(pool));
+                        let floor = exact.map(|n| n/16);
+                        let left = i128::from(pool)-floor.iter().sum::<i128>();
+                        for (idx,(id,credit)) in actual.iter().enumerate() {
+                            assert_eq!(*id, (idx+1) as u32);
+                            // Independent rank oracle (no implementation sort/remainder loop).
+                            let ahead = (0..4).filter(|&j| exact[j]%16>exact[idx]%16 ||
+                                (exact[j]%16==exact[idx]%16 && j<idx)).count() as i128;
+                            assert_eq!(i128::from(*credit),floor[idx]+i128::from(ahead<left));
+                        }
+                        let named:i128 = actual.iter().map(|r| i128::from(r.1)).sum();
+                        if public == 0 { assert_eq!(named, i128::from(pool)); }
+                        let public_rank=(0..3).filter(|&j|exact[j]%16>=exact[3]%16).count() as i128;
+                        assert_eq!(i128::from(pool)-named, floor[3]+i128::from(public_rank<left));
+                        b.stakes = [(2, a as f32/16.), (3, c as f32/16.)].into();
+                        assert_eq!(ownership_payouts(&b,pool).unwrap(),actual);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn ownership_bad_inputs_and_owner_also_holds_an_investor_stake() {
+        let mut b = biz("consulting",0,0.9,SimTime(0));
+        for bad in [f32::NAN,f32::INFINITY,-0.1,1.001] {
+            b.float_pct=bad;assert!(ownership_payouts(&b,1).is_none());
+            b.float_pct=0.;b.stakes.insert(3,bad);assert!(ownership_payouts(&b,1).is_none());b.stakes.clear();
+        }
+        b.stakes=[(2,0.6),(3,0.6)].into();assert!(ownership_payouts(&b,1).is_none());
+        b.stakes=[(2,0.2),(3,0.8)].into();assert_eq!(ownership_payouts(&b,5).unwrap(),[(1,0),(2,1),(3,4)]);
+        b.stakes=[(1,0.25),(2,0.25)].into();assert_eq!(ownership_payouts(&b,2_224_690).unwrap(),[(1,1_668_518),(2,556_172)]);
+        assert!(ownership_payouts(&b,-1).is_none());
     }
 
     #[test]

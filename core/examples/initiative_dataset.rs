@@ -408,7 +408,7 @@ mod tests {
         );
         let death = Event::Died {
             id: 1,
-            cause: String::new(),
+            cause: String::new(), settlement: aiworld_core::model::Settlement::Legacy,
         };
         for event in [closed, death] {
             let log = [(SimTime(80), event), (end, publish(end))];
@@ -515,7 +515,7 @@ mod tests {
             c.created.plus_days(3),
             Event::Died {
                 id: 2,
-                cause: String::new(),
+                cause: String::new(), settlement: aiworld_core::model::Settlement::Legacy,
             },
         )];
         // Death of an unconfirmed invitee merely cancels the invitation.
