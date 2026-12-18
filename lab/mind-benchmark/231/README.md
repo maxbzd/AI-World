@@ -64,3 +64,7 @@ Pinned #211 contract and open plan/attempt fixture, #229 audit plan and #230 fro
     python3 -B verify.py /path/to/pinned-input-projections
 
 Regression fixes during self-audit: the rating view originally accepted a changed deck before it was eventually rejected at reveal. Render, blank and lock now require the externally held deck commitment before exposing anything. Plain narration with a newline imitating a side header previously changed the visible boundaries; reversible JSON quoting now prevents it without modifying the input string. Human translation, private custody, adversarial identification of prose styles, Windows, real model runs, core and independent review remain unverified.
+
+## Повтор по кандидату №233
+
+[Вторая фаза: пересчёт, исправление и ограничения](PHASE2-REPORT.md). Фаза 1 выше остаётся процедурой на открытых вымышленных бюллетенях, не человеческой оценкой.
