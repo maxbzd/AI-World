@@ -56,6 +56,7 @@ impl SavedReplay {
             "Дата мира отстаёт от журнала в записи №{seq}"
         );
         match ev {
+            Event::Consent167 { record } => crate::consent167::validate_replay(world, record, at)?,
             Event::WorldCreated {
                 residents, start, ..
             } => {

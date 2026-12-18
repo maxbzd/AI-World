@@ -1,0 +1,1 @@
+{"mutations_rejected": 8, "multi_process_refused": 7, "replacement_refused": true, "same_inode_old_routes_denied": 7, "same_inode_new_routes_open": 7, "stale_edits_closures_denied": 2, "pagination": [32, 1], "open_ms_median": 1.008, "open_ms_p95": 3.327, "n": 50}

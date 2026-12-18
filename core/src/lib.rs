@@ -12,6 +12,7 @@ pub mod calendar;
 pub mod casting;
 pub mod city_catalog;
 pub mod discovery;
+pub mod consent167;
 pub mod dossier;
 pub mod education;
 pub mod events;

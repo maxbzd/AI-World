@@ -2,6 +2,7 @@
 
 pub mod adapter;
 mod events_db;
+mod consent167;
 mod overview;
 
 use adapter::{Paths, RunError, RunSpec};
@@ -43,6 +44,8 @@ enum Cmd {
 
 #[derive(Clone)]
 pub struct AppState {
+    consent167_file: Option<String>,
+    consent167_session:Option<String>,
     world_id: Option<String>,
     paths: Paths,
     tx: std::sync::mpsc::Sender<Cmd>,
@@ -104,7 +107,11 @@ impl AppState {
         })?;
         ready_rx.recv()?.map_err(|e| anyhow::anyhow!(e))?;
         let (bus, _) = broadcast::channel(16384);
-        Ok(AppState { world_id, paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
+        let consent167_file = consent167::identity(&paths.db).ok();
+        let consent167_session=if std::env::var("AIWORLD_CONSENT").as_deref()==Ok("1") {
+            Some(rusqlite::Connection::open_in_memory()?.query_row("SELECT lower(hex(randomblob(16)))",[],|r|r.get(0))?)
+        } else {None};
+        Ok(AppState { consent167_session,consent167_file, world_id, paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
     }
 
     pub async fn snapshot(&self) -> Result<Value, ApiError> {
@@ -112,6 +119,7 @@ impl AppState {
         self.tx.send(Cmd::Snapshot(r)).map_err(|_| internal("simulation thread is gone"))?;
         let mut world = rx.await.map_err(|_| internal("simulation thread is gone"))?;
         if let Some(id) = &self.world_id { world["world_id"] = json!(id); }
+        if consent167::enabled_for(self) { world["consent167_available"] = json!(true); }
         Ok(world)
     }
 
@@ -551,7 +559,13 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .allow_origin(AllowOrigin::predicate(|o: &HeaderValue, _| o.to_str().is_ok_and(origin_allowed)))
         .allow_methods([axum::http::Method::GET, axum::http::Method::POST, axum::http::Method::PUT, axum::http::Method::DELETE, axum::http::Method::OPTIONS])
         .allow_headers([header::CONTENT_TYPE]);
-    let mut app = Router::new()
+    let consent_routes = Router::new()
+        .route("/consent", get(consent167::screen))
+        .route("/api/consent167/state", get(consent167::state))
+        .route("/api/consent167/open", get(consent167::open))
+        .route("/api/consent167/write", post(consent167::write).layer(DefaultBodyLimit::max(8192)))
+        .layer(axum::middleware::from_fn(consent167::no_store));
+    let mut app = Router::new().merge(consent_routes)
         .route("/api/world", get(api_world))
         .route("/api/events", get(api_events))
         .route("/api/run", post(api_run))

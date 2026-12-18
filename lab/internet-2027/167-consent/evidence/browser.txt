@@ -1,0 +1,3 @@
+390: granted / saved pointer / revoked / history / reload / keyboard / preview / closure passed
+768: granted / saved pointer / revoked / history / reload / keyboard / preview / closure passed
+1440: granted / saved pointer / revoked / history / reload / keyboard / preview / closure passed
