@@ -1,0 +1,12 @@
+f092c0806e1fa163fce261c6ef6af6323e603787
+test rollback_second_insert_and_race_same_session ... ok
+test wrong_world_same_seed_disable_and_branch_copy ... ok
+test replay_conflict_clock_and_insufficient_rights ... ok
+test ordinary_actor_receipt_is_only_created_with_real_practice ... ok
+test damaged_pair_or_consequence_fails_closed ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.86s
+test learning::tests::alternatives_do_not_use_oracle_as_input ... ok
+test learning::tests::retains_doubts_forgets_and_revises ... ok
+test result: ok. 113 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 20.73s
+test events_db::tests::learning173_redacts_both_native_action_and_bound_receipt ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s

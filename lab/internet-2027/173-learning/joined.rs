@@ -16,10 +16,17 @@ fn learning173_shared_world() {
     }
     assert!(trial.s.source_path(&Access{active_world:site,actor:2,public:&|_|false},&target).is_err());
     let db=trial.tmp.0.join("world.db");
-    let end=SimTime(1260);trial.s.run_until(end).unwrap();
-    let owner=FileOwner::open(&db,&pack(),2,true).unwrap();let desk=owner.desk().unwrap();
-    let req=Request{actor:2,expected_revision:desk.revision,expected_minute:desk.now_minute,world_id:desk.world_id,request_id:"assignment173".into(),action:CourseAction::Submit{course:1,module:1,copy:"Свободно: 25".into(),quoted_minor:0}};
-    let out=owner.submit(req).unwrap();assert!(out.accepted,"{:?}",out.reason);
+    let mut accepted=None;let mut busy_days=0;
+    for day in 0..8 {
+        trial.s.run_until(SimTime(day*1440+1260)).unwrap();
+        let owner=FileOwner::open(&db,&pack(),2,true).unwrap();let desk=owner.desk().unwrap();
+        let req=Request{actor:2,expected_revision:desk.revision,expected_minute:desk.now_minute,world_id:desk.world_id,request_id:format!("assignment173-{day}"),action:CourseAction::Submit{course:1,module:1,copy:"Свободно: 25".into(),quoted_minor:0}};
+        let out=owner.submit(req).unwrap();
+        if out.accepted {accepted=out.receipt;break}
+        assert_eq!(out.reason,"Busy");busy_days+=1;
+    }
+    assert!(busy_days>=1,"do not ignore the real first occupied day");
+    let graded=accepted.expect("no available course slot in eight evenings");assert_eq!(graded.passed,Some(true));
     let pp=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019");
     // Trial's pack clears start_cities in memory only, and retains the original disk pack identity.
     let (id,_,_)=game::enable(&db,&pp).unwrap();
@@ -32,5 +39,5 @@ fn learning173_shared_world() {
     assert!(game::view(&db,&pp,&id,3).unwrap().is_empty());
     assert!(game::view(&db,&pp,&id,2).unwrap().iter().any(|v|v["shared"]==source.seq));
     let s=Sim::open_saved(&db,Pack::load(&pp).unwrap(),mind()).unwrap();assert!(s.world.paths[&1].booking.is_none());
-    println!("shared: 65 declined; 112 read + revoked view; 134 credited native writing; 173 wrong actor & double occupancy refused; source #{} visible to pupil only",source.seq);
+    println!("busy evenings: {busy_days}; #134 receipt: {}; shared: 65 declined; 112 read + revoked view; 134 credited native writing; 173 wrong actor & double occupancy refused; source #{} visible to pupil only",graded.seq,source.seq);
 }
