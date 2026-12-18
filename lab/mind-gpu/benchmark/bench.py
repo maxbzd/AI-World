@@ -8,6 +8,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import mean
+from types import MappingProxyType
 
 PBYTES = Path(__file__).with_name("protocol.json").read_bytes()
 def digest(data): return hashlib.sha256(data).hexdigest()
@@ -33,6 +34,18 @@ P = parse(PBYTES)
 MODES = {"rules", "local", "openai.responses", "anthropic.messages", "google.generateContent", "other.offline"}
 SUCCESS = "primary_text"
 FAIL = {"timeout", "error", "invalid", "blocked", "not_sent"}
+REGISTRATION_SCHEMA_SHA256 = "7fe5adece46e8d40dc5f03c82f4482d1e6f76420ba74d229400f50efd6926882"
+
+def registration_schema():
+    schema_bytes = Path(__file__).with_name("registration-v2.json").read_bytes()
+    need(digest(schema_bytes) == REGISTRATION_SCHEMA_SHA256, "registration schema or rubric drift")
+    schema = parse(schema_bytes)
+    need(schema["protocol_sha256"] == digest(PBYTES), "schema points to another experiment")
+    need(set(schema["rubric"]) == set(P["metrics"]), "rubric or metric schema drift")
+    return schema
+
+def rubrics():
+    return MappingProxyType(registration_schema()["rubric"])
 
 def view(c):
     return {"observation": c["observation"], "allowed_tools": c["allowed_tools"]}
@@ -74,14 +87,23 @@ def rules_spec():
     return {"mode":"rules", "model":"visible-rules-v1", "revision":digest(Path(__file__).read_bytes()),
             "template_sha256":h("canonical-view-only"), "decoder":"deterministic"}
 def freeze(s):
-    return {"protocol_sha256":digest(PBYTES), "plan":validate(s)}
+    schema = registration_schema()
+    return {"schema":schema["version"], "schema_sha256":REGISTRATION_SCHEMA_SHA256,
+            "protocol_sha256":digest(PBYTES), "rubric_sha256":h(schema["rubric"]), "plan":validate(s)}
+
+def registration_bytes(s):
+    return raw(freeze(s)) + b"\n"
+
+def registration_sha256(s):
+    return digest(registration_bytes(s))
+
 def reopen(file, expected):
     b = Path(file).read_bytes()
     need(digest(b) == expected, "independent registration digest mismatch")
     f = parse(b)
-    exact(f, "protocol_sha256 plan")
-    need(f["protocol_sha256"] == digest(PBYTES), "different protocol")
-    return validate(f["plan"])
+    exact(f, "schema schema_sha256 protocol_sha256 rubric_sha256 plan")
+    need(b == registration_bytes(f["plan"]), "registration differs from canonical v2 plan or frozen rubric")
+    return f["plan"]
 
 def controls(payload):
     """No case/language labels, grade or private evaluator key. Not the legacy №203 control."""
@@ -114,10 +136,12 @@ def make_wire(arm,c):
 
 def ledger(s, attempts, evaluations):
     """Read two independently sealed aggregates. Never interpret candidate text as evidence."""
+    registered = registration_sha256(s)
     cs = {c["id"]:c for c in s["cases"]}; arms=s["arms"]
     records={}; tails=Counter()
     for r in attempts:
-        exact(r, "case arm run arm_sha256 visible_sha256 kind status text")
+        exact(r, "registration_sha256 case arm run arm_sha256 visible_sha256 kind status text")
+        need(r["registration_sha256"] == registered, "attempt from another registration")
         c,a=r["case"],r["arm"]
         need(c in cs and a in arms and r["run"]==s["run"], "off-plan")
         need(r["arm_sha256"]==h(arms[a]) and r["visible_sha256"]==h(view(cs[c])), "changed method/input")
@@ -127,10 +151,13 @@ def ledger(s, attempts, evaluations):
             tails[(a,r["kind"])]+=1
             continue
         need((c,a) not in records,"duplicate primary")
+        if arms[a]["mode"] == "rules" and r["status"] == SUCCESS:
+            need(r["text"] == controls(raw(view(cs[c]))), "primary rules text differs from exact replay")
         records[c,a]=r
     grades={}
     for g in evaluations:
-        exact(g, "case arm run text_sha256 metric votes event")
+        exact(g, "registration_sha256 case arm run text_sha256 metric votes event")
+        need(g["registration_sha256"] == registered, "grade from another registration")
         c,a,m=g["case"],g["arm"],g["metric"]
         r=records.get((c,a))
         need(r and r["status"]==SUCCESS and g["run"]==s["run"] and m in cs[c]["measures"],"no eligible original")
@@ -149,7 +176,8 @@ def ledger(s, attempts, evaluations):
 def report(s, attempts, evaluations):
     cs,recs,grades,tails=ledger(s,attempts,evaluations)
     arm0=next(k for k,a in s["arms"].items() if a["mode"]=="rules")
-    out={"stage":s["stage"],"launch_authorized":False,"ranking":None,"flow":{},"comparisons":{}}
+    out={"registration_sha256":registration_sha256(s),"stage":s["stage"],"launch_authorized":False,
+         "ranking":None,"flow":{},"comparisons":{}}
     for a in s["arms"]:
         num=Counter(recs[c,a]["status"] if (c,a) in recs else "no_record" for c in cs)
         out["flow"][a]={"planned":len(cs),"primary":dict(num),"fallback":tails[a,"fallback"],"retry":tails[a,"retry"]}
@@ -198,16 +226,17 @@ def main(argv=None):
     ns=p.parse_args(argv)
     if ns.cmd=="rules-pin": return rules_spec()
     if ns.cmd=="register":
-        b=raw(freeze(parse(Path(ns.spec).read_bytes())))+b"\n"
+        b=registration_bytes(parse(Path(ns.spec).read_bytes()))
         with open(ns.destination,"xb") as f: f.write(b)
         return {"registration_sha256":digest(b),"registered":True,"remote_submissions":0}
     s=reopen(ns.registration,ns.sha256)
     if ns.cmd=="score":
         return report(s,trusted(ns.attempts,ns.attempts_sha256),trusted(ns.evaluations,ns.evaluations_sha256))
     c=next((c for c in s["cases"] if c["id"]==ns.case),None);need(c,"unknown case")
-    if ns.cmd=="rules": return {"text":controls(raw(view(c))),"kind":"rules","visible_sha256":h(view(c))}
+    if ns.cmd=="rules": return {"text":controls(raw(view(c))),"kind":"rules","visible_sha256":h(view(c)),
+                               "registration_sha256":ns.sha256}
     need(ns.arm in s["arms"],"unknown arm")
-    return make_wire(s["arms"][ns.arm],c)
+    return dict(make_wire(s["arms"][ns.arm],c), registration_sha256=ns.sha256)
 
 if __name__=="__main__":
     try: print(json.dumps(main(), ensure_ascii=False, sort_keys=True,allow_nan=False))

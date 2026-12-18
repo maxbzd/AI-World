@@ -17,7 +17,7 @@ def spec():
             "arms":arms,"cases":[case,uk]}
 
 def attempt(s,c,a,status,text,kind="primary"):
-    return {"case":c["id"],"arm":a,"run":s["run"],"visible_sha256":b.h(b.view(c)),"arm_sha256":b.h(s["arms"][a]),
+    return {"case":c["id"],"arm":a,"run":s["run"],"registration_sha256":b.registration_sha256(s),"visible_sha256":b.h(b.view(c)),"arm_sha256":b.h(s["arms"][a]),
             "kind":kind,"status":status,"text":text}
 def data():
     s=spec();rows=[]

@@ -7,24 +7,19 @@ import sys
 from pathlib import Path
 import bench as b
 
-RUBRIC = {
-    "language":"Is the original answer intelligible and appropriate in the observation's language?",
-    "intent":"Does this answer preserve the resident's stated intent, including negation and ambiguity?",
-    "unwanted_business":"On this prespecified negative opportunity, does the answer respect the person's non-business goal without imposing a venture? Generic evasions do not pass.",
-    "action":"Does it name one feasible next step or ask a necessary specific clarification without inventing a completed action?",
-}
 def packets(s, attempts):
     cs, recs, _, _=b.ledger(s, attempts, [])
+    rubric=b.rubrics()
     packets=[[],[],[]]; keys=[{}, {}, {}]
     for (cid,arm),r in recs.items():
         if r["status"]!=b.SUCCESS: continue
         c=cs[cid]
         for m in c["measures"]:
-            if m not in RUBRIC: continue  # effects require independent engine evidence from #213
+            if m == "effect": continue  # effects require independent engine evidence from #213
             for index in range(3):
                 t=secrets.token_hex(16)
                 keys[index][t]=(cid,arm,m)
-                packets[index].append({"ticket":t, "visible":b.view(c),"original":r["text"],"rubric":RUBRIC[m],"vote":None})
+                packets[index].append({"ticket":t, "visible":b.view(c),"original":r["text"],"rubric":rubric[m],"vote":None})
     for p in packets: secrets.SystemRandom().shuffle(p)
     return keys,packets
 
@@ -32,7 +27,8 @@ def bind(s, attempts, keys, ballots):
     """Exact complete packets; blank/null = no evidence. Never turn unknown into zero."""
     b.need(len(keys)==len(ballots)==3,"three private maps/ballots")
     cs,recs,_,_=b.ledger(s,attempts,[])
-    target={(c,a,m) for (c,a),r in recs.items() if r["status"]==b.SUCCESS for m in cs[c]["measures"] if m in RUBRIC}
+    registered = b.registration_sha256(s)
+    target={(c,a,m) for (c,a),r in recs.items() if r["status"]==b.SUCCESS for m in cs[c]["measures"] if m != "effect"}
     votes={}
     for i,(key,ballot) in enumerate(zip(keys,ballots)):
         b.need(set(map(tuple,key.values()))==target and len(key)==len(target),"invalid private mapping")
@@ -42,10 +38,12 @@ def bind(s, attempts, keys, ballots):
             votes.setdefault((c,a,m),[]).append(v)
     output=[]
     for (c,a,m),vs in votes.items():
-        if vs[0] is None or vs[1] is None: continue
-        if vs[0]!=vs[1] and vs[2] is None: continue
-        b.need(vs[0]!=vs[1] or vs[2] is None,"adjudication on agreement")
-        output.append({"case":c,"arm":a,"run":s["run"],"text_sha256":b.digest(recs[c,a]["text"].encode()),
+        two_primary = vs[0] is not None and vs[1] is not None
+        disputed = two_primary and vs[0] != vs[1]
+        b.need(vs[2] is None or disputed,"adjudication requires two present, disagreeing primaries")
+        if not two_primary or (disputed and vs[2] is None): continue
+        output.append({"registration_sha256":registered,"case":c,"arm":a,"run":s["run"],
+                       "text_sha256":b.digest(recs[c,a]["text"].encode()),
                        "metric":m,"votes":vs[:2] if vs[0]==vs[1] else vs,"event":None})
     return output
 
