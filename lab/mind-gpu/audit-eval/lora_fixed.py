@@ -28,18 +28,26 @@ def verify(src):
     permit=dict(run_id=plan["run_id"],recipe_sha256=plan["recipe_sha256"],expires_unix=11800,
                 account_limit_ref="invented local test, not a grant",auditor_ref="independent dummy",
                 confirmed_max_usd=0,max_seconds=1800,confirmed_capacity_seconds=1800,no_overage=True,approved_training=True)
+    anchored='not_before_unix' in c.permit.__code__.co_consts
+    if anchored: permit['not_before_unix']=10000
     intent=c.permit(plan,permit,now=10000)
     assert c.permit(plan,permit,now=10060,intent=intent)==intent
     assert intent["deadline_unix"]-10060==1740
-    for now,applied,j in [(11800,permit,intent),(10060,dict(permit,expires_unix=11900),intent),
-                          (10060,permit,dict(intent,deadline_unix=11900))]:
-        rejects(lambda:c.permit(plan,applied,now=now,intent=j),"expired or altered")
-    # Trust limitation: changing both local times cannot be distinguished from a new original
-    # intent if the original expiry is much later. No new permit or real reservation is created.
+    rejects(lambda:c.permit(plan,permit,now=11800,intent=intent),
+            "outside original approval window" if anchored else "expired or altered")
+    for applied,j in [(dict(permit,expires_unix=11900),intent),(permit,dict(intent,deadline_unix=11900))]:
+        rejects(lambda:c.permit(plan,applied,now=10060,intent=j),"expired or altered")
+    # Older heads treated writable local times as authority; the fixed contract does not.
+    # No new account authorization or real reservation is created.
     loose=dict(permit,expires_unix=14000)
     anchor=c.permit(plan,loose,now=10000)
     changed=dict(anchor,started_unix=10060,deadline_unix=11860)
-    assert c.permit(plan,loose,now=10060,intent=changed)["deadline_unix"]==11860
+    if anchored:
+        rejects(lambda:c.permit(plan,loose,now=10060,intent=changed),"expired or altered")
+        rejects(lambda:c.permit(plan,loose,now=9999),"outside original approval window")
+        assert c.permit(plan,loose,now=10060)["deadline_unix"]==11800
+    else:
+        assert c.permit(plan,loose,now=10060,intent=changed)["deadline_unix"]==11860
     with tempfile.TemporaryDirectory(prefix="lora-gate-audit-") as d:
         root=Path(d); fake=root/"fixture";tf.make(fake)
         m=c.loadjson(fake/"artifact_manifest.json")
@@ -109,9 +117,9 @@ def verify(src):
             rejects(lambda:c.artifact(plan,artifact,evidence=wrong),"missing or inconsistent live worker evidence")
         # No Torch or worker is imported by the audit.
         assert "torch" not in sys.modules and "worker" not in sys.modules
-    return {"exact_permit_remaining_seconds":1740,"permit_negative_controls":3,"metric_negative_controls":9,
+    return {"exact_permit_remaining_seconds":1740,"permit_negative_controls":5 if anchored else 3,"metric_negative_controls":9,
             "receipt_negative_controls":4,"exact_synthetic_label":True,"stage_interruption_recovered":stage_recovered,
-            "untrusted_deadline_mutation_outside_local_guarantee":True,"models_run":0,"usd":0}
+            "coordinated_local_deadline_mutation_rejected":anchored,"models_run":0,"usd":0}
 
 if __name__=="__main__":
     print(json.dumps(verify(Path(sys.argv[1]).resolve()),sort_keys=True))
