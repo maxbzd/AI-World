@@ -1,0 +1,68 @@
+{
+  "agreement_table": {
+    "a": {
+      "a": 1,
+      "b": 2,
+      "both_bad": 0,
+      "decline": 0,
+      "tie": 0
+    },
+    "b": {
+      "a": 0,
+      "b": 1,
+      "both_bad": 0,
+      "decline": 0,
+      "tie": 1
+    },
+    "both_bad": {
+      "a": 0,
+      "b": 0,
+      "both_bad": 1,
+      "decline": 0,
+      "tie": 0
+    },
+    "decline": {
+      "a": 0,
+      "b": 0,
+      "both_bad": 0,
+      "decline": 1,
+      "tie": 0
+    },
+    "tie": {
+      "a": 0,
+      "b": 0,
+      "both_bad": 0,
+      "decline": 0,
+      "tie": 1
+    }
+  },
+  "choices_by_length": {
+    "equal": 0,
+    "longer": 5,
+    "non_directional": 7,
+    "shorter": 4
+  },
+  "cohen_kappa_including_decline": 0.5294117647058824,
+  "mirror_consistent": {
+    "one": 8,
+    "two": 7
+  },
+  "mirror_rows": 16,
+  "new_model_outputs": 0,
+  "people": 0,
+  "planned_cases": 8,
+  "primary_agreement": 5,
+  "primary_ballots": 32,
+  "recount_matched": true,
+  "spend": 0,
+  "stage": "synthetic_role_rehearsal",
+  "third_ballots": 3,
+  "verdict_counts": {
+    "a": 2,
+    "b": 1,
+    "both_bad": 1,
+    "decline": 1,
+    "tie": 1,
+    "unresolved": 2
+  }
+}
