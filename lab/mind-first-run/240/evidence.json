@@ -1,0 +1,82 @@
+{
+  "compute": "local CPU; synthetic; no external jobs",
+  "cost": 0,
+  "direct": {
+    "buyer_seller_delta": [
+      -12345,
+      12345
+    ],
+    "direct_event": 15,
+    "events_sha256": "c04e9e1a89d80cf028d1abdbc4864030c48db4b18a48e7e82190961bc5212ba6",
+    "legacy_events": 16,
+    "legacy_state_sha256": "6bf18f510d7912e79d1f4e4fddf508e57612da9f29e9449b32e637f22430652d",
+    "second_purchase_event": 16,
+    "seed": 21821
+  },
+  "market": [
+    {
+      "after": [
+        65000000,
+        30000000,
+        5000000
+      ],
+      "before": [
+        65000000,
+        30000000,
+        5000000
+      ],
+      "cancelled_unpaid": 37,
+      "final_stock": 1,
+      "lot": 36,
+      "order": 39,
+      "paid": [
+        64987655,
+        30012000,
+        5000345
+      ],
+      "payment": 40,
+      "payment_rows": [
+        40,
+        45
+      ],
+      "precommit_rollback": true,
+      "refund": 45,
+      "replayed_refund": 45,
+      "reserved": 0,
+      "seed": 240101,
+      "stale_buyer_rejected": true
+    },
+    {
+      "after": [
+        65000000,
+        30000000,
+        5000000
+      ],
+      "before": [
+        65000000,
+        30000000,
+        5000000
+      ],
+      "cancelled_unpaid": 37,
+      "final_stock": 1,
+      "lot": 36,
+      "order": 39,
+      "paid": [
+        64987655,
+        30012000,
+        5000345
+      ],
+      "payment": 40,
+      "payment_rows": [
+        40,
+        45
+      ],
+      "precommit_rollback": true,
+      "refund": 45,
+      "replayed_refund": 45,
+      "reserved": 0,
+      "seed": 240502,
+      "stale_buyer_rejected": true
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "file_sha256": {
+    "README.md": "dff828418b5b1edb61ec8f5408f6545dc293322f0ba021917772391441b33cd8",
+    "manifest.py": "9e1cfbc1a84098ec1fdedeac7f727774acc68e91326c402e28b3b8343dd81d85",
+    "market.rs": "f08c74a3144bd6d19c01d56eeabc4caa6f076c23b41c1c01f799aabd143a8238",
+    "test_measure.py": "6708f90f1eea8121221990fafe04c101e684a32ba320c3154263dad5e550919f",
+    "verify.py": "59d700677802a582112993f1fb95b2aa87ce0fc0732cd83a4fb554a7b201dec4"
+  },
+  "inputs": {
+    "0c489d9a5208e2b533baa528bb492a052d0966ab": {
+      "objects": {
+        "Cargo.lock": {
+          "git_oid": "94ac6bac9004e04fecc9f9e61694439f3f383d40",
+          "object_content_sha256": "c7c50f2c0399b1e374344249ea27868a9d26fadce6afe0adcb703250db4789fb",
+          "type": "blob"
+        },
+        "core": {
+          "git_oid": "6c882973584f26534ac514e1d99ad6e3427bedd6",
+          "object_content_sha256": "1cf2b44592c1a7eac3d3a33bc4547ee70140b72625570836b636be307f32fe5d",
+          "type": "tree"
+        },
+        "data/world/kyiv-2019": {
+          "git_oid": "8fffff8145ad3d9b7a0f032d59f1e5aee1120b3f",
+          "object_content_sha256": "fb6488c6e7dd637e378200e37e1dd2cc29bb54a2241e2137f860221ff7266206",
+          "type": "tree"
+        }
+      },
+      "root_tree": "397788c92705296259c91a2e425edf13d2d756ab"
+    },
+    "2fe314955f0405b5f81cbdafad201d9d32138780": {
+      "objects": {
+        "lab/mind-benchmark/218/core.json": {
+          "git_oid": "0318c9f3e09858923487348dc58d1db0f4ce575b",
+          "object_content_sha256": "087cdde2a4eda4ef4e197a9a6630f3a9ecca1235107e67abb339e94d792e212f",
+          "type": "blob"
+        },
+        "lab/mind-benchmark/218/probe.rs": {
+          "git_oid": "e046f6393e52414194c243ae6e62c5d6187b03b0",
+          "object_content_sha256": "3fddc38a0ea86bb508f74e0f40be39027cacfa83680a833975d1c5e09e299770",
+          "type": "blob"
+        }
+      },
+      "root_tree": "124ca2029db9de1e90a112d4052278db0dcbee11"
+    },
+    "3ef9412f35e70d722efdad417cc19dc30e5d7b9d": {
+      "objects": {
+        "core/src/returns": {
+          "git_oid": "27e38c70c51031970a45f6426db824b6bde6326c",
+          "object_content_sha256": "e714b4323d6ab37872dd1d433502ff3a363cda596688ce66f9b0416e9cceed9e",
+          "type": "tree"
+        },
+        "lab/internet-2027/145-returns": {
+          "git_oid": "6d073dbb60d218eeb77192740415972a8df01bc7",
+          "object_content_sha256": "00a5447a6ff7a33f3b6413da9c1d325140130d9d17e33eb7dc954143fbd50460",
+          "type": "tree"
+        }
+      },
+      "root_tree": "7a33e0ef2ebf1ce14055dd4222fd5d149b242dcd"
+    },
+    "621075a75045b7c4e18a3e5f7737c296ef1c34c4": {
+      "objects": {
+        "core/src/payments": {
+          "git_oid": "33a8d8f024b0a8d445d23bccdcfb5ba4322d6db1",
+          "object_content_sha256": "bde74c6084f94962d40b93b8db6f324f41239da3505a6449613b55b1f2d9de69",
+          "type": "tree"
+        }
+      },
+      "root_tree": "4c65ceb8bb920fc7d128387a4f5eb27d95436f87"
+    },
+    "76a98adac3a6c7c9d20de8aca2e274a56f3745ae": {
+      "objects": {
+        "core/src/delivery": {
+          "git_oid": "ca3600977ba93473b8e0fd1346226160670bd5ba",
+          "object_content_sha256": "2a0e837bbfc4b55c1b459b7e487678a96b7f3996b3cdb659654a2a21de5b03a9",
+          "type": "tree"
+        },
+        "lab/internet-2027/143-delivery": {
+          "git_oid": "b1546c2940c72f24c8da8a0967ae5f95bb13903c",
+          "object_content_sha256": "42bab846361326ccbe6861eaffbe1b095f8eded1102b9ebe3686dcb59b089310",
+          "type": "tree"
+        }
+      },
+      "root_tree": "4aaed1bc5cb82051475e098ea8e53ff05c0fbed6"
+    },
+    "9cf054ed6edcf5659b41ac1789a765df1530bb5f": {
+      "objects": {
+        "core/src/stores": {
+          "git_oid": "a0a9201f0e8d8813dae44b1e598c058bc864dce3",
+          "object_content_sha256": "5c6a6c090c66cbd1dd1f656392136ab746f806139cea8acf5f979dd195d40779",
+          "type": "tree"
+        }
+      },
+      "root_tree": "cc387c7482a6ca12a48a338867fcb30ae1247d0e"
+    },
+    "a171671863ec61ada5fd961abea7bcbdfdd4014c": {
+      "objects": {
+        "core/src/checkout": {
+          "git_oid": "5e0afb357bcd26dbd54c75072db638259dc30acf",
+          "object_content_sha256": "52ba3f9fab14f394d80b72a39aa8cc60fe6308dab3fbdc2080f446642e6fd623",
+          "type": "tree"
+        }
+      },
+      "root_tree": "5013f2a6e3d923bbdd026b70ff7bed13b2281880"
+    }
+  },
+  "output_sha256": {
+    "evidence.json": "9f05e9019dd4fbe6934631cef5afc8859abc0b2a0cbe2928d02e6d349cf3f177"
+  },
+  "version": 1
+}
