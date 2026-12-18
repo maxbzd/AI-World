@@ -55,9 +55,39 @@ pub struct Judge<'a> {
 struct Ctx<'w> {
     world: &'w World,
     me: &'w Resident,
-    view: &'w ResidentView,
+    view: &'w JudgeView<'w>,
     at: SimTime,
     cash: i64,
+}
+
+// This snapshot is private to a single call to resolve(). World and the
+// resident's original decision context are immutable for its full lifetime.
+// No cache spans residents, actions, days, worlds, or model calls.
+struct JudgeView<'a> {
+    cell: std::cell::OnceCell<ResidentView>,
+    world: &'a World,
+    who: ResidentId,
+    at: SimTime,
+    context: &'a DecisionContext,
+    profile: Option<&'a crate::profiling180::Counters>,
+}
+impl JudgeView<'_> {
+    fn get(&self) -> &ResidentView {
+        self.cell.get_or_init(|| {
+            let start = crate::profiling180::start(self.profile);
+            // Preserve the original judge projection (including its as-of
+            // semantics); this is not a truncated copy of the reflection.
+            let mut view = self.world.view(self.who, self.at);
+            if !self.context.inbox.is_empty() {
+                view.inbox = self.context.inbox.clone();
+            }
+            view.destinations = self.context.destinations.clone();
+            view.move_plan = self.context.move_plan.clone();
+            view.finance = self.context.finance.clone();
+            crate::profiling180::finish(self.profile, crate::profiling180::Stage::JudgeView, start);
+            view
+        })
+    }
 }
 
 /// Ids handed out while resolving one wish, so two new things in the same wish never collide.
@@ -94,6 +124,9 @@ impl Judge<'_> {
     /// `context` is what the resident had in front of them when they decided (their mail, the places
     /// they could go): a wish like "reply to Ihor" can only be carried out knowing what Ihor wrote.
     pub fn resolve(&self, world: &World, who: ResidentId, intent: &str, planned: &[Primitive], at: SimTime, context: &DecisionContext) -> Result<Vec<ResolvedAction>> {
+        self.resolve_profiled(world, who, intent, planned, at, context, false, None)
+    }
+    pub(crate) fn resolve_profiled(&self, world: &World, who: ResidentId, intent: &str, planned: &[Primitive], at: SimTime, context: &DecisionContext, lazy_view: bool, profile: Option<&crate::profiling180::Counters>) -> Result<Vec<ResolvedAction>> {
         let me = &world.residents[&who];
         if me.deployed {
             let mut a = ResolvedAction::new(Primitive::Noop);
@@ -105,17 +138,14 @@ impl Judge<'_> {
             a.note = format!("is in prison until {}", until.date_string());
             return Ok(vec![a]);
         }
-        let mut view = world.view(who, at);
-        if !context.inbox.is_empty() {
-            view.inbox = context.inbox.clone();
+        let view = JudgeView { cell: Default::default(), world, who, at, context, profile };
+        if !lazy_view {
+            view.get();
         }
-        view.destinations = context.destinations.clone();
-        view.move_plan = context.move_plan.clone();
-        view.finance = context.finance.clone();
         // A plan of nothing but "noop" (or actions the reader could not make sense of) is no plan.
         let planned: Vec<Primitive> = planned.iter().filter(|p| !matches!(p, Primitive::Noop)).cloned().collect();
         let prims = if planned.is_empty() {
-            self.brain.decompose(self.store, &DecomposeRequest { view: view.clone(), intent: intent.to_string() })?
+            self.brain.decompose(self.store, &DecomposeRequest { view: view.get().clone(), intent: intent.to_string() })?
         } else {
             planned
         };
@@ -572,7 +602,7 @@ impl Judge<'_> {
                 if !rng.chance(p) {
                     a.note = "looked for a job, nothing came of it".into();
                 } else {
-                    let age = c.view.age;
+                    let age = c.view.get().age;
                     // A job search turns up work close to what the person already does and earns: nobody goes from
                     // a security guard's post to a developer's chair in one afternoon.
                     let mine = (c.me.wage_minor as f64 / 100.0).max(6000.0);
@@ -694,7 +724,7 @@ impl Judge<'_> {
         let id = c.me.id;
         match c.world.residents.get(&to) {
             Some(t) if c.me.can_talk_here(t, c.at) => {
-                let p = self.brain.social(self.store, &SocialRequest { view: c.view.clone(), to, text: text.to_string() })?;
+                let p = self.brain.social(self.store, &SocialRequest { view: c.view.get().clone(), to, text: text.to_string() })?;
                 a.ok = true;
                 a.minutes = 30;
                 if rng.chance(p) {
@@ -872,7 +902,7 @@ impl Judge<'_> {
             a.note = format!("'{work}' is not a kind of work this world knows (poem, song, painting, album, book, app, game, film)");
             return;
         };
-        if c.view.age < 14 {
+        if c.view.get().age < 14 {
             a.note = "too young to take on a project like that".into();
             return;
         }
@@ -1179,7 +1209,7 @@ impl Judge<'_> {
             a.note = format!("no such profession as '{profession}'");
             return;
         };
-        let age = c.view.age;
+        let age = c.view.get().age;
         if !p.hireable || p.min_age > age || age > p.max_age {
             a.note = format!("cannot work as {} at this age", p.title);
             return;
@@ -1212,7 +1242,7 @@ impl Judge<'_> {
             a.note = "already studying".into();
             return;
         }
-        if c.view.age < p.min_age {
+        if c.view.get().age < p.min_age {
             a.note = format!("too young for {}", p.title_ru);
             return;
         }
@@ -1627,7 +1657,7 @@ impl Judge<'_> {
     }
 
     fn improvise(&self, c: &Ctx, wish: &str, a: &mut ResolvedAction) -> Result<()> {
-        let imp = self.brain.improvise(self.store, &ImproviseRequest { view: c.view.clone(), wish: clip(wish, 240) })?;
+        let imp = self.brain.improvise(self.store, &ImproviseRequest { view: c.view.get().clone(), wish: clip(wish, 240) })?;
         let me = c.me.id;
         a.minutes = ((imp.hours.clamp(0.0, 24.0)) * 60.0).round() as i64;
         let outcome = clip(&imp.outcome, 200);
@@ -1799,7 +1829,7 @@ impl Judge<'_> {
         let pitch = clip(pitch, 300);
         let fit = self
             .brain
-            .assess_business(self.store, &BusinessRequest { view: c.view.clone(), name: name.clone(), archetype: arch.id.clone(), pitch: pitch.clone(), capital_uah })?
+            .assess_business(self.store, &BusinessRequest { view: c.view.get().clone(), name: name.clone(), archetype: arch.id.clone(), pitch: pitch.clone(), capital_uah })?
             .clamp(0.0, 1.0);
         let id = alloc.biz;
         alloc.biz += 1;

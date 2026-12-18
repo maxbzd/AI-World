@@ -406,6 +406,11 @@ pub trait Mind: Send + Sync {
     fn usage(&self) -> Option<Usage> {
         None
     }
+    /// Structural property, not a health check. Override only if this mind can
+    /// *never* launch a speculative call. Keep the conservative default for
+    /// providers whose caching capabilities might change.
+    fn never_prefetches(&self) -> bool { false }
+
     /// Whether answers are worth keeping in the call cache. A free, deterministic stand-in is
     /// recomputed instead: storing its calls would only fill the world file.
     fn cacheable(&self) -> bool {
@@ -552,6 +557,10 @@ impl Brain {
         } else {
             "reflect"
         }
+    }
+
+    pub(crate) fn no_speculative_work(&self) -> bool {
+        self.mode == CacheMode::Replay || self.minds.iter().all(|m| m.never_prefetches())
     }
 
     pub fn allows_lookup(&self, id: ResidentId, reason: WakeReason) -> bool {

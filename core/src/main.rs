@@ -246,6 +246,9 @@ fn main() -> Result<()> {
             // Commit week by week: a long run with real models must not lose paid answers if it dies.
             sim.chunk_days = Some(7);
             sim.prefetch = parallel;
+            if std::env::var("AIWORLD_PROFILE180_TIMINGS").as_deref() == Ok("1") {
+                sim.profiling180 = Some(Box::default());
+            }
             let from = sim.world.now;
             let target = match (until, months, days) {
                 (Some(s), None, None) => SimTime::parse(&s).with_context(|| format!("не разобрал дату '{s}', нужен формат ГГГГ-ММ-ДД"))?,
@@ -267,6 +270,9 @@ fn main() -> Result<()> {
                 println!("Заранее запрошено ответов: {made}, пригодилось: {used} ({}%), остальные просто остались в кэше", used * 100 / made);
             }
             let st = run?;
+            if let Some(c) = sim.profiling180.as_deref() {
+                eprintln!("PROFILE180 {}", c.report());
+            }
             println!(
                 "{} → {}: размышлений {}, действий выполнено {}, отказано {}, смертей {}, финансовых кризисов {}, событий записано {}",
                 from.date_string(),
