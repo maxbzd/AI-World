@@ -17,3 +17,6 @@ for sha in PINS:
                 p.write_bytes(git('merge-file','--union','-p',str(p),str(before),str(donor)).stdout)
         else:raise SystemExit('Unexpected '+row)
 P('core/examples/consent167_joint.rs').write_bytes(P('lab/internet-2027/167-consent/joint.rs').read_bytes())
+
+from joint_hooks import reconcile
+reconcile()

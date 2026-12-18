@@ -51,6 +51,8 @@ pub struct Command {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Record {
+    // Accidental corruption check only; a local DB owner is trusted.
+    checksum: u64,
     pub schema: u8,
     pub author: u32,
     pub command: Command,
@@ -325,7 +327,13 @@ impl Book {
             .insert((r.author, c.request_id.clone()), (c.clone(), link));
     }
 }
+fn checksum(r: &Record, at: SimTime) -> Result<u64> {
+    Ok(crate::rng::fnv1a(&serde_json::to_vec(&(
+        r.schema, r.author, at.0, &r.command,
+    ))?))
+}
 pub(crate) fn validate_replay(w: &World, r: &Record, at: SimTime) -> Result<()> {
+    ensure!(r.checksum == checksum(r, at)?, "invalid protected record");
     w.consent167.validate(r, at.0, |id| {
         w.residents.get(&id).is_some_and(|p| p.alive && !p.real)
     })
@@ -359,12 +367,14 @@ pub fn command(sim: &mut Sim, host_world: &str, author: u32, c: Command) -> Resu
         });
     }
     let key = (author, c.request_id.clone());
-    let r = Record {
+    let mut r = Record {
+        checksum: 0,
         schema: 1,
         author,
         command: c,
     };
     let at = sim.world.now;
+    r.checksum = checksum(&r, at)?;
     validate_replay(&sim.world, &r, at)?;
     let ev = Event::Consent167 {
         record: Box::new(r),
@@ -372,6 +382,7 @@ pub fn command(sim: &mut Sim, host_world: &str, author: u32, c: Command) -> Resu
     sim.store
         .consent167_append(at, &ev, sim.world.consent167.revision)?;
     sim.world.apply(at, &ev);
+    sim.stats.events += 1;
     Ok(Receipt {
         revision: sim.world.consent167.revision,
         link: sim.world.consent167.receipts[&key].1.clone(),
@@ -390,6 +401,7 @@ mod tests {
     }
     fn op(b: &mut Book, author: u32, at: i64, change: Change) -> Result<()> {
         let r = Record {
+            checksum: 0,
             schema: 1,
             author,
             command: Command {
@@ -614,6 +626,7 @@ mod tests {
         let mut b = Book::default();
         pub1(&mut b);
         let mut r = Record {
+            checksum: 0,
             schema: 1,
             author: 1,
             command: Command {

@@ -126,12 +126,15 @@ impl Store {
     /// second process cannot write over a changed policy or clock.
     pub(crate) fn consent167_append(&self, t:SimTime, event:&Event, expected:u64)->Result<()> {
         anyhow::ensure!(matches!(event,Event::Consent167{..}), "wrong event");
-        let n=self.conn.execute("INSERT INTO events(t,kind,subject,payload)
+        let tx=rusqlite::Transaction::new_unchecked(&self.conn,rusqlite::TransactionBehavior::Immediate)?;
+        anyhow::ensure!(self.consent167_fresh()?,"world changed; reopen before retry");
+        let n=tx.execute("INSERT INTO events(t,kind,subject,payload)
             SELECT ?1,'consent167',NULL,?2 WHERE
             (SELECT COUNT(*) FROM events WHERE kind='consent167')=?3 AND
             (SELECT value FROM meta WHERE key='now')=?4",
             params![t.0,serde_json::to_string(event)?,i64::try_from(expected)?,t.0.to_string()])?;
         anyhow::ensure!(n==1,"world changed; reopen before retry");
+        tx.commit()?;
         Ok(())
     }
 
@@ -169,12 +172,17 @@ impl Store {
     /// One ordered read snapshot. Borrow the SQLite text only until the next step;
     /// replay can drop each decoded event before reading the next one.
     pub(crate) fn visit_events(&self, mut visit: impl FnMut(i64, SimTime, Event) -> Result<()>) -> Result<()> {
-        let mut st = self.conn.prepare("SELECT t, payload, seq FROM events ORDER BY seq")?;
+        let mut st = self.conn.prepare("SELECT t, payload, seq, kind, subject FROM events ORDER BY seq")?;
         let mut rows = st.query([])?;
         while let Some(row) = rows.next()? {
             let t = SimTime(row.get(0)?);
             let payload = row.get_ref(1)?.as_str()?;
-            visit(row.get(2)?, t, serde_json::from_str(payload).context("corrupt event payload")?)?;
+            let ev:Event=serde_json::from_str(payload).context("corrupt event payload")?;
+            let consent_header=row.get_ref(3)?.as_str()?=="consent167";
+            if consent_header || matches!(ev,Event::Consent167{..}) {
+                anyhow::ensure!(consent_header && matches!(ev,Event::Consent167{..}) && row.get::<_,Option<i64>>(4)?.is_none(),"Protected record header mismatch");
+            }
+            visit(row.get(2)?, t, ev)?;
         }
         Ok(())
     }
