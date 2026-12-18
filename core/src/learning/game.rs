@@ -413,7 +413,7 @@ fn checked(
 // different method represented as a successful exercise. Re-judge only practically invoked
 // actions at their original journal prefix and R6 clock; all other rows use ordinary SavedReplay.
 fn verified(c: &Connection, db: &Path, pack: &Pack) -> Result<(Ledger, World)> {
-    let store = Store::open(db)?;
+    let store = Store::read_only(db)?;
     let brain = brain();
     let mut rows = Ledger::new();
     let mut ids = BTreeSet::new();
@@ -672,7 +672,7 @@ pub fn execute(
         );
     }
     let prim = primitives(&op, peer, plan, attempt.as_ref())?;
-    let store = Store::open(db)?;
+    let store = Store::read_only(db)?;
     let b = brain();
     let judge = Judge {
         brain: &b,

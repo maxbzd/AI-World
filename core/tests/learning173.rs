@@ -481,3 +481,59 @@ fn restoring_different_valid_continuation_same_path_tip_and_minute_rejects_old_t
         .is_ok()
     );
 }
+
+#[test]
+fn immediately_use_and_inspect_vacuum_fork_without_changing_sqlite_journal_mode() {
+    let l = Lab::new();
+    let lesson = l.course();
+    l.day(1);
+    let child = l.dir.join("pristine.db");
+    {
+        let sim = Sim::open_saved(&l.db, Pack::load(&l.pack).unwrap(), brain()).unwrap();
+        sim.fork(&child, None).unwrap();
+    }
+    let journal = || {
+        Connection::open_with_flags(&child, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .unwrap()
+            .query_row("PRAGMA journal_mode", [], |row| row.get::<_, String>(0))
+            .unwrap()
+    };
+    assert_eq!(journal(), "delete");
+    let (w, r, t) = game::status(&child).unwrap();
+    let ticket = w.unwrap();
+    assert!(
+        !game::view(&child, &l.pack, &ticket, l.a)
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(journal(), "delete");
+    let got = game::execute(
+        &child,
+        &l.pack,
+        &ticket,
+        r,
+        t,
+        l.a,
+        "right-after-fork",
+        Op::Apply {
+            lesson,
+            case: 17,
+            seen: None,
+        },
+    )
+    .unwrap();
+    assert_eq!(got.minutes, 90);
+    assert_eq!(journal(), "delete");
+    assert!(
+        game::view(&child, &l.pack, &ticket, l.a)
+            .unwrap()
+            .iter()
+            .any(|r| r["receipt"]["seq"] == got.seq)
+    );
+    assert!(
+        l.view(l.a)
+            .unwrap()
+            .iter()
+            .all(|row| row["receipt"]["seq"] != got.seq)
+    );
+}
