@@ -1,6 +1,6 @@
 # №149 · Клиенты одного продукта
 
-[Draft #174](https://github.com/maxbzd/AI-World/pull/174) · [Протокол](PROTOCOL.md) · [Измерения и ограничения](RESULTS.md).
+[Draft #174](https://github.com/maxbzd/AI-World/pull/174) · [Протокол](PROTOCOL.md) · [Измерения и ограничения](RESULTS.md) · [Независимый аудит](AUDIT.md).
 
 **Эксперимент ядра, по умолчанию выключен.** App Store, Google Play и независимый каталог — вымышленные витрины AI World. Ни скачивания программ, ни реальных устройств, аккаунтов, уведомлений или платежей. Это консоль владельца закрытой копии R6, не функциональность рабочего Desktop.
 
@@ -25,6 +25,7 @@ cargo build --locked -p aiworld-core --bins
 cargo test --locked -p aiworld-core --test appstores149 -- --test-threads=1
 cargo test --locked -p aiworld-core --lib
 cargo test --locked -p aiworld-server --lib
+cargo test --locked -p aiworld-server --test api -- --test-threads=1
 L=lab/internet-2027/149-appstores
 python3 "$L/campaign.py" --bin "$D/candidate/debug" --stock "$D/stock/debug/aiworld" 149001 149002
 python3 "$L/campaign.py" --bin "$D/candidate/debug" --stock "$D/stock/debug/aiworld" 149011 149012 149013 149014 149015 149016
@@ -57,7 +58,9 @@ for sha in 1e15f11a5828f6fb6c096de9e5dc39e878a6a0e1 185d2e669735f689c3be99d30d9b
   git fetch --no-tags origin "$sha"
 done
 git worktree add --detach "$D/joint" HEAD
-(cd "$D/joint" && python3 "$L/stage.py" && CARGO_TARGET_DIR="$D/joint-target" cargo test --locked -p aiworld-core --test joint149 -- --nocapture)
+(cd "$D/joint" && python3 "$L/stage.py" && for s in 149001 149016; do
+  SEED149=$s CARGO_TARGET_DIR="$D/joint-target" cargo test --locked -p aiworld-core --test joint149 -- --nocapture || exit 1
+done)
 ```
 
 Во временном адаптере подпиской владеет №86, №97 отдельно различает ключ и готовность, №148 выполняет действие компоновщика по отдельной заявке. Это не общий релиз, не стек формы №102/104 и не одновременная транзакция между модулями. Точный фактический статус см. в RESULTS.
