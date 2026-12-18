@@ -28,8 +28,8 @@
   },
   "transfer": {
     "run236.py": {
-      "bytes": 22095,
-      "sha256": "ca235be32a547622cb706d719aa21a280b88d4f5b4e606f47b3679dcb9d822f5"
+      "bytes": 22592,
+      "sha256": "8f8a3ee59553d11a4ed7c96930e70003682df2677deb5d4a87aed163821175fd"
     }
   },
   "model_snapshot_bytes": 8060896487,
@@ -41,11 +41,13 @@
     "remote_results": 0,
     "local_real_generations": 0,
     "weight_download_bytes": 0,
-    "paid_cost_usd": 0
+    "local_preparation_paid_cost_usd": 0,
+    "provider_actual_cost": null,
+    "provider_gpu_seconds": null
   },
   "include_other_files": false,
   "local_evidence_sha256": {
-    "evidence/local-negative-receipt.json": "193fc9072636a8e59bee9fe4dec7dfc506f8a74ed49e7d907a90b17ea319cd63",
-    "evidence/local-negative-state.json": "729006b820302f0b44a93fdea314bf9e3b63339f6948d151e2abb3a12ddabad3"
+    "evidence/local-negative-receipt.json": "69e559d904baef2c1aeb021a0649c424c89db1ad832c5884dc040916b4650be3",
+    "evidence/local-negative-state.json": "eb611e11edb08aede89e1b7f5ef352fc6051be6accd779c5058cf20c7d26de36"
   }
 }

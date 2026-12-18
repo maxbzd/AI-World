@@ -15,6 +15,7 @@ from unittest.mock import patch, MagicMock
 import jsonschema
 import build236 as b
 import run236 as r
+import export211 as e
 
 D = Path(__file__).resolve().parent
 M = json.loads((D/"manifest.json").read_bytes())
@@ -96,8 +97,9 @@ class Suite(unittest.TestCase):
 
     def test_primary_free_prose_not_fabricated_object(self):
         rec=record()
-        a=r.attempt(rec)
-        schema("attempts").validate(a)
+        a=r.unpriced_attempt(rec)
+        self.assertNotIn("cost",a)
+        self.assertFalse(schema("attempts").is_valid(a))
         self.assertEqual((a["status"],a["raw_output"],a["output"]),("invalid","ответ",None))
         self.assertEqual(a["event_refs"],[])
 
@@ -106,8 +108,8 @@ class Suite(unittest.TestCase):
         for raw,reason,want in [(x,"eos","ok"),(x,"length","invalid"),(x[:-1]+',"abstain":true}',"eos","invalid"),
                                 ("","length","invalid"),(x.replace("false","true"),"eos","abstained")]:
             rec=record(raw,reason)
-            a=r.attempt(rec)
-            schema("attempts").validate(a)
+            a=r.unpriced_attempt(rec)
+            self.assertNotIn("cost",a)
             self.assertEqual(a["status"],want)
 
     def test_clean_model_view_and_corrupt_shard(self):
@@ -166,7 +168,11 @@ class Suite(unittest.TestCase):
         self.assertEqual(proc.returncode,2)
         state=r.readstate(p);receipt=json.loads((p/"receipt.json").read_bytes())
         self.assertIn(state["reason"],("torch_unavailable","need_one_gpu"))
-        self.assertEqual([state[k] for k in ("started","primary","attempts")],[[],[],[]])
+        self.assertEqual([state[k] for k in ("started","primary","unpriced_attempts","attempts")],[[],[],[],[]])
+        self.assertEqual(state["billing"],r.billing(True))
+        self.assertEqual(state["billing"]["observed_local_external_charge"]["minor"],0)
+        self.assertEqual(state["billing"]["provider_status"],"not_applicable")
+        self.assertIsNone(state["billing"]["provider_charge"])
         data=(p/"state.json").read_bytes()
         self.assertEqual((receipt["state_sha256"],receipt["state_bytes"],receipt["status"]),(r.sha(data),len(data),"blocked"))
         self.assertNotEqual(subprocess.run(args,capture_output=True).returncode,0)
@@ -174,10 +180,10 @@ class Suite(unittest.TestCase):
 
     def test_false_completion_duplicate_or_missing_rows(self):
         rows=r.rows(); ids=[x["case_id"] for x in rows]
-        state=dict(started=ids,primary=rows,attempts=rows,weights_verified=True)
+        state=dict(started=ids,primary=rows,unpriced_attempts=rows,attempts=[],weights_verified=True)
         r.complete_state(state,rows)
         for k,v in (("weights_verified",False),("started",[]),("primary",rows[:-1]),
-                    ("attempts",rows[:-1]+rows[:1])):
+                    ("unpriced_attempts",rows[:-1]+rows[:1]),("attempts",rows[:1])):
             with self.assertRaisesRegex(r.Stop,"incomplete_rows"):
                 r.complete_state(dict(state,**{k:v}),rows)
 
@@ -214,12 +220,96 @@ class Suite(unittest.TestCase):
             proc.poll.return_value=None
             return proc
         with patch.object(subprocess,"Popen",side_effect=factory),patch.object(os,"killpg") as kill:
-            self.assertEqual(r.supervise(out,self.tmp,True),2)
+            self.assertEqual(r.supervise(out,self.tmp),2)
         kill.assert_called_once_with(999999,r.signal.SIGKILL)
         state=r.readstate(out)
         self.assertEqual((state["status"],state["reason"]),("partial","wall_deadline"))
-        self.assertEqual((len(state["primary"]),len(state["attempts"])),(1,0))
+        self.assertEqual((len(state["primary"]),len(state["unpriced_attempts"]),len(state["attempts"])),(1,0,0))
+        self.assertEqual(state["billing"]["allowed_job_budget"],{"currency":"USD","minor":0})
+        self.assertIsNone(state["billing"]["observed_local_external_charge"])
+        self.assertIsNone(state["billing"]["provider_charge"])
+        self.assertIsNone(state["billing"]["provider_gpu_seconds"])
         self.assertEqual(json.loads((out/"receipt.json").read_bytes())["state_sha256"],r.sha((out/"state.json").read_bytes()))
+
+
+
+class BillingExport(unittest.TestCase):
+    """Pure synthetic fixtures, not live inference or live billing."""
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.root = Path(d.name)
+        self.attribution = self.root/"operator-billing.json"
+        self.out = self.root/"result"
+        def factory(*a,**kw):
+            state = r.readstate(self.out)
+            state["started"] = ["open209-00"]
+            state["weights_verified"] = True
+            state["primary"] = [record()]
+            state["unpriced_attempts"] = [r.unpriced_attempt(state["primary"][0])]
+            state["reason"] = "simulated_worker_interruption"
+            r.save(self.out,state)
+            return types.SimpleNamespace(wait=lambda timeout:0,poll=lambda:0,returncode=0)
+        with patch.object(subprocess,"Popen",side_effect=factory):
+            self.assertEqual(r.supervise(self.out,self.root),2)
+        self.state = r.readstate(self.out)
+        self.state_sha = r.sha((self.out/"state.json").read_bytes())
+        self.attempt = self.state["unpriced_attempts"][0]["attempt_id"]
+        self.statement = dict(schema=e.GATE,provider_execution_id="fixture-execution-ID",
+                              state_sha256=self.state_sha,source_evidence_sha256="a"*64,
+                              charge_by_attempt={self.attempt:{"currency":"USD","minor":0}})
+
+    def save_billing(self):
+        data = (r.canon(self.statement)+"\n").encode()
+        self.attribution.write_bytes(data)
+        return r.sha(data)
+
+    def export_as(self, billing_sha):
+        return e.export(self.out,self.attribution,self.state_sha,billing_sha)
+
+    def test_unpriced_result_not_billable_even_with_zero_cap(self):
+        self.assertEqual(self.state["billing"],r.billing(False))
+        self.assertEqual(self.state["attempts"],[])
+        self.assertEqual(len(self.state["primary"]),1)
+        self.assertNotIn("cost",self.state["unpriced_attempts"][0])
+        for invalid in (None,"",self.state_sha):
+            with self.assertRaisesRegex(ValueError,"trusted_provider_billing_required|provider_billing_digest"):
+                # One contains a digest, but it binds runtime evidence, not billing.
+                if invalid == self.state_sha: self.save_billing()
+                self.export_as(invalid)
+
+    def test_positive_trusted_zero_and_positive_synthetic_attribution(self):
+        for minor in (0,7):
+            self.statement["charge_by_attempt"][self.attempt]["minor"] = minor
+            digest = self.save_billing()
+            cli = subprocess.run([sys.executable,"-B",str(D/"export211.py"),str(self.out),str(self.attribution),
+                                  "--trusted-state-sha256",self.state_sha,"--trusted-billing-sha256",digest],
+                                 cwd=self.root,capture_output=True,check=True,text=True)
+            expected = self.export_as(digest)
+            self.assertEqual(cli.stdout,expected)
+            a, = map(json.loads,cli.stdout.splitlines())
+            self.assertEqual(a["cost"],{"currency":"USD","minor":minor})
+            schema("attempts").validate(a)
+        self.assertEqual(self.state,r.readstate(self.out))
+
+    def test_reject_other_session_missing_attribution_or_mutated_billing(self):
+        d = self.save_billing()
+        self.statement["state_sha256"] = "b"*64
+        d2 = self.save_billing()
+        for digest, reason in [(d,"provider_billing_digest"),(d2,"billing_result_binding")]:
+            with self.assertRaisesRegex(ValueError,reason):
+                self.export_as(digest)
+        self.statement.update(state_sha256=self.state_sha,charge_by_attempt={})
+        with self.assertRaisesRegex(ValueError,"provider_attribution_coverage"):
+            self.export_as(self.save_billing())
+
+    def test_reject_null_boolean_negative_allocations(self):
+        for minor in (None,True,-1):
+            self.statement["charge_by_attempt"][self.attempt]["minor"] = minor
+            digest = self.save_billing()
+            with self.assertRaisesRegex(ValueError,"provider_attribution_cost"):
+                self.export_as(digest)
 
 if __name__=="__main__":
     unittest.main(verbosity=2)

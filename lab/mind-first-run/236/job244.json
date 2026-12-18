@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "task": 244,
-  "package_sha256": "ca235be32a547622cb706d719aa21a280b88d4f5b4e606f47b3679dcb9d822f5",
+  "package_sha256": "8f8a3ee59553d11a4ed7c96930e70003682df2677deb5d4a87aed163821175fd",
   "source_filename": "run236.py",
-  "source_utf8_bytes": 22095,
+  "source_utf8_bytes": 22592,
   "provider": "Kaggle",
   "kernel_type": "script",
   "language": "python",
@@ -50,7 +50,8 @@
   },
   "result_files": {
     "result236/state.json": {
-      "max_bytes": 1048576
+      "max_bytes": 1048576,
+      "pricing": "primary/unpriced_attempts are observations only; strict 211 rows via trusted separate billing evidence"
     },
     "result236/receipt.json": {
       "max_bytes": 4096,
@@ -70,5 +71,7 @@
     "automatic resubmit on timeout, lost reply or partial answers",
     "editing digest-locked bytes during delivery",
     "inferring provider cost or expiry from the process timer"
-  ]
+  ],
+  "provider_observed_charge": null,
+  "provider_observed_gpu_seconds": null
 }

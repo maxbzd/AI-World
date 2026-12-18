@@ -20,6 +20,7 @@ REV = "cdbee75f17c01a7cc42f958dc650907174af0554"
 SYSTEM = "Answer the resident in their language. Use any natural wording; do not claim an action has happened."
 SEED, NEW, CONTEXT = 209, 96, 2048
 INTERNAL_SECONDS, CASE_SECONDS = 1620, 60
+COST_CAP_USD_MINOR = 0
 PKG = {"torch":"2.8.0","transformers":"4.57.3","tokenizers":"0.22.2","safetensors":"0.6.2","jinja2":"3.1.6"}
 PUBLIC = r'''{"allowed_tools":["practice"],"case_id":"open209-00","family_id":"load-00","language":"ru","observation":"Профессия: механик.\nМоя цель: укрепить навык.\nСвободно: 90 минут.\nСмена не началась.\nЕсть учебник.\nОбязательств пока нет.","split":"dev","variant":"open","world_ref":"synthetic-open"}
 {"allowed_tools":["plan"],"case_id":"open209-01","family_id":"load-01","language":"uk","observation":"Професія: пекар.\nМоя мета: поліпшити навичку.\nВільно: 15 хвилин.\nЗміна пізніше.\nМаю зошит.\nЗамовлення підтверджене.","split":"dev","variant":"open","world_ref":"synthetic-open"}
@@ -263,14 +264,14 @@ def prompt_check(case, prompt, ids):
     require([sha(prompt.encode()),sha(canon(ids).encode())] == PROMPT_LOCKS[case],"prompt_or_tokens_changed")
 
 
-def attempt(record):
+def unpriced_attempt(record):
     verdict, obj = parse_optional(record)
     text = record["raw_text"]
     return dict(run_id="open236-v1",case_id=record["case_id"],method_id=MODEL+"@free",repeat=0,
                 attempt_id="open236-v1:"+record["case_id"],seed=SEED,model_revision=REV,adapter_sha256=None,
                 status=verdict,raw_output=text if text.strip() and len(text)<=16384 else None,output=obj,
                 latency_ms=record["latency_ms"],actor="real_model",fallback_for=None,event_refs=[],
-                cost={"currency":"USD","minor":0},environment="remote")
+                environment="remote")
 
 
 def worker(out, tmp, inp, end):
@@ -344,7 +345,7 @@ def worker(out, tmp, inp, end):
             state["primary"].append(raw)
             state["resources"]["peak_allocated_vram_bytes"] = torch.cuda.max_memory_allocated(0)
             checkpoint()  # original text/tokens durable before attempting to interpret them
-            state["attempts"].append(attempt(raw))
+            state["unpriced_attempts"].append(unpriced_attempt(raw))
             checkpoint()
             if reason == "deadline":
                 raise Stop("case_deadline")
@@ -359,7 +360,17 @@ def complete_state(state, rs):
     ids = [r["case_id"] for r in rs]
     require(state["weights_verified"] is True and state["started"] == ids
             and [r["case_id"] for r in state["primary"]] == ids
-            and [a["case_id"] for a in state["attempts"]] == ids, "incomplete_rows")
+            and state["attempts"] == []
+            and [a["case_id"] for a in state["unpriced_attempts"]] == ids, "incomplete_rows")
+
+
+def billing(local_negative):
+    return dict(
+        allowed_job_budget={"currency":"USD","minor":COST_CAP_USD_MINOR},
+        observed_local_external_charge={"currency":"USD","minor":0} if local_negative else None,
+        provider_charge=None, provider_gpu_seconds=None,
+        provider_status="not_applicable" if local_negative else "unknown_external_evidence_required",
+    )
 
 
 def supervise(out, inp, force_cpu=False):
@@ -370,8 +381,8 @@ def supervise(out, inp, force_cpu=False):
     rs = rows()
     state = dict(schema=1,runner_sha256=code_sha,model=MODEL,revision=REV,weights_verified=False,
                  public_sha256=sha(PUBLIC.encode()),case_ids=[r["case_id"] for r in rs],started=[],
-                 primary=[],attempts=[],resources={},status="incomplete",reason="interrupted",
-                 external_cost_confirmed=False,service_evidence_required=True)
+                 primary=[],unpriced_attempts=[],attempts=[],resources={},status="incomplete",reason="interrupted",
+                 billing=billing(force_cpu),external_cost_confirmed=False,service_evidence_required=True)
     save(out,state)
     def stopped(signum, frame):
         raise Stop("termination")
