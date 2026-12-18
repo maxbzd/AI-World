@@ -1,0 +1,133 @@
+{
+  "schema_version": "2.0.0",
+  "producer": "AI World 225",
+  "created_at": "2026-12-18T10:06:14.683808+00:00",
+  "inputs": [
+    {
+      "source": "baseline ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+      "sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3"
+    },
+    {
+      "source": "211 schemas",
+      "sha": "213b0c311d43d9e4e118c4194d90b493cf4de68e"
+    },
+    {
+      "source": "195 world isolation",
+      "sha": "067411e0072087d9456662ba3dcb443602671e4d"
+    },
+    {
+      "source": "196 keyed money",
+      "sha": "eaa11d08dfc8d720d1219d7a4319d592c604e6a3"
+    },
+    {
+      "source": "201 joint source patch",
+      "sha": "546fbfba2aa74ace4287e62b346befdcb820840a"
+    }
+  ],
+  "files": [
+    {
+      "path": "FIXED.md",
+      "sha256": "2f1bc4279c6e1de8eddf2bc41bfac5177321bc7b31849f686fa77402f6911df1",
+      "bytes": 4586
+    },
+    {
+      "path": "PLAN.md",
+      "sha256": "b2060cd076dd170709508094210ec09ec12a6413be99e41fe82c669fdf9aaee9",
+      "bytes": 1772
+    },
+    {
+      "path": "PROTOCOL.md",
+      "sha256": "140a1f3e37b3a54b69cad8f43624d81020b28704194c34d9ddc9a51d2070acf5",
+      "bytes": 9394
+    },
+    {
+      "path": "README.md",
+      "sha256": "119c65dd656cc25899c318364095bd304ec22efda89d89b188a4398852576b58",
+      "bytes": 11778
+    },
+    {
+      "path": "captures.html",
+      "sha256": "375a5c7fe5225c06f1c9ded0b0ca459c59c1d554688320852175625b6e01e97a",
+      "bytes": 98240
+    },
+    {
+      "path": "cards.md",
+      "sha256": "35d2bb8da50934af68c1f5c60b7f0c22d3ccfbba885d97c4053bbccbe85d395e",
+      "bytes": 1495
+    },
+    {
+      "path": "chronicles.json",
+      "sha256": "f1f74acf7b06301a644ba687ebe33d15e1a406a6a8ac585035bf7b2e5277f5f2",
+      "bytes": 959
+    },
+    {
+      "path": "coverage.jsonl",
+      "sha256": "2f0d3ef6b33dfc1b7c4bec4a0c515b9a28dfda19d94f8c8739f4669bd113b75f",
+      "bytes": 5982
+    },
+    {
+      "path": "fix_cases.mjs",
+      "sha256": "ec02958b32d054c77a7a205c25b475a0371e6cb7eef39fd05dad92ce111758fa",
+      "bytes": 3203
+    },
+    {
+      "path": "fixes.json",
+      "sha256": "5373a27039a647f1b2fada7d9bceb3398209e91bf4614499c9234e4fdb701eb8",
+      "bytes": 1227
+    },
+    {
+      "path": "fixes.py",
+      "sha256": "261c0f3c524aacde486037fceb9744b597183824056e90c917d836ef642255f7",
+      "bytes": 1752
+    },
+    {
+      "path": "joint.json",
+      "sha256": "211ed1edbe8b98e823f77c03b71a896fc778229955a45d8edd7f87c88884e113",
+      "bytes": 805
+    },
+    {
+      "path": "joint_probe.py",
+      "sha256": "1b71223c302d9e3be17c7fdd08c6a61faabb1ba08c718546c04af6625f5e7add",
+      "bytes": 4044
+    },
+    {
+      "path": "joint_sources.py",
+      "sha256": "b30f07b8f332dfc54c2fe863f8bde3424f34d15d614d6701ed9fe870b4d80272",
+      "bytes": 2056
+    },
+    {
+      "path": "publish_data.py",
+      "sha256": "3a70d97c558d3944973294469bf7e80a12bc3837854f8ecb984aa588ec8bb850",
+      "bytes": 6252
+    },
+    {
+      "path": "run.py",
+      "sha256": "00cd32d144b825b7556c4ce9d21a0af08216b53ab0ec7fad6e3a29465bd1047b",
+      "bytes": 14299
+    },
+    {
+      "path": "test225.py",
+      "sha256": "700d4b4b68973beaf022483092ba1d35b1cef57e0b6624304cd6aaab14405ab3",
+      "bytes": 2648
+    },
+    {
+      "path": "ux.json",
+      "sha256": "3e036889f75abf35f00aa8f36a21d518f175d41dc5184b08bd907e6856dd90c8",
+      "bytes": 4951
+    },
+    {
+      "path": "verify.py",
+      "sha256": "1f1b2e368cd627ea2fad39886dfb213507bc649d73b2ec0340ced9744789484b",
+      "bytes": 4009
+    }
+  ],
+  "stage": "open development",
+  "limits": "zero payments, no external provider, participants or personal saves; 31 days per arm; one compile job",
+  "environment": "desktop",
+  "command": "python -B verify.py; see README for live replay and explicit failure control",
+  "scope": "synthetic local Desktop and independent pinned module checks; not a human evaluation",
+  "blockers": [
+    "Windows, physical microphone, user participation and closed UX evaluation unavailable",
+    "Locale switching, machine population limit, full year, upgrade/recovery not demonstrated"
+  ]
+}

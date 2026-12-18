@@ -1,0 +1,49 @@
+{
+  "scope": "real product JS from independent Git blobs; controlled synthetic HTTP and storage; not Rust/SQLite/Windows",
+  "cases": [
+    {
+      "label": "196 rejects field from foreign copy",
+      "observed": 0
+    },
+    {
+      "label": "196 retry after missing response preserves same key",
+      "observed": true
+    },
+    {
+      "label": "196 deliberate second confirmation distinct",
+      "observed": false
+    },
+    {
+      "label": "196 stale acknowledgement does not clear new marker",
+      "observed": 1
+    },
+    {
+      "label": "195 starts copy A",
+      "observed": "A1"
+    },
+    {
+      "label": "195 late A response discarded after A-B-A; current opening intact",
+      "observed": "A3"
+    },
+    {
+      "label": "195 same-window stale receipt resets active world",
+      "observed": true
+    },
+    {
+      "label": "201 starts copy A",
+      "observed": "A1"
+    },
+    {
+      "label": "201 late A response discarded after A-B-A; current opening intact",
+      "observed": "A3"
+    },
+    {
+      "label": "201 same-window stale receipt resets active world",
+      "observed": false
+    },
+    {
+      "label": "201 mismatched token drops obsolete opening",
+      "observed": null
+    }
+  ]
+}

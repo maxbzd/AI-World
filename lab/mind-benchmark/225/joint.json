@@ -1,0 +1,20 @@
+{
+  "source": "fresh local HTTP and SQLite on assembled product Rust sources; no GUI; synthetic copies",
+  "exact_inputs": [
+    "067411e0072087d9456662ba3dcb443602671e4d",
+    "eaa11d08dfc8d720d1219d7a4319d592c604e6a3",
+    "546fbfba2aa74ace4287e62b346befdcb820840a"
+  ],
+  "binary_sha256": "4e1c93b994281710890f14bc72dbfca05090958a2f988a2552910af1515b8dd2",
+  "same_key_actual_delta_minor": 1337,
+  "distinct_confirmed_delta_minor": 2674,
+  "currency": "UAH",
+  "marked_replay_same_seq": true,
+  "journal_confirmed_operations": 2,
+  "foreign_mutation_http": 412,
+  "late_read_http": 412,
+  "stale_here_http": 412,
+  "stale_here_error": "stale_god_confirmation",
+  "foreign_copy_changed": false,
+  "unchanged_original_journal_sha256": "2999fb1e3c447bf3d0e4a406aea3cef1182d3337bc8cb02976a57ee7be175808"
+}
