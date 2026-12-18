@@ -1,0 +1,18 @@
+{
+  "files_sha256": {
+    "PREREG.md": "e156761bc84b4ca72e4a04a0ebcf021445daae88accbbdd4ff2b4fc2d9355252",
+    "README.md": "462fdba95729e68f1397a69ecdd9d88bcca2365fc20d8365f38a096f6aa0facb",
+    "app.js": "1d403b1b187a1bef1a1e4be33dfe32bc2d79f133da5c19555a95d626900b25f6",
+    "browser_test.py": "fadf5388a10f2eab09f518bb4c2ec3c259e5dd0b757c38a708cac831a8938b5c",
+    "build.py": "fd6e6f804e3a2f6e5c5d579f31ac2973e58c7fac0bb1b6706716cf9ac622d3e3",
+    "index.html": "5dc9186ae0aab6fbf37dc4765768063d297821db90282085c374627f2790edd5",
+    "manifest.py": "2da6d674eb50095bb322e179664d026d0897af8b2ba05ff8ea183be221b87266",
+    "shell.html": "8526589cac84f2264be2bf32060f270905a30f89a501571b61adacd0dcd43023",
+    "source-lock.json": "f47c1466830c9d6a5cc2028660a843e87c76be8317af68d10f574f89a3f31e94",
+    "status.json": "3b7aae970bfac23f6f3ee8fc3ae9302863c3eaca877ea217ac025ca10792c212",
+    "style.css": "04dfb20d4c8229b3cccf5f25bc3bc2c1ab196ebb35ec252cf41c1f51ddb27181",
+    "test248.py": "86eb80ec2b483a736d919d80baf5b654c6991ea141d826bc466a91b063088f5f"
+  },
+  "inputs": "source-lock.json: pinned commits and original Git blobs",
+  "schema": "ai-world-248-manifest-v1"
+}
