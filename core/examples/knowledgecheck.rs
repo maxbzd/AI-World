@@ -1,5 +1,6 @@
-//! Owner-only inspector snapshot. Run on a paused, fictional R6 save.
-//! No listening port, simulation commands, journals or network I/O.
+//! Owner-only inspector snapshot for a stopped, fictional R6 save copy.
+//! SQLite may need writable WAL/SHM sidecars beside the read-only main file.
+//! No listening port, simulation commands or network I/O.
 use aiworld_core::{
     events::Event,
     model::{Delta, Primitive},
@@ -8,7 +9,7 @@ use aiworld_core::{
     world::World,
 };
 use anyhow::{Context, Result, ensure};
-use rusqlite::{Connection, OpenFlags};
+use rusqlite::{Connection, Error, ErrorCode, OpenFlags, ffi};
 use serde_json::{Value, json};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -16,6 +17,36 @@ use std::{
 };
 
 const LIMIT: usize = 400;
+const INVALID_SAVE: &str = "Не удалось проверить мир, права или версию. Снимок не создан.";
+const OPEN_FAILED: &str = "SQLite не может открыть сохранение. Проверьте путь и доступ на чтение файла, а также возможность записи WAL/SHM в его каталоге. Снимок не создан.";
+const SIDECAR_FAILED: &str = "SQLite не может открыть или подготовить файлы WAL/SHM рядом с сохранением. Остановите игру и используйте согласованную копию в каталоге, доступном для записи. Не удаляйте действующий WAL. Снимок не создан.";
+
+fn snapshot_diagnostic(error: anyhow::Error) -> anyhow::Error {
+    // Do not disclose paths, schema contents, reader identities or raw SQLite errors.
+    // Classify the first SQL failure even if a checked read adds context.
+    let sqlite = error.chain().find_map(|e| match e.downcast_ref::<Error>() {
+        Some(Error::SqliteFailure(code, _)) => Some(*code),
+        _ => None,
+    });
+    let message = match sqlite {
+        Some(code) => match code.extended_code.get() {
+            ffi::SQLITE_READONLY_DIRECTORY
+            | ffi::SQLITE_READONLY_CANTINIT
+            | ffi::SQLITE_READONLY_CANTLOCK
+            | ffi::SQLITE_READONLY_RECOVERY
+            | ffi::SQLITE_READONLY_ROLLBACK
+            | ffi::SQLITE_CANTOPEN_DIRTYWAL
+            | ffi::SQLITE_IOERR_SHMOPEN
+            | ffi::SQLITE_IOERR_SHMSIZE
+            | ffi::SQLITE_IOERR_SHMLOCK
+            | ffi::SQLITE_IOERR_SHMMAP => SIDECAR_FAILED,
+            _ if code.code == ErrorCode::CannotOpen => OPEN_FAILED,
+            _ => INVALID_SAVE,
+        },
+        None => INVALID_SAVE,
+    };
+    anyhow::anyhow!(message)
+}
 
 fn snapshot(path: &Path, reader: Option<u32>) -> Result<Value> {
     // No URI handling or writable Store::open. The projections and all
@@ -223,9 +254,7 @@ fn main() -> Result<()> {
         }
     };
     ensure!(args.next().is_none());
-    let snapshot = snapshot(Path::new(&file), reader).map_err(|_| {
-        anyhow::anyhow!("Не удалось проверить мир, права или версию. Снимок не создан.")
-    })?;
+    let snapshot = snapshot(Path::new(&file), reader).map_err(snapshot_diagnostic)?;
     let bytes = serde_json::to_vec(&snapshot)?;
     ensure!(bytes.len() <= 4 * 1024 * 1024, "Слишком большой снимок");
     std::io::Write::write_all(&mut std::io::stdout().lock(), &bytes)?;
