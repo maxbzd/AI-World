@@ -115,6 +115,12 @@ impl Store {
         Ok(self.conn.last_insert_rowid())
     }
 
+    /// A random edition identifier, NOT an access credential. Persist it in the
+    /// one native event: replay does not draw a second identifier.
+    pub(crate) fn consent167_stamp(&self)->Result<String>{
+        Ok(self.conn.query_row("SELECT lower(hex(randomblob(16)))",[],|r|r.get(0))?)
+    }
+
     /// Another SQLite connection may have revoked a publication after this
     /// simulator opened. Deny projections until reopen; never serve old RAM.
     pub fn consent167_fresh(&self) -> Result<bool> {

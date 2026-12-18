@@ -47,7 +47,9 @@ fn current(sim: &aiworld_core::sim::Sim) -> Result<(), (StatusCode, String)> {
         ))
     }
 }
-pub(super) fn enabled_for(s:&AppState)->bool{scope(s).is_ok()}
+pub(super) fn enabled_for(s: &AppState) -> bool {
+    scope(s).is_ok()
+}
 fn principal(h: &HeaderMap) -> Option<u32> {
     let configured = std::env::var("AIWORLD_CONSENT_TOKEN").ok()?;
     if !(24..=160).contains(&configured.len()) {
@@ -84,6 +86,7 @@ pub(super) async fn state(
 ) -> Result<Json<Value>, ApiError> {
     let world = scope(&s)?;
     let actor = principal(&h);
+    let session = s.consent167_session.clone();
     Ok(Json(
         s.query(Box::new(move |sim| {
             current(sim)?;
@@ -113,7 +116,7 @@ pub(super) async fn state(
             current(sim)?;
             Ok(json!({"world":world,"now":now,"next":next,
             "links":links,
-            "owner":viewer.map(|id|json!({"id":id,"preview":b.preview(id,sim.world.now.0)}))}))
+            "owner":viewer.map(|id|json!({"id":id,"session":session,"preview":b.preview(id,sim.world.now.0)}))}))
         }))
         .await?,
     ))
@@ -124,6 +127,7 @@ pub(super) struct Open {
     world: String,
     id: u32,
     version: u64,
+    stamp: String,
     surface: Surface,
 }
 pub(super) async fn open(
@@ -140,8 +144,8 @@ pub(super) async fn open(
         let viewer=actor.filter(|id|sim.world.residents.get(id).is_some_and(|r|r.alive && !r.real));
         current(sim)?;
         let origin=sim.world.consent167.origin().unwrap_or(&world).to_owned();
-        let l=Link{world:origin,id:q.id,version:q.version};
-        sim.world.consent167.resolve(&l,viewer,sim.world.now.0,q.surface).map(|p|json!({"link":Link{world,id:q.id,version:q.version},"author":p.author,"text":p.text})).ok_or_else(||(StatusCode::NOT_FOUND,"Недоступно".into()))
+        let l=Link{world:origin,id:q.id,version:q.version,stamp:q.stamp.clone()};
+        sim.world.consent167.resolve(&l,viewer,sim.world.now.0,q.surface).map(|p|json!({"link":Link{world,id:q.id,version:q.version,stamp:q.stamp.clone()},"author":p.author,"text":p.text})).ok_or_else(||(StatusCode::NOT_FOUND,"Недоступно".into()))
     })).await?))
 }
 pub(super) async fn write(
@@ -153,6 +157,16 @@ pub(super) async fn write(
     let actor = principal(&h).ok_or_else(absent)?;
     if q.world != world {
         return Err(absent());
+    }
+    let active = s.consent167_session.as_deref().ok_or_else(absent)?;
+    if h.get("x-aiworld-consent-session")
+        .and_then(|h| h.to_str().ok())
+        != Some(active)
+    {
+        return Err(ApiError(
+            StatusCode::CONFLICT,
+            "Сессия изменилась; перечитайте состояние".into(),
+        ));
     }
     if s.is_running() {
         return Err(ApiError(

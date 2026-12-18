@@ -16,7 +16,7 @@ def main(a):
         # Deny private material from a separate stale simulator, not only the next tab reload.
         with host(server,db) as stale, host(server,db) as own:
             assert stale.read(link,'history')['text']=='Only synthetic material'
-            own.write(op(1,dict(op='set_policy',id=1,version=1,policy={**pol,'audience':'private'})))
+            own.write(op(1,dict(op='set_policy',id=1,version=1,stamp=link['stamp'],policy={**pol,'audience':'private'})))
             for s in ('link','collection','archive','export','cache','history','reuse'):stale.read(link,s,status=409)
         with host(server,db) as c:
             c.read(link,'link',status=404)
@@ -29,6 +29,33 @@ def main(a):
         with host(server,test) as c:
             mine=c.state(True)['links'][0];other.replace(test)
             c.read(mine,'history',True,404)
+        # Restore two divergent valid snapshots onto the SAME inode. Both lines
+        # descend from the same protected #1, have the same revision/minute/author,
+        # and both #2 publications are deliberately public synthetic markers.
+        common=d/'common.db';cli(stock,'new','--db',common,'--residents',16,'--seed',167109)
+        def publish(c,rev,text):
+            sc=c.state(True)['world']
+            return c.write(dict(world=sc,expected=rev,request_id=f'pub{rev}',change=dict(op='publish',text=text,policy=pol)))['link']
+        with host(server,common) as c:publish(c,0,'common open marker')
+        left=d/'line-a.db';right=d/'line-b.db';active=d/'restored-same-inode.db'
+        for dest,label in ((left,'public A'),(right,'public B')):
+            snapshot(common,dest)
+            with host(server,dest) as c:publish(c,1,label)
+        snapshot(left,active);inode=active.stat().st_ino
+        with host(server,active) as c:
+            old=c.state(True)['links'][1];prior=c.session;assert c.read(old,'link')['text']=='public A'
+        snapshot(right,active);assert active.stat().st_ino==inode
+        with host(server,active) as c:
+            restored=c.state(True);current=restored['links'][1]
+            assert [old[k] for k in ('world','id','version')]==[current[k] for k in ('world','id','version')]
+            assert old['stamp']!=current['stamp'] and prior!=c.session
+            for sf in ('link','collection','archive','export','cache','history','reuse'):
+                c.read(old,sf,True,404);assert c.read(current,sf)['text']=='public B'
+            bad=dict(world=current['world'],expected=2,request_id='stale-edit',change=dict(op='withdraw',id=2,version=2,stamp=old['stamp']))
+            c.write(bad,409)
+            fresh=c.session;c.session=prior
+            c.write(dict(world=current['world'],expected=2,request_id='stale-close',change=dict(op='close',preview_revision=2,publication_count=2)),409)
+            c.session=fresh;assert c.state(True)['owner']['preview']['revision']==2
         # Damaged replay rows should be rejected without changing their source.
         mutations={'author':lambda r:r.update(author=2),'text':lambda r:r['command']['change'].update(text='replaced'),
                    'revision':lambda r:r['command'].update(expected=10),'schema':lambda r:r.update(schema=77),
@@ -56,7 +83,7 @@ def main(a):
             durations=[]
             for _ in range(50):
                 start=time.perf_counter_ns();c.read(one['links'][0],'history');durations.append((time.perf_counter_ns()-start)/1e6)
-            print(json.dumps({'mutations_rejected':len(mutations)+3,'multi_process_refused':7,'replacement_refused':True,'pagination':[32,1],
+            print(json.dumps({'mutations_rejected':len(mutations)+3,'multi_process_refused':7,'replacement_refused':True,'same_inode_old_routes_denied':7,'same_inode_new_routes_open':7,'stale_edits_closures_denied':2,'pagination':[32,1],
                    'open_ms_median':round(statistics.median(durations),3),'open_ms_p95':round(sorted(durations)[47],3),'n':50}))
 if __name__=='__main__':
     p=argparse.ArgumentParser()

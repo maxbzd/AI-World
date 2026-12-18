@@ -36,7 +36,7 @@ fn main()->Result<()>{
  ensure!(test(&link)?,"baseline joint read missing");
  let mut m=sim(db)?;lib(&mut m,a,l::Action::Access{target:target.clone(),permit:l::Permit::View})?;drop(m);ensure!(!test(&link)?,"#105 view-only should deny reuse");
  let mut m=sim(db)?;lib(&mut m,a,l::Action::Access{target:target.clone(),permit:l::Permit::Reuse})?;drop(m);ensure!(test(&link)?);
- let mut m=sim(db)?;let next=own(&mut m,a,c::Change::SetPolicy{id:link.id,version:link.version,policy:permit})?.link.context("new link")?;drop(m);ensure!(!test(&link)?&&test(&next)?,"#167 old link");
+ let mut m=sim(db)?;let next=own(&mut m,a,c::Change::SetPolicy{id:link.id,version:link.version,stamp:link.stamp.clone(),policy:permit})?.link.context("new link")?;drop(m);ensure!(!test(&link)?&&test(&next)?,"#167 old link");
  op(&ao,s::Op::Permit{root,to,allow:false})?;ensure!(!test(&next)?,"#153 withdrawn source");
  println!("real #96/#105/#153/#167: initial allowed; library view-only denied; reuse restored; old publication version denied; new version allowed; service grant revoked denied. root={root}, leaf={leaf}, document={}, publication={}",target.id,next.id);Ok(())
 }

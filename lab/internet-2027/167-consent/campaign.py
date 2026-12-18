@@ -15,9 +15,12 @@ def raw(p):
 def snapshot(p,q):
     with sqlite3.connect(p) as a,sqlite3.connect(q) as b:a.backup(b)
 class Client:
-    def __init__(self,base,token):self.base,self.token=base,token
+    def __init__(self,base,token):self.base,self.token,self.session=base,token,None
     def req(self,path,auth=False,body=None,expect=200):
         h={'Authorization':'Bearer '+self.token} if auth else {}
+        if auth and path=='/api/consent167/write':
+            if self.session is None:self.state(True)
+            h['X-AIWorld-Consent-Session']=self.session or ''
         if body is not None: h['Content-Type']='application/json';body=json.dumps(body).encode()
         q=urllib.request.Request(self.base+path,data=body,headers=h)
         try:response=urllib.request.urlopen(q,timeout=60)
@@ -27,7 +30,10 @@ class Client:
             assert response.status==expect,(path,response.status,expect,data[:250])
             if path.startswith('/api/consent167') or path=='/consent':assert 'no-store' in response.headers.get('Cache-Control',''),path
             return json.loads(data) if 'json' in response.headers.get('Content-Type','') else data.decode()
-    def state(self,auth=False):return self.req('/api/consent167/state',auth)
+    def state(self,auth=False):
+        r=self.req('/api/consent167/state',auth)
+        if auth and r['owner']:self.session=r['owner']['session']
+        return r
     def write(self,body,status=200,auth=True):return self.req('/api/consent167/write',auth,body,status)
     def read(self,link,s,auth=False,status=200):return self.req('/api/consent167/open?'+urllib.parse.urlencode({**link,'surface':s}),auth,expect=status)
 @contextlib.contextmanager
@@ -74,7 +80,7 @@ def run_case(exe,db,seed,extra=False):
             c.write(othercmd,409)
         assert c.state(True)['owner']['preview']['currently_visible']==1
         # Different keys competing to change precisely the same version: one winner.
-        edit=dict(op='set_policy',id=l1['id'],version=1,policy=policy({'readers':[2]},False))
+        edit=dict(op='set_policy',id=l1['id'],version=1,stamp=l1['stamp'],policy=policy({'readers':[2]},False))
         race=[cmd(1,edit,'raceA'),cmd(1,edit,'raceB')]
         # Same semantic change; scheduling is not used as determinism evidence.
         def racecall(v):
@@ -94,16 +100,16 @@ def run_case(exe,db,seed,extra=False):
         assert text not in json.dumps(c.req('/api/world'),ensure_ascii=False)
         feed=c.req('/api/events?limit=5000');assert text not in json.dumps(feed,ensure_ascii=False)
         assert len([e for e in feed['events'] if e['kind']=='unavailable'])==2
-        c.write(cmd(2,dict(op='withdraw',id=1,version=1),'stale-version'),409)
+        c.write(cmd(2,dict(op='withdraw',id=1,version=1,stamp=l1['stamp']),'stale-version'),409)
     with host(exe,db,actor=2) as reader:
         for s in SURFACES:
             if s in ('reuse','export'):reader.read(l2,s,True,404)
             else:assert reader.read(l2,s,True)['text']==text
-        reader.write(cmd(2,dict(op='withdraw',id=1,version=2),'not-owner'),409)
+        reader.write(cmd(2,dict(op='withdraw',id=1,version=2,stamp=l2['stamp']),'not-owner'),409)
     with host(exe,db) as c:
         assert c.state(True)['world']==scope
         ttl=c.state(True)['now']+1440
-        l3=c.write(cmd(2,dict(op='set_policy',id=1,version=2,policy=policy(end=ttl)),'set-ttl'))['link']
+        l3=c.write(cmd(2,dict(op='set_policy',id=1,version=2,stamp=l2['stamp'],policy=policy(end=ttl)),'set-ttl'))['link']
         assert c.read(l3,'link')['text']==text
         # ID-only fallback selects the latest edition after a regrant, not the version originally pinned.
         by_id=next(x for x in c.state()['links'] if x['id']==l1['id'])

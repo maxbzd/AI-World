@@ -29,11 +29,13 @@ pub enum Change {
     SetPolicy {
         id: u32,
         version: u64,
+        stamp: String,
         policy: Policy,
     },
     Withdraw {
         id: u32,
         version: u64,
+        stamp: String,
     },
     Close {
         preview_revision: u64,
@@ -53,6 +55,7 @@ pub struct Command {
 pub struct Record {
     // Accidental corruption check only; a local DB owner is trusted.
     checksum: u64,
+    stamp: String,
     pub schema: u8,
     pub author: u32,
     pub command: Command,
@@ -63,6 +66,7 @@ pub struct Link {
     pub world: String,
     pub id: u32,
     pub version: u64,
+    pub stamp: String,
 }
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -91,6 +95,7 @@ pub struct Preview {
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Entry {
+    stamp: String,
     author: u32,
     version: u64,
     at: i64,
@@ -159,7 +164,7 @@ impl Book {
             return None;
         }
         let p = self.entries.get(&link.id)?;
-        if p.version != link.version || !self.active(p, at) {
+        if p.version != link.version || p.stamp != link.stamp || !self.active(p, at) {
             return None;
         }
         let sees = viewer == Some(p.author)
@@ -190,6 +195,7 @@ impl Book {
                     world: world.into(),
                     id,
                     version: e.version,
+                    stamp: e.stamp.clone(),
                 };
                 self.resolve(&l, viewer, at, Surface::Link).map(|c| c.link)
             })
@@ -200,6 +206,8 @@ impl Book {
         let c = &r.command;
         ensure!(
             r.schema == 1
+                && r.stamp.len() == 32
+                && r.stamp.bytes().all(|c| c.is_ascii_hexdigit())
                 && eligible(r.author)
                 && self.matches_world(&c.world)
                 && valid_key(&c.request_id),
@@ -231,13 +239,14 @@ impl Book {
             Change::SetPolicy {
                 id,
                 version,
+                stamp,
                 policy,
             } => {
-                self.owned(*id, *version, r.author)?;
+                self.owned(*id, *version, stamp, r.author)?;
                 Some(policy)
             }
-            Change::Withdraw { id, version } => {
-                self.owned(*id, *version, r.author)?;
+            Change::Withdraw { id, version, stamp } => {
+                self.owned(*id, *version, stamp, r.author)?;
                 None
             }
             Change::Close {
@@ -270,11 +279,12 @@ impl Book {
         }
         Ok(())
     }
-    fn owned(&self, id: u32, version: u64, a: u32) -> Result<()> {
+    fn owned(&self, id: u32, version: u64, stamp: &str, a: u32) -> Result<()> {
         ensure!(
-            self.entries
-                .get(&id)
-                .is_some_and(|e| e.author == a && e.version == version && !e.withdrawn),
+            self.entries.get(&id).is_some_and(|e| e.author == a
+                && e.version == version
+                && e.stamp == stamp
+                && !e.withdrawn),
             "unavailable"
         );
         Ok(())
@@ -289,6 +299,7 @@ impl Book {
                 self.entries.insert(
                     id,
                     Entry {
+                        stamp: r.stamp.clone(),
                         author: r.author,
                         at,
                         version: self.revision,
@@ -303,6 +314,7 @@ impl Book {
                 if let Some(e) = self.entries.get_mut(id) {
                     e.policy = policy.clone();
                     e.version = self.revision;
+                    e.stamp = r.stamp.clone();
                 }
                 Some(*id)
             }
@@ -310,6 +322,7 @@ impl Book {
                 if let Some(e) = self.entries.get_mut(id) {
                     e.withdrawn = true;
                     e.version = self.revision;
+                    e.stamp = r.stamp.clone();
                 }
                 None
             }
@@ -322,6 +335,7 @@ impl Book {
             world: c.world.clone(),
             id,
             version: self.revision,
+            stamp: r.stamp.clone(),
         });
         self.receipts
             .insert((r.author, c.request_id.clone()), (c.clone(), link));
@@ -329,7 +343,7 @@ impl Book {
 }
 fn checksum(r: &Record, at: SimTime) -> Result<u64> {
     Ok(crate::rng::fnv1a(&serde_json::to_vec(&(
-        r.schema, r.author, at.0, &r.command,
+        r.schema, r.author, at.0, &r.command, &r.stamp,
     ))?))
 }
 pub(crate) fn validate_replay(w: &World, r: &Record, at: SimTime) -> Result<()> {
@@ -369,6 +383,7 @@ pub fn command(sim: &mut Sim, host_world: &str, author: u32, c: Command) -> Resu
     let key = (author, c.request_id.clone());
     let mut r = Record {
         checksum: 0,
+        stamp: sim.store.consent167_stamp()?,
         schema: 1,
         author,
         command: c,
@@ -402,6 +417,7 @@ mod tests {
     fn op(b: &mut Book, author: u32, at: i64, change: Change) -> Result<()> {
         let r = Record {
             checksum: 0,
+            stamp: format!("{:032x}", b.revision() + 1),
             schema: 1,
             author,
             command: Command {
@@ -432,6 +448,7 @@ mod tests {
             world: "world".into(),
             id: 1,
             version: ver,
+            stamp: format!("{ver:032x}"),
         }
     }
     const ROUTES: [Surface; 7] = [
@@ -464,6 +481,7 @@ mod tests {
             Change::SetPolicy {
                 id: 1,
                 version: 1,
+                stamp: format!("{:032x}", 1),
                 policy: pol(Audience::Private, None, false),
             },
         )
@@ -475,6 +493,7 @@ mod tests {
             Change::SetPolicy {
                 id: 1,
                 version: 2,
+                stamp: format!("{:032x}", 2),
                 policy: pol(Audience::Public, None, true),
             },
         )
@@ -496,6 +515,7 @@ mod tests {
             Change::SetPolicy {
                 id: 1,
                 version: 1,
+                stamp: format!("{:032x}", 1),
                 policy: pol(Audience::Readers(vec![2]), None, false),
             },
         )
@@ -527,6 +547,7 @@ mod tests {
                     Change::SetPolicy {
                         id: 1,
                         version: v,
+                        stamp: format!("{:032x}", v),
                         policy: p
                     }
                 )
@@ -606,7 +627,17 @@ mod tests {
         let mut other = link(1);
         other.world = "other".into();
         assert!(b.resolve(&other, Some(1), 21, Surface::Link).is_none());
-        op(&mut b, 1, 21, Change::Withdraw { id: 1, version: 1 }).unwrap();
+        op(
+            &mut b,
+            1,
+            21,
+            Change::Withdraw {
+                id: 1,
+                version: 1,
+                stamp: format!("{:032x}", 1),
+            },
+        )
+        .unwrap();
         assert!(
             op(
                 &mut b,
@@ -615,6 +646,7 @@ mod tests {
                 Change::SetPolicy {
                     id: 1,
                     version: 2,
+                    stamp: format!("{:032x}", 2),
                     policy: pol(Audience::Public, None, true)
                 }
             )
@@ -627,13 +659,18 @@ mod tests {
         pub1(&mut b);
         let mut r = Record {
             checksum: 0,
+            stamp: format!("{:032x}", b.revision() + 1),
             schema: 1,
             author: 1,
             command: Command {
                 world: "world".into(),
                 request_id: "r0".into(),
                 expected: 1,
-                change: Change::Withdraw { id: 1, version: 1 },
+                change: Change::Withdraw {
+                    id: 1,
+                    version: 1,
+                    stamp: format!("{:032x}", 1),
+                },
             },
         };
         assert!(b.validate(&r, 21, |_| true).is_err());

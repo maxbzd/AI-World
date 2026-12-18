@@ -45,6 +45,7 @@ enum Cmd {
 #[derive(Clone)]
 pub struct AppState {
     consent167_file: Option<String>,
+    consent167_session:Option<String>,
     world_id: Option<String>,
     paths: Paths,
     tx: std::sync::mpsc::Sender<Cmd>,
@@ -107,7 +108,10 @@ impl AppState {
         ready_rx.recv()?.map_err(|e| anyhow::anyhow!(e))?;
         let (bus, _) = broadcast::channel(16384);
         let consent167_file = consent167::identity(&paths.db).ok();
-        Ok(AppState { consent167_file, world_id, paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
+        let consent167_session=if std::env::var("AIWORLD_CONSENT").as_deref()==Ok("1") {
+            Some(rusqlite::Connection::open_in_memory()?.query_row("SELECT lower(hex(randomblob(16)))",[],|r|r.get(0))?)
+        } else {None};
+        Ok(AppState { consent167_session,consent167_file, world_id, paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
     }
 
     pub async fn snapshot(&self) -> Result<Value, ApiError> {
