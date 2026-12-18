@@ -56,6 +56,32 @@ def verify(src):
         rejects(lambda:c.artifact(plan,fake),"not verified training metrics")
         run=root/"run";run.mkdir(mode=0o700)
         staged=run/"export.tmp";staged.mkdir(mode=0o700)
+        c.save(run/"intent.json",intent)
+        snapshot=root/"snap";snapshot.mkdir()
+        data=root/"data";data.mkdir()
+        proof=root/"proof.json";c.save(proof,{})
+        auth=root/"test-only-permit.json"
+        a=SimpleNamespace(snapshot=snapshot,data=data,out=run,permit=auth,code_proof=proof,resume=True)
+        c.save(auth,m)  # A local transport manifest is evidence of neither authorization nor $0.
+        with patch.object(p.time,"time",return_value=10060), patch.object(p.mp,"get_context") as ctl:
+            rejects(lambda:p.execute(a,plan,{}),
+                    "outside original approval window" if anchored else "expired or altered")
+            ctl.assert_not_called()
+        c.save(auth,permit)
+        class Process:
+            exitcode=2
+            def __init__(self,target,args): self.captured=args
+            def start(self): assert self.captured[-1]==11800
+            def is_alive(self): return False
+            def join(self,timeout): pass
+        case=SimpleNamespace(Process=Process)
+        with patch("code_proof.verify"),patch.object(p.time,"time",return_value=10060), \
+             patch.object(p,"memory_available",return_value=64*c.GIB), \
+             patch.object(p.shutil,"disk_usage",return_value=SimpleNamespace(free=64*c.GIB)), \
+             patch.object(p.mp,"get_context",return_value=case) as ctl:
+            rejects(lambda:p.execute(a,plan,{"host_ram_gib":1}),"did not complete")
+            ctl.assert_called_once_with("spawn")
+        assert c.loadjson(run/"intent.json")==intent and not (run/"export").exists()
         stage_file=staged/"metrics.json"
         c.save(stage_file,{"original":True})
         with patch.object(c.os,"fsync",side_effect=OSError("simulated stop during metrics atomic write")):
@@ -118,7 +144,7 @@ def verify(src):
         # No Torch or worker is imported by the audit.
         assert "torch" not in sys.modules and "worker" not in sys.modules
     return {"exact_permit_remaining_seconds":1740,"permit_negative_controls":5 if anchored else 3,"metric_negative_controls":9,
-            "receipt_negative_controls":4,"exact_synthetic_label":True,"stage_interruption_recovered":stage_recovered,
+            "receipt_negative_controls":4,"exact_synthetic_label":True,"local_manifest_as_permit_rejected_before_spawn":True,"resume_supervisor_deadline_unchanged":True,"stage_interruption_recovered":stage_recovered,
             "coordinated_local_deadline_mutation_rejected":anchored,"models_run":0,"usd":0}
 
 if __name__=="__main__":
