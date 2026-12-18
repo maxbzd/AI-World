@@ -8,10 +8,11 @@ base='5f3e190d7498f94ad6a0635a7e2181822f46b224'
 for d in ['core','server','app','lab','data']:shutil.copytree(d,j/d)
 for d in ['Cargo.lock','Cargo.toml','providers.toml']:shutil.copy(d,j/d)
 pins=[('4ee9b056953efdd4c3718b87dbaf390616b18281','f7057dd94e94d4e85c858d60f956b4ebda2eba1c'),(base,'0a1951e91063fcd0a099b30a9560766257c3b351'),(base,'48ff64f15a7f750af9e451cda3d3ab044400bdeb')]
-for a,b in pins:
+expected_failures=[4,1,3]
+for (a,b),n_failed in zip(pins,expected_failures):
     diff=subprocess.check_output(['git','diff','--no-renames',a,b,'--','core/src'])
     result=subprocess.run(['patch','--batch','--forward','-p1'],input=diff,cwd=j,stdout=subprocess.PIPE)
-    assert result.returncode in (0,1)
+    assert result.returncode==1 and result.stdout.count(b" FAILED at ")==n_failed, result.stdout.decode()
 def replace(file,old,new):
     p=j/'core/src'/file;s=p.read_text();assert s.count(old)==1,(file,old);p.write_text(s.replace(old,new))
 replace('world.rs','pub struct World {','pub struct World {\n    pub sources:crate::sources::State,\n    pub school:crate::learn::School,')
