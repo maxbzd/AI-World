@@ -1,0 +1,13 @@
+# The base is a verified linux/amd64 manifest, NOT the final approved image.
+FROM pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
+COPY wheels.lock /opt/pilot-build/wheels.lock
+# Build on an authorized CPU builder; no model, GPU, secrets or index required at runtime.
+RUN python -c "import sys,torch; assert sys.version_info[:2] in {(3,10),(3,11),(3,12)} and torch.__version__.split('+')[0]=='2.6.0' and torch.version.cuda=='12.4'" \
+ && python -m pip --isolated install --index-url https://pypi.org/simple --disable-pip-version-check --no-cache-dir --only-binary=:all: --require-hashes --no-deps --force-reinstall -r /opt/pilot-build/wheels.lock \
+ && python -m pip check \
+ && python -c "import transformers,peft,accelerate,safetensors,bitsandbytes; from importlib.metadata import version; assert version('bitsandbytes')=='0.46.1'"
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 TOKENIZERS_PARALLELISM=false PYTHONDONTWRITEBYTECODE=1
+USER 65534:65534
+WORKDIR /tmp
+ENTRYPOINT ["python","-I","-B","/pilot/pilot.py"]
+CMD ["run"]
