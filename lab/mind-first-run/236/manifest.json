@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "scope": "offline package preparation only",
+  "base_sha": "0c489d9a5208e2b533baa528bb492a052d0966ab",
+  "provenance": {
+    "pilot202": {
+      "sha": "3ea7ee13f0ee1651f95268ff6c7475030a2e990a",
+      "path": "lab/mind-free/202/models.json"
+    },
+    "registry208": {
+      "sha": "0d68d876ae702ad0e0276fa5a38aca76d3457fb1",
+      "path": "lab/mind-benchmark/208/registry.json"
+    },
+    "inputs209": {
+      "sha": "90e62743041c8d3593af5984a1c852957359f6ee",
+      "path": "lab/mind-benchmark/209/evidence/public.jsonl",
+      "bytes": 3390,
+      "sha256": "4c9de4edc96a4d19c3b2e8f92c6891175d8573cca578d628a98e54769a812a28"
+    },
+    "contract211": {
+      "sha": "213b0c311d43d9e4e118c4194d90b493cf4de68e",
+      "path": "lab/mind-benchmark/211/schemas",
+      "sha256": {
+        "public.json": "2e374c10b0765ee2c86392233c6c467adfd6161c85015ebf289f7ddec6abe7d4",
+        "attempts.json": "87ae733ea8c2ccd8eb3b877eadc5b79f5224384ec9fdcdea3a43f5a857a35902"
+      }
+    }
+  },
+  "transfer": {
+    "run236.py": {
+      "bytes": 22592,
+      "sha256": "8f8a3ee59553d11a4ed7c96930e70003682df2677deb5d4a87aed163821175fd"
+    }
+  },
+  "model_snapshot_bytes": 8060896487,
+  "expected_outputs": [
+    "result236/state.json",
+    "result236/receipt.json"
+  ],
+  "result_evidence": {
+    "remote_results": 0,
+    "local_real_generations": 0,
+    "weight_download_bytes": 0,
+    "local_preparation_paid_cost_usd": 0,
+    "provider_actual_cost": null,
+    "provider_gpu_seconds": null
+  },
+  "include_other_files": false,
+  "local_evidence_sha256": {
+    "evidence/local-negative-receipt.json": "69e559d904baef2c1aeb021a0649c424c89db1ad832c5884dc040916b4650be3",
+    "evidence/local-negative-state.json": "eb611e11edb08aede89e1b7f5ef352fc6051be6accd779c5058cf20c7d26de36"
+  }
+}
