@@ -1,0 +1,63 @@
+{
+  "replayed_lab_commit": "92f89998f7438bdcf16af944d9f4f8c1574b969c",
+  "base_product_sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+  "fresh_temp_worlds": true,
+  "elapsed_ms": 38553,
+  "onboarding": {
+    "state": "pass",
+    "seed": 26001,
+    "elapsed_ms": 20221,
+    "before_900s": true,
+    "resident_count": 6,
+    "UI_cancel_then_confirm": true,
+    "name_age_goal_compared_to_game": true,
+    "local_voice_requests": 1,
+    "fixture_text_calls": 2
+  },
+  "dictation_language": {
+    "typed_input_survived": true,
+    "language_selector": "dictation only; not application translation"
+  },
+  "narrow": {
+    "state": "pass",
+    "focus": true,
+    "fontRoot": "20px",
+    "viewport": 390,
+    "scroll_width": 390,
+    "dossier_matched": true
+  },
+  "month_dossier": {
+    "state": "pass",
+    "dossier_matches_current_world": true,
+    "elapsed_days": 31
+  },
+  "city": {
+    "state": "pass",
+    "city": "kyiv",
+    "renderer_errors": [],
+    "canvas_pixels": [
+      390,
+      633
+    ],
+    "screenshot_saved": true,
+    "platform": "headless software rendering; readiness is not GPU performance"
+  },
+  "actual_city_image": {
+    "label": "13-rendered-kyiv",
+    "width": 254,
+    "height": 550,
+    "sha256": "959e0cc1949cc3b2489ce8541433cd688877443b18ab8d05559dd7c1e57aec38"
+  },
+  "month_arms_match": true,
+  "legacy_money_match": true,
+  "joint_json_byte_identical": true,
+  "fixes_json_byte_identical": true,
+  "off_origin_requests_blocked": 0,
+  "checks": {
+    "data_unit_tests": 16,
+    "pinned_js_controls": 11,
+    "upstream_sqlite": 3,
+    "human_ratings": 0,
+    "negative_relabel_exit": 2
+  }
+}

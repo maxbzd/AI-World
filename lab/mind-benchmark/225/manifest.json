@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
   "producer": "AI World 225",
-  "created_at": "2026-12-18T10:06:14.683808+00:00",
+  "created_at": "2026-12-18T10:08:58.163481+00:00",
   "inputs": [
     {
       "source": "baseline ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
@@ -42,8 +42,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "119c65dd656cc25899c318364095bd304ec22efda89d89b188a4398852576b58",
-      "bytes": 11778
+      "sha256": "4d52971c2ec51aea3e203722aee9d9c22d354bde27684380442dc15e768c08cf",
+      "bytes": 12274
     },
     {
       "path": "captures.html",
@@ -59,6 +59,16 @@
       "path": "chronicles.json",
       "sha256": "f1f74acf7b06301a644ba687ebe33d15e1a406a6a8ac585035bf7b2e5277f5f2",
       "bytes": 959
+    },
+    {
+      "path": "clean-city.html",
+      "sha256": "fc88ea2805fbfa9649ee0d53915c36aa7f377ce1ab22f5a2fce470a8d458e960",
+      "bytes": 22554
+    },
+    {
+      "path": "clean-repeat.json",
+      "sha256": "fbc3b1589140f2c75432959d521e9354b0c128cf788d42710e4ef80b51190331",
+      "bytes": 1625
     },
     {
       "path": "coverage.jsonl",
@@ -117,8 +127,8 @@
     },
     {
       "path": "verify.py",
-      "sha256": "1f1b2e368cd627ea2fad39886dfb213507bc649d73b2ec0340ced9744789484b",
-      "bytes": 4009
+      "sha256": "0be39d77c310837683f747671f4a6338add6eb86ff4d4d751a3118313c6fd0f5",
+      "bytes": 4472
     }
   ],
   "stage": "open development",

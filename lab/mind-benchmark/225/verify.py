@@ -37,6 +37,10 @@ def run(path,mutant=False):
     pics=re.findall(r'src="data:image/webp;base64,([A-Za-z0-9+/=]+)"',data);need(0<len(pics)==len(ux['captures']),'missing capture')
     for pic,meta in zip(pics,ux['captures']):
         b=base64.b64decode(pic,validate=True);need(b[:4]==b'RIFF' and b[8:12]==b'WEBP' and hashlib.sha256(b).hexdigest()==meta['sha256'],'screenshot integrity')
+    rerun=read('clean-repeat.json');citypic=rerun['actual_city_image']
+    need(rerun['city']['screenshot_saved'] and rerun['month_arms_match'] and rerun['joint_json_byte_identical'],'missing independent repeat')
+    pix=re.findall(r'src="data:image/webp;base64,([A-Za-z0-9+/=]+)"',(path/'clean-city.html').read_text())
+    need(len(pix)==1 and hashlib.sha256(base64.b64decode(pix[0],validate=True)).hexdigest()==citypic['sha256'],'clean city capture integrity')
     names={f.name for f in path.iterdir() if f.is_file() and f.name!='manifest.json'}
     need({r['path'] for r in m['files']}==names and len(m['files'])==len(names),'manifest inventory')
     for row in m['files']:
