@@ -2,6 +2,7 @@ import contextlib
 import copy
 import io
 import json
+import os
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -43,10 +44,13 @@ class OperatorTest(unittest.TestCase):
         self.assertEqual(p.returncode,0,p.stdout)
         proof = json.loads(p.stdout)
         self.assertEqual(proof["mode"], "synthetic")
+        self.assertIs(proof["private"], True)
         self.assertIsNone(proof["actual_cost"])
         root = self.root/"result-smoke"
         self.assertEqual(sorted(x.name for x in root.iterdir()), sorted([op.META,*op.CAPS]))
-        self.assertEqual(op.sha((root/op.META).read_bytes()),proof["result_sha256"])
+        manifest = (root/op.META).read_bytes()
+        self.assertEqual(op.sha(manifest),proof["result_sha256"])
+        self.assertEqual(op.decode(manifest)["measurements"],{"status":"synthetic_fixture","cost_status":"not_measured"})
         self.assertEqual(self.calls(),(1,0))
 
     def test_cli_live_never_probes_auth_sdk_network_or_disk(self):
@@ -54,7 +58,10 @@ class OperatorTest(unittest.TestCase):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 self.assertEqual(op.main(["live"]),2)
-            self.assertEqual(json.loads(out.getvalue())["state"],"NO_SUBMIT")
+            blocked = json.loads(out.getvalue())
+            self.assertEqual(blocked["state"],"NO_SUBMIT")
+            self.assertIsNone(blocked["private"])
+            self.assertIs(blocked["required_private"], True)
         self.assertFalse(self.root.exists())
 
     def test_forecast_never_is_credit_or_invoice(self):
@@ -66,6 +73,46 @@ class OperatorTest(unittest.TestCase):
         for key in ("actual_cost","account_net_spend_cap","account_credit_expiry","account_credit_remaining"):
             self.assertIsNone(p[key])
         self.assertTrue(p["blockers"])
+
+    def test_legacy_pending_and_cached_bundles_remain_readable(self):
+        legacy_receipt = op.decode(bundle(self.req, self.cid, "synthetic")[0][op.META])
+        self.assertEqual(legacy_receipt["measurements"]["status"],"synthetic")
+        with patch("fixture_modal.SYNTHETIC_STATUS","synthetic"):
+            self.assertEqual(self.step(),"SUBMITTED")
+        self.assertEqual(self.step(11),"RECEIVED")
+        actual = op.decode((self.root/"result-smoke"/op.META).read_bytes())
+        self.assertEqual(actual["measurements"],legacy_receipt["measurements"])
+        self.assertEqual(self.get(["receipt",self.root,"smoke"]).returncode,0)
+        self.assertEqual(self.calls(),(1,0))
+
+    def test_measurement_status_cannot_claim_live_verified_or_actual_spend(self):
+        for measurement in ({"status":"verified", "cost_status":"not_measured"},
+                            {"status":"live", "cost_status":"not_measured"},
+                            {"status":"synthetic_fixture", "cost_status":"verified"},
+                            {"status":"synthetic", "cost_status":"verified"},
+                            {"status":"synthetic_fixture","cost_status":"not_measured","actual_cost":0},
+                            {"status":["synthetic_fixture"], "cost_status":"not_measured"}):
+            manifest = op.decode(self.files[op.META])
+            manifest["measurements"] = measurement
+            with self.subTest(measurement=measurement), self.assertRaisesRegex(op.Refused,"measured"):
+                op.validate_manifest(manifest,self.req)
+
+    @unittest.skipUnless(os.getenv("AW_MODAL_SHARED_FIXTURE_DIR"),"exact independent fixture not supplied")
+    def test_exact_shared_lora_v2_fixture(self):
+        folder = Path(os.environ["AW_MODAL_SHARED_FIXTURE_DIR"])
+        self.assertEqual(set(p.name for p in folder.iterdir()),{op.META,*op.CAPS})
+        run = "lora-" + "a"*24
+        req = dict(op.request(run), adapter_type="qlora", code_sha="b"*40, recipe_sha256="a"*64,
+                   base_model={"repo_id":"Qwen/Qwen2.5-0.5B-Instruct",
+                               "revision":"7ae557604adf67be50417f59c2c2f167def9a775"},
+                   data={"train_sha256":"c"*64,"validation_sha256":"d"*64})
+        proof = dict(self.proof, intent_id=run, job_spec_sha256=op.sha(op.blob(req)),
+                     result_sha256="3398b9e8b30c5783c6dd2eb6928bebade2b302cb36682479b58d560b3150acde")
+        self.root.mkdir(mode=0o700)
+        op.inspect_files(lambda name:op.local_chunks(folder/name),req,proof,self.cid,self.root)
+        op.verify_cache(self.root,req,proof,self.cid)
+        for n in {op.META,*op.CAPS}:
+            self.assertEqual((self.root/n).read_bytes(),(folder/n).read_bytes())
 
     def test_loss_after_acceptance(self):
         self.assertEqual(self.step(fault="lost"),"UNCERTAIN")
