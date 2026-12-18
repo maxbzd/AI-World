@@ -1,0 +1,43 @@
+{
+  "by_split": {
+    "train": {
+      "abstain": 3,
+      "case_id_unique": 111,
+      "families": 37,
+      "languages": {
+        "ru": 111
+      },
+      "literal_goal_in_observation": 0,
+      "origins": 37,
+      "rows": 111
+    },
+    "validation": {
+      "abstain": 0,
+      "case_id_unique": 21,
+      "families": 6,
+      "languages": {
+        "ru": 21
+      },
+      "literal_goal_in_observation": 0,
+      "origins": 7,
+      "rows": 21
+    }
+  },
+  "isolation": {
+    "shared_families": 0
+  },
+  "lexical": {
+    "dev_vs_train": {
+      "best_case": "s1000-labels-masked-ru",
+      "max_jaccard": 0.01785714,
+      "numeric_mask_exact": 0,
+      "raw_input_exact": 0
+    },
+    "new_vs_legacy210": {
+      "best_case": "s1000-silence-masked-ru",
+      "max_jaccard": 0.00925926,
+      "numeric_mask_exact": 0,
+      "raw_input_exact": 0
+    }
+  }
+}
