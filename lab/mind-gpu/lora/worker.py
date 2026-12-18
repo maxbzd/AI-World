@@ -204,15 +204,22 @@ def run(a, plan, deadline):
     fresh=base()
     fresh_eval,fresh_probe=evaluate(fresh)
     need(fresh_eval==base_eval and torch.equal(fresh_probe,base_probe),"fresh base mismatch")
+    reload_weight_hash=filehash(stage/"adapter_model.safetensors")
     loaded=PeftModel.from_pretrained(fresh,str(stage),is_trainable=False,local_files_only=True)
     reloaded,reload_probe=evaluate(loaded)
     need(tuned==reloaded and torch.equal(adapter_probe,reload_probe),"fresh PEFT reload mismatch")
     verify_snapshot(a.snapshot,profile)
-    save(stage/"metrics.json",dict(scope="paired_development_only",runtime=runtime,
+    metrics=dict(scope="paired_development_only",runtime=runtime,
          baseline=base_eval,tuned=tuned,reloaded=reloaded,disabled=disabled,probe_linf=delta,
          optimizer_steps=step,unique_train_used=used,total_train=ntrain,wall_seconds_since_start=
          time.time()-loadjson(a.out/"intent.json")["started_unix"],peak_vram_reserved_bytes=torch.cuda.max_memory_reserved(),
-         blind_evaluation=False,quality_improvement_claim=False,provider_billing_measured=False))
+         blind_evaluation=False,quality_improvement_claim=False,provider_billing_measured=False)
+    # Producer-side observations, not a user-supplied metrics file or provider billing receipt.
+    from contract import digest
+    e={"run_id":plan["run_id"],"recipe_sha256":plan["recipe_sha256"],"step":step,"probe_linf":delta,
+       "scores":[s["score_sha256"] for s in (base_eval,disabled,tuned,reloaded)],
+       "loaded_weights_sha256":reload_weight_hash,"metrics_sha256":digest((canon(metrics)+"\n").encode())}
+    save(stage/"metrics.json",metrics)
     budget()
-    save(stage/"artifact_manifest.json",artifact(plan,stage))
+    save(stage/"artifact_manifest.json",artifact(plan,stage,evidence=e))
     stage.rename(a.out/"export")

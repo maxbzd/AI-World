@@ -196,9 +196,28 @@ def peft_config(profile):
                 r=8, lora_alpha=16, lora_dropout=0.0, bias="none", target_modules=["q_proj","v_proj"])
 
 
-def artifact(plan, root):
+def artifact(plan, root, *, synthetic=False, evidence=None):
     names = {"adapter_model.safetensors","adapter_config.json","metrics.json"}
     need(root.is_dir() and set(p.name for p in root.iterdir()) == names, "export allowlist")
+    metrics=loadjson(root/"metrics.json")
+    if synthetic:
+        need(evidence is None and metrics=={"synthetic_transport_fixture":True,"training_was_not_run":True}, "fixture metrics required")
+        measurements={"status":"synthetic_fixture","cost_status":"not_measured"}
+    else:
+        need("training_was_not_run" not in metrics and "synthetic_transport_fixture" not in metrics and
+             metrics.get("scope")=="paired_development_only" and number(metrics.get("optimizer_steps"),1,CAP_STEPS) and
+             metrics.get("tuned")==metrics.get("reloaded") and metrics.get("baseline")==metrics.get("disabled") and
+             all(isinstance(metrics.get(k),dict) and hexstr(metrics[k].get("score_sha256"),64)
+                 for k in ("baseline","disabled","tuned","reloaded")) and
+             type(metrics.get("probe_linf")) in (int,float) and math.isfinite(metrics["probe_linf"]) and metrics["probe_linf"]>0 and
+             metrics.get("provider_billing_measured") is False, "not verified training metrics")
+        need(isinstance(evidence,dict) and set(evidence)=={"run_id","recipe_sha256","step","scores","probe_linf","loaded_weights_sha256","metrics_sha256"} and
+             evidence["run_id"]==plan["run_id"] and evidence["recipe_sha256"]==plan["recipe_sha256"] and
+             evidence["step"]==metrics["optimizer_steps"] and evidence["probe_linf"]==metrics["probe_linf"] and
+             evidence["scores"]==[metrics[k]["score_sha256"] for k in ("baseline","disabled","tuned","reloaded")] and
+             evidence["loaded_weights_sha256"]==filehash(root/"adapter_model.safetensors") and
+             evidence["metrics_sha256"]==filehash(root/"metrics.json"),"missing or inconsistent live worker evidence")
+        measurements={"status":"verified_local_run","cost_status":"provider_unverified"}
     files=[]
     for name in sorted(names):
         p=root/name
@@ -206,4 +225,4 @@ def artifact(plan, root):
         files.append({"name":name,"size_bytes":p.stat().st_size,"sha256":filehash(p)})
     return dict(schema_version=1, run_id=plan["run_id"], base_model=plan["base_model"], data=plan["data"],
                 code_sha=plan["code_sha"], recipe_sha256=plan["recipe_sha256"], adapter_type=plan["adapter_type"],
-                measurements={"status":"verified_local_run","cost_status":"provider_unverified"}, files=files)
+                measurements=measurements, files=files)

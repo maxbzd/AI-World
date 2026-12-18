@@ -150,10 +150,33 @@ class Contracts(unittest.TestCase):
     def test_export_allowlist(self):
         d=self.root/"export";d.mkdir();plan=self.plan()
         for name in ["adapter_model.safetensors","adapter_config.json","metrics.json"]: (d/name).write_bytes(b"synthetic not weights")
-        m=c.artifact(plan,d);self.assertEqual({f["name"] for f in m["files"]},set(p.name for p in d.iterdir()))
-        self.assertEqual(m["measurements"]["cost_status"],"provider_unverified")
+        c.save(d/"metrics.json",dict(synthetic_transport_fixture=True,training_was_not_run=True))
+        with self.assertRaisesRegex(ValueError,"not verified"):c.artifact(plan,d)
+        m=c.artifact(plan,d,synthetic=True);self.assertEqual({f["name"] for f in m["files"]},set(p.name for p in d.iterdir()))
+        self.assertEqual(m["measurements"],{"status":"synthetic_fixture","cost_status":"not_measured"})
+        metric={"score_sha256":"9"*64}
+        c.save(d/"metrics.json",dict(scope="paired_development_only",optimizer_steps=1,probe_linf=0.01,
+               provider_billing_measured=False,baseline=metric,tuned=metric,disabled=metric,reloaded=metric))
+        with self.assertRaisesRegex(ValueError,"live worker evidence"):c.artifact(plan,d)
+        e=dict(run_id=plan["run_id"],recipe_sha256=plan["recipe_sha256"],step=1,probe_linf=0.01,scores=["9"*64]*4,
+               loaded_weights_sha256=c.filehash(d/"adapter_model.safetensors"),metrics_sha256=c.filehash(d/"metrics.json"))
+        self.assertEqual(c.artifact(plan,d,evidence=e)["measurements"],{"status":"verified_local_run","cost_status":"provider_unverified"})
+        with self.assertRaises(ValueError):c.artifact(plan,d,evidence={**e,"loaded_weights_sha256":"9"*64})
+        with self.assertRaises(ValueError):c.artifact(plan,d,synthetic=True)
         (d/"optimizer.pt").write_text("private")
         with self.assertRaises(ValueError):c.artifact(plan,d)
+    def test_transport_fixture_has_two_complete_pairs(self):
+        import struct
+        from transport_fixture import make
+        d=self.root/"demo";make(d)
+        b=(d/"adapter_model.safetensors").read_bytes()
+        length=struct.unpack("<Q",b[:8])[0];headers=c.strict(b[8:8+length])
+        self.assertEqual(len(headers),4)
+        for mod in ("q_proj","v_proj"):
+            for side in ("A","B"):
+                k=f"base_model.model.model.layers.0.self_attn.{mod}.lora_{side}.weight"
+                self.assertIn(k,headers)
+        self.assertEqual(c.loadjson(d/"artifact_manifest.json")["measurements"]["status"],"synthetic_fixture")
     def test_git_proof(self):
         def tree(entries):
             return b"".join(mode+b" "+name.encode()+b"\0"+bytes.fromhex(sha) for name,mode,sha in entries)
