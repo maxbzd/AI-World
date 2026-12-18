@@ -1,0 +1,39 @@
+{
+  "profile": "open234-q4-free-v1",
+  "cases": 12,
+  "languages": {
+    "ru": {
+      "planned": 6,
+      "raw_nonempty": 6,
+      "strict_211": {
+        "invalid": 6
+      },
+      "stop": {
+        "eos": 6
+      },
+      "tokens": 207,
+      "median_latency_ms": 4331.7085
+    },
+    "uk": {
+      "planned": 6,
+      "raw_nonempty": 6,
+      "strict_211": {
+        "invalid": 6
+      },
+      "stop": {
+        "eos": 6
+      },
+      "tokens": 222,
+      "median_latency_ms": 5432.0435
+    }
+  },
+  "cost_usd": 0,
+  "gpu_seconds": 0,
+  "generated_tokens": 429,
+  "load_ms": 5287.87,
+  "sum_request_wall_ms": 73561.296,
+  "peak_server_rss_kib": 4656256,
+  "quality_verdict": null,
+  "game_events": 0,
+  "external_jobs": 0
+}
