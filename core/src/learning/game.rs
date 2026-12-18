@@ -72,18 +72,32 @@ fn ticket(c: &Connection, db: &Path, revision: i64) -> Result<String> {
             h.update(bytes);
         }
     }
-    let mut result = id(c, db)?;
-    result.push(':');
+    let mut result = format!("{}:{revision}:", id(c, db)?);
     for b in h.finish().as_ref() {
         write!(result, "{b:02x}")?;
     }
     Ok(result)
 }
-fn scope_matches(c: &Connection, db: &Path, world: &str) -> Result<bool> {
-    let Some((scope, tip)) = world.rsplit_once(':') else {
+// Earlier views of *this* line remain useful after a live update. A ticket carrying a
+// divergent practice at the same revision must never silently display the replacement history.
+fn valid_ancestor(c: &Connection, db: &Path, token: &str) -> Result<bool> {
+    let Some((prefix, hash)) = token.rsplit_once(':') else {
         return Ok(false);
     };
-    Ok(tip.len() == 64 && tip.bytes().all(|b| b.is_ascii_hexdigit()) && scope == id(c, db)?)
+    let Some((scope, rev)) = prefix.rsplit_once(':') else {
+        return Ok(false);
+    };
+    let Ok(rev) = rev.parse::<i64>() else {
+        return Ok(false);
+    };
+    if hash.len() != 64
+        || !hash.bytes().all(|b| b.is_ascii_hexdigit())
+        || !(0..=tip(c)?).contains(&rev)
+        || scope != id(c, db)?
+    {
+        return Ok(false);
+    }
+    Ok(ticket(c, db, rev)? == token)
 }
 fn tip(c: &Connection) -> Result<i64> {
     Ok(c.query_row("SELECT coalesce(max(seq),0) FROM events", [], |r| r.get(0))?)
@@ -557,7 +571,7 @@ pub fn disable(db: &Path, world: &str) -> Result<()> {
     let mut c = existing(db)?;
     let tx = c.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     ensure!(
-        enabled(&tx)? && scope_matches(&tx, db, world)?,
+        enabled(&tx)? && world == ticket(&tx, db, tip(&tx)?)?,
         "off or wrong world"
     );
     tx.execute(
@@ -588,7 +602,7 @@ pub fn view(db: &Path, pack: &Path, world: &str, viewer: u32) -> Result<Vec<serd
     let mut c = Connection::open_with_flags(db, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     let tx = c.transaction()?;
     ensure!(
-        enabled(&tx)? && scope_matches(&tx, db, world)?,
+        enabled(&tx)? && valid_ancestor(&tx, db, world)?,
         "experiment off or wrong world"
     );
     let (records, w) = verified(&tx, db, &Pack::load(pack)?)?;
@@ -623,10 +637,7 @@ pub fn execute(
     );
     let mut c = existing(db)?;
     let tx = c.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
-    ensure!(
-        enabled(&tx)? && scope_matches(&tx, db, world)?,
-        "experiment off or wrong world"
-    );
+    ensure!(enabled(&tx)?, "experiment off or wrong world");
     ensure!(
         world == ticket(&tx, db, revision)?,
         "different journal continuation"

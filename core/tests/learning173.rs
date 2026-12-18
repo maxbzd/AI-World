@@ -448,6 +448,22 @@ fn restoring_different_valid_continuation_same_path_tip_and_minute_rejects_old_t
     let (current, r2, t2) = game::status(&l.db).unwrap();
     assert_eq!((r, t), (r2, t2));
     assert_ne!(stale, current);
+    let stale_view = stale.as_deref().unwrap();
+    let new_view = current.as_deref().unwrap();
+    assert!(
+        game::view(&l.db, &l.pack, stale_view, l.a).is_err(),
+        "no practice from the restored neighbor"
+    );
+    assert!(
+        game::disable(&l.db, stale_view).is_err(),
+        "stale caller cannot disable the new line"
+    );
+    assert_eq!(game::status(&l.db).unwrap().0, current);
+    assert!(game::view(&l.db, &l.pack, new_view, l.a).is_ok());
+    // The original common ancestor is still a valid view on its own continuation,
+    // not authorization to switch it off after new events.
+    assert!(game::view(&l.db, &l.pack, &l.key, l.a).is_ok());
+    assert!(game::disable(&l.db, &l.key).is_err());
     let op = Op::Enroll {
         origin: received.seq,
         peer: l.b,
