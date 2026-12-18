@@ -57,6 +57,7 @@ def flow(bin,fix,db,f,damage=False):
     reject(b,dict(op='grant',terms=G)) # this operator cannot grant rights from somebody else's desk
     for override in [dict(author_bp=4999),dict(start=now-1),dict(end=now),dict(work=0),dict(rights=['show','show']),dict(price_minor=-1),dict(service=dict(operator=b,key=''))]:
         reject(a,dict(op='grant',terms=G|override))
+    reject(a,dict(op='grant',terms=G|dict(source=dict(world='joint',id=7,version=1,stamp='signed')))) # missing external source must deny
     g=o.submit(a,'permit-a',dict(op='grant',terms=G))['seq']
     reject(a,dict(op='grant',terms=G));h=o.submit(a,'permit-b',dict(op='grant',terms=G|dict(service=B,end=now+75*1440,rights=['show','adapt','distribute'])))['seq']
     assert o.view(b,g,A)['allowed'] and o.view(b,h,B)['allowed'] and not o.view(b,g,B)['allowed']
@@ -81,7 +82,7 @@ def flow(bin,fix,db,f,damage=False):
     force=0
     if damage:
         with tempfile.TemporaryDirectory() as td:
-            for case in ('wallet','t','subject','kind','seq','key','shares','foreign','truncation'):
+            for case in ('wallet','t','subject','kind','seq','key','shares','foreign','truncation','seal','replaced','nonce'):
                 q=pathlib.Path(td)/(case+'.db');backup(db,q)
                 with sqlite3.connect(q) as conn:
                     idx=sale['seq'];v=json.loads(conn.execute('select payload from events where seq=?',(idx,)).fetchone()[0])
@@ -93,6 +94,10 @@ def flow(bin,fix,db,f,damage=False):
                     elif case=='key':v['record']['input']['key']='another-key'
                     elif case=='shares':v['record']['rounding']=0
                     elif case=='foreign':v['record']['input']['world']='other'
+                    elif case=='seal':conn.execute("delete from meta where key='licensing170-seal'")
+                    elif case=='nonce':conn.execute("update meta set value=lower(hex(randomblob(16))) where key='licensing170-instance'")
+                    elif case=='replaced':
+                        v={'type':'effects','id':a,'cause':'ordinary','effects':[]};conn.execute("update events set kind='effects',subject=? where seq=?",(a,idx))
                     elif case=='truncation':conn.execute('delete from events where seq=?',(idx,))
                     conn.execute('update events set payload=? where seq=?',(json.dumps(v),idx))
                 Owner(bin,q).call(b,{'mode':'desk'},True);force+=1
@@ -117,13 +122,13 @@ def flow(bin,fix,db,f,damage=False):
     assert [x['minor'] for x in ref['transfers']]==[-x['minor'] for x in sale['transfers']]
     assert [after['balances'][str(id)]-before['balances'][str(id)] for id in (b,a,c)]+[after['firms'][str(firm)]-before['firms'][str(firm)]]==[-x for x in delta]
     reject(b,dict(op='refund',sale=sale['seq']))
-    run(fix,'move',db,a,other);assert state()['employers'][str(a)]==other
+    moved=json.loads(run(fix,'move',db,a,other)[0]);assert moved['employer']==state()['employers'][str(a)]; genuine_move=bool(f['first_hire'] and moved['accepted'] and moved['employer']==other)
     assert o.view(b,h,B)['title']=='Фонарщики вымышленного порта'
     later=o.submit(b,'distribution-b',dict(op='use',grant=h,service=B,right='distribute'))
     assert later['transfers']==sale['transfers'] and o.desk(a)['grants'][0]['author']==a
     o.submit(a,'revoke-b',dict(op='revoke',grant=h))
     assert o.view(b,h,B)=={'allowed':False};reject(b,dict(op='use',grant=h,service=B,right='show'))
-    return dict(wallet_delta=delta,rounding=sale['rounding'],corruption_rejected=force,native_licensing=len([x for x in rows(db) if x[1]=='licensing170']),sale=sale['seq'],refund=ref['seq'],new_employer=other)
+    return dict(wallet_delta=delta,rounding=sale['rounding'],corruption_rejected=force,native_licensing=len([x for x in rows(db) if x[1]=='licensing170']),sale=sale['seq'],refund=ref['seq'],new_employer=moved['employer'],genuine_change=genuine_move)
 
 def campaign(opts,seed):
     with tempfile.TemporaryDirectory() as td:

@@ -91,19 +91,19 @@ fn main() -> Result<()> {
                         .0,
                 );
             }
-            hire(&mut s, a, companies[0])?;
+            let first_hire = hire(&mut s, a, companies[0])?;
             println!(
                 "{}",
-                json!({"author":a,"operator":b,"team":c,"publisher_owner":d,"other":e,"publisher":companies[0],"other_company":companies[1],"minute":s.world.now.0})
+                json!({"first_hire":first_hire,"author":a,"operator":b,"team":c,"publisher_owner":d,"other":e,"publisher":companies[0],"other_company":companies[1],"minute":s.world.now.0})
             );
         }
         "move" => {
             let person = args.get(3).context("author")?.parse()?;
             let firm = args.get(4).context("company")?.parse()?;
-            hire(&mut s, person, firm)?;
+            let changed = hire(&mut s, person, firm)?;
             println!(
                 "{}",
-                json!({"employer":s.world.residents[&person].employer})
+                json!({"accepted":changed,"employer":s.world.residents[&person].employer})
             );
         }
         "state" => {
@@ -116,7 +116,7 @@ fn main() -> Result<()> {
     }
     Ok(())
 }
-fn hire(s: &mut Sim, author: u32, firm: u32) -> Result<()> {
+fn hire(s: &mut Sim, author: u32, firm: u32) -> Result<bool> {
     let owner = s.world.businesses[&firm].owner;
     for _ in 0..48 {
         s.act_now(
@@ -130,9 +130,9 @@ fn hire(s: &mut Sim, author: u32, firm: u32) -> Result<()> {
             s.world.now,
         )?;
         if s.world.residents[&author].employer == Some(firm) {
-            return Ok(());
+            return Ok(true);
         }
         s.run_until(s.world.now.plus_minutes(60))?;
     }
-    bail!("author did not change employer")
+    Ok(false) // a resident can refuse: retain the negative result rather than forcing employment
 }

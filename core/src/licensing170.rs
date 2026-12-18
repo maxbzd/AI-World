@@ -50,11 +50,22 @@ pub struct Publisher {
     pub account: Account,
     pub bp: u16,
 }
+/// Optional edition bound by its author to this licence. It never embeds the source text.
+#[derive(Clone, Debug, Serialize, Deserialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Source {
+    pub world: String,
+    pub id: u32,
+    pub version: u64,
+    pub stamp: String,
+}
 #[derive(Clone, Debug, Serialize, Deserialize, Eq, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Grant {
     pub work: u32,
     pub service: Service,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Source>,
     pub rights: Vec<Right>,
     pub start: i64,
     pub end: i64,
@@ -110,6 +121,8 @@ pub struct Record {
 }
 #[derive(Clone, Debug, Default)]
 pub struct Book {
+    seal: u64,
+    nonce: Option<String>,
     rows: BTreeMap<i64, Record>,
     keys: BTreeMap<(u32, String), i64>,
     revoked: BTreeSet<i64>,
@@ -127,7 +140,19 @@ impl Book {
             bail!("not a grant")
         }
     }
+    fn next_seal(&self, r: &Record) -> u64 {
+        self.seal.rotate_left(13).wrapping_mul(0x100000001b3) ^ r.checksum
+    }
     fn insert(&mut self, r: &Record) {
+        self.seal = self.next_seal(r);
+        self.nonce.get_or_insert_with(|| {
+            r.input
+                .world
+                .split_once('-')
+                .expect("validated file scope")
+                .0
+                .to_owned()
+        });
         match r.input.op {
             Op::Revoke { grant } => {
                 self.revoked.insert(grant);
@@ -262,6 +287,12 @@ fn effects(w: &World, actor: u32, input: &Request, at: SimTime) -> Result<(Vec<A
     let (legs, round) = match &input.op {
         Op::Grant { terms: g } => {
             title(w, actor, g.work, at.0)?;
+            if let Some(src) = &g.source {
+                ensure!(
+                    src.id > 0 && src.version > 0 && key(&src.world) && key(&src.stamp),
+                    "invalid source edition"
+                );
+            }
             person(w, g.service.operator)?;
             ensure!(
                 key(&g.service.key)
@@ -395,6 +426,17 @@ fn record(w: &World, seq: i64, actor: u32, input: Request, at: SimTime) -> Resul
                 .contains_key(&(actor, input.key.clone())),
         "stale or duplicate request"
     );
+    let (nonce, file) = input.world.split_once('-').context("invalid file scope")?;
+    ensure!(
+        nonce.len() == 32
+            && file.len() == 16
+            && nonce
+                .bytes()
+                .chain(file.bytes())
+                .all(|b| b.is_ascii_hexdigit())
+            && w.licensing170.nonce.as_deref().is_none_or(|n| n == nonce),
+        "changed world identity"
+    );
     let (transfers, rounding) = effects(w, actor, &input, at)?;
     let mut r = Record {
         schema: 1,
@@ -415,14 +457,28 @@ pub(crate) fn replay(w: &World, seq: i64, at: SimTime, r: &Record) -> Result<()>
     );
     Ok(())
 }
+pub(crate) fn verify(w: &World, store: &crate::store::Store) -> Result<()> {
+    let b = &w.licensing170;
+    let expected = (!b.rows.is_empty()).then(|| format!("{:016x}", b.seal));
+    ensure!(
+        expected == store.meta_get("licensing170-seal")?,
+        "royalty history missing or replaced"
+    );
+    if let Some(n) = b.nonce.as_deref() {
+        ensure!(
+            Some(n) == store.meta_get("licensing170-instance")?.as_deref(),
+            "licence belongs to another world"
+        );
+    }
+    Ok(())
+}
 pub(crate) fn fold(w: &mut World, r: &Record) {
     for x in &r.transfers {
         match x.account {
             Account::Resident(id) => {
-                w.residents
-                    .get_mut(&id)
-                    .expect("validated resident")
-                    .cash_minor += x.minor
+                let person = w.residents.get_mut(&id).expect("validated resident");
+                person.cash_minor += x.minor;
+                person.life.peak_cash = person.life.peak_cash.max(person.cash_minor);
             }
             Account::Company(id) => {
                 w.businesses
@@ -452,6 +508,22 @@ pub enum Mode {
 /// Local, trusted owner intervention; actor is selected by the host, not parsed from a command body.
 /// BEGIN IMMEDIATE prevents two independent CLI processes validating the same balance/revision.
 pub fn local(db: &Path, pack: &Path, actor: u32, mode: Mode, enable: bool) -> Result<Value> {
+    local_with_source(db, pack, actor, mode, enable, |_, _, _, _, _| false)
+}
+/// For an integration host with a pinned edition resolver. Called inside the writer transaction
+/// on the exact R6 snapshot, never on a caller-supplied boolean. The standalone CLI denies linked
+/// grants: one cannot turn a licence into consent or read through a missing source module.
+pub fn local_with_source<F>(
+    db: &Path,
+    pack: &Path,
+    actor: u32,
+    mode: Mode,
+    enable: bool,
+    source: F,
+) -> Result<Value>
+where
+    F: Fn(&World, u32, u32, &Source, Right) -> bool,
+{
     ensure!(enable, "licensing is OFF; explicit owner --enable required");
     let p = db.canonicalize().context("select existing save")?;
     let mut conn = Connection::open_with_flags(&p, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
@@ -501,7 +573,7 @@ pub fn local(db: &Path, pack: &Path, actor: u32, mode: Mode, enable: bool) -> Re
     let result = match mode {
         Mode::Init | Mode::Desk => {
             json!({"world":scope,"revision":revision,"minute":w.now.0,"actor":actor,"balance_minor":me.cash_minor,"currency":"UAH","works":me.works.iter().filter(|x|x.published.is_some_and(|t|t<=w.now)).map(|x|json!({"id":x.id,"title":x.title})).collect::<Vec<_>>(),
-        "grants":w.licensing170.rows.values().filter_map(|r|if let Op::Grant{terms:g}=&r.input.op{(actor==r.actor||actor==g.service.operator).then(||json!({"id":r.seq,"author":r.actor,"terms":g,"revoked":w.licensing170.revoked.contains(&r.seq)}))}else{None}).collect::<Vec<_>>() })
+        "grants":w.licensing170.rows.values().filter_map(|r|if let Op::Grant{terms:g}=&r.input.op{(actor==r.actor||actor==g.service.operator).then(||{let mut terms=serde_json::to_value(g).expect("serializable terms");if actor!=r.actor{terms.as_object_mut().unwrap().remove("source");}json!({"id":r.seq,"author":r.actor,"terms":terms,"source_required":g.source.is_some(),"revoked":w.licensing170.revoked.contains(&r.seq)})})}else{None}).collect::<Vec<_>>() })
         }
         Mode::View {
             world,
@@ -510,9 +582,18 @@ pub fn local(db: &Path, pack: &Path, actor: u32, mode: Mode, enable: bool) -> Re
             right,
         } => {
             ensure!(world == scope, "wrong or replaced world");
-            match permitted(w, actor, grant, &service, right, w.now) {
-                Ok(title) => json!({"allowed":true,"title":title}),
-                Err(_) => json!({"allowed":false}),
+            let good_source = w.licensing170.grant(grant).is_ok_and(|(a, g)| {
+                g.source
+                    .as_ref()
+                    .is_none_or(|l| source(w, a, actor, l, right))
+            });
+            if !good_source {
+                json!({"allowed":false})
+            } else {
+                match permitted(w, actor, grant, &service, right, w.now) {
+                    Ok(title) => json!({"allowed":true,"title":title}),
+                    Err(_) => json!({"allowed":false}),
+                }
             }
         }
         Mode::Submit { request: q } => {
@@ -526,6 +607,33 @@ pub fn local(db: &Path, pack: &Path, actor: u32, mode: Mode, enable: bool) -> Re
                     revision == q.expected && q.minute == w.now.0,
                     "stale world; reread desk"
                 );
+                match &q.op {
+                    Op::Grant { terms: g } => {
+                        if let Some(link) = &g.source {
+                            ensure!(
+                                g.rights.iter().all(|&right| source(
+                                    w,
+                                    actor,
+                                    g.service.operator,
+                                    link,
+                                    right
+                                )),
+                                "source permission denied"
+                            );
+                        }
+                    }
+                    Op::Use { grant, right, .. } => {
+                        let (a, g) = w.licensing170.grant(*grant)?;
+                        if let Some(link) = &g.source {
+                            ensure!(
+                                source(w, a, actor, link, *right),
+                                "source permission denied"
+                            );
+                        }
+                    }
+                    // Never require a revoked edition to refund money or revoke rights.
+                    _ => {}
+                }
                 let seq = revision.checked_add(1).context("journal limit")?;
                 let r = record(w, seq, actor, q, w.now)?;
                 let ev = Event::Licensing170 {
@@ -536,6 +644,7 @@ pub fn local(db: &Path, pack: &Path, actor: u32, mode: Mode, enable: bool) -> Re
                     params![w.now.0, ev.kind(), serde_json::to_string(&ev)?],
                 )?;
                 ensure!(tx.last_insert_rowid() == seq, "journal mismatch");
+                tx.execute("insert into meta(key,value) values ('licensing170-seal',?1) on conflict(key) do update set value=excluded.value",[format!("{:016x}",w.licensing170.next_seal(&r))])?;
                 json!({"duplicate":false,"receipt":r})
             }
         }
