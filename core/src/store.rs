@@ -153,9 +153,7 @@ impl Store {
             let t = SimTime(row.get(0)?);
             let payload = row.get_ref(1)?.as_str()?;
             let event: Event = serde_json::from_str(payload).context("corrupt event payload")?;
-            if event.kind() == "dispute" || row.get_ref(3)?.as_str()? == "dispute" || matches!(&event, Event::ActionResolved {actions,..} if actions.iter().any(|a| a.effects.iter().any(|(_,d)| matches!(d,crate::model::Delta::Sale{..})))) {
-                anyhow::ensure!(row.get_ref(3)?.as_str()? == event.kind() && row.get::<_,Option<u32>>(4)? == event.subject(), "invalid dispute source header");
-            }
+            crate::disputes::check_header(&event,row.get_ref(3)?.as_str()?,row.get(4)?)?;
             visit(row.get(2)?, t, event)?;
         }
         Ok(())

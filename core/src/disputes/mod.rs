@@ -205,6 +205,20 @@ fn sale(w: &World, id: Id, t: SimTime, a: &ResolvedAction) -> Option<Sale> {
         stamp,
     })
 }
+/// Shared by both play/reopen and the independent world-comparison reader.
+/// A disguised case or mismatched real-sale subject is never valid evidence.
+pub fn check_header(event: &Event, kind: &str, subject: Option<u32>) -> Result<()> {
+    if kind == "dispute"
+        || matches!(event, Event::Dispute { .. })
+        || matches!(event,Event::ActionResolved{actions,..} if actions.iter().any(|a|a.effects.iter().any(|(_,d)| matches!(d,Delta::Sale{..}))))
+    {
+        ensure!(
+            event.kind() == kind && event.subject() == subject,
+            "invalid dispute source header"
+        );
+    }
+    Ok(())
+}
 pub(crate) fn index(w: &mut World, at: SimTime, ev: &Event) {
     w.disputes.revision += 1;
     if matches!(ev, Event::WorldCreated { .. } | Event::Reseeded { .. }) {

@@ -58,7 +58,7 @@ pub fn compare(app: &App, left: &str, right: &str) -> Result<Value> {
     let (b, tb) = open(app, right)?;
     let mut left_log = aiworld_core::replay::SavedReplay::read(&a)?;
     let mut right_log = aiworld_core::replay::SavedReplay::read(&b)?;
-    let query = "SELECT t,payload,seq FROM events ORDER BY seq";
+    let query = "SELECT t,payload,seq,kind,subject FROM events ORDER BY seq";
     let mut qa = a.prepare(query)?;
     let mut qb = b.prepare(query)?;
     let mut ra = qa.query([])?;
@@ -71,10 +71,10 @@ pub fn compare(app: &App, left: &str, right: &str) -> Result<Value> {
     let mut split = None;
     // Matching numbers are meaningful only for births in the common prefix.
     loop {
-        let read = |rows: &mut rusqlite::Rows<'_>| -> Result<Option<(i64, String, i64)>> {
+        let read = |rows: &mut rusqlite::Rows<'_>| -> Result<Option<(i64, String, i64, String, Option<u32>)>> {
             Ok(rows
                 .next()?
-                .map(|r| Ok::<_, rusqlite::Error>((r.get(0)?, r.get(1)?, r.get(2)?)))
+                .map(|r| Ok::<_, rusqlite::Error>((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)))
                 .transpose()?)
         };
         let first = read(&mut ra)?;
@@ -92,8 +92,9 @@ pub fn compare(app: &App, left: &str, right: &str) -> Result<Value> {
                 .map(|t| SimTime(t).date_string());
         }
         for (world, log, row) in [(&mut wa, &mut left_log, first), (&mut wb, &mut right_log, second)] {
-            if let Some((t, raw, seq)) = row {
+            if let Some((t, raw, seq, kind, subject)) = row {
                 let event: Event = serde_json::from_str(&raw)?;
+                aiworld_core::disputes::check_header(&event,&kind,subject)?;
                 if together {
                     last = Some(SimTime(t).date_string());
                     if let Event::Born { id, .. } = &event {
