@@ -93,6 +93,14 @@ pub enum Op {
         lesson: i64,
         case: u8,
     },
+    Apply {
+        lesson: i64,
+        case: u8,
+        seen: Option<i64>,
+    },
+    Report {
+        attempt: i64,
+    },
     Try {
         lesson: i64,
         case: u8,

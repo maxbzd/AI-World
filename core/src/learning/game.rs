@@ -148,6 +148,15 @@ fn primitives(op: &Op, peer: u32, plan: u32, a: Option<&Attempt>) -> Result<Vec<
                 ),
             }]
         }
+        Op::Apply { lesson, case, .. } => {
+            let (left, right) = pair(*case)?;
+            let a = a.context("attempt missing")?;
+            vec![leisure("practice","editing",format!("Урок #{lesson}: «{left}» → «{right}». {} {}",report_text(a),next(a)))]
+        }
+        Op::Report {attempt} => {
+            let a = a.context("previous practice missing")?;
+            vec![Primitive::Review{id:plan,update:format!("Практика #{attempt}. {}",report_text(a)),next:Some(next(a)),days:365}]
+        }
         Op::Try { lesson, case, seen } => {
             let (left, right) = pair(*case)?;
             let a = a.context("attempt missing")?;
@@ -189,7 +198,34 @@ fn derive(rows: &Ledger, actor: u32, at: i64, op: &Op) -> Result<(u32, u32, Opti
             );
             Ok((*peer, 0, None))
         }
-        Op::Counter { lesson, .. } | Op::CheckIn { lesson } | Op::Try { lesson, .. } => {
+        Op::Report { attempt } => {
+            let r = rows.get(attempt).context("unknown private practice")?;
+            ensure!(
+                matches!(r.op, Op::Apply { .. })
+                    && r.out.actor == actor
+                    && at
+                        >= r.out
+                            .at
+                            .checked_add(r.out.minutes)
+                            .context("clock overflow")?,
+                "practice unavailable or not finished"
+            );
+            ensure!(
+                !rows
+                    .values()
+                    .any(|r| matches!(r.op,Op::Report{attempt:x} if x==*attempt)),
+                "already reported"
+            );
+            Ok((
+                r.out.peer,
+                r.out.plan,
+                Some(r.out.attempt.clone().context("no exercise")?),
+            ))
+        }
+        Op::Counter { lesson, .. }
+        | Op::CheckIn { lesson }
+        | Op::Try { lesson, .. }
+        | Op::Apply { lesson, .. } => {
             let l = rows.get(lesson).context("unknown or inaccessible lesson")?;
             let Op::Enroll { peer, sourced, .. } = l.op else {
                 bail!("not a lesson")
@@ -203,8 +239,9 @@ fn derive(rows: &Ledger, actor: u32, at: i64, op: &Op) -> Result<(u32, u32, Opti
                 return Ok((l.out.actor, l.out.plan, None));
             }
             ensure!(actor == l.out.actor, "not this learner");
-            let Op::Try { seen, case, .. } = op else {
-                unreachable!()
+            let (seen, case) = match op {
+                Op::Try { seen, case, .. } | Op::Apply { seen, case, .. } => (seen, case),
+                _ => unreachable!(),
             };
             let mut last = l.out.at;
             let mut method = if sourced {
@@ -219,7 +256,7 @@ fn derive(rows: &Ledger, actor: u32, at: i64, op: &Op) -> Result<(u32, u32, Opti
                 ))
                 .map(|(_, r)| r)
             {
-                if let Op::Try { lesson: x, .. } = row.op
+                if let Op::Try { lesson: x, .. } | Op::Apply { lesson: x, .. } = row.op
                     && x == *lesson
                     && row.out.actor == actor
                     && row.out.at <= at
@@ -243,10 +280,11 @@ fn derive(rows: &Ledger, actor: u32, at: i64, op: &Op) -> Result<(u32, u32, Opti
                     "wrong correction, addressee or date"
                 );
                 ensure!(
-                    rows.values()
-                        .any(|r| matches!(r.op,Op::Try{lesson:x,..} if x==*lesson)
+                    rows.values().any(
+                        |r| matches!(r.op,Op::Try{lesson:x,..}|Op::Apply{lesson:x,..} if x==*lesson)
                             && r.out.actor == actor
-                            && r.out.seq < *s),
+                            && r.out.seq < *s
+                    ),
                     "test the initial method before its correction"
                 );
             }
@@ -290,7 +328,12 @@ fn checked(
         id == who
             && intent == INTENT
             && o.peer == peer
-            && o.attempt == attempt
+            && o.attempt.as_ref()
+                == if matches!(row.op, Op::Report { .. }) {
+                    None
+                } else {
+                    attempt.as_ref()
+                }
             && who != peer
             && (o.plan == plan || matches!(row.op, Op::Enroll { .. }) && o.plan > 0),
         "receipt parties, plan or decision"
@@ -383,7 +426,12 @@ fn verified(c: &Connection, db: &Path, pack: &Pack) -> Result<(Ledger, World)> {
                     .is_some_and(|r| r.alive && !r.real && r.age(at) >= 18)),
                 "participant unavailable"
             );
-            if let Op::Try { .. } | Op::Counter { .. } | Op::CheckIn { .. } = row.op {
+            if let Op::Apply { .. }
+            | Op::Report { .. }
+            | Op::Try { .. }
+            | Op::Counter { .. }
+            | Op::CheckIn { .. } = row.op
+            {
                 let (learner, other) = if matches!(row.op, Op::Counter { .. } | Op::CheckIn { .. })
                 {
                     (o.peer, *id)
@@ -402,7 +450,12 @@ fn verified(c: &Connection, db: &Path, pack: &Pack) -> Result<(Ledger, World)> {
                 brain: &brain,
                 store: &store,
             };
-            let prim = primitives(&row.op, o.peer, o.plan, o.attempt.as_ref())?;
+            let historical = if let Op::Report { attempt } = row.op {
+                rows.get(&attempt).and_then(|r| r.out.attempt.as_ref())
+            } else {
+                o.attempt.as_ref()
+            };
+            let prim = primitives(&row.op, o.peer, o.plan, historical)?;
             let expected =
                 judge.resolve(&world, *id, INTENT, &prim, at, &DecisionContext::default())?;
             ensure!(
@@ -494,7 +547,7 @@ pub fn view(db: &Path, pack: &Path, world: &str, viewer: u32) -> Result<Vec<serd
         "experiment off or wrong world"
     );
     let (records, w) = verified(&tx, db, &Pack::load(pack)?)?;
-    records.into_values().filter(|r|r.out.at<=w.now.0&&(r.out.actor==viewer||r.out.peer==viewer)).map(|r|{
+    records.into_values().filter(|r|r.out.at<=w.now.0&&(r.out.actor==viewer||r.out.peer==viewer&&!matches!(r.op,Op::Apply{..}))).map(|r|{
         Ok(if r.out.actor==viewer {
             serde_json::json!({"receipt":r.out,"operation":r.op})
         } else if matches!(r.op,Op::Counter{..}|Op::Introduce{..}|Op::CheckIn{..}){
@@ -622,7 +675,11 @@ pub fn execute(
         peer,
         plan,
         minutes,
-        attempt,
+        attempt: if matches!(op, Op::Report { .. }) {
+            None
+        } else {
+            attempt
+        },
     };
     let row = Row {
         request: request.to_owned(),

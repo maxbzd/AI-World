@@ -65,14 +65,14 @@ def trial(path,seed,lane):
         cmd('lesson',learner,dict(op='enroll',peer=teacher,sourced=source,origin=seq['intro']))
         if 'lesson' in seq:
             l=seq['lesson']
-            cmd('foreign',actors[2],dict(op='try',lesson=l,case=4,seen=None),True)
-            cmd('busy',learner,dict(op='try',lesson=l,case=4,seen=None),True)
+            cmd('foreign',actors[2],dict(op='apply',lesson=l,case=4,seen=None),True)
+            cmd('busy',learner,dict(op='apply',lesson=l,case=4,seen=None),True)
     start=time.monotonic();previous=0
     for day in [1,30,180]:
         run([stock,'run','--db',db,'--days',day-previous,'--mind','mock','--parallel',0]);previous=day
         if do and 'lesson' in seq:
             l=seq['lesson'];case=4
-            cmd(f'at-{day}',learner,dict(op='try',lesson=l,case=case,seen=seq.get('counter') if day==30 else None))
+            cmd(f'at-{day}',learner,dict(op='apply',lesson=l,case=case,seen=seq.get('counter') if day==30 else None))
             if day==1 and 'at-1' in seq:
                 if source:
                     cmd('unclear',teacher,dict(op='counter',lesson=l,case=0),True)

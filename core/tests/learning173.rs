@@ -333,3 +333,80 @@ fn rollback_second_insert_and_race_same_session() {
     assert_eq!(results[0], results[1]);
     assert_eq!(lab.tip(), rev + 2);
 }
+#[test]
+fn rejection_of_report_cannot_revoke_private_practice_and_retry_is_idempotent() {
+    let l = Lab::new();
+    let lesson = l.course();
+    l.day(1);
+    let first = l
+        .act(
+            l.a,
+            "apply-one",
+            Op::Apply {
+                lesson,
+                case: 4,
+                seen: None,
+            },
+        )
+        .unwrap();
+    assert!(first.attempt.as_ref().unwrap().accepts);
+    let report = Op::Report { attempt: first.seq };
+    let before = l.tip();
+    for who in [l.a, l.b, l.z] {
+        assert!(l.act(who, "early", report.clone()).is_err())
+    }
+    assert_eq!(before, l.tip());
+    assert!(
+        !l.view(l.b)
+            .unwrap()
+            .iter()
+            .any(|r| r["shared"] == first.seq)
+    );
+    assert!(l.view(l.z).unwrap().is_empty());
+    let counter = l
+        .act(l.b, "new-example", Op::Counter { lesson, case: 2 })
+        .unwrap();
+    l.day(2);
+    assert!(l.act(l.b, "steal", report.clone()).is_err());
+    let sent = l.act(l.a, "report-one", report.clone()).unwrap();
+    assert!(sent.attempt.is_none());
+    assert_eq!(l.act(l.a, "report-one", report.clone()).unwrap(), sent);
+    assert!(l.act(l.a, "duplicate", report).is_err());
+    assert_eq!(l.tip(), sent.seq);
+    l.day(30);
+    let correct = l
+        .act(
+            l.a,
+            "apply-two",
+            Op::Apply {
+                lesson,
+                case: 17,
+                seen: Some(counter.seq),
+            },
+        )
+        .unwrap();
+    assert!(
+        !correct.attempt.as_ref().unwrap().accepts && correct.attempt.as_ref().unwrap().correct
+    );
+    let event: String = Connection::open(&l.db)
+        .unwrap()
+        .query_row(
+            "SELECT payload FROM events WHERE seq=?1",
+            [correct.action],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert!(event.contains("Копия: править") && event.contains("editing"));
+    assert!(
+        !l.view(l.b)
+            .unwrap()
+            .iter()
+            .any(|r| r["shared"] == correct.seq)
+    );
+    assert!(
+        l.view(l.a)
+            .unwrap()
+            .iter()
+            .any(|r| r["receipt"]["seq"] == correct.seq)
+    );
+}

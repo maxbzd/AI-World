@@ -26,9 +26,9 @@ def trial(root,seed):
         run(db,day-last);last=day;stage={'day':day}
         if day>1 and counter:
             other=root/f'reread-{day}.db';cmd(stock,'fork','--db',db,'--out',other);paths.append(other)
-            try:stage['reread']=act(other,pupil,f'check-{day}',op='try',lesson=lesson['seq'],case=case,seen=counter['seq'])
+            try:stage['reread']=act(other,pupil,f'check-{day}',op='apply',lesson=lesson['seq'],case=case,seen=counter['seq'])
             except RuntimeError as e:stage['reread_refused']=str(e)
-        try:stage['no_reread']=act(db,pupil,f'check-{day}',op='try',lesson=lesson['seq'],case=case,seen=None)
+        try:stage['no_reread']=act(db,pupil,f'check-{day}',op='apply',lesson=lesson['seq'],case=case,seen=None)
         except RuntimeError as e:stage['no_reread_refused']=str(e)
         row['attempts'].append(stage)
         if day==1 and 'no_reread' in stage:
