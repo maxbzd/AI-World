@@ -311,3 +311,20 @@ fn old_work_estimate_cannot_be_reintroduced_after_checkout() {
     assert!(Sim::open_saved(&x.p, data(), brain()).is_err());
     assert!(desk::view(&x.p, &data(), PROD, None).is_err());
 }
+#[test]
+fn synthetic_only_and_available_participant() {
+    let x = Fixture::new();
+    x.setup(0);
+    x.ordinary(Event::Effects {
+        id: 2,
+        cause: "fixture away".into(),
+        effects: vec![(2, Delta::Mobilize)],
+    });
+    x.cmd(2, Intent::OpenWeb {}, 0, false);
+    let other = Fixture::new();
+    let c = rusqlite::Connection::open(&other.p).unwrap();
+    c.execute("UPDATE events SET payload=json_set(payload,'$.real',json('true')) WHERE kind='born' AND subject=1",[]).unwrap();
+    drop(c);
+    assert!(desk::view(&other.p, &data(), PROD, None).unwrap()["title"].is_null());
+    assert!(desk::view(&other.p, &data(), PROD, Some(1)).is_err());
+}

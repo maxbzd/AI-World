@@ -144,7 +144,7 @@ pub const SEAL: &str = "appstores149_seal_v1";
 fn person(w: &World, id: u32) -> Result<&crate::world::Resident> {
     w.residents
         .get(&id)
-        .filter(|r| r.alive)
+        .filter(|r| r.alive && !r.real)
         .context("Житель недоступен")
 }
 fn key(k: &str) -> bool {
@@ -190,6 +190,16 @@ impl Catalog {
                 "Клиент не установлен"
             );
             return Ok(0);
+        }
+        if matches!(
+            r.intent,
+            Intent::OpenWeb {}
+                | Intent::OpenClient {}
+                | Intent::Reminder {}
+                | Intent::Install { .. }
+                | Intent::Switch { .. }
+        ) {
+            ensure!(crate::life::available(a, at), "Житель сейчас недоступен");
         }
         let owner = person(w, r.product.owner)?;
         let mut works = owner.works.iter().filter(|v| v.id == r.product.work);

@@ -1,7 +1,6 @@
 """Owner path through compiled R6 binaries; only ever generates temporary synthetic saves."""
 import argparse, concurrent.futures, hashlib, json, os, sqlite3, subprocess, tempfile, time
 from pathlib import Path
-from statistics import median
 PRODUCT = {"owner":1,"work":149}
 def run(cmd,*,env=None,body=None,ok=True):
     r=subprocess.run(list(map(str,cmd)),env=env,input=body,text=True,capture_output=True)

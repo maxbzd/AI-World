@@ -63,7 +63,7 @@ pub fn view(path: &Path, pack: &Pack, product: Product, principal: Option<u32>) 
     let title = w
         .residents
         .get(&product.owner)
-        .filter(|r| r.alive)
+        .filter(|r| r.alive && !r.real)
         .and_then(|r| {
             r.works.iter().find(|b| {
                 b.id == product.work
@@ -74,7 +74,7 @@ pub fn view(path: &Path, pack: &Pack, product: Product, principal: Option<u32>) 
         .map(|work| &work.title);
     let shop = w.appstores.shops.get(&product).filter(|_| title.is_some());
     let public=shop.map(|s|json!({"website":true,"price_minor":s.price,"known_unique_users":s.readers.len(),"listings":s.listings.iter().map(|(channel,version)|json!({"channel":channel,"version":version,"requirements":s.builds[version]})).collect::<Vec<_>>() }));
-    let mine=principal.map(|id|->Result<Value>{let a=person(&w,id)?;let cl=shop.and_then(|s|s.clients.get(&id));Ok(json!({"resident":id,"balance_minor":a.cash_minor,"device":w.appstores.devices.get(&id),"licensed":shop.is_some_and(|s|s.licenses.contains(&id)),"client":cl,"recalled":shop.zip(cl).is_some_and(|(s,cl)|s.recalled.contains(&cl.version)),"last_reminder_minute":shop.and_then(|s|s.reminders.get(&id))}))}).transpose()?;
+    let mine=principal.map(|id|->Result<Value>{let a=person(&w,id)?;let own=w.appstores.shops.get(&product);let cl=own.and_then(|s|s.clients.get(&id));Ok(json!({"resident":id,"balance_minor":a.cash_minor,"device":w.appstores.devices.get(&id),"licensed":own.is_some_and(|s|s.licenses.contains(&id)),"client":cl,"publisher_available":title.is_some(),"recalled":own.zip(cl).is_some_and(|(s,cl)|s.recalled.contains(&cl.version)),"last_reminder_minute":own.and_then(|s|s.reminders.get(&id))}))}).transpose()?;
     Ok(
         json!({"simulation":true,"catalogs":{"app_store":"App Store","google_play":"Google Play","independent":"Независимый каталог"},"world_id":scope(path,&w)?,"now":w.now.0,"revision":revision,"product":product,"title":title,"shop":public,"mine":mine}),
     )
