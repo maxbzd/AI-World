@@ -1,0 +1,96 @@
+{
+  "schema_version": "2.0.0",
+  "producer": "AI World / lab 218",
+  "created_at": "2026-12-18T09:50:00+00:00",
+  "inputs": [
+    {
+      "source": "maxbzd/AI-World game, pack and briefs",
+      "sha": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3"
+    },
+    {
+      "source": "maxbzd/AI-World schema/validator 211",
+      "sha": "213b0c311d43d9e4e118c4194d90b493cf4de68e"
+    }
+  ],
+  "files": [
+    {
+      "path": "PLAN.md",
+      "sha256": "b4e1ec7dd52e91aa0a7cb047f073b757860479ec4c60504962214cf6d505049c",
+      "bytes": 2051
+    },
+    {
+      "path": "README.md",
+      "sha256": "843df37b47ec7ad8f404902288413f97cccb57087bf16fd6a8f56241344d4c50",
+      "bytes": 11368
+    },
+    {
+      "path": "audit.py",
+      "sha256": "e01c1174906ec11fc8816cad7b39c17a6fb2fc4915908749bfd388af97189296",
+      "bytes": 7008
+    },
+    {
+      "path": "checks.py",
+      "sha256": "84bb4a15eed545ac923f069041a567eebbe7a7eab0db6cc322ac80f6ce821277",
+      "bytes": 7019
+    },
+    {
+      "path": "core.json",
+      "sha256": "087cdde2a4eda4ef4e197a9a6630f3a9ecca1235107e67abb339e94d792e212f",
+      "bytes": 44707
+    },
+    {
+      "path": "core_run.py",
+      "sha256": "52a510d9d3c5725902a2cdce8929faeda1f26537c97fe407f58ef04f0d512555",
+      "bytes": 4950
+    },
+    {
+      "path": "coverage.jsonl",
+      "sha256": "42ba865ff61c4e7a072a7aebde289a6b6dc322d781cea6ec963ea9693a1abd38",
+      "bytes": 3940
+    },
+    {
+      "path": "manifest.py",
+      "sha256": "1de4bd1c22e07ded5ac399d7caccac37b39bdfac6da2a2d960b7a16466c15d26",
+      "bytes": 1201
+    },
+    {
+      "path": "probe.rs",
+      "sha256": "3fddc38a0ea86bb508f74e0f40be39027cacfa83680a833975d1c5e09e299770",
+      "bytes": 2672
+    },
+    {
+      "path": "results.json",
+      "sha256": "d02866d388a9e3eeb7390ad8298bccc5b76f915b6b02083e7b3e69ac225c96ce",
+      "bytes": 7984
+    },
+    {
+      "path": "scenarios.py",
+      "sha256": "14cc111cadcf3da6e2d2ada39e2c00b18aea89d797e247ff577f9eea4452cc9f",
+      "bytes": 2572
+    },
+    {
+      "path": "suite.py",
+      "sha256": "6b7779c94b2b185fb2e1a7569c9f326bd29f4ad60d73be35d7c290c7c672c6d7",
+      "bytes": 3446
+    },
+    {
+      "path": "test218.py",
+      "sha256": "7ff4c66b2c03eb59a5ce8717fb9c2ebd243a85ec659d65d8106eb3739d1ac73f",
+      "bytes": 3016
+    },
+    {
+      "path": "verify.sh",
+      "sha256": "e3be9c3426f79538cda02b83902113a23a79b8a6333a2f2429fe2e1b5e310851",
+      "bytes": 2915
+    }
+  ],
+  "stage": "open functional accounting controls and replay",
+  "limits": "4 synthetic residents, 5 independent database forks from one seed, up to 32 days, 8 two-client reference races, 0 remote launches/payments.",
+  "environment": "core",
+  "command": "bash verify.sh REPO NEW_DIR",
+  "scope": "Base game accounting replay; fixture accounting controls labeled separately. Not blind, not an LLM benchmark.",
+  "blockers": [
+    "Core lacks shop commission/refund and per-item stock in this path. Prototype contract is not game integration.",
+    "No Windows, HTTP God mode, CI or confidential evaluation; no external model."
+  ]
+}
