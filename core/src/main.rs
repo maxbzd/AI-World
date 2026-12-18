@@ -30,6 +30,15 @@ struct MindArgs {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Авторские разрешения и роялти в вымышленном мире (локальный режим владельца).
+    Licensing {
+        #[arg(long)] db:PathBuf,
+        #[arg(long,default_value="data/world/kyiv-2019")] pack:PathBuf,
+        #[arg(long)] actor:u32,
+        #[arg(long)] enable:bool,
+        /// JSON команды: init, desk, view или submit. Для stdin передайте "-".
+        #[arg(long,default_value="{\"mode\":\"desk\"}")] json:String,
+    },
     /// Показать, какие модели доступны по ключу провайдера из providers.toml
     Models {
         /// Имя провайдера из providers.toml
@@ -173,6 +182,17 @@ fn print_usage(sim: &Sim) {
 
 fn main() -> Result<()> {
     match Cli::parse().cmd {
+        Cmd::Licensing { db, pack, actor, enable, json } => {
+            use std::io::Read;
+            let s = if json == "-" {
+                let mut s = String::new();
+                std::io::stdin().take(65537).read_to_string(&mut s)?;
+                s
+            } else { json };
+            anyhow::ensure!(s.len() <= 65536, "слишком большой запрос");
+            let result = aiworld_core::licensing170::local(&db, &pack, actor, serde_json::from_str(&s)?, enable)?;
+            println!("{}", serde_json::to_string(&result)?);
+        }
         Cmd::New { db, pack, seed, residents } => {
             let pack = Pack::load(&pack)?;
             let sim = Sim::create(&db, pack, seed, residents, brain())?;

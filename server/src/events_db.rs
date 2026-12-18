@@ -33,6 +33,12 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        if kind == "licensing170" || payload.get("type").and_then(Value::as_str) == Some("licensing170") {
+            // Keep the cursor advancing; never forward an owner-only receipt, even if its SQL header is inconsistent.
+            out.push(json!({"seq":seq,"t":t,"date":format_time(t),"kind":"private_record","subject":null,"payload":{"type":"private_record"}}));
+            last = seq;
+            continue;
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
@@ -72,6 +78,12 @@ mod tests {
             [1,{"type":"cash","amount":-2000}],
             [1,{"type":"discovery","event":{"change":{"registered":{"sound":true}}}}]
         ]}], "effects":[[2,{"type":"discovery","event":{"change":{"reviewed":{"result":"supports"}}}}]]});
+        if kind == "licensing170" || payload.get("type").and_then(Value::as_str) == Some("licensing170") {
+            // Keep the cursor advancing; never forward an owner-only receipt, even if its SQL header is inconsistent.
+            out.push(json!({"seq":seq,"t":t,"date":format_time(t),"kind":"private_record","subject":null,"payload":{"type":"private_record"}}));
+            last = seq;
+            continue;
+        }
         public_effects(&mut payload);
         assert_eq!(payload["actions"][0]["effects"][0][1]["amount"],-2000);
         assert_eq!(payload["actions"][0]["effects"][1][1],json!({"type":"discovery"}));
