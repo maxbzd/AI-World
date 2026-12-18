@@ -88,13 +88,15 @@ REQUIRED = {"old_train", "old_dev", "open_probes", "legacy_material", "open_benc
 CHECKS = {"separate_accounts", "trainer_denied", "no_shared_admin_ci_or_backup",
           "manifests_complete", "no_shared_logging_or_network", "frozen_before_training"}
 DIM = "family mechanism constraints evidence outcome"
-POLICY = "private-control/v1;family-story-functional-review;retired-only;min20;deciles"
+POLICY = "private-control/v2;family-story-functional-review;retired-only;min20;deciles"
 
 
 class Vault:
-    def __init__(self, path, approved_sources):
+    def __init__(self, path, approved_sources, approved_plan):
         fmt(approved_sources, "[0-9a-f]{64}")
         self.approved_sources = approved_sources
+        fmt(approved_plan, "[0-9a-f]{64}")
+        self.approved_plan = approved_plan
         self.root = Path(path)
         need(self.root.is_absolute() and self.root.resolve(strict=True) == self.root)
         s = self.root.stat()
@@ -137,6 +139,11 @@ def taxonomy(obj):
 
 def candidates(v):
     """Recompute byte coverage every time, including reviews and final release."""
+    plan = v.obj("evaluation-plan.json")
+    exact(plan, "policy_sha256 selection_rule_sha256")
+    for value in plan.values():
+        fmt(value, "[0-9a-f]{64}")
+    need(hmac.compare_digest(digest(canonical(plan)), v.approved_plan))
     m = v.obj("inventory.json")
     exact(m, "policy custody inventory_complete catalogs sources")
     need(m["policy"] == POLICY and m["inventory_complete"] is True)
@@ -213,15 +220,15 @@ def candidates(v):
         view = features(s.replace("#", "0"))
         need(not any(similar(view, a) for _, views in private for a in views))
     # Secret-keyed whole-inventory commitment: no per-item, family or answer hashes exported.
-    payload = [POLICY, digest(Path(__file__).read_bytes()), m, guard, cases]
+    payload = [POLICY, digest(Path(__file__).read_bytes()), m, guard, cases, plan]
     seal = hmac.new(secret, canonical(payload), hashlib.sha256).hexdigest()
     pairs = {(a["id"], "open", f) for a in cases for f in found}
     pairs.update((a, "private", b) for i, a in enumerate(sorted(seen)) for b in sorted(seen)[i + 1:])
-    return seal, pairs, seen, guard
+    return seal, pairs, seen, guard, plan
 
 
-def run(v, mode):
-    seal, expected, roots, guard = candidates(v)
+def run(v, mode, approved_selection=None, approved_retirement=None):
+    seal, expected, roots, guard, plan = candidates(v)
     if mode == "prepare":
         # Internal ballot link only. Not a result and not a trusted timestamp.
         return {"private_review_binding": seal}
@@ -237,17 +244,38 @@ def run(v, mode):
             need(row["decision"] == "distinct")
             items.add((row["case"], row["kind"], row["against"]))
         need(len(items) == len(ballot) and items == expected)
-    receipt = hmac.new(v.read("nonce.bin"), canonical(["freeze-v1", seal, reviews]), hashlib.sha256).hexdigest()
+    receipt = hmac.new(v.read("nonce.bin"), canonical(["freeze-v2", seal, reviews]), hashlib.sha256).hexdigest()
     if mode == "freeze":
         v.once("frozen.lock", canonical(receipt))
-        return {"version": 1, "commitment": receipt}
-    need(mode == "retired-summary")
+        return {"version": 2, "commitment": receipt}
+    need(mode in {"register-selection", "retired-summary"})
     need(v.read("frozen.lock") == canonical(receipt))
+
+    # This pin must arrive through the independent selection desk, not from the grade packet.
+    fmt(approved_selection, "[0-9a-f]{64}")
+    selected = v.obj("selection.json")
+    exact(selected, "commitment plan_sha256 policy_sha256 selection_rule_sha256 model_sha256 selection_evidence_sha256")
+    need(hmac.compare_digest(digest(canonical(selected)), approved_selection))
+    need(selected["commitment"] == receipt and selected["plan_sha256"] == v.approved_plan)
+    need(all(selected[key] == value for key, value in plan.items()))
+    for key in ("model_sha256", "selection_evidence_sha256"):
+        fmt(selected[key], "[0-9a-f]{64}")
+    if mode == "register-selection":
+        v.once("selection.lock", canonical(approved_selection))
+        return {"outcome": "selection-registered"}
+    need(v.read("selection.lock") == canonical(approved_selection))
+
+    # The independent grading desk seals the complete retirement packet, including every verdict.
+    # This rejects substituted grades even when all the copied provenance fields are correct.
+    fmt(approved_retirement, "[0-9a-f]{64}")
     grades = v.obj("retired.json")
-    exact(grades, "commitment retired released_model model_sha256 policy_sha256 grades")
-    need(grades["retired"] is True and grades["commitment"] == receipt and grades["released_model"] is True)
-    for k in ("model_sha256", "policy_sha256"):
-        fmt(grades[k], "[0-9a-f]{64}")
+    exact(grades, "commitment retired selection_sha256 plan_sha256 model_sha256 policy_sha256 "
+                  "selection_rule_sha256 grading_evidence_sha256 grades")
+    need(hmac.compare_digest(digest(canonical(grades)), approved_retirement))
+    need(grades["retired"] is True and grades["selection_sha256"] == approved_selection)
+    for key in ("commitment", "plan_sha256", "model_sha256", "policy_sha256", "selection_rule_sha256"):
+        need(grades[key] == selected[key])
+    fmt(grades["grading_evidence_sha256"], "[0-9a-f]{64}")
     need(isinstance(grades["grades"], dict) and set(grades["grades"]) == roots and len(roots) >= 20)
     values = list(grades["grades"].values())
     need(all(x is None or type(x) is bool for x in values))
@@ -262,8 +290,9 @@ def run(v, mode):
 
 def main(args):
     try:
-        need(len(args) == 3 and args[0] in {"prepare", "freeze", "retired-summary"})
-        print(canonical(run(Vault(args[1], args[2]), args[0])).decode())
+        arity = {"prepare": 4, "freeze": 4, "register-selection": 5, "retired-summary": 6}
+        need(bool(args) and len(args) == arity.get(args[0]))
+        print(canonical(run(Vault(*args[1:4]), args[0], *args[4:])).decode())
         return 0
     except (ValueError, OSError, KeyError, IndexError, TypeError, AttributeError, RecursionError, OverflowError):
         # Never echo data, path, exception text, counts, near matches or private identifiers.
