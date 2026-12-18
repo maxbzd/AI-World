@@ -1,0 +1,1400 @@
+{
+  "cohort": [
+    158011,
+    158012,
+    158013,
+    158014,
+    158015,
+    158016
+  ],
+  "accepted": [
+    158011,
+    158012,
+    158013,
+    158015,
+    158016
+  ],
+  "declined": [
+    158014
+  ],
+  "positive": {
+    "header": {
+      "stock_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+      "controls": {
+        "n": 441,
+        "site_only_missed": 301,
+        "flag_overblocked": 140,
+        "interval_errors": 0
+      }
+    },
+    "cases": [
+      {
+        "seed": 158011,
+        "off_week": {
+          "rows": 118,
+          "sha256": "9b71aa89733a0dc75f5e24d76678abc9d1974b6a520fc7d78d22710db90eee17",
+          "meets": 1,
+          "bytes": 122880,
+          "now": 10080
+        },
+        "off_after_60d": {
+          "seed": 158011,
+          "rows": 1008,
+          "sha256": "94a0a17ff5976a099e66164dfca2adbde3a544a0bc876f9d71f805c2f7464daa",
+          "bytes": 954368,
+          "now": 96480,
+          "meets": 6,
+          "stock": {
+            "ms": 595.75,
+            "peak_kib": 26720
+          },
+          "off": {
+            "ms": 510.09,
+            "peak_kib": 26904
+          }
+        },
+        "actors": {
+          "from": "darnytskyi",
+          "guest": 2,
+          "normalized": [
+            4,
+            2,
+            6
+          ],
+          "now": 10080,
+          "owner": 4,
+          "property": 1,
+          "rival": 6,
+          "to": "pecherskyi"
+        },
+        "repeat_equal": true,
+        "same_control": true,
+        "control": {
+          "bytes": 1015808,
+          "peak_kib": 29704,
+          "meets": 5,
+          "rows": 1037,
+          "now": 96480,
+          "sha256": "dec1c15f128e7901afc5ab6af278506a2948ec7c83447bf8b590912a0fd14423",
+          "run_ms": 348.361,
+          "intervention_ms": 0,
+          "before": {
+            "digest": "fa697654dbb51676",
+            "district": "darnytskyi",
+            "guest_cash": 5000000,
+            "host_cash": 4792274293,
+            "host_district": "desnianskyi",
+            "host_owns": true,
+            "retained": true,
+            "time": 10080
+          },
+          "trace": [
+            {
+              "digest": "6cecb5f18b5c7896",
+              "district": "darnytskyi",
+              "guest_cash": 5000000,
+              "host_cash": 4792274293,
+              "host_district": "desnianskyi",
+              "host_owns": true,
+              "retained": true,
+              "time": 11520
+            },
+            {
+              "digest": "b3a91cdb82ad7f4d",
+              "district": "darnytskyi",
+              "guest_cash": 5000000,
+              "host_cash": 4792274293,
+              "host_district": "desnianskyi",
+              "host_owns": true,
+              "retained": true,
+              "time": 14400
+            },
+            {
+              "digest": "58194bbb38e8e3f7",
+              "district": "darnytskyi",
+              "guest_cash": 1823715,
+              "host_cash": 1667163943,
+              "host_district": "desnianskyi",
+              "host_owns": true,
+              "retained": true,
+              "time": 96480
+            }
+          ]
+        },
+        "visit": {
+          "bytes": 942080,
+          "peak_kib": 32344,
+          "meets": 6,
+          "rows": 1038,
+          "now": 96480,
+          "sha256": "5657af0c66eeff13d90f39cc12537912bb26162686d7f1de1caff5ac89da0bac",
+          "run_ms": 356.964,
+          "intervention_ms": 250.433,
+          "booking": {
+            "accepted": true,
+            "actor_change_minor": -12345,
+            "cost_minutes": 0,
+            "event_refs": [
+              125
+            ],
+            "reason": "applied",
+            "revision": 125
+          },
+          "steps": [
+            {
+              "minute": 11520,
+              "record": {
+                "booking": 125,
+                "op": "boundary",
+                "paid_minor": 12000,
+                "recipient": 4,
+                "step": "arrive"
+              },
+              "seq": 142
+            },
+            {
+              "minute": 14400,
+              "record": {
+                "booking": 125,
+                "op": "boundary",
+                "paid_minor": 345,
+                "recipient": 2,
+                "step": "depart"
+              },
+              "seq": 182
+            }
+          ],
+          "control_meets": 5,
+          "districts": [
+            "pecherskyi",
+            "darnytskyi",
+            "darnytskyi"
+          ],
+          "retained": [
+            true,
+            true,
+            true
+          ],
+          "arrived": true,
+          "exit_location_ok": true,
+          "before": {
+            "digest": "fa697654dbb51676",
+            "district": "darnytskyi",
+            "guest_cash": 5000000,
+            "host_cash": 4792274293,
+            "host_district": "desnianskyi",
+            "host_owns": true,
+            "retained": true,
+            "time": 10080
+          },
+          "trace": [
+            {
+              "digest": "c443bd923e17d023",
+              "district": "pecherskyi",
+              "guest_cash": 4987655,
+              "host_cash": 4792286293,
+              "host_district": "desnianskyi",
+              "host_owns": true,
+              "retained": true,
+              "time": 11520
+            },
+            {
+              "digest": "f731de0db63b7e9b",
+              "district": "darnytskyi",
+              "guest_cash": 4988000,
+              "host_cash": 4792286293,
+              "host_district": "desnianskyi",
+              "host_owns": true,
+              "retained": true,
+              "time": 14400
+            },
+            {
+              "digest": "e658ce9a15d84e06",
+              "district": "darnytskyi",
+              "guest_cash": 3590151,
+              "host_cash": 4682200160,
+              "host_district": "desnianskyi",
+              "host_owns": true,
+              "retained": true,
+              "time": 96480
+            }
+          ]
+        },
+        "move": {
+          "bytes": 970752,
+          "peak_kib": 32388,
+          "meets": 3,
+          "rows": 1030,
+          "now": 96480,
+          "sha256": "39a0bcc137a717cc3b11be5592ef87100253e5252fa91f39ff68db6a161abb58",
+          "run_ms": 354.635,
+          "intervention_ms": 280.308,
+          "booking": {
+            "accepted": true,
+            "actor_change_minor": -147800,
+            "cost_minutes": 0,
+            "event_refs": [
+              125
+            ],
+            "reason": "applied",
+            "revision": 125
+          },
+          "steps": [
+            {
+              "minute": 44640,
+              "record": {
+                "booking": 125,
+                "op": "boundary",
+                "paid_minor": 142800,
+                "recipient": 4,
+                "step": "arrive"
+              },
+              "seq": 442
+            },
+            {
+              "minute": 84960,
+              "record": {
+                "booking": 125,
+                "op": "boundary",
+                "paid_minor": 5000,
+                "recipient": 2,
+                "step": "depart"
+              },
+              "seq": 855
+            }
+          ],
+          "control_meets": 5,
+          "districts": [
+            "pecherskyi",
+            "pecherskyi",
+            "pecherskyi"
+          ],
+          "retained": [
+            true,
+            true,
+            true
+          ],
+          "arrived": true,
+          "exit_location_ok": true,
+          "before": {
+            "digest": "fa697654dbb51676",
+            "district": "darnytskyi",
+            "guest_cash": 5000000,
+            "host_cash": 4792274293,
+            "host_district": "desnianskyi",
+            "host_owns": true,
+            "retained": true,
+            "time": 10080
+          },
+          "trace": [
+            {
+              "digest": "feabc26a70642098",
+              "district": "pecherskyi",
+              "guest_cash": 4071058,
+              "host_cash": 2833936528,
+              "host_district": "desnianskyi",
+              "host_owns": true,
+              "retained": true,
+              "time": 44640
+            },
+            {
+              "digest": "c96b2669593aee78",
+              "district": "pecherskyi",
+              "guest_cash": 2282428,
+              "host_cash": 2789384966,
+              "host_district": "desnianskyi",
+              "host_owns": true,
+              "retained": true,
+              "time": 84960
+            },
+            {
+              "digest": "2b85d44d8e379d66",
+              "district": "pecherskyi",
+              "guest_cash": 2282428,
+              "host_cash": 1674273356,
+              "host_district": "desnianskyi",
+              "host_owns": true,
+              "retained": true,
+              "time": 96480
+            }
+          ]
+        },
+        "repeat": {
+          "bytes": 942080,
+          "peak_kib": 32348,
+          "meets": 6,
+          "rows": 1038,
+          "now": 96480,
+          "sha256": "5657af0c66eeff13d90f39cc12537912bb26162686d7f1de1caff5ac89da0bac",
+          "run_ms": 407.573,
+          "intervention_ms": 289.947
+        }
+      },
+      {
+        "seed": 158012,
+        "off_week": {
+          "rows": 112,
+          "sha256": "dbcdab7792bf673e737692f9ee4a0d55171666afe8f4b671a430b253a6539a63",
+          "meets": 1,
+          "bytes": 118784,
+          "now": 10080
+        },
+        "off_after_60d": {
+          "seed": 158012,
+          "rows": 1006,
+          "sha256": "357747dafff981379736ec9ee990183e1dc02aef9e4f2f279a2b915530534366",
+          "bytes": 917504,
+          "now": 96480,
+          "meets": 6,
+          "stock": {
+            "ms": 533.3,
+            "peak_kib": 26424
+          },
+          "off": {
+            "ms": 522.66,
+            "peak_kib": 26980
+          }
+        },
+        "actors": {
+          "from": "podilskyi",
+          "guest": 1,
+          "normalized": [],
+          "now": 10080,
+          "owner": 6,
+          "property": 1,
+          "rival": 4,
+          "to": "pecherskyi"
+        },
+        "repeat_equal": true,
+        "same_control": true,
+        "control": {
+          "bytes": 946176,
+          "peak_kib": 29656,
+          "meets": 9,
+          "rows": 993,
+          "now": 96480,
+          "sha256": "ea65e6876b0be6865b407737d93925ce29ffb83e25a1bb0dae692274a2ff04db",
+          "run_ms": 309.003,
+          "intervention_ms": 0
+        },
+        "visit": {
+          "bytes": 929792,
+          "peak_kib": 32376,
+          "meets": 5,
+          "rows": 974,
+          "now": 96480,
+          "sha256": "e338e71fc615c383310727ff1c447c6e0b69f514ebeb20a4bdbcdc33bece7e0f",
+          "run_ms": 364.056,
+          "intervention_ms": 288.907,
+          "booking": {
+            "accepted": true,
+            "actor_change_minor": -12345,
+            "cost_minutes": 0,
+            "event_refs": [
+              119
+            ],
+            "reason": "applied",
+            "revision": 119
+          },
+          "steps": [
+            {
+              "minute": 11520,
+              "record": {
+                "booking": 119,
+                "op": "boundary",
+                "paid_minor": 12000,
+                "recipient": 6,
+                "step": "arrive"
+              },
+              "seq": 134
+            },
+            {
+              "minute": 14400,
+              "record": {
+                "booking": 119,
+                "op": "boundary",
+                "paid_minor": 345,
+                "recipient": 1,
+                "step": "depart"
+              },
+              "seq": 173
+            }
+          ],
+          "control_meets": 9,
+          "districts": [
+            "pecherskyi",
+            "podilskyi",
+            "podilskyi"
+          ],
+          "retained": [
+            true,
+            true,
+            true
+          ],
+          "arrived": true,
+          "exit_location_ok": true
+        },
+        "move": {
+          "bytes": 901120,
+          "peak_kib": 32468,
+          "meets": 4,
+          "rows": 993,
+          "now": 96480,
+          "sha256": "6af9965fe9b8af2fdce334fea355a63127ea29fa5321ff2c69d666b2198ed2be",
+          "run_ms": 355.945,
+          "intervention_ms": 257.466,
+          "booking": {
+            "accepted": true,
+            "actor_change_minor": -147800,
+            "cost_minutes": 0,
+            "event_refs": [
+              119
+            ],
+            "reason": "applied",
+            "revision": 119
+          },
+          "steps": [
+            {
+              "minute": 44640,
+              "record": {
+                "booking": 119,
+                "op": "boundary",
+                "paid_minor": 142800,
+                "recipient": 6,
+                "step": "arrive"
+              },
+              "seq": 409
+            },
+            {
+              "minute": 84960,
+              "record": {
+                "booking": 119,
+                "op": "boundary",
+                "paid_minor": 5000,
+                "recipient": 1,
+                "step": "depart"
+              },
+              "seq": 805
+            }
+          ],
+          "control_meets": 9,
+          "districts": [
+            "pecherskyi",
+            "pecherskyi",
+            "pecherskyi"
+          ],
+          "retained": [
+            true,
+            true,
+            true
+          ],
+          "arrived": true,
+          "exit_location_ok": true
+        },
+        "repeat": {
+          "bytes": 929792,
+          "peak_kib": 32444,
+          "meets": 5,
+          "rows": 974,
+          "now": 96480,
+          "sha256": "e338e71fc615c383310727ff1c447c6e0b69f514ebeb20a4bdbcdc33bece7e0f",
+          "run_ms": 332.08,
+          "intervention_ms": 236.108
+        }
+      },
+      {
+        "seed": 158013,
+        "off_week": {
+          "rows": 113,
+          "sha256": "822495081809f210c26b80a26bf2b08988ef601cd970f738f5e7e98cd745d139",
+          "meets": 3,
+          "bytes": 114688,
+          "now": 10080
+        },
+        "off_after_60d": {
+          "seed": 158013,
+          "rows": 963,
+          "sha256": "3cc42aa1d697b04ae4db4c0c9322584f1e8b1b201934ca53bb943e919fbcce97",
+          "bytes": 925696,
+          "now": 96480,
+          "meets": 8,
+          "stock": {
+            "ms": 460.18,
+            "peak_kib": 26620
+          },
+          "off": {
+            "ms": 488.42,
+            "peak_kib": 26908
+          }
+        },
+        "actors": {
+          "from": "pecherskyi",
+          "guest": 6,
+          "normalized": [],
+          "now": 10080,
+          "owner": 1,
+          "property": 1,
+          "rival": 14,
+          "to": "podilskyi"
+        },
+        "repeat_equal": true,
+        "same_control": true,
+        "control": {
+          "bytes": 966656,
+          "peak_kib": 29580,
+          "meets": 10,
+          "rows": 977,
+          "now": 96480,
+          "sha256": "1a70a0477da1f321a1896553bc11e85cb9275ec0225a545d804f463c78252eec",
+          "run_ms": 358.46,
+          "intervention_ms": 0
+        },
+        "visit": {
+          "bytes": 946176,
+          "peak_kib": 32468,
+          "meets": 7,
+          "rows": 1006,
+          "now": 96480,
+          "sha256": "ce092e1c3ce7badf308eb0a854b27fed2770f865c315800275e2980204bdd04f",
+          "run_ms": 351.372,
+          "intervention_ms": 245.747,
+          "booking": {
+            "accepted": true,
+            "actor_change_minor": -12345,
+            "cost_minutes": 0,
+            "event_refs": [
+              120
+            ],
+            "reason": "applied",
+            "revision": 120
+          },
+          "steps": [
+            {
+              "minute": 11520,
+              "record": {
+                "booking": 120,
+                "op": "boundary",
+                "paid_minor": 12000,
+                "recipient": 1,
+                "step": "arrive"
+              },
+              "seq": 143
+            },
+            {
+              "minute": 14400,
+              "record": {
+                "booking": 120,
+                "op": "boundary",
+                "paid_minor": 345,
+                "recipient": 6,
+                "step": "depart"
+              },
+              "seq": 177
+            }
+          ],
+          "control_meets": 10,
+          "districts": [
+            "podilskyi",
+            "pecherskyi",
+            "pecherskyi"
+          ],
+          "retained": [
+            true,
+            true,
+            true
+          ],
+          "arrived": true,
+          "exit_location_ok": true
+        },
+        "move": {
+          "bytes": 917504,
+          "peak_kib": 32372,
+          "meets": 10,
+          "rows": 991,
+          "now": 96480,
+          "sha256": "9bb7ffb3e23ca24e779ada35eb688ac81773b27dcfb4891e371857baa85ee58b",
+          "run_ms": 346.931,
+          "intervention_ms": 234.782,
+          "booking": {
+            "accepted": true,
+            "actor_change_minor": -147800,
+            "cost_minutes": 0,
+            "event_refs": [
+              120
+            ],
+            "reason": "applied",
+            "revision": 120
+          },
+          "steps": [
+            {
+              "minute": 44640,
+              "record": {
+                "booking": 120,
+                "op": "boundary",
+                "paid_minor": 142800,
+                "recipient": 1,
+                "step": "arrive"
+              },
+              "seq": 406
+            },
+            {
+              "minute": 84960,
+              "record": {
+                "booking": 120,
+                "op": "boundary",
+                "paid_minor": 5000,
+                "recipient": 6,
+                "step": "depart"
+              },
+              "seq": 807
+            }
+          ],
+          "control_meets": 10,
+          "districts": [
+            "podilskyi",
+            "podilskyi",
+            "podilskyi"
+          ],
+          "retained": [
+            true,
+            true,
+            true
+          ],
+          "arrived": true,
+          "exit_location_ok": true
+        },
+        "repeat": {
+          "bytes": 946176,
+          "peak_kib": 32436,
+          "meets": 7,
+          "rows": 1006,
+          "now": 96480,
+          "sha256": "ce092e1c3ce7badf308eb0a854b27fed2770f865c315800275e2980204bdd04f",
+          "run_ms": 332.665,
+          "intervention_ms": 239.61
+        }
+      },
+      {
+        "seed": 158015,
+        "off_week": {
+          "rows": 120,
+          "sha256": "c77a2b3101a3ad0b7ead8c2d8dde6068e982a460170f4590f3ccd46a91ea6851",
+          "meets": 1,
+          "bytes": 114688,
+          "now": 10080
+        },
+        "off_after_60d": {
+          "seed": 158015,
+          "rows": 992,
+          "sha256": "64bab66752c1b42da88ba640021dc79c93acf19632f8a7133923633f2ee93377",
+          "bytes": 888832,
+          "now": 96480,
+          "meets": 7,
+          "stock": {
+            "ms": 448.1,
+            "peak_kib": 26688
+          },
+          "off": {
+            "ms": 489.54,
+            "peak_kib": 26944
+          }
+        },
+        "actors": {
+          "from": "solomianskyi",
+          "guest": 7,
+          "normalized": [
+            7,
+            11
+          ],
+          "now": 10080,
+          "owner": 4,
+          "property": 1,
+          "rival": 11,
+          "to": "pecherskyi"
+        },
+        "repeat_equal": true,
+        "same_control": true,
+        "control": {
+          "bytes": 942080,
+          "peak_kib": 29592,
+          "meets": 5,
+          "rows": 1008,
+          "now": 96480,
+          "sha256": "69fd5539669e09ec71b708bcae095df2761245e68330fe7061d4df79194261b8",
+          "run_ms": 349,
+          "intervention_ms": 0
+        },
+        "visit": {
+          "bytes": 929792,
+          "peak_kib": 32412,
+          "meets": 4,
+          "rows": 1010,
+          "now": 96480,
+          "sha256": "d5046099cd1a5f261a48282c2e5d8dae20c50e1fd6b92e709c56a236e3117b14",
+          "run_ms": 364.645,
+          "intervention_ms": 356.122,
+          "booking": {
+            "accepted": true,
+            "actor_change_minor": -12345,
+            "cost_minutes": 0,
+            "event_refs": [
+              127
+            ],
+            "reason": "applied",
+            "revision": 127
+          },
+          "steps": [
+            {
+              "minute": 11520,
+              "record": {
+                "booking": 127,
+                "op": "boundary",
+                "paid_minor": 12000,
+                "recipient": 4,
+                "step": "arrive"
+              },
+              "seq": 144
+            },
+            {
+              "minute": 14400,
+              "record": {
+                "booking": 127,
+                "op": "boundary",
+                "paid_minor": 345,
+                "recipient": 7,
+                "step": "depart"
+              },
+              "seq": 178
+            }
+          ],
+          "control_meets": 5,
+          "districts": [
+            "pecherskyi",
+            "solomianskyi",
+            "solomianskyi"
+          ],
+          "retained": [
+            true,
+            true,
+            true
+          ],
+          "arrived": true,
+          "exit_location_ok": true
+        },
+        "move": {
+          "bytes": 966656,
+          "peak_kib": 32268,
+          "meets": 6,
+          "rows": 1050,
+          "now": 96480,
+          "sha256": "4e654787b6231789bb46ad49295c5c54d0183e7eb677b3e750f3aa2016d0aac8",
+          "run_ms": 399.622,
+          "intervention_ms": 265.768,
+          "booking": {
+            "accepted": true,
+            "actor_change_minor": -147800,
+            "cost_minutes": 0,
+            "event_refs": [
+              127
+            ],
+            "reason": "applied",
+            "revision": 127
+          },
+          "steps": [
+            {
+              "minute": 44640,
+              "record": {
+                "booking": 127,
+                "op": "boundary",
+                "paid_minor": 142800,
+                "recipient": 4,
+                "step": "arrive"
+              },
+              "seq": 433
+            },
+            {
+              "minute": 84960,
+              "record": {
+                "booking": 127,
+                "op": "boundary",
+                "paid_minor": 5000,
+                "recipient": 7,
+                "step": "depart"
+              },
+              "seq": 866
+            }
+          ],
+          "control_meets": 5,
+          "districts": [
+            "pecherskyi",
+            "pecherskyi",
+            "pecherskyi"
+          ],
+          "retained": [
+            true,
+            true,
+            true
+          ],
+          "arrived": true,
+          "exit_location_ok": true
+        },
+        "repeat": {
+          "bytes": 929792,
+          "peak_kib": 32292,
+          "meets": 4,
+          "rows": 1010,
+          "now": 96480,
+          "sha256": "d5046099cd1a5f261a48282c2e5d8dae20c50e1fd6b92e709c56a236e3117b14",
+          "run_ms": 388.475,
+          "intervention_ms": 271.856
+        }
+      },
+      {
+        "seed": 158016,
+        "off_week": {
+          "rows": 118,
+          "sha256": "f7812d164a0eee2d14c877100cd1051eb8c97988ebb7e80cef4234b525a399d7",
+          "meets": 1,
+          "bytes": 118784,
+          "now": 10080
+        },
+        "off_after_60d": {
+          "seed": 158016,
+          "rows": 1010,
+          "sha256": "a3a00edb1c00d6f93eb685e4555f3a92982f91892dd4c5b6907277d61295cf6b",
+          "bytes": 950272,
+          "now": 96480,
+          "meets": 8,
+          "stock": {
+            "ms": 477.55,
+            "peak_kib": 26476
+          },
+          "off": {
+            "ms": 624.77,
+            "peak_kib": 26948
+          }
+        },
+        "actors": {
+          "from": "shevchenkivskyi",
+          "guest": 1,
+          "normalized": [
+            9
+          ],
+          "now": 10080,
+          "owner": 7,
+          "property": 1,
+          "rival": 9,
+          "to": "pecherskyi"
+        },
+        "repeat_equal": true,
+        "same_control": true,
+        "control": {
+          "bytes": 933888,
+          "peak_kib": 29596,
+          "meets": 3,
+          "rows": 997,
+          "now": 96480,
+          "sha256": "9aa2bdb71c4ab044db3efcbdbb38c6b8671cac272372d6a4473a6ab4419145ce",
+          "run_ms": 370.793,
+          "intervention_ms": 0
+        },
+        "visit": {
+          "bytes": 933888,
+          "peak_kib": 32408,
+          "meets": 4,
+          "rows": 1010,
+          "now": 96480,
+          "sha256": "21e73b1b7a0c58678e3eb61018f58b0bdab27fb5261b3bfb7cabcd96ae0ec631",
+          "run_ms": 372.413,
+          "intervention_ms": 282.055,
+          "booking": {
+            "accepted": true,
+            "actor_change_minor": -12345,
+            "cost_minutes": 0,
+            "event_refs": [
+              125
+            ],
+            "reason": "applied",
+            "revision": 125
+          },
+          "steps": [
+            {
+              "minute": 11520,
+              "record": {
+                "booking": 125,
+                "op": "boundary",
+                "paid_minor": 12000,
+                "recipient": 7,
+                "step": "arrive"
+              },
+              "seq": 139
+            },
+            {
+              "minute": 14400,
+              "record": {
+                "booking": 125,
+                "op": "boundary",
+                "paid_minor": 345,
+                "recipient": 1,
+                "step": "depart"
+              },
+              "seq": 174
+            }
+          ],
+          "control_meets": 3,
+          "districts": [
+            "pecherskyi",
+            "shevchenkivskyi",
+            "shevchenkivskyi"
+          ],
+          "retained": [
+            true,
+            true,
+            true
+          ],
+          "arrived": true,
+          "exit_location_ok": true
+        },
+        "move": {
+          "bytes": 942080,
+          "peak_kib": 32452,
+          "meets": 7,
+          "rows": 998,
+          "now": 96480,
+          "sha256": "d2b14ed7ef4ec0a6aa8e1e4b76253c8d82a7dcaed4e0ae8f7d601da0c8189f69",
+          "run_ms": 493.446,
+          "intervention_ms": 233.956,
+          "booking": {
+            "accepted": true,
+            "actor_change_minor": -147800,
+            "cost_minutes": 0,
+            "event_refs": [
+              125
+            ],
+            "reason": "applied",
+            "revision": 125
+          },
+          "steps": [
+            {
+              "minute": 44640,
+              "record": {
+                "booking": 125,
+                "op": "boundary",
+                "paid_minor": 142800,
+                "recipient": 7,
+                "step": "arrive"
+              },
+              "seq": 412
+            },
+            {
+              "minute": 84960,
+              "record": {
+                "booking": 125,
+                "op": "boundary",
+                "paid_minor": 5000,
+                "recipient": 1,
+                "step": "depart"
+              },
+              "seq": 815
+            }
+          ],
+          "control_meets": 3,
+          "districts": [
+            "pecherskyi",
+            "pecherskyi",
+            "pecherskyi"
+          ],
+          "retained": [
+            true,
+            true,
+            true
+          ],
+          "arrived": true,
+          "exit_location_ok": true
+        },
+        "repeat": {
+          "bytes": 933888,
+          "peak_kib": 32384,
+          "meets": 4,
+          "rows": 1010,
+          "now": 96480,
+          "sha256": "21e73b1b7a0c58678e3eb61018f58b0bdab27fb5261b3bfb7cabcd96ae0ec631",
+          "run_ms": 354.483,
+          "intervention_ms": 380.328
+        }
+      }
+    ],
+    "cli": [
+      {
+        "seed": 158011,
+        "actors": {
+          "from": "darnytskyi",
+          "guest": 2,
+          "normalized": [
+            4,
+            2,
+            6
+          ],
+          "now": 10080,
+          "owner": 4,
+          "property": 1,
+          "rival": 6,
+          "to": "pecherskyi"
+        },
+        "off": "Эксперимент выключен",
+        "conflict": "Жильё недоступно на эти даты",
+        "initial": 122,
+        "booking": 127,
+        "events": 7,
+        "trace": [
+          [
+            144,
+            11520,
+            "arrive",
+            12000,
+            4
+          ],
+          [
+            184,
+            14400,
+            "depart",
+            345,
+            2
+          ]
+        ],
+        "boundary_booking_ids": [
+          127,
+          127
+        ]
+      },
+      {
+        "seed": 158012,
+        "actors": {
+          "from": "podilskyi",
+          "guest": 1,
+          "normalized": [],
+          "now": 10080,
+          "owner": 6,
+          "property": 1,
+          "rival": 4,
+          "to": "pecherskyi"
+        },
+        "off": "Эксперимент выключен",
+        "conflict": "Жильё недоступно на эти даты",
+        "initial": 116,
+        "booking": 121,
+        "events": 7,
+        "trace": [
+          [
+            136,
+            11520,
+            "arrive",
+            12000,
+            6
+          ],
+          [
+            175,
+            14400,
+            "depart",
+            345,
+            1
+          ]
+        ],
+        "boundary_booking_ids": [
+          121,
+          121
+        ]
+      },
+      {
+        "seed": 158013,
+        "actors": {
+          "from": "pecherskyi",
+          "guest": 6,
+          "normalized": [],
+          "now": 10080,
+          "owner": 1,
+          "property": 1,
+          "rival": 14,
+          "to": "podilskyi"
+        },
+        "off": "Эксперимент выключен",
+        "conflict": "Жильё недоступно на эти даты",
+        "initial": 117,
+        "booking": 122,
+        "events": 7,
+        "trace": [
+          [
+            145,
+            11520,
+            "arrive",
+            12000,
+            1
+          ],
+          [
+            179,
+            14400,
+            "depart",
+            345,
+            6
+          ]
+        ],
+        "boundary_booking_ids": [
+          122,
+          122
+        ]
+      },
+      {
+        "seed": 158015,
+        "actors": {
+          "from": "solomianskyi",
+          "guest": 7,
+          "normalized": [
+            7,
+            11
+          ],
+          "now": 10080,
+          "owner": 4,
+          "property": 1,
+          "rival": 11,
+          "to": "pecherskyi"
+        },
+        "off": "Эксперимент выключен",
+        "conflict": "Жильё недоступно на эти даты",
+        "initial": 124,
+        "booking": 129,
+        "events": 7,
+        "trace": [
+          [
+            146,
+            11520,
+            "arrive",
+            12000,
+            4
+          ],
+          [
+            180,
+            14400,
+            "depart",
+            345,
+            7
+          ]
+        ],
+        "boundary_booking_ids": [
+          129,
+          129
+        ]
+      },
+      {
+        "seed": 158016,
+        "actors": {
+          "from": "shevchenkivskyi",
+          "guest": 1,
+          "normalized": [
+            9
+          ],
+          "now": 10080,
+          "owner": 7,
+          "property": 1,
+          "rival": 9,
+          "to": "pecherskyi"
+        },
+        "off": "Эксперимент выключен",
+        "conflict": "Жильё недоступно на эти даты",
+        "initial": 122,
+        "booking": 127,
+        "events": 7,
+        "trace": [
+          [
+            141,
+            11520,
+            "arrive",
+            12000,
+            7
+          ],
+          [
+            176,
+            14400,
+            "depart",
+            345,
+            1
+          ]
+        ],
+        "boundary_booking_ids": [
+          127,
+          127
+        ]
+      }
+    ],
+    "summary": {
+      "worlds": 5,
+      "off_week": 581,
+      "off_after_60d": 4979,
+      "matching_controls": 5,
+      "control": {
+        "run_ms": 349,
+        "peak_kib": 29596,
+        "bytes": 946176,
+        "intervention_ms": 0,
+        "rows": 5012,
+        "meets": 32
+      },
+      "visit": {
+        "run_ms": 364.06,
+        "peak_kib": 32408,
+        "bytes": 933888,
+        "intervention_ms": 282.06,
+        "rows": 5038,
+        "meets": 26,
+        "right_district": 5,
+        "retained": 5,
+        "control_meets": 32,
+        "slower": 4
+      },
+      "repeat": {
+        "run_ms": 354.48,
+        "peak_kib": 32384,
+        "bytes": 933888,
+        "intervention_ms": 271.86,
+        "rows": 5038,
+        "meets": 26
+      },
+      "move": {
+        "run_ms": 355.94,
+        "peak_kib": 32388,
+        "bytes": 942080,
+        "intervention_ms": 257.47,
+        "rows": 5062,
+        "meets": 30,
+        "right_district": 5,
+        "retained": 5,
+        "control_meets": 32,
+        "slower": 4
+      },
+      "stock": {
+        "ms": 477.55,
+        "peak_kib": 26620
+      },
+      "off": {
+        "ms": 510.09,
+        "peak_kib": 26944
+      }
+    }
+  },
+  "negative": {
+    "seed": 158014,
+    "guest": 6,
+    "trip": {
+      "seq": 76,
+      "t": 4004,
+      "days": 7,
+      "city": "warsaw"
+    },
+    "now": 10080,
+    "refusals": 3,
+    "catalog_revision": 131,
+    "history_sha256": "4672321056a75f2b32b79cd558339198588a499fb1142914b1408dac05a04b71",
+    "rows": 131,
+    "matches_reopened": true,
+    "new_bookings": 0,
+    "change_minor": 0
+  },
+  "off_60d_rows_all_six": 6002,
+  "off_all_six": [
+    {
+      "seed": 158011,
+      "rows": 1008,
+      "sha256": "94a0a17ff5976a099e66164dfca2adbde3a544a0bc876f9d71f805c2f7464daa",
+      "bytes": 954368,
+      "now": 96480,
+      "meets": 6,
+      "stock": {
+        "ms": 595.75,
+        "peak_kib": 26720
+      },
+      "off": {
+        "ms": 510.09,
+        "peak_kib": 26904
+      }
+    },
+    {
+      "seed": 158012,
+      "rows": 1006,
+      "sha256": "357747dafff981379736ec9ee990183e1dc02aef9e4f2f279a2b915530534366",
+      "bytes": 917504,
+      "now": 96480,
+      "meets": 6,
+      "stock": {
+        "ms": 533.3,
+        "peak_kib": 26424
+      },
+      "off": {
+        "ms": 522.66,
+        "peak_kib": 26980
+      }
+    },
+    {
+      "seed": 158013,
+      "rows": 963,
+      "sha256": "3cc42aa1d697b04ae4db4c0c9322584f1e8b1b201934ca53bb943e919fbcce97",
+      "bytes": 925696,
+      "now": 96480,
+      "meets": 8,
+      "stock": {
+        "ms": 460.18,
+        "peak_kib": 26620
+      },
+      "off": {
+        "ms": 488.42,
+        "peak_kib": 26908
+      }
+    },
+    {
+      "seed": 158014,
+      "rows": 1023,
+      "sha256": "631e3b4b9207b4729c818a856e3ff510f8508b6bd276158dd6ca6c8d5ea9afc0",
+      "bytes": 921600,
+      "now": 96480,
+      "meets": 3,
+      "stock": {
+        "ms": 624.69,
+        "peak_kib": 26592
+      },
+      "off": {
+        "ms": 509.87,
+        "peak_kib": 26848
+      }
+    },
+    {
+      "seed": 158015,
+      "rows": 992,
+      "sha256": "64bab66752c1b42da88ba640021dc79c93acf19632f8a7133923633f2ee93377",
+      "bytes": 888832,
+      "now": 96480,
+      "meets": 7,
+      "stock": {
+        "ms": 448.1,
+        "peak_kib": 26688
+      },
+      "off": {
+        "ms": 489.54,
+        "peak_kib": 26944
+      }
+    },
+    {
+      "seed": 158016,
+      "rows": 1010,
+      "sha256": "a3a00edb1c00d6f93eb685e4555f3a92982f91892dd4c5b6907277d61295cf6b",
+      "bytes": 950272,
+      "now": 96480,
+      "meets": 8,
+      "stock": {
+        "ms": 477.55,
+        "peak_kib": 26476
+      },
+      "off": {
+        "ms": 624.77,
+        "peak_kib": 26948
+      }
+    }
+  ]
+}
