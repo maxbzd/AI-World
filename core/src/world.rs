@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub services: crate::services::Book,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -1312,6 +1313,7 @@ impl World {
                 }
                 self.push_diary(*id, format!("{}: died ({cause})", t.date_string()));
             }
+            Event::ServiceTransferV1 { record } => self.services.record(record),
             Event::Reseeded { seed } => self.seed = *seed,
             Event::Quotes { .. } => {}
             Event::GroupMonthly { group, pairs } => {
