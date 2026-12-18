@@ -13,7 +13,8 @@ out.mkdir()
 
 # Only send this synthetic test its own source inputs, not saves, user profiles or build products.
 for rel in ("Cargo.toml", "Cargo.lock", "server/Cargo.toml", "app/Cargo.toml", "core/Cargo.toml",
-            "lab/study-v1.json", "lab/fixtures.json"):
+            "lab/study-v1.json", "lab/fixtures.json",
+            "data/world/start_cities.toml", "data/world/migration.toml"):
     (out / rel).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(rel, out / rel)
 for rel in ("core/src", "server/src", "app/src", "lab/world-v6/80-social",
