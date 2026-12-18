@@ -60,6 +60,14 @@ impl Store {
         Self::connect(path)
     }
 
+    /// A judge inspecting an existing snapshot must not change its journal mode. In particular
+    /// VACUUM INTO forks start in rollback-journal mode; switching to WAL would need an exclusive
+    /// lock and deadlock with the owner's already-open transaction.
+    pub(crate) fn read_only(path: &Path) -> Result<Store> {
+        let conn=Connection::open_with_flags(path,rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+        Ok(Store { conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
+    }
+
     fn connect(path: &Path) -> Result<Store> {
         let conn = Connection::open(path).with_context(|| format!("opening {}", path.display()))?;
         conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;")?;

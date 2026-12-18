@@ -1,0 +1,24 @@
+build: dce07eafd4b3573b5c7648faf8825e48daeada3b
+base: 5f3e190d7498f94ad6a0635a7e2181822f46b224
+Rust 1.100.1, Linux, offline, jobs=1, incremental=0, debug=0
+
+Stock aiworld SHA256: afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238
+35bde9551c197ce53d2a7d4d5d2a34855e410665a7ca575e3ef75b51a14a7e77  bin-reviewed
+2975ab97591f5129cea4432d1e3953b91803c25fa85059cb27c87b96d50f68c5  runtime-reviewed
+2b6dc101aad0d58f3f61f989404354587ffe455b4978721a3acea6f18ef64676  slots-reviewed
+test rollback_second_insert_and_race_same_session ... ok
+test restoring_different_valid_continuation_same_path_tip_and_minute_rejects_old_ticket ... ok
+test rejection_of_report_cannot_revoke_private_practice_and_retry_is_idempotent ... ok
+test damaged_pair_or_consequence_fails_closed ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.44s
+test learning::tests::alternatives_do_not_use_oracle_as_input ... ok
+test learning::tests::retains_doubts_forgets_and_revises ... ok
+test learning::tests::transfer_to_unseen_fictional_copy_and_positive_controls ... ok
+test result: ok. 114 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 17.30s
+test events_db::tests::learning173_redacts_both_native_action_and_bound_receipt ... ok
+test events_db::tests::private_minutes_and_actors_never_fill_or_starve_the_public_page ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test promises::tests::learning173_shared_world ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 145 filtered out; finished in 1.14s
+independent worlds: 173701, 173702, 173703; see independent-before.json and independent-after.json.
+GitHub status/workflows queried separately in RESULTS.

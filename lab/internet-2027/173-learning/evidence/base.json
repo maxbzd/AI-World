@@ -1,0 +1,33 @@
+{
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "world": "Kyiv 2019",
+  "seed": 173001,
+  "residents": 16,
+  "days": 7,
+  "mind": "mock",
+  "event_counts": {
+    "action_resolved": 47,
+    "born": 16,
+    "effects": 16,
+    "payday": 14,
+    "reflected": 26,
+    "world_created": 1
+  },
+  "actions_ok": 58,
+  "refused": 1,
+  "course": [
+    [
+      30,
+      1416,
+      2,
+      {
+        "kind": "leisure",
+        "activity": "course",
+        "subject": "teamwork",
+        "who": 0,
+        "text": ""
+      },
+      90
+    ]
+  ]
+}
