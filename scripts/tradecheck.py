@@ -73,6 +73,8 @@ class Audit:
         self.subs = {}
         self.offers = {}
         self.min_t = self.max_t = None
+        self.store_sales = {}
+        self.born = set()
 
     def fault(self, code, ref=None):
         self.failures.append({"seq": self.seq if ref is None else ref, "code": code})
@@ -178,6 +180,8 @@ class Audit:
         elif k == "buy":
             lot=self.lots[c["target"]]; n=number(a["price_minor"],1)
             require(lot["remaining"] > 0,"store_oversold")
+            require(n == lot["price"],"store_fixed_price_mismatch") if a.get("service_key") != "ebay" else None
+            self.store_sales[self.seq]=(c["target"],c["actor"],lot["seller"],n)
             lot["remaining"] -= 1
             self.goods[(c["target"],c["actor"])] += 1
             self.edge(self.seq,account({"resident":c["actor"]}),account({"business":lot["seller"]}),n)
@@ -262,7 +266,9 @@ class Audit:
         self.count[kind]+=1
         if seq==1: require(kind=="world_created","missing_genesis")
         if kind=="world_created":
-            require(seq==1,"second_genesis"); self.seed=number(p["seed"])
+            require(seq==1 and type(p["seed"]) is int and 0<=p["seed"]<2**64,"invalid_genesis")
+            self.seed=p["seed"]
+        if kind=="born": self.born.add(number(p["id"],1))
         if kind in ("work_monthly","business_monthly"):
             self.legacy[kind]+=p["income_minor" if kind=="work_monthly" else "revenue_minor"]
         if kind not in {"payment","stores","checkout","delivery","returns","reputation","subscription_v1"}: return
@@ -270,6 +276,8 @@ class Audit:
         require(subject is None and (kind=="subscription_v1" or r["payload_version"]==1),"index_or_version")
         w=c["world_id"]; require(isinstance(w,str) and w and (self.world is None or w==self.world),"mixed_world")
         self.world=w
+        require(type(c["actor"]) is int and c["actor"] in self.born,"unknown_actor")
+        require(type(c["expected_revision"]) is int and type(c["expected_minute"]) is int,"invalid_header_integer")
         require(c["expected_revision"]==seq-1 and c["expected_minute"]==minute and minute>=self.latest.get(kind,minute),
                 "stale_revision_or_time")
         self.latest[kind]=minute
@@ -315,6 +323,32 @@ class Audit:
         self.verify(case["available"]+case["reserved"]==case["remaining"],"reservation_inventory")
         self.gaps.discard("no independent closing inventory and wallet observation")
 
+    def mixed(self,series):
+        require(series["seed"]==self.seed and series["world_id"]==self.world,"mixed_snapshot_scope")
+        start=series["from"]; require(series["through"]-start==180*1440,"wrong_duration")
+        schedule=[1,15,30,60,90,120,150,179]; ws=series["windows"]
+        require([w["day"] for w in ws]==schedule,"missing_observation_window")
+        seen=set(); lotid=series["lot"]; lot=self.lots[lotid]; bought=0
+        for w in ws:
+            start_seq,end=w["start_seq"],w["end_seq"]
+            require(w["minute"]==start+w["day"]*1440 and w["lot"]==lotid,"window_source")
+            before,after=w["before"],w["after"]
+            require(len(before)==len(after)==3 and type(w["accepted"]) is bool,"window_schema")
+            pred=self.store_sales.get(end) if end==start_seq+1 else None
+            if w["accepted"]:
+                require(end not in seen and pred==(lotid,w["buyer"],w["seller"],w["price"]),"window_sale_source")
+                seen.add(end); bought+=1
+                delta=[y-x for x,y in zip(before,after)]
+                if delta!=[-w["price"],w["price"],0]: self.fault("window_cash",end)
+                if w["before_items"]+1!=w["after_items"] or w["before_units"]!=w["after_units"]+1:
+                    self.fault("missing_unit",end)
+            else:
+                if start_seq!=end or before!=after or w["before_items"]!=w["after_items"] or w["before_units"]!=w["after_units"]:
+                    self.fault("refused_write",end)
+        self.verify(seen=={s for s,v in self.store_sales.items() if v[0]==lotid},"unobserved_store_sale")
+        self.verify(lot["placed"]==series["placed"] and lot["remaining"]==series["placed"]-bought,"closing_stock")
+        if not bought: self.gaps.add("no successful later retail window")
+
     def result(self):
         return {"seed":self.seed,"world_scope":self.world,"rows":self.seq,"bounds_minutes":[self.min_t,self.max_t],
                 "counts":dict(self.count),"legacy_modelled_not_receipts":dict(self.legacy),
@@ -323,17 +357,32 @@ class Audit:
                 "lots":self.lots,"failures":self.failures,"gaps":sorted(self.gaps),
                 "july_accepted":False,"monthly_gate":"blocked: #139 and unified player journey not accepted"}
 
-def inspect(db,case=None):
-    state=Audit(); state.gaps.add("no independent closing inventory and wallet observation")
-    uri=Path(db).resolve().as_uri()+"?mode=ro"
+def inspect(db,case=None,series=None):
+    state=Audit(); observed_at=None; state.gaps.add("no independent closing inventory and wallet observation")
+    # Paused standalone export only. immutable avoids SQLite creating -wal/-shm
+    # in a read-only directory. NEVER ignore an uncheckpointed transaction.
+    path=Path(db).resolve()
+    for suffix in ("-wal","-journal"):
+        side=Path(str(path)+suffix)
+        if side.exists() and side.stat().st_size:
+            raise ValueError("unsealed save: export with SQLite backup before auditing")
+    uri=path.as_uri()+"?mode=ro&immutable=1"
     with sqlite3.connect(uri,uri=True) as con:
         con.execute("PRAGMA query_only=ON"); con.execute("BEGIN")
         for row in con.execute("select seq,t,kind,subject,payload from events order by seq"):
             try: state.event(*row)
-            except (Fault,ValueError,KeyError,TypeError,IndexError) as e:
+            except (Fault,ValueError,KeyError,TypeError,IndexError,AttributeError,OverflowError) as e:
                 state.fault(str(e),row[0])
+            if series is not None and case is not None and row[0]==series["case_revision"]:
+                observed_at=row[0]
+                try: state.snapshot(case)
+                except (Fault,ValueError,KeyError,TypeError,IndexError) as e: state.fault(str(e))
     if not state.seq: state.fault("empty_world")
-    if case is not None:
+    if series is not None:
+        if observed_at is None: state.fault("missing_native_cutoff")
+        try: state.mixed(series)
+        except (Fault,ValueError,KeyError,TypeError,IndexError) as e: state.fault(str(e))
+    elif case is not None:
         try: state.snapshot(case)
         except (Fault,ValueError,KeyError,TypeError,IndexError) as e: state.fault(str(e))
     return state.result()
@@ -345,8 +394,8 @@ def main(argv=None):
         help="paired native CASE145 and REVIEW144 export from the pinned joint runner")
     a=p.parse_args(argv)
     try:
-        case=unpack(a.observation.read_text())["case"] if a.observation else None
-        r=inspect(a.db,case)
+        bundle=unpack(a.observation.read_text()) if a.observation else {}
+        r=inspect(a.db,bundle.get("case"),bundle.get("mixed"))
     except (OSError,sqlite3.Error,ValueError,KeyError,TypeError) as e:
         print(json.dumps({"input_error":str(e),"july_accepted":False})); return 2
     print(json.dumps(r,ensure_ascii=False,sort_keys=True))
