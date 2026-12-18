@@ -91,7 +91,7 @@ export function mountShell() {
   });
   topEl.querySelector('#auto').onclick = () => setAuto(!auto.on);
   topEl.querySelector('#speed').onclick = e => {
-    openMenu(e.currentTarget, [{ header: 'Шаг автопрокрутки' }, ...SPEEDS.map(s => ({ id: s.id, label: s.label, on: s.id === auto.speed }))], it => { setSpeed(it.id); ls.set('speed', it.id); });
+    const l=chromeLanguage();openMenu(e.currentTarget, [{ header: message(l,'step') }, ...SPEEDS.map(s => ({ id: s.id, label: l==='uk'?timeStep(l,s.run)+' · '+message(l,s.wait<500?'fast':'slow'):s.label, on: s.id === auto.speed }))], it => { setSpeed(it.id); ls.set('speed', it.id); });
   };
   const sp = ls.get('speed', null); if (sp && SPEEDS.some(s => s.id === sp)) setSpeed(sp);
 
@@ -107,8 +107,8 @@ export function mountShell() {
   });
 
   renderNav(); renderTop(); renderTime(); renderConn();
-  bus.on('route', () => {renderNav();renderTop();});
-  bus.on('people-language',()=>{renderNav();renderTop();});
+  bus.on('route', () => {renderNav();renderTop();renderTime();});
+  bus.on('people-language',()=>{renderNav();renderTop();renderTime();});
   watch([R.world, R.news], () => { renderNav(); renderTop(); });
   bus.on('conn', renderConn);
   bus.on('run', renderTime); bus.on('auto', renderTime);
@@ -140,19 +140,24 @@ function renderRunText() {
   const sec = (Date.now() - state.run.startedAt) / 1000;
   el.textContent = `${state.run.label || 'расчёт'} · ${sec.toFixed(1).replace('.', ',')} с${state.run.events ? ' · ' + count(state.run.events, 'событие', 'события', 'событий') : ''}`;
 }
+const timeStep=(l,id)=>message(l,{day:'timeDay',week:'timeWeek',month:'timeMonth'}[id]);
 function renderTime() {
   const tb = document.getElementById('timebox'); if (!tb) return;
   const busy = state.run.active;
   tb.classList.toggle('busy', busy);
-  tb.querySelectorAll('[data-run]').forEach(b => { b.disabled = busy; });
+  const l=chromeLanguage();
+  tb.setAttribute('aria-label',message(l,'worldTime'));
+  tb.querySelectorAll('[data-run]').forEach((b,i) => { b.disabled=busy;const step=timeStep(l,b.dataset.run);b.textContent='+'+step;b.dataset.tip=message(l,'advance',{step})+'  <b>Alt '+(i+1)+'</b>'; });
   const a = tb.querySelector('#auto');
   a.classList.toggle('on', auto.on);
-  a.querySelector('span').textContent = auto.on ? 'Пауза' : 'Авто';
+  a.querySelector('span').textContent = message(l,auto.on?'pause':'autoPlay');
   a.querySelector('svg').outerHTML = icon(auto.on ? 'pause' : 'play');
+  a.dataset.tip=message(l,'autoHint')+'  <b>Alt A</b>';
   a.setAttribute('aria-pressed', String(auto.on));
   const sp = SPEEDS.find(s => s.id === auto.speed) || SPEEDS[0];
-  document.getElementById('speed-l').textContent = sp.label.split(' · ')[0] + (sp.wait < 500 ? ' ⏩' : '');
+  document.getElementById('speed-l').textContent = timeStep(l,sp.run) + (sp.wait < 500 ? ' ⏩' : '');
   document.getElementById('tb-progress').hidden = !busy;
+  const speed=document.getElementById('speed');speed.setAttribute('aria-label',message(l,'step'));speed.dataset.tip=message(l,'step');
   if (busy) renderRunText();
   renderConn();
 }
@@ -160,5 +165,5 @@ function renderConn() {
   const c = document.getElementById('conn'); if (!c) return;
   const busy = state.run.active;
   c.className = 'conn' + (state.conn === 'off' ? ' off' : busy ? ' busy' : '');
-  c.querySelector('b').textContent = state.conn === 'off' ? 'нет связи' : state.conn === 'connecting' ? 'подключение…' : busy ? 'идёт расчёт' : 'онлайн';
+  c.querySelector('b').textContent = message(chromeLanguage(),state.conn==='off'?'noConnection':state.conn==='connecting'?'connecting':busy?'running':'online');
 }

@@ -23,7 +23,7 @@ const sizes=(process.env.WIDTHS||'390,768,1440').split(',').map(Number),sha=s=>c
   if(process.env.SHOTS==='1')await snap('off');
   const t0=performance.now();await loc('#pp-language').selectOption('uk');await page.waitForFunction(()=>document.querySelector('#pp-body')&&document.querySelector('#pp-language')?.value==='uk');const elapsed=performance.now()-t0;
   for(const [key,val] of [['#pp-city','kyiv'],['#pp-prof',row.profession],['#pp-q',raw]])assert.equal(await loc(key).inputValue(),val);
-  assert.equal(await loc('[lang=uk] h1').textContent(),'Мешканці');assert.equal(await loc('#play-tabs [data-page=people] span').textContent(),'Мешканці');assert.match(await loc('#tb-date').textContent(),/січня/);assert.match(await counts(),/Знайдено [1-9]/);assert.match(await counts(),/січня/);
+  assert.equal(await loc('[lang=uk] h1').textContent(),'Мешканці');assert.equal(await loc('#play-tabs [data-page=people] span').textContent(),'Мешканці');assert.match(await loc('#tb-date').textContent(),/січня/);assert.equal(await loc('[data-run=week]').textContent(),'+1 тиждень');assert.match(await counts(),/Знайдено [1-9]/);assert.match(await counts(),/січня/);
   assert.ok((await loc('#pp-body').innerText()).includes(name));await loc('#pp-view [data-v=cards]').click();
   const card=loc('#pp-body [data-card="'+row.id+'"]');assert.ok((await card.innerText()).includes(name));assert.ok((await card.innerText()).includes('Готівка'));assert.ok((await card.innerText()).includes('Київ'));
   if(process.env.SHOTS==='1')await snap('uk');
