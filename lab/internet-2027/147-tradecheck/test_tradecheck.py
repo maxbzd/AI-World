@@ -1,5 +1,6 @@
 """Independent exact-value controls for a read-only owner utility. Fixtures only."""
 import copy
+import hashlib
 import json
 from pathlib import Path
 import sqlite3
@@ -7,7 +8,7 @@ import sys
 import tempfile
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]/"scripts"))
-from tradecheck import Audit, inspect, main
+from tradecheck import Audit, inspect, journal_row, main
 
 
 class World:
@@ -141,6 +142,84 @@ class Tests(unittest.TestCase):
     def test_future_kind_does_not_silently_pass(self):
         self.receipt();self.w.emit("payment_v2",{})
         self.assertIn("unrecognized event kind: payment_v2",inspect(self.w.db,self.w.case())["gaps"])
+    def mixed_fixture(self):
+        w=self.w
+        self.receipt()
+        cutoff=w.seq
+        c=w.command(1)
+        c["action"]={"kind":"publish","edition":dict(units=9,business_id=5,product_id=7,price_minor=2347)}
+        lot=w.emit("stores",{"record":{"payload_version":1,"request":c}}); windows=[]; accepted=True
+        for day in (1,15,30,60,90,120,150,179):
+            w.t=day*1440
+            w.emit("reflected",{"thought":"window clock control"},2)
+            prior=w.seq
+            if accepted:
+                c=w.command(2);c.update(target=lot,action=dict(kind="buy",service_key="amazon",price_minor=2347))
+                w.emit("stores",{"record":{"payload_version":1,"request":c}})
+            raw=8 if not accepted else 9
+            after=[] if not accepted else [dict(category="art",tier="standard",bought_at=w.t,valid_days=0)]
+            windows.append(dict(day=day,minute=w.t,lot=lot,buyer=2,seller=5,price=2347,start_seq=prior,end_seq=w.seq,
+                accepted=accepted,reason="applied" if accepted else "unavailable",before_units=raw if accepted else None,
+                after_units=8 if accepted else None,before_stock=raw,after_stock=8,before_inventory=[],after_inventory=after,
+                before_items=0,after_items=len(after),category="art",before=[20000,10000,500],
+                after=[17653,12347,500] if accepted else [20000,10000,500]))
+            accepted=False
+        for i in (1,2):
+            w.emit("reflected",{"thought":str(i)},2)
+        w.c.execute("create table meta(key text primary key,value text)")
+        w.c.execute("insert into meta values('now','259200')")
+        w.c.commit()
+        h=hashlib.sha256()
+        for row in w.c.execute("select seq,t,kind,subject,payload from events order by seq"):h.update(journal_row(row))
+        return w.case(),dict(format="r6-tradecheck-2",journal_sha256=h.hexdigest(),final_revision=w.seq,
+            through=259200,seed=147011,world_id=w.world,lot=lot,placed=9,closing_stock=8,windows=windows,
+            case_revision=cutoff,**{"from":0})
+
+    def test_mixed_accepted_and_unavailable_refusal(self):
+        case,mix=self.mixed_fixture()
+        r=inspect(self.w.db,case,mix)
+        self.assertEqual((r["failures"],r["gaps"]),([],[]))
+
+    def test_equal_shift_stock_accepted_from_correct_before_and_after(self):
+        case,mix=self.mixed_fixture()
+        win=mix["windows"][0]
+        for k in ("before_units","after_units","before_stock","after_stock"): win[k]-=1
+        errs=inspect(self.w.db,case,mix)["failures"]
+        self.assertEqual(errs,[{"seq":win["end_seq"],"code":"absolute_stock_at_window"}])
+
+    def test_equal_shift_stock_unavailable_without_visible_offer(self):
+        case,mix=self.mixed_fixture();win=mix["windows"][2]
+        win.update(before_stock=7,after_stock=7)
+        self.assertEqual(inspect(self.w.db,case,mix)["failures"],
+                         [{"seq":win["end_seq"],"code":"absolute_stock_at_window"}])
+
+    def test_truncated_tail_does_not_pass_with_same_clock_and_max_event_time(self):
+        case,mix=self.mixed_fixture()
+        # The two legitimate tail rows have the same minute as the final window.
+        event_time=lambda: self.w.c.execute("select max(t) from events").fetchone()[0]
+        old=event_time()
+        self.w.c.execute("delete from events where seq>?",(mix["windows"][-1]["end_seq"],));self.w.c.commit()
+        self.assertEqual(old,event_time())
+        self.assertEqual({i["code"] for i in inspect(self.w.db,case,mix)["failures"]},
+                         {"final_revision_mismatch","journal_fingerprint_mismatch"})
+
+    def test_same_revision_and_clock_rewrite_still_detected(self):
+        case,mix=self.mixed_fixture()
+        self.w.c.execute("update events set payload=? where seq=?",
+                         (json.dumps(dict(type="reflected",thought="substitution")),mix["final_revision"]))
+        self.w.c.commit()
+        self.assertEqual([i["code"] for i in inspect(self.w.db,case,mix)["failures"]],["journal_fingerprint_mismatch"])
+
+    def test_wrong_saved_clock(self):
+        case,mix=self.mixed_fixture()
+        self.w.c.execute("update meta set value='259199'");self.w.c.commit()
+        self.assertEqual([i["code"] for i in inspect(self.w.db,case,mix)["failures"]],["native_clock_mismatch"])
+
+    def test_unbound_legacy_observation_fails_closed(self):
+        case,mix=self.mixed_fixture()
+        del mix["format"]
+        with self.assertRaisesRegex(ValueError,"unbound mixed"):inspect(self.w.db,case,mix)
+
     def test_invalid_json_duplicate_key(self):
         self.settled();self.w.c.execute("""update events set payload='{"type":"payment","type":"payment"}' where seq=?""",(self.w.tx,))
         self.w.c.commit();self.assertIn("duplicate_json_key",self.errors())

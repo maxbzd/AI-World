@@ -4,9 +4,22 @@ Inputs are executable, trusted repository test sources, not a production upgrade
 Use a new/empty output directory. Emits native paused exports for tradecheck.py.
 """
 from pathlib import Path
-import argparse, json, os, runpy, sqlite3, subprocess, tempfile
+import argparse, hashlib, json, os, runpy, sqlite3, subprocess, sys, tempfile
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parents[2]/"scripts"))
+from tradecheck import journal_row
+
+def bind_export(path,mix):
+    """Only the producer binds a freshly exported, already verified R6 save."""
+    with sqlite3.connect(path.resolve().as_uri()+"?mode=ro&immutable=1",uri=True) as conn:
+        clock=conn.execute("select value from meta where key='now'").fetchone()
+        if clock!=(str(mix["through"]),): raise ValueError("export clock differs from native reopen")
+        h=hashlib.sha256(); revision=None
+        for row in conn.execute("select seq,t,kind,subject,payload from events order by seq"):
+            revision=row[0];h.update(journal_row(row))
+        if revision!=mix["final_revision"]: raise ValueError("export revision differs from native reopen")
+        mix.update(format="r6-tradecheck-2",journal_sha256=h.hexdigest())
 LAB = "lab/internet-2027/144-reputation"
 def run(*args, cwd=None, env=None):
     return subprocess.check_output(args, cwd=cwd, env=env, text=True)
@@ -39,6 +52,15 @@ def main():
             joint.write_text(code.replace(anchor,'''    db.execute("VACUUM INTO ?1", [std::env::var("TRADECHECK_DB")?])?;
 '''+anchor))
             if a.mixed:
+                # Test-only read of absolute physical stock, including unlisted
+                # lots. A missing offer is not a zero-stock observation.
+                with (dst/"core/src/stores/mod.rs").open("a") as storefront:
+                    storefront.write("""
+#[doc(hidden)]
+pub fn tradecheck_physical_stock(world: &World, lot_id: i64) -> Option<u16> {
+    world.stores.lots.get(&lot_id).map(|lot| lot.remaining)
+}
+""")
                 code=joint.read_text(); tail='    Ok(())\n}'; pos=code.index('"CASE145 {}"')
                 stop=code.index(tail,pos)
                 code=code[:stop]+'''    if std::env::var_os("TRADECHECK_LONG_DB").is_some() {
@@ -65,6 +87,7 @@ def main():
                         mix=record("MIXED147")
                         with sqlite3.connect(db.resolve().as_uri()+"?mode=ro",uri=True) as conn:
                             mix["case_revision"]=conn.execute("select max(seq) from events").fetchone()[0]
+                        bind_export(out/f"{seed}-mixed.db",mix)
                         (out/f"{seed}-mixed.json").write_text(json.dumps({"case":case,"mixed":mix},sort_keys=True)+"\n")
                     (out/f"{name}.json").write_text(json.dumps({"case":case,"review":rev},sort_keys=True)+"\n")
                     print(name, "saved",db.stat().st_size,"bytes",flush=True)

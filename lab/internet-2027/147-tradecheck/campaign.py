@@ -7,7 +7,7 @@ from collections import Counter
 import argparse, copy, hashlib, json, sqlite3, sys, tempfile, time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]/"scripts"))
-from tradecheck import inspect
+from tradecheck import inspect, journal_row
 
 
 def connect(p):
@@ -18,7 +18,7 @@ def digest(db):
     h=hashlib.sha256()
     with connect(db) as c:
         for row in c.execute("select seq,t,kind,subject,payload from events order by seq"):
-            h.update(json.dumps(row,separators=(",",":"),ensure_ascii=False).encode()+b"\n")
+            h.update(journal_row(row))
         return h.hexdigest(),int(c.execute("select value from meta where key='now'").fetchone()[0])
 
 
@@ -79,6 +79,19 @@ def run_case(p,damage):
                     f["record"]["movement"]["recipient"]+=1
                     f["record"]["movement"]["service"]-=1
                     c.execute("update events set payload=? where seq=?",(json.dumps(f),s))
+                if "absolute" in damage:
+                    w=next(w for w in reversed(mix["windows"]) if w["accepted"] and w["after_stock"]>0)
+                    for k in ("before_stock","after_stock","before_units","after_units"): w[k]-=1
+                if "tail" in damage:
+                    last=max(w["end_seq"] for w in mix["windows"])
+                    out=c.execute("delete from events where seq>?",(last,))
+                    if not out.rowcount: raise ValueError("this seed must have a tail after the final window")
+                if "rewrite" in damage:
+                    rs,raw=c.execute("select seq,payload from events where kind='reflected' order by seq desc limit 1").fetchone()
+                    v=json.loads(raw); v["thought"]+=" [synthetic one-row evidence mismatch]"
+                    c.execute("update events set payload=? where seq=?",(json.dumps(v),rs))
+                if "clock" in damage:
+                    c.execute("update meta set value=? where key='now'",(str(mix["through"]-1),))
                 if "unit" in damage:
                     w=next((w for w in mix["windows"] if w["accepted"]),None)
                     if w is None: raise ValueError("no observed native acquisition")
@@ -90,6 +103,10 @@ def run_case(p,damage):
         reasons=[v["code"] for v in r["failures"]]
         expected={k for flag,k in [("double","duplicate_or_excess_refund"),("unit","missing_unit"),("round","payment_leg_or_rounding")] if flag in damage}
         if "paired" in damage: expected.add("payment_leg_or_rounding")
+        if "absolute" in damage: expected.add("absolute_stock_at_window")
+        if "clock" in damage: expected.add("native_clock_mismatch")
+        if {"double","tail"}.intersection(damage): expected.add("final_revision_mismatch")
+        if {"double","round","paired","tail","rewrite"}.intersection(damage): expected.add("journal_fingerprint_mismatch")
         if set(reasons)!=expected or len(reasons)!=len(expected)+int("paired" in damage) or r["gaps"]:
             raise ValueError((p.name, sorted(damage),r["failures"],r["gaps"]))
         return {"reasons":r["failures"],"total_only_minor":naive(target),
@@ -112,11 +129,12 @@ def main():
         fault={}
         for flags in ((),("double",),("unit",),("round",),("paired",),("double","unit","round")):
             fault["+".join(flags) or "undamaged"]=run_case(mixed,flags)
+        evidence_binding={tag:run_case(mixed,(tag,)) for tag in ("absolute","tail","rewrite","clock")}
         if before!=digest(mixed) or before[1]!=180*1440: raise ValueError("unexpected source change or duration")
         obs=json.loads(mixed.with_suffix(".json").read_text())["mixed"];counts=Counter(w["reason"] for w in obs["windows"])
         expiries=sum(sum(i["valid_days"]!=0 and i["bought_at"]+1440*i["valid_days"]<=w["minute"]
             for i in w["before_inventory"]) for w in obs["windows"] if w["accepted"])
-        item.update(outcomes=dict(counts),expired_old_items_removed=expiries,cases=cases,damage=fault,digest=before[0],duration_minutes=before[1])
+        item.update(outcomes=dict(counts),expired_old_items_removed=expiries,cases=cases,damage=fault,evidence_binding=evidence_binding,digest=before[0],duration_minutes=before[1])
         if a.stock:
             x=a.stock/f"{seed}-A.db"; y=a.stock/f"{seed}-AA.db";h,now=digest(x);r=inspect(x)
             if (h,now)!=digest(y) or now!=180*1440 or r["transfer_edges"] or r["failures"]:

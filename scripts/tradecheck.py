@@ -4,6 +4,7 @@ No database writes, external network calls, rates, or inferred payments.
 Exit 0: scoped evidence reconciles; 1: mismatch; 2: insufficient/input error.
 """
 import argparse
+import hashlib
 from collections import Counter
 import json
 from pathlib import Path
@@ -45,6 +46,11 @@ def object_pairs(pairs):
         require(k not in result, "duplicate_json_key")
         result[k] = v
     return result
+
+
+def journal_row(row):
+    """Version-2 fingerprint: UTF-8 compact JSON array per original SQLite row."""
+    return json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode("utf-8")+b"\n"
 
 
 def unpack(s):
@@ -368,30 +374,43 @@ class Audit:
         survivors[(w["category"],"standard",minute,0)]+=1
         return survivors==Counter(map(key,after))
 
-    def mixed(self,series):
+    def mixed(self,series,stock_at):
         require(series["seed"]==self.seed and series["world_id"]==self.world,"mixed_snapshot_scope")
         start=series["from"]; require(series["through"]-start==180*1440,"wrong_duration")
         schedule=[1,15,30,60,90,120,150,179]; ws=series["windows"]
         require([w["day"] for w in ws]==schedule,"missing_observation_window")
         seen=set(); lotid=series["lot"]; lot=self.lots[lotid]; bought=0
+        previous=number(series["case_revision"],1)
         for w in ws:
-            start_seq,end=w["start_seq"],w["end_seq"]
+            start_seq,end=number(w["start_seq"],1),number(w["end_seq"],1)
+            require(previous<=start_seq<=end<=number(series["final_revision"],1),"window_revision_order")
+            previous=end
             require(w["minute"]==start+w["day"]*1440 and w["lot"]==lotid,"window_source")
             before,after=w["before"],w["after"]
             require(len(before)==len(after)==3 and type(w["accepted"]) is bool,"window_schema")
+            observed=[number(w["before_stock"]),number(w["after_stock"])]
+            expected=[stock_at.get(start_seq),stock_at.get(end)]
+            if observed!=expected: self.fault("absolute_stock_at_window",end)
+            visible=w["before_units"],w["after_units"]
+            for actual, raw in zip(visible, observed):
+                if actual is None:
+                    if w["accepted"] or w["reason"]!="unavailable": self.fault("stock_visibility",end)
+                else:
+                    if number(actual)!=raw: self.fault("visible_stock_at_window",end)
             pred=self.store_sales.get(end) if end==start_seq+1 else None
             if w["accepted"]:
                 require(end not in seen and pred==(lotid,w["buyer"],w["seller"],w["price"]),"window_sale_source")
                 seen.add(end); bought+=1
                 delta=[y-x for x,y in zip(before,after)]
                 if delta!=[-w["price"],w["price"],0]: self.fault("window_cash",end)
-                if not self.possession(w) or w["before_units"]!=w["after_units"]+1:
+                if not self.possession(w) or observed[0]!=observed[1]+1:
                     self.fault("missing_unit",end)
             else:
-                if start_seq!=end or before!=after or w["before_items"]!=w["after_items"] or w["before_units"]!=w["after_units"] or w["before_inventory"]!=w["after_inventory"]:
+                if start_seq!=end or before!=after or w["before_items"]!=w["after_items"] or w["before_units"]!=w["after_units"] or w["before_inventory"]!=w["after_inventory"] or observed[0]!=observed[1]:
                     self.fault("refused_write",end)
         self.verify(seen=={s for s,v in self.store_sales.items() if v[0]==lotid},"unobserved_store_sale")
         self.verify(lot["placed"]==series["placed"] and lot["remaining"]==series["placed"]-bought,"closing_stock")
+        self.verify(number(series["closing_stock"])==lot["remaining"],"absolute_closing_stock")
         if not bought: self.gaps.add("no successful later retail window")
 
     def result(self):
@@ -407,6 +426,20 @@ class Audit:
 
 def inspect(db,case=None,series=None):
     state=Audit(); observed_at=None; state.gaps.add("no independent closing inventory and wallet observation")
+    cuts=set()
+    if series is not None:
+        require(series.get("format")=="r6-tradecheck-2","unbound mixed observation: regenerate with joint.py")
+        final_revision=number(series["final_revision"],1)
+        through=number(series["through"])
+        expected_hash=series["journal_sha256"]
+        require(isinstance(expected_hash,str) and len(expected_hash)==64
+                and all(x in "0123456789abcdef" for x in expected_hash),"invalid journal fingerprint")
+        require(number(series["case_revision"],1)<final_revision,"invalid native cutoff")
+        require(len(series["windows"])==8,"missing_observation_window")
+        cuts={number(w[field],1) for w in series["windows"] for field in ("start_seq","end_seq")}
+        series_lot=number(series["lot"],1)
+        fingerprint=hashlib.sha256()
+    stock_at={}; last_row=None
     # Paused standalone export only. immutable avoids SQLite creating -wal/-shm
     # in a read-only directory. NEVER ignore an uncheckpointed transaction.
     path=Path(db).resolve()
@@ -417,18 +450,27 @@ def inspect(db,case=None,series=None):
     uri=path.as_uri()+"?mode=ro&immutable=1"
     with sqlite3.connect(uri,uri=True) as con:
         con.execute("PRAGMA query_only=ON"); con.execute("BEGIN")
+        if series is not None:
+            clock=con.execute("select value from meta where key='now'").fetchone()
+            state.verify(clock==(str(through),),"native_clock_mismatch")
         for row in con.execute("select seq,t,kind,subject,payload from events order by seq"):
+            if series is not None:
+                fingerprint.update(journal_row(row)); last_row=row[0]
             try: state.event(*row)
             except (Fault,ValueError,KeyError,TypeError,IndexError,AttributeError,OverflowError) as e:
                 state.fault(str(e),row[0])
+            if row[0] in cuts:
+                stock_at[row[0]]=state.lots.get(series_lot,{}).get("remaining")
             if series is not None and case is not None and row[0]==series["case_revision"]:
                 observed_at=row[0]
                 try: state.snapshot(case)
                 except (Fault,ValueError,KeyError,TypeError,IndexError) as e: state.fault(str(e))
     if not state.seq: state.fault("empty_world")
     if series is not None:
+        state.verify(last_row==final_revision,"final_revision_mismatch")
+        state.verify(fingerprint.hexdigest()==expected_hash,"journal_fingerprint_mismatch")
         if observed_at is None: state.fault("missing_native_cutoff")
-        try: state.mixed(series)
+        try: state.mixed(series,stock_at)
         except (Fault,ValueError,KeyError,TypeError,IndexError) as e: state.fault(str(e))
     elif case is not None:
         try: state.snapshot(case)
