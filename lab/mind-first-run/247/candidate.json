@@ -1,0 +1,206 @@
+{
+  "accounts": [
+    {
+      "closure": {
+        "after_till": 0,
+        "extra_minor": 0,
+        "from_shares": [
+          1659260,
+          553087
+        ],
+        "journal_seq": 17,
+        "payouts": [
+          1659260,
+          553087
+        ],
+        "pool": 2212347
+      },
+      "journal": {
+        "count": 18,
+        "sha256": "24b865f69b95b132a9227b47697757fc9dbb30bf1f54b873d82f63834252a621"
+      },
+      "negative": {
+        "closure": "closure:aggregate and apportionment",
+        "sale": "sale:buyer seller others"
+      },
+      "sales": [
+        {
+          "buyer_net": -12347,
+          "gross": 12347,
+          "others": [
+            0,
+            0,
+            0
+          ],
+          "raw_sale": 12347,
+          "seller_net": 12347
+        }
+      ]
+    },
+    {
+      "closure": {
+        "after_till": 0,
+        "extra_minor": 0,
+        "from_shares": [
+          1668521,
+          556173
+        ],
+        "journal_seq": 18,
+        "payouts": [
+          1668521,
+          556173
+        ],
+        "pool": 2224694
+      },
+      "journal": {
+        "count": 19,
+        "sha256": "d458c5305f5bdf9490c01afc85506b81d6cd8c5c500655d3a915f0f2287d6c45"
+      },
+      "negative": {
+        "closure": "closure:aggregate and apportionment",
+        "sale": "sale:buyer seller others"
+      },
+      "sales": [
+        {
+          "buyer_net": -12347,
+          "gross": 12347,
+          "others": [
+            0,
+            0,
+            0
+          ],
+          "raw_sale": 12347,
+          "seller_net": 12347
+        },
+        {
+          "buyer_net": -12347,
+          "gross": 12347,
+          "others": [
+            0,
+            0,
+            0
+          ],
+          "raw_sale": 12347,
+          "seller_net": 12347
+        }
+      ]
+    }
+  ],
+  "binaries": {
+    "exe": "825c24d643e752c9a1d918bef8370a38284a602bd213a06e8d4967524fc56d98",
+    "game": "72890b09c03b807aeb532b59c4d4fe4a50ddf925cd589530a668e0025effb8fb",
+    "probe": "470c379b51bec42c2b7358d77676d9d67b8c91e22649f06127ba7c4955259db1"
+  },
+  "desktop": {
+    "dead": {
+      "blocked": true,
+      "n_after": 18,
+      "n_before": 18,
+      "wallets_after": [
+        1334478,
+        231594
+      ],
+      "wallets_before": [
+        1334478,
+        231594
+      ]
+    },
+    "dead_unused_exit": 1,
+    "god": {
+      "a_delta": [
+        2702,
+        0
+      ],
+      "amount": 1351,
+      "b_delta": [
+        0,
+        0
+      ],
+      "foreign": 412,
+      "ids": 2,
+      "writes": 2
+    },
+    "interrupt_signal_returncode": -9,
+    "journals": {
+      "A": {
+        "count": 18,
+        "sha256": "6a945d8737f36a15600fb9abf767cc96440fdd932568dc6e6527965164bc24ce"
+      },
+      "B": {
+        "count": 13,
+        "sha256": "a321b9589f0677fd864d3029cee0d62e77b799967256a4f226c748426c1b322f"
+      }
+    },
+    "negative": {
+      "dead": "dead:no new side effects",
+      "god": "god:world and intention isolation",
+      "ordinary": "ordinary:single exact receipt"
+    },
+    "ordinary": {
+      "changed_recipient_exit": 1,
+      "price": 173,
+      "raw_credit_mutation_exit": 1,
+      "receipts": 1,
+      "recovered": 16,
+      "replay_no_write": true,
+      "seq": 16,
+      "wallets": [
+        -173,
+        173
+      ]
+    },
+    "racing_ordinary": {
+      "cash_total_for_both_intents": [
+        -384,
+        384
+      ],
+      "clients": 2,
+      "raw_rows": 2,
+      "receipt_for_race": 17
+    },
+    "wrong_payload_exit": 1
+  },
+  "desktop_helper": "5545a72b3dd4cc689fa8eba9acc2f015f9dfd1d5bd38972da667af7dee712ca3",
+  "legacy_and_dead": {
+    "after": {
+      "count": 12,
+      "sha256": "44b260e13741c2d981b2acfd19fd18cdb403b44fab62a05b134c206db0ec8629"
+    },
+    "before": {
+      "count": 12,
+      "sha256": "44b260e13741c2d981b2acfd19fd18cdb403b44fab62a05b134c206db0ec8629"
+    },
+    "dead_check": {
+      "blocked": true,
+      "n_after": 12,
+      "n_before": 12,
+      "wallets_after": [
+        8999654,
+        9000346,
+        9000000,
+        9000000
+      ],
+      "wallets_before": [
+        8999654,
+        9000346,
+        9000000,
+        9000000
+      ]
+    },
+    "dead_wallet_delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "exit": 1,
+    "legacy_active_delta": [
+      -346,
+      346,
+      0,
+      0
+    ]
+  },
+  "probe_source": "3fddc38a0ea86bb508f74e0f40be39027cacfa83680a833975d1c5e09e299770",
+  "source": "40c128c9f56b36f2f0b097295c4b86c3638c445a"
+}

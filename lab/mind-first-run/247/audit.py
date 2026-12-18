@@ -186,6 +186,7 @@ def desktop(root,exe,game,tmp,base):
     must(bad.returncode!=0 and 'sender not living' in bad.stderr.lower(),'dead fresh sender')
     must(conf.returncode!=0 and 'intent conflict' in conf.stderr.lower(),'same ID with changed payload')
     p=run(cmd);p.check_returncode();receipt=json.loads(p.stdout);must(receipt['result']==action,'exact original result')
+    bad_to=run(transfer(game,pack,db,sc,'lost-247',173,3));must(bad_to.returncode!=0 and 'intent conflict' in bad_to.stderr.lower(),'same ID changed recipient')
     must(obs(db)==after and obs(dbb)==b_before,'no new writes on history or refusal')
     with app:
         app.open(a);_,_,v=snap(app);aa1=obs(db)
@@ -193,6 +194,16 @@ def desktop(root,exe,game,tmp,base):
     jj=[r for r in rows(db) if r[2]=='action_resolved' and r[4].get('intent')=='ordinary_transfer_v1'];one=[r for r in jj if r[0]==n]
     oo={'price':173,'seq':n,'recovered':receipt['event_seq'],'wallets':list(map(lambda z:z[1],actual)),'receipts':len(one),'replay_no_write':after==aa1}
     guarantee('ordinary',oo)
+    # Last operation on this disposable sacrificial profile: mutate 1 cent in a raw recorded
+    # credit, preserve scope, ID, primitive and debit. Receipt retrieval must not certify it.
+    with closing(sqlite3.connect(db)) as c:
+        count=c.execute('select count(*) from events where ordinary_intent=?',(sc+':lost-247',)).fetchone()[0]
+        must(count==1,'unique indexed event in raw journal')
+        original=c.execute('select payload from events where seq=?',(n,)).fetchone()[0];broken=json.loads(original)
+        credit,=[ef for who,ef in broken['actions'][0]['effects'] if who==2 and ef['type']=='cash']
+        credit['amount']-=1;c.execute('update events set payload=? where seq=?',(enc(broken).decode(),n));c.commit()
+    poisoned=obs(db);rp=run(cmd);must(rp.returncode!=0 and 'unbalanced transfer receipt' in rp.stderr.lower() and obs(db)==poisoned,'raw damaged credit must not replay')
+    oo['raw_credit_mutation_exit']=rp.returncode;oo['changed_recipient_exit']=bad_to.returncode
     return {'god':gg,'ordinary':oo,'dead':dd,'racing_ordinary':{'clients':2,'cash_total_for_both_intents':delta(v,aa),'raw_rows':len(jj),'receipt_for_race':json.loads(rs[0].stdout)['event_seq']},'interrupt_signal_returncode':killed,'wrong_payload_exit':conf.returncode,'dead_unused_exit':bad.returncode,'journals':{'A':after,'B':b_before},'negative':{'god':mutate('god',gg,'b_delta',[1,0]),'ordinary':mutate('ordinary',oo,'receipts',2),'dead':mutate('dead',dd,'n_after',dd['n_after']+1)}}
 def main():
     p=argparse.ArgumentParser()

@@ -1,0 +1,59 @@
+{
+  "base": "0c489d9a5208e2b533baa528bb492a052d0966ab",
+  "binaries": {
+    "base": {
+      "core_rlib": "79cc0e78063d1f469b89a97a4f5539f21add71436c293defe79cb2f54303bc61",
+      "desktop": "cd236facebfae602c0f882888648b85b8baf506602453d84012470e79741b022",
+      "game_cli": "94e2c592c28ae9b75dba303c94ead45440ce2e32c9738363c92243d311943173",
+      "independent_dividend_runner": "bd91d5d59dc8abc4c5c4ae0c19465ade7cca1174f96bdf737166fc921098cbab",
+      "replay_probe": "bb52366155146a2878bedab107c8f88557ae7552ffd02156ff66a638797ccef5"
+    },
+    "src": {
+      "core_rlib": "296c93565e75fa62d2d3b21ec8ae4b0000fe4b39817a0e96a92d5434f8e57a07",
+      "desktop": "825c24d643e752c9a1d918bef8370a38284a602bd213a06e8d4967524fc56d98",
+      "game_cli": "72890b09c03b807aeb532b59c4d4fe4a50ddf925cd589530a668e0025effb8fb",
+      "independent_dividend_runner": "f02492cc6a2fafbd6c04567c96915a6ad5c6a16096dd14a3156be9da3dbc0015",
+      "replay_probe": "470c379b51bec42c2b7358d77676d9d67b8c91e22649f06127ba7c4955259db1"
+    }
+  },
+  "browser": "Chromium 158.0.8127.0",
+  "candidate": "40c128c9f56b36f2f0b097295c4b86c3638c445a",
+  "candidate_tree": "1fd28ce5afa18c517e00271fdb395c5fe5ab79cd",
+  "currency": "minor integer",
+  "external_spend": 0,
+  "not_executed": [
+    "Windows",
+    "physical power outage",
+    "integrated marketplace (absent)",
+    "new live experimental marketplace run",
+    "full workspace by independent auditor",
+    "release/installer"
+  ],
+  "observed_independent": [
+    "local Desktop REST",
+    "real SQLite/CLI",
+    "paired month function"
+  ],
+  "observed_upstream_reexecution": [
+    "7 living_actor tests",
+    "2 ownership tests",
+    "original #241 UI/SQLite controls with seed 247119"
+  ],
+  "platform": "Linux x86_64",
+  "preregistration": "e00e867a1eb48e2d966ed4c5533b9b28bcf35d86",
+  "sha256": {
+    "README.md": "fea13aa0ea9321b791caf920815a7d47b8f92546337482767cea1226b3c4564d",
+    "audit.py": "9ff4f75cf04c5f6018c993e00f339f1fc272cc44a18887fddc90da7c5eac40c8",
+    "base.json": "f2475cc5f2eea83f18957a6dee9dd61d16a08524c1aad69b703439c97f899b2c",
+    "candidate.json": "43912d773cd29628ccbed7d47b537388f360b50083564bc0728ead860a7fa589",
+    "dividend-base.csv": "c1219c6fe4b16d9ffce7b49ff47ea2855e22409d98b96dd5b6925704a0915300",
+    "dividend-src.csv": "cc40bddcee881e262df80cedaf568a5eb215591132fc752ba9b5e437fc979c5d",
+    "dividend.rs": "6e7fc4a0236055b4c028c50e1f5db78fcd36a1858a20aa415b9aae088e6f7a6a",
+    "extra.json": "252ae681cd29cd05bd806f7b17acc639f9b3f8ce6e450332c2dda69679251de2",
+    "extra.py": "cb2a4fd539bc407fdda563c6f121ce172115c98efb7c99bce9447180e58728f9",
+    "link.sh": "85faea13bb785996100749a9c17c40472976e832ab56a1414b61253dd23f2d10",
+    "reproduce.sh": "daeed1b9207e1fcac3aafc8eebe22f5c35390e59b15329dd708f029aa16779f1",
+    "ui-base.json": "edf6edcfa4e3fe956a5f1f2029fa881c7e1135f204f2c425c55d8d774f4d0463",
+    "ui-src.json": "813f17a40e779f4063307edc3942090fc894b29a304ff80d10b6c8f5f4543d47"
+  }
+}

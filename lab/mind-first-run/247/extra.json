@@ -1,0 +1,61 @@
+{
+  "dividends": {
+    "base": {
+      "csv_sha256": "c1219c6fe4b16d9ffce7b49ff47ea2855e22409d98b96dd5b6925704a0915300",
+      "first_mismatch": [
+        247000,
+        2191880,
+        1534316,
+        575369,
+        383579,
+        575369,
+        575369,
+        383579,
+        575368
+      ],
+      "mutant": "dividend sum differs",
+      "owner_mismatches": 64,
+      "pairs": 128,
+      "paying": 128,
+      "sum_mismatches": 64
+    },
+    "candidate": {
+      "csv_sha256": "cc40bddcee881e262df80cedaf568a5eb215591132fc752ba9b5e437fc979c5d",
+      "first_mismatch": null,
+      "mutant": "dividend sum differs",
+      "owner_mismatches": 0,
+      "pairs": 128,
+      "paying": 128,
+      "sum_mismatches": 0
+    }
+  },
+  "market": {
+    "level": "recount of published author fixture only; not run/integrated in candidate",
+    "rows": [
+      {
+        "mutant": "refund did not reverse all legs",
+        "recorded_payment": 40,
+        "recorded_refund": 45,
+        "seed": 240101,
+        "three_legs": [
+          -12345,
+          12000,
+          345
+        ]
+      },
+      {
+        "mutant": "refund did not reverse all legs",
+        "recorded_payment": 40,
+        "recorded_refund": 45,
+        "seed": 240502,
+        "three_legs": [
+          -12345,
+          12000,
+          345
+        ]
+      }
+    ],
+    "sha256": "9f05e9019dd4fbe6934631cef5afc8859abc0b2a0cbe2928d02e6d349cf3f177",
+    "source": "b6d538e362786b87fa40cefd6401c86f43a8c30d"
+  }
+}
