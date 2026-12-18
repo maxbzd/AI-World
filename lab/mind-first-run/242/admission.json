@@ -2,7 +2,7 @@
   "blocking": [
     "no positive independent admission",
     "unattested facts; no verified cancel binding",
-    "source issues referred to original authors; see README"
+    "two corrected code defects independently re-tested; no live operator or provider obligations established"
   ],
   "brief": "0c489d9a5208e2b533baa528bb492a052d0966ab",
   "budget": {
@@ -19,7 +19,7 @@
     "usd": 0
   },
   "code": {
-    "bytes": 22095,
+    "bytes": 22592,
     "cases": [
       {
         "id": "open209-00",
@@ -157,7 +157,7 @@
       "result236/state.json": 1048576
     },
     "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
-    "runner_sha256": "ca235be32a547622cb706d719aa21a280b88d4f5b4e606f47b3679dcb9d822f5",
+    "runner_sha256": "8f8a3ee59553d11a4ed7c96930e70003682df2677deb5d4a87aed163821175fd",
     "synthetic_dev_only": true,
     "versions": {
       "jinja2": "3.1.6",
@@ -206,7 +206,7 @@
     "233": "0548a024b6d1d05d8602cdc8c471fd1007ebc234",
     "234": "0ef6de0613cd7eaae858d6bc3db954500307cfec",
     "235": "f679768bdafa25647ccbf1610b10144d36ec92fb",
-    "236": "17c6582da4e9a0d2bccd2d4a511b5ac8720f07a0"
+    "236": "4840ee6be0faa34f67b94b170c31c7c0e3aba914"
   },
   "schema": "aiworld-242/v1",
   "transport": "read + serialization only; no installed one-shot submit channel confirmed; no provider session verified",

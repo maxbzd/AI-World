@@ -3,9 +3,9 @@ import ast, hashlib, json
 from pathlib import Path
 from datetime import datetime
 ROOT = Path(__file__).resolve().parent
-PINS = {"202":"3ea7ee13f0ee1651f95268ff6c7475030a2e990a","208":"0d68d876ae702ad0e0276fa5a38aca76d3457fb1","209":"90e62743041c8d3593af5984a1c852957359f6ee","210":"c1d89adb51c2d58f88a1a9862fe6cfc0aeb5ffe3","211":"213b0c311d43d9e4e118c4194d90b493cf4de68e","229":"9ca4776b76f2f41cd28992ceac298d2a04aca07b","233":"0548a024b6d1d05d8602cdc8c471fd1007ebc234","234":"0ef6de0613cd7eaae858d6bc3db954500307cfec","235":"f679768bdafa25647ccbf1610b10144d36ec92fb","236":"17c6582da4e9a0d2bccd2d4a511b5ac8720f07a0"}
+PINS = {"202":"3ea7ee13f0ee1651f95268ff6c7475030a2e990a","208":"0d68d876ae702ad0e0276fa5a38aca76d3457fb1","209":"90e62743041c8d3593af5984a1c852957359f6ee","210":"c1d89adb51c2d58f88a1a9862fe6cfc0aeb5ffe3","211":"213b0c311d43d9e4e118c4194d90b493cf4de68e","229":"9ca4776b76f2f41cd28992ceac298d2a04aca07b","233":"0548a024b6d1d05d8602cdc8c471fd1007ebc234","234":"0ef6de0613cd7eaae858d6bc3db954500307cfec","235":"f679768bdafa25647ccbf1610b10144d36ec92fb","236":"4840ee6be0faa34f67b94b170c31c7c0e3aba914"}
 BASE = '0c489d9a5208e2b533baa528bb492a052d0966ab'
-RUNNER = 'ca235be32a547622cb706d719aa21a280b88d4f5b4e606f47b3679dcb9d822f5'
+RUNNER = '8f8a3ee59553d11a4ed7c96930e70003682df2677deb5d4a87aed163821175fd'
 MODEL = 'Qwen/Qwen3-4B-Instruct-2507'
 REV = 'cdbee75f17c01a7cc42f958dc650907174af0554'
 def dump(x):
@@ -49,7 +49,7 @@ def make(lab):
                 facts={k:None for k in facts},owner=dict(provenance='Separate direct owner instruction in first-run dispatch, 2026-12-18; not a repository-supplied grant.',operator=244,scope='one private free run only after an independent positive review',consumption_verified=None,reviewer_is_not_owner=True),
                 transport='read + serialization only; no installed one-shot submit channel confirmed; no provider session verified',
                 outcome=dict(submissions=0,model_generations_by_242=0,gpu_seconds_by_242=0,spend_usd_by_242=0,observed_future_charge=None),
-                blocking=['no positive independent admission','unattested facts; no verified cancel binding','source issues referred to original authors; see README'])
+                blocking=['no positive independent admission','unattested facts; no verified cancel binding','two corrected code defects independently re-tested; no live operator or provider obligations established'])
 if __name__=='__main__':
     import argparse,sys
     a=argparse.ArgumentParser();a.add_argument('lab',type=Path);opts=a.parse_args()
