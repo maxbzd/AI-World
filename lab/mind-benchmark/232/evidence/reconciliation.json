@@ -1,0 +1,42 @@
+{
+  "journal": {
+    "planned": 2,
+    "originals": 1,
+    "missing": 1,
+    "pass_n": 1,
+    "unscored": 1,
+    "errors": 0,
+    "missing_or_error_pct": 50.0,
+    "reserves": 0,
+    "cost_minor": {
+      "USD": 0
+    }
+  },
+  "atlas_rows": 120,
+  "open_coverage_records": 1,
+  "stories": 8,
+  "paired_controls": [
+    [
+      "claim-only",
+      0,
+      0,
+      0,
+      false
+    ],
+    [
+      "route-1",
+      1,
+      0,
+      1,
+      true
+    ]
+  ],
+  "synthetic_interval_pp": [
+    16.67,
+    -38.38,
+    71.71
+  ],
+  "root_blocks": 48,
+  "model_runs_by_232": 0,
+  "winner": null
+}

@@ -1,0 +1,203 @@
+{
+  "format": "aiworld/evidence-desk/1",
+  "author": "AI World 232",
+  "base": "ec87e991a1eea0d04b30a68d1bf1c935b4bc95c3",
+  "source_shas": {
+    "211": "213b0c311d43d9e4e118c4194d90b493cf4de68e",
+    "213": "d34ea198146262fbe3eff5e89c54a026e5458e1d",
+    "230": "142505feec1056cdec6208ab8473640b68ac3b06"
+  },
+  "scope": "public evidence only; no model run, deployment or game integration",
+  "files": [
+    {
+      "path": "PLAN.md",
+      "bytes": 1137,
+      "sha256": "ee94182f0be5f2d955dec7fd352b5fc121e930c7a038a7ff8dd85811c3584035"
+    },
+    {
+      "path": "README.md",
+      "bytes": 11371,
+      "sha256": "53116bbed54a5e3973c015c17dca76401323580035d1b78bed3698d778bd9988"
+    },
+    {
+      "path": "app.js",
+      "bytes": 11806,
+      "sha256": "87d5e8fccd3694208ed16c6402a2aca23ad551b8c8990de0e213ea9db20b0aaa"
+    },
+    {
+      "path": "audit.py",
+      "bytes": 3568,
+      "sha256": "c046548b90fd7b48b5dbde40e6d5a7f4fe349af75e03efaf4f6083b824fd3027"
+    },
+    {
+      "path": "browser_test.py",
+      "bytes": 5136,
+      "sha256": "0d6411576f6630c042e3ef2009f12397c493377a6e30f499c9a7036ee4d52be8"
+    },
+    {
+      "path": "build.py",
+      "bytes": 4062,
+      "sha256": "d54ef7f50258b051cd3c93f209ea840c8eae3ca284bdc2c612d0ec6d3cd65187"
+    },
+    {
+      "path": "evidence/1440-journal-ru.webp",
+      "bytes": 35460,
+      "sha256": "da436a8ffaf75d0d514cadaee295b41dc6b77d8c30c2b80018e9f49130ac166b"
+    },
+    {
+      "path": "evidence/360-atlas-uk.webp",
+      "bytes": 18344,
+      "sha256": "88c4d8ab6e2036143cafa6ca530bf1e56a93d2f8cea02773d75602dacfdaa045"
+    },
+    {
+      "path": "evidence/768-pair-uk.webp",
+      "bytes": 28168,
+      "sha256": "46051675333a8502ac844e7f82f655268d61e3cd158cab1f5a63d38f1acf1b05"
+    },
+    {
+      "path": "evidence/reconciliation.json",
+      "bytes": 592,
+      "sha256": "4ca6d2143865d8b0fc4233d246c17e9060817ff08ef192e261ae22f0a2d37ccd"
+    },
+    {
+      "path": "evidence/resources.json",
+      "bytes": 312,
+      "sha256": "ab5ae58e48a56556babf242404395f98d000272b81c2fc3f171012cd01bf94f3"
+    },
+    {
+      "path": "index.html",
+      "bytes": 86802,
+      "sha256": "8d392c191cb97a37a07f6fe5ca6e6570768e3bd244c54d8f4d98532a0e1faab1"
+    },
+    {
+      "path": "inputs/211/attempts.jsonl",
+      "bytes": 607,
+      "sha256": "a6ec0e395165828bd7549bb2b555823414ca3a8534d6be734d3abf431bcd3130"
+    },
+    {
+      "path": "inputs/211/coverage.jsonl",
+      "bytes": 206,
+      "sha256": "dfc1334ec4fe47a7b8c421ed1ec130d133772ad64225370379a78c03c1c799b9"
+    },
+    {
+      "path": "inputs/211/manifest.json",
+      "bytes": 1982,
+      "sha256": "bcd025a51a637059a29f06ff55cc0616b9516667cd66b665e728a3eec1f2cfab"
+    },
+    {
+      "path": "inputs/211/plan.jsonl",
+      "bytes": 380,
+      "sha256": "c11311b0d774182d81f5c8c5ad4ef816d580c4e4c87b4580698505b344f48549"
+    },
+    {
+      "path": "inputs/211/public.jsonl",
+      "bytes": 359,
+      "sha256": "c7eb47221116daf90bc43314b9bc796f225ac655151d9f0115ba16af29735b4b"
+    },
+    {
+      "path": "inputs/211/schemas/attempts.json",
+      "bytes": 6585,
+      "sha256": "87ae733ea8c2ccd8eb3b877eadc5b79f5224384ec9fdcdea3a43f5a857a35902"
+    },
+    {
+      "path": "inputs/211/schemas/coverage.json",
+      "bytes": 1608,
+      "sha256": "5291901f6646f3fbb381514b914fa722eab599631037969beaf1028e850c45f7"
+    },
+    {
+      "path": "inputs/211/schemas/plan.json",
+      "bytes": 1660,
+      "sha256": "fbd88909b677b477631d03bd69613076578354e3e2da9e461f60a5bd4ecbe987"
+    },
+    {
+      "path": "inputs/211/schemas/public.json",
+      "bytes": 1322,
+      "sha256": "2e374c10b0765ee2c86392233c6c467adfd6161c85015ebf289f7ddec6abe7d4"
+    },
+    {
+      "path": "inputs/211/schemas/scores.json",
+      "bytes": 1565,
+      "sha256": "f7bbdf8b48337cbe2689e14d236a7bb6a85372809060e83c14ccde5d0aeffa0e"
+    },
+    {
+      "path": "inputs/211/schemas/worlds.json",
+      "bytes": 1882,
+      "sha256": "a1f304aa9898c57c0da380330c68151ff1601ed54177a633a64e56c67a8628be"
+    },
+    {
+      "path": "inputs/211/scores.jsonl",
+      "bytes": 254,
+      "sha256": "4a59ce30de86f1df190533b8e36fe97b4eace70a92a28bf4933241ec1704d68a"
+    },
+    {
+      "path": "inputs/211/worlds.jsonl",
+      "bytes": 254,
+      "sha256": "d4c438b2d3719c8d066a4195e6f42b77bf635095324c15a0fe8241017a7f339d"
+    },
+    {
+      "path": "inputs/213/evidence.jsonl",
+      "bytes": 3740,
+      "sha256": "4a8446998d1c8ef0b97a96022bc415b28e26b796c5a21849b2a81e6945f97263"
+    },
+    {
+      "path": "inputs/213/scores.jsonl",
+      "bytes": 668,
+      "sha256": "eb45326bfd122215ecd5fb6aa9e40ace12d2d94437fdc313ca20182bd30a2191"
+    },
+    {
+      "path": "inputs/230/protocol.json",
+      "bytes": 6662,
+      "sha256": "bf04c0e1632bf7b633cf87aafca90fe7e20e526ab3e10845833fd1aaba92173c"
+    },
+    {
+      "path": "inputs/230/stats.json",
+      "bytes": 19934,
+      "sha256": "8fab2bd5b9c86f128565b011ae36cc589cca26d88bcb792f151c68d990b6e2ae"
+    },
+    {
+      "path": "inputs/atlas.md",
+      "bytes": 59168,
+      "sha256": "7179a011fd1a50e3347747b616206b77ae8326ddb6c6991ca229322fa2cbd43d"
+    },
+    {
+      "path": "ledger.js",
+      "bytes": 6099,
+      "sha256": "0a334e20e5374cb0fc9b58fba0095e17837c104ae914a5723c94f8a5d5c54333"
+    },
+    {
+      "path": "manifest.py",
+      "bytes": 1291,
+      "sha256": "569530bb2474e8d403ce014f1ec95c1e35680ea40dcf2c1faa784fcf70dcbd49"
+    },
+    {
+      "path": "sample.json",
+      "bytes": 2230,
+      "sha256": "cf86ef7593d670cd230fa894920260d70e49c3157d6aee4ed2db3d0b7ea1e89e"
+    },
+    {
+      "path": "shell.html",
+      "bytes": 1151,
+      "sha256": "2707d1920a497b1b587816875589b1bc0c2e1dcac38e76fa4f98dbf5fa7403fd"
+    },
+    {
+      "path": "style.css",
+      "bytes": 3042,
+      "sha256": "04dfb20d4c8229b3cccf5f25bc3bc2c1ab196ebb35ec252cf41c1f51ddb27181"
+    },
+    {
+      "path": "test.cjs",
+      "bytes": 2740,
+      "sha256": "1e8d8ad96e63eeaea1bc0893a6344a3c0f2169ceca400f56e73a6825b35a6793"
+    },
+    {
+      "path": "uk-stories.txt",
+      "bytes": 1897,
+      "sha256": "679d1af041af1b68ceed4f4a5cadedd8604a2652361692f1a506f35496558e0b"
+    },
+    {
+      "path": "uk-titles.txt",
+      "bytes": 3572,
+      "sha256": "b0571c80ef30d0befa91283ef84896a33086ed6ecb91be8d6464201d64c50a17"
+    }
+  ]
+}
