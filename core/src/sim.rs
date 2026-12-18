@@ -167,6 +167,9 @@ impl Sim {
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }
+            if let Event::Consent167 { record } = &ev {
+                crate::consent167::validate_replay(&sim.world, record, t)?;
+            }
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }

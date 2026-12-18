@@ -18,6 +18,7 @@ struct LlmRow {
 
 pub struct Store {
     conn: Connection,
+    consent167_open_version: i64,
     in_tx: Cell<bool>,
     /// Model answers received but not yet written. They are written at commit, and also after a
     /// rollback, so a failed run never loses answers that were already paid for.
@@ -63,7 +64,8 @@ impl Store {
     fn connect(path: &Path) -> Result<Store> {
         let conn = Connection::open(path).with_context(|| format!("opening {}", path.display()))?;
         conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;")?;
-        Ok(Store { conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
+        let consent167_open_version = conn.query_row("PRAGMA data_version", [], |r| r.get(0))?;
+        Ok(Store { conn, consent167_open_version, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
     }
 
     pub fn begin(&self) -> Result<()> {
@@ -111,6 +113,26 @@ impl Store {
             params![t.0, ev.kind(), ev.subject(), serde_json::to_string(ev)?],
         )?;
         Ok(self.conn.last_insert_rowid())
+    }
+
+    /// Another SQLite connection may have revoked a publication after this
+    /// simulator opened. Deny projections until reopen; never serve old RAM.
+    pub fn consent167_fresh(&self) -> Result<bool> {
+        let current:i64=self.conn.query_row("PRAGMA data_version",[],|r|r.get(0))?;
+        Ok(current==self.consent167_open_version && self.meta_get("studio")?.as_deref()!=Some("pending"))
+    }
+
+    /// One atomic compare-and-append; no second event log or payment. A stale
+    /// second process cannot write over a changed policy or clock.
+    pub(crate) fn consent167_append(&self, t:SimTime, event:&Event, expected:u64)->Result<()> {
+        anyhow::ensure!(matches!(event,Event::Consent167{..}), "wrong event");
+        let n=self.conn.execute("INSERT INTO events(t,kind,subject,payload)
+            SELECT ?1,'consent167',NULL,?2 WHERE
+            (SELECT COUNT(*) FROM events WHERE kind='consent167')=?3 AND
+            (SELECT value FROM meta WHERE key='now')=?4",
+            params![t.0,serde_json::to_string(event)?,expected,t.0.to_string()])?;
+        anyhow::ensure!(n==1,"world changed; reopen before retry");
+        Ok(())
     }
 
     /// Only used inside the initial roster transaction. Never rewrite a played save.

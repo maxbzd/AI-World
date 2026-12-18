@@ -2,6 +2,7 @@
 
 pub mod adapter;
 mod events_db;
+mod consent167;
 mod overview;
 
 use adapter::{Paths, RunError, RunSpec};
@@ -43,6 +44,7 @@ enum Cmd {
 
 #[derive(Clone)]
 pub struct AppState {
+    consent167_file: Option<String>,
     world_id: Option<String>,
     paths: Paths,
     tx: std::sync::mpsc::Sender<Cmd>,
@@ -104,7 +106,8 @@ impl AppState {
         })?;
         ready_rx.recv()?.map_err(|e| anyhow::anyhow!(e))?;
         let (bus, _) = broadcast::channel(16384);
-        Ok(AppState { world_id, paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
+        let consent167_file = consent167::identity(&paths.db).ok();
+        Ok(AppState { consent167_file, world_id, paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
     }
 
     pub async fn snapshot(&self) -> Result<Value, ApiError> {
@@ -551,7 +554,13 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .allow_origin(AllowOrigin::predicate(|o: &HeaderValue, _| o.to_str().is_ok_and(origin_allowed)))
         .allow_methods([axum::http::Method::GET, axum::http::Method::POST, axum::http::Method::PUT, axum::http::Method::DELETE, axum::http::Method::OPTIONS])
         .allow_headers([header::CONTENT_TYPE]);
-    let mut app = Router::new()
+    let consent_routes = Router::new()
+        .route("/consent", get(consent167::screen))
+        .route("/api/consent167/state", get(consent167::state))
+        .route("/api/consent167/open", get(consent167::open))
+        .route("/api/consent167/write", post(consent167::write).layer(DefaultBodyLimit::max(8192)))
+        .layer(axum::middleware::from_fn(consent167::no_store));
+    let mut app = Router::new().merge(consent_routes)
         .route("/api/world", get(api_world))
         .route("/api/events", get(api_events))
         .route("/api/run", post(api_run))

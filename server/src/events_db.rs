@@ -33,6 +33,13 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        // Keep pagination/WS progress without returning the author, time,
+        // original kind, reader list, link or text from the private replay row.
+        if kind=="consent167" || payload.get("type").and_then(Value::as_str)==Some("consent167") {
+            out.push(json!({"seq":seq,"kind":"unavailable","subject":null,"payload":{}}));
+            last=seq;
+            continue;
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
