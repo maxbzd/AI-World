@@ -20,7 +20,7 @@ class StoryTests(unittest.TestCase):
         m=c.audit(self.rows,self.rev)
         self.assertEqual((m["authored_stories"],m["screened_pairs"],m["coarse_graphs"]),(44,946,40))
         self.assertEqual(set(m["domain_counts"]),c.DOMAINS)
-        self.assertEqual(m["masked_policy_counts"],{"ask":30,"check":11,"defer":3})
+        self.assertEqual(m["masked_policy_counts"],{"ask":30,"check":12,"defer":2})
     def test_duplicate_id(self):
         self.bad(lambda r:r.append(dict(r[0])),"duplicate id")
     def test_declared_translation_origin(self):
@@ -111,8 +111,28 @@ class StoryTests(unittest.TestCase):
         val=[json.loads(l) for l in data["validation.jsonl"].splitlines()]
         states=[r for r in val if r["target"]["abstain"]]
         self.assertEqual([r["case_id"] for r in states],["s1000-oral-masked-ru"])
-        self.assertTrue(any(sa.truth(r) and not r["target"]["abstain"] for r in val))
         self.assertEqual(sum(r["provenance"]["source_id"]=="narrative-oral" for r in val),3)
+        self.assertTrue(any(sa.truth(r) and not r["target"]["abstain"] for r in val))
+        train=[json.loads(l) for l in data["train.jsonl"].splitlines()]
+        self.assertEqual([r["case_id"] for r in train if r["target"]["abstain"]],["s1000-legend-masked-ru"])
+        glossary=next(x for x in train if x["case_id"]=="s1000-glossary-masked-ru")
+        self.assertFalse(glossary["target"]["abstain"])
+        self.assertIn("вторую сцену",glossary["target"]["first_step"])
+        r=next(x for x in self.rows if x["id"]=="oral")
+        actions=[x["target"]["first_step"] for x in c.project(r)]
+        self.assertIn("две подписанные версии",actions[1])
+        self.assertIn("обложку",actions[2])
+        self.assertIn("завтра",actions[2])
+    def test_empty_resume_cannot_pass_as_defer(self):
+        self.bad(lambda r:next(x for x in r if x["id"]=="legend")["missing"]["defer_plan"].update(resume=""),"defer needs distinct")
+    def test_missing_interim_cannot_pass_as_defer(self):
+        self.bad(lambda r:next(x for x in r if x["id"]=="oral")["missing"]["defer_plan"].pop("interim"),"defer needs distinct")
+    def test_defer_plan_is_not_exposed_to_trainer(self):
+        for s in self.rows:
+            if s["missing"]["kind"]=="defer":
+                row=list(c.project(s))[-1]
+                self.assertEqual(set(row["target"]),{"intent","first_step","rationale","abstain"})
+                self.assertTrue(all(p in row["target"]["first_step"] for p in s["missing"]["defer_plan"].values()))
     def test_unicode_length_no_longer_recovers_labels(self):
         data=c.public()
         ds={s:[json.loads(x) for x in data[s+".jsonl"].splitlines()] for s in sa.SPLITS}

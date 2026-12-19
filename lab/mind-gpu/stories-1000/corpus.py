@@ -83,8 +83,17 @@ def audit(rows, reviews):
         require(all(prose(s) for v in b for s in v.values()),"bad evidence / action / explanation")
         for key in ("cue","action","reason"):
             require(tokens(b[0][key])!=tokens(b[1][key]),"no qualitative contrast in "+key)
-        require(type(m) is dict and set(m)=={"kind","action","reason"} and m["kind"] in {"ask","check","defer"}
-                and prose(m["action"]) and prose(m["reason"]), "bad evidence-withheld target")
+        require(type(m) is dict and m.get("kind") in {"ask","check","defer"}
+                and prose(m.get("action")) and prose(m.get("reason")), "bad evidence-withheld target")
+        base={"kind","action","reason"}
+        if m["kind"]=="defer":
+            require(set(m)==base|{"defer_plan"}, "defer needs an explicit plan")
+            plan=m["defer_plan"]
+            require(type(plan) is dict and set(plan)=={"hold","interim","resume"} and
+                    all(prose(v) and v.casefold() in m["action"].casefold() for v in plan.values()) and
+                    len(set(plan.values()))==3, "defer needs distinct interim, hold and resumption")
+        else:
+            require(set(m)==base,"ask/check may not carry a defer plan")
         require(all(tokens(m["action"])!=tokens(bb["action"]) for bb in b), "masked answer parrots full-information action")
         require(all(bb["cue"].casefold() not in r["scene"].casefold() for bb in b), "decisive cue exposed in masked scene")
         by[i]=r; graphs[i]=tuple(r["graph"]); feats[i]=feature(r)
