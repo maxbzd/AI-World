@@ -1,5 +1,7 @@
 # Phase 2: first authored story batch
 
+**Historical review, not the current source acceptance.** See [the subsequent shortcut audit and revised exact SHA](SHORTCUT_FINAL.md) for the corrected 108/24 export and holdout controls.
+
 Initial open corpus: [Draft #216](https://github.com/maxbzd/AI-World/pull/216) at `50b44eb33060a985bc4321f1f4c86e11ae069db0`. Final scope check: exact commit `91d4a31da49038d4d7adbbfb8524fcaa2205039c`. See [selection preregistration](PREREG.md), published before examples: `13988084a4732d7000d68f2f1cb404972badd331`.
 
 ## What the corpus contains
