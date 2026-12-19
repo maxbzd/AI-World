@@ -100,6 +100,13 @@ class StoryTests(unittest.TestCase):
         spec["keys"]["variants"][2]=spec["keys"]["variants"][0]+" Ключ всё ещё лежит на столе."
         with self.assertRaisesRegex(ValueError,"sentence exposed"):
             c.audit_renderings(self.rows,spec)
+    def test_relay_receipt_and_conditional_cancellation_are_visible(self):
+        story=next(x for x in self.rows if x["id"]=="relay")
+        a,b,m=list(c.project(story))
+        self.assertIn("Сменщик расписался за ночной рейс в графике",a["observation"])
+        self.assertIn("При обмене ночной рейс отменят: сменщика нет",b["observation"])
+        self.assertNotIn("расписался",m["observation"])
+        self.assertNotIn("отменят",m["observation"])
     def test_repeat_last_slot_fails(self):
         spec=c.read_renderings()
         for r in spec.values():
