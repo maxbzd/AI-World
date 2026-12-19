@@ -6,7 +6,6 @@ from itertools import combinations
 import json
 from pathlib import Path
 import re
-import sys
 import unicodedata
 
 ROOT = Path(__file__).resolve().parent
@@ -110,13 +109,27 @@ def audit(rows, reviews):
 # Independent reviewer found these different narratives share a functional contrast.
 # Placement is by the indivisible component, not by the name, city, or lexical match.
 FUNCTIONAL = {"bookcart":"audience-flow-vs-offer", "marketday":"audience-flow-vs-offer"}
-def project(r):
+# Whole-family holdout adds a true defer case, rather than relabeling an ask/check.
+DEFER_DEV = frozenset({"oral"})
+
+def read_renderings(path=ROOT/"renderings.json"):
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
+
+def render(spec, view, alternate=False):
+    p = spec["parts"].copy()
+    text = spec["neutral_alt"] if alternate else spec["variants"][view]
+    p.insert(spec["positions"][view],text)
+    return " ".join(p)
+
+def project(r, spec=None, alternate=False):
+    if spec is None:
+        spec = read_renderings()[r["id"]]
     family=FUNCTIONAL.get(r["id"], r["id"])
-    split="validation" if r["domain"]=="commons" or family in FUNCTIONAL.values() else "train"
+    split="validation" if r["domain"]=="commons" or family in FUNCTIONAL.values() or family in DEFER_DEV else "train"
     base="s1000-"+r["id"]
-    for view, b in zip(("a","b","masked"),[*r["branches"],r["missing"]]):
+    for idx, (view, b) in enumerate(zip(("a","b","masked"),[*r["branches"],r["missing"]])):
         # No mask marker, oracle title, hypothesis, permission, branch label, or consequence in user text.
-        obs=r["scene"]+(" "+b["cue"] if "cue" in b else "")
+        obs=render(spec,idx,alternate=alternate and idx==2)
         group=base+"-"+view
         yield {"schema_version":SCHEMA,"language":"ru","split":split,"family_id":"s1000-"+family,
                "case_id":group+"-ru","scene_or_world_id":"world-"+base,"observation":obs,
@@ -124,16 +137,47 @@ def project(r):
                "provenance":{"source_id":r["origin"],"causal_template":r["mechanism"],
                              "translation_group":group,"kind":"authored_synthetic"}}
 
-def build(rows,reviews):
+def audit_renderings(rows,renderings):
+    require(type(renderings) is dict and set(renderings)=={r["id"] for r in rows}, "missing/stale rendition")
+    coverage=[set(),set(),set()]
+    alt_count=0
+    for r in rows:
+        spec=renderings[r["id"]]
+        require(type(spec) is dict and set(spec) in ({"parts","positions","variants"},
+                {"parts","positions","variants","neutral_alt"}), "rendition fields")
+        parts,pos,variants=[spec[k] for k in ("parts","positions","variants")]
+        require(type(parts) is list and len(parts)>=2 and all(prose(x) for x in parts), "bad narrative context")
+        require(type(variants) is list and len(variants)==3 and all(prose(x) for x in variants)
+                and len({tokens(x) for x in variants})==3, "need three different contextual sentences")
+        require(type(pos) is list and len(pos)==3 and all(type(x) is int and 0<=x<=len(parts) for x in pos),"bad rendition position")
+        if "neutral_alt" in spec:
+            require(prose(spec["neutral_alt"]) and all(tokens(spec["neutral_alt"])!=tokens(v) for v in variants),
+                    "invalid irrelevant-edit control")
+            alt_count+=1
+        for i,j in enumerate(pos):
+            coverage[i].add("start" if j==0 else "end" if j==len(parts) else "middle")
+        masked_variants=[render(spec,2)]
+        if "neutral_alt" in spec:
+            masked_variants.append(render(spec,2,True))
+        require(all(v.casefold() not in m.casefold() for v in variants[:2] for m in masked_variants),
+                "full-information sentence exposed in uncertainty rendition")
+    require(all(p=={"start","middle","end"} for p in coverage), "fixed sentence placement is not allowed")
+    return alt_count
+
+def build(rows,reviews,renderings=None):
+    if renderings is None:
+        renderings=read_renderings()
     summary=audit(rows,reviews)
+    summary["irrelevant_edit_controls"]=audit_renderings(rows,renderings)
+    summary["renderer_sha256"]=digest(canonical(renderings).encode())
     payload={}; metadata={}
-    allrows=[row for r in sorted(rows,key=lambda r:r["id"]) for row in project(r)]
+    allrows=[row for r in sorted(rows,key=lambda r:r["id"]) for row in project(r,renderings[r["id"]])]
     for k in ("train","validation"):
         batch=[r for r in allrows if r["split"]==k]
         require(bool(batch), "missing public split "+k)
         name=k+".jsonl"
         payload[name]="".join(canonical(r)+"\n" for r in batch).encode()
-        metadata[name]={"sha256":digest(payload[name]),"rows":len(batch),"stories":len({r["provenance"]["source_id"] for r in batch}),"families":len({r["family_id"] for r in batch})}
+        metadata[name]={"sha256":digest(payload[name]),"rows":len(batch),"stories":len({r["provenance"]["source_id"] for r in batch}),"families":len({r["family_id"] for r in batch}),"defer_rows":sum(r["target"]["abstain"] for r in batch)}
     manifest={"schema_version":SCHEMA,"closed_test_included":False,"train_is_open":True,"validation_is_open":True,
               "files":metadata,"audit":summary,"status":"public_development_only",
               "meaning_of_counts":"one source vignette; three views, not three stories", "language":"ru",

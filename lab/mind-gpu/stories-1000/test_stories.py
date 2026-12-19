@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 import corpus as c
+import shortcut_audit as sa
 
 class StoryTests(unittest.TestCase):
     def setUp(self):
@@ -57,25 +58,81 @@ class StoryTests(unittest.TestCase):
     def test_reject_html_special_data_as_field(self):
         self.bad(lambda r:r[2].update(secret_answer="extra"),"unexpected story fields")
     def test_no_implicit_subjective_label_in_input(self):
+        pack=c.read_renderings()
         for s in self.rows:
             a,b,m=list(c.project(s))
-            self.assertEqual(m["observation"],s["scene"])
-            self.assertEqual(a["observation"],s["scene"]+" "+s["branches"][0]["cue"])
-            self.assertEqual(b["observation"],s["scene"]+" "+s["branches"][1]["cue"])
+            spec=pack[s["id"]]
+            for i,row in enumerate((a,b,m)):
+                self.assertEqual(row["observation"],c.render(spec,i))
+                self.assertNotIn("masked",row["observation"])
+            self.assertTrue(all(x not in m["observation"] for x in spec["variants"][:2]))
             self.assertNotEqual(a["target"]["first_step"],b["target"]["first_step"])
             self.assertEqual(m["target"]["abstain"],s["missing"]["kind"]=="defer")
             self.assertFalse(a["target"]["abstain"] or b["target"]["abstain"])
+    def test_natural_irrelevant_edit_does_not_change_target_or_permission(self):
+        pack=c.read_renderings()
+        candidates=[s for s in self.rows if "neutral_alt" in pack[s["id"]]]
+        self.assertGreaterEqual(len(candidates),8)
+        for s in candidates:
+            old=list(c.project(s))[-1]
+            new=list(c.project(s,alternate=True))[-1]
+            self.assertNotEqual(old.pop("observation"),new.pop("observation"))
+            self.assertEqual(old,new)
+    def test_equal_length_altered_fact_reverses_action(self):
+        expected={"keys":("возврате","полив"),"playlist":("Оставить","Убрать")}
+        obs=c.read_renderings()
+        for s in self.rows:
+            if s["id"] in expected:
+                a,b,m=list(c.project(s))
+                spec=obs[s["id"]]
+                self.assertEqual(*spec["positions"][:2])
+                self.assertEqual(len(a["observation"]),len(b["observation"]))
+                self.assertIn(expected[s["id"]][0],a["target"]["first_step"])
+                self.assertIn(expected[s["id"]][1],b["target"]["first_step"])
+                self.assertNotEqual(a["target"]["first_step"],b["target"]["first_step"])
+                if s["id"]=="keys":
+                    self.assertEqual(spec["positions"],[2,2,2])
+                    self.assertEqual(len(m["observation"]),len(a["observation"]))
+                    self.assertNotIn(m["target"]["first_step"],[a["target"]["first_step"],b["target"]["first_step"]])
+                    self.assertFalse(m["target"]["abstain"])  # ask, not substantive defer
+    def test_exact_evidence_in_mask_fails(self):
+        spec=c.read_renderings()
+        spec["keys"]["variants"][2]=spec["keys"]["variants"][0]+" Ключ всё ещё лежит на столе."
+        with self.assertRaisesRegex(ValueError,"sentence exposed"):
+            c.audit_renderings(self.rows,spec)
+    def test_repeat_last_slot_fails(self):
+        spec=c.read_renderings()
+        for r in spec.values():
+            r["positions"]=[len(r["parts"])]*3
+        with self.assertRaisesRegex(ValueError,"fixed sentence placement"):
+            c.audit_renderings(self.rows,spec)
+    def test_dev_defers_without_relabeling_questions(self):
+        data=c.public()
+        val=[json.loads(l) for l in data["validation.jsonl"].splitlines()]
+        states=[r for r in val if r["target"]["abstain"]]
+        self.assertEqual([r["case_id"] for r in states],["s1000-oral-masked-ru"])
+        self.assertTrue(any(sa.truth(r) and not r["target"]["abstain"] for r in val))
+        self.assertEqual(sum(r["provenance"]["source_id"]=="narrative-oral" for r in val),3)
+    def test_unicode_length_no_longer_recovers_labels(self):
+        data=c.public()
+        ds={s:[json.loads(x) for x in data[s+".jsonl"].splitlines()] for s in sa.SPLITS}
+        d=sa.report(ds)
+        floor=d["always_evidenced"]
+        shape=d["features"]["unicode_chars"]
+        for s in sa.SPLITS:
+            self.assertLessEqual(shape[s]["correct"],floor[s]["correct"]+2)
+            self.assertLess(shape[s]["correct"],shape[s]["total"])
     def test_split_by_story_and_entire_domain(self):
         data=c.public()
         a,b=[[json.loads(l) for l in data[k].splitlines()] for k in ("train.jsonl","validation.jsonl")]
-        self.assertEqual((len(a),len(b)),(111,21))
+        self.assertEqual((len(a),len(b)),(108,24))
         for field in ("case_id","family_id","scene_or_world_id","observation"):
             self.assertTrue({r[field] for r in a}.isdisjoint(r[field] for r in b))
         for field in ("source_id","translation_group","causal_template"):
             self.assertTrue({r["provenance"][field] for r in a}.isdisjoint(r["provenance"][field] for r in b))
         for s in self.rows:
             rows=list(c.project(s))
-            self.assertEqual({r["split"] for r in rows},{"validation" if s["domain"]=="commons" or s["id"]=="marketday" else "train"})
+            self.assertEqual({r["split"] for r in rows},{"validation" if s["domain"]=="commons" or s["id"] in {"marketday","oral"} else "train"})
     def test_independently_identified_functional_leak_regression(self):
         r={s["id"]:list(c.project(s)) for s in self.rows}
         both=r["bookcart"]+r["marketday"]
