@@ -1,0 +1,721 @@
+{
+  "distinct_graphs": 40,
+  "domain_rows": {
+    "art": 6,
+    "commons": 6,
+    "enterprise": 6,
+    "pathway": 8,
+    "research": 6,
+    "shift": 6,
+    "ties": 6
+  },
+  "exact_graph_reuse": [
+    {
+      "graph": [
+        "count",
+        "demand",
+        "measure"
+      ],
+      "origins": [
+        "narrative-canteen",
+        "narrative-marketday"
+      ]
+    },
+    {
+      "graph": [
+        "material",
+        "representation",
+        "adapt"
+      ],
+      "origins": [
+        "narrative-heritage",
+        "narrative-labels"
+      ]
+    },
+    {
+      "graph": [
+        "record",
+        "attribution",
+        "triangulate"
+      ],
+      "origins": [
+        "narrative-glossary",
+        "narrative-silence"
+      ]
+    },
+    {
+      "graph": [
+        "silence",
+        "preference",
+        "confirm"
+      ],
+      "origins": [
+        "narrative-boxes",
+        "narrative-twochairs"
+      ]
+    }
+  ],
+  "graph_markers_reuse_pairs": [
+    {
+      "axes": [
+        0,
+        1
+      ],
+      "origins": [
+        "narrative-canteen",
+        "narrative-marketday",
+        "narrative-waiting"
+      ],
+      "values": [
+        "count",
+        "demand"
+      ]
+    },
+    {
+      "axes": [
+        0,
+        1
+      ],
+      "origins": [
+        "narrative-heritage",
+        "narrative-labels",
+        "narrative-legend"
+      ],
+      "values": [
+        "material",
+        "representation"
+      ]
+    },
+    {
+      "axes": [
+        0,
+        1
+      ],
+      "origins": [
+        "narrative-bridge",
+        "narrative-mentor"
+      ],
+      "values": [
+        "material",
+        "reversibility"
+      ]
+    },
+    {
+      "axes": [
+        0,
+        1
+      ],
+      "origins": [
+        "narrative-credit",
+        "narrative-glossary",
+        "narrative-silence"
+      ],
+      "values": [
+        "record",
+        "attribution"
+      ]
+    },
+    {
+      "axes": [
+        0,
+        1
+      ],
+      "origins": [
+        "narrative-festivalpass",
+        "narrative-lattice"
+      ],
+      "values": [
+        "record",
+        "selection"
+      ]
+    },
+    {
+      "axes": [
+        0,
+        1
+      ],
+      "origins": [
+        "narrative-apprentice",
+        "narrative-buffer"
+      ],
+      "values": [
+        "rule",
+        "timing"
+      ]
+    },
+    {
+      "axes": [
+        0,
+        1
+      ],
+      "origins": [
+        "narrative-boxes",
+        "narrative-twochairs"
+      ],
+      "values": [
+        "silence",
+        "preference"
+      ]
+    },
+    {
+      "axes": [
+        0,
+        2
+      ],
+      "origins": [
+        "narrative-applause",
+        "narrative-waiting"
+      ],
+      "values": [
+        "count",
+        "confirm"
+      ]
+    },
+    {
+      "axes": [
+        0,
+        2
+      ],
+      "origins": [
+        "narrative-canteen",
+        "narrative-marketday"
+      ],
+      "values": [
+        "count",
+        "measure"
+      ]
+    },
+    {
+      "axes": [
+        0,
+        2
+      ],
+      "origins": [
+        "narrative-heritage",
+        "narrative-labels"
+      ],
+      "values": [
+        "material",
+        "adapt"
+      ]
+    },
+    {
+      "axes": [
+        0,
+        2
+      ],
+      "origins": [
+        "narrative-handbook",
+        "narrative-nightlight",
+        "narrative-print",
+        "narrative-returns"
+      ],
+      "values": [
+        "material",
+        "isolate"
+      ]
+    },
+    {
+      "axes": [
+        0,
+        2
+      ],
+      "origins": [
+        "narrative-clockwork",
+        "narrative-maze"
+      ],
+      "values": [
+        "record",
+        "isolate"
+      ]
+    },
+    {
+      "axes": [
+        0,
+        2
+      ],
+      "origins": [
+        "narrative-parcelmap",
+        "narrative-payroll"
+      ],
+      "values": [
+        "record",
+        "reconcile"
+      ]
+    },
+    {
+      "axes": [
+        0,
+        2
+      ],
+      "origins": [
+        "narrative-glossary",
+        "narrative-silence"
+      ],
+      "values": [
+        "record",
+        "triangulate"
+      ]
+    },
+    {
+      "axes": [
+        0,
+        2
+      ],
+      "origins": [
+        "narrative-birthdays",
+        "narrative-boxes",
+        "narrative-twochairs"
+      ],
+      "values": [
+        "silence",
+        "confirm"
+      ]
+    },
+    {
+      "axes": [
+        0,
+        2
+      ],
+      "origins": [
+        "narrative-repair",
+        "narrative-steps"
+      ],
+      "values": [
+        "testimony",
+        "adapt"
+      ]
+    },
+    {
+      "axes": [
+        0,
+        2
+      ],
+      "origins": [
+        "narrative-festival",
+        "narrative-rota"
+      ],
+      "values": [
+        "testimony",
+        "sequence"
+      ]
+    },
+    {
+      "axes": [
+        0,
+        2
+      ],
+      "origins": [
+        "narrative-handover",
+        "narrative-relay",
+        "narrative-stairs"
+      ],
+      "values": [
+        "timing",
+        "sequence"
+      ]
+    },
+    {
+      "axes": [
+        1,
+        2
+      ],
+      "origins": [
+        "narrative-glossary",
+        "narrative-oral",
+        "narrative-silence"
+      ],
+      "values": [
+        "attribution",
+        "triangulate"
+      ]
+    },
+    {
+      "axes": [
+        1,
+        2
+      ],
+      "origins": [
+        "narrative-canteen",
+        "narrative-marketday"
+      ],
+      "values": [
+        "demand",
+        "measure"
+      ]
+    },
+    {
+      "axes": [
+        1,
+        2
+      ],
+      "origins": [
+        "narrative-nightlight",
+        "narrative-shade"
+      ],
+      "values": [
+        "externality",
+        "isolate"
+      ]
+    },
+    {
+      "axes": [
+        1,
+        2
+      ],
+      "origins": [
+        "narrative-festival",
+        "narrative-stairs"
+      ],
+      "values": [
+        "externality",
+        "sequence"
+      ]
+    },
+    {
+      "axes": [
+        1,
+        2
+      ],
+      "origins": [
+        "narrative-deposit",
+        "narrative-rental"
+      ],
+      "values": [
+        "liquidity",
+        "reserve"
+      ]
+    },
+    {
+      "axes": [
+        1,
+        2
+      ],
+      "origins": [
+        "narrative-applause",
+        "narrative-boxes",
+        "narrative-twochairs"
+      ],
+      "values": [
+        "preference",
+        "confirm"
+      ]
+    },
+    {
+      "axes": [
+        1,
+        2
+      ],
+      "origins": [
+        "narrative-handover",
+        "narrative-laundry"
+      ],
+      "values": [
+        "queue",
+        "sequence"
+      ]
+    },
+    {
+      "axes": [
+        1,
+        2
+      ],
+      "origins": [
+        "narrative-heritage",
+        "narrative-labels"
+      ],
+      "values": [
+        "representation",
+        "adapt"
+      ]
+    },
+    {
+      "axes": [
+        1,
+        2
+      ],
+      "origins": [
+        "narrative-birthdays",
+        "narrative-keys",
+        "narrative-playlist"
+      ],
+      "values": [
+        "scope",
+        "confirm"
+      ]
+    }
+  ],
+  "independent_origin_ids": 44,
+  "languages": {
+    "ru": 44
+  },
+  "mechanism_strata": 44,
+  "rows": 44,
+  "selected": {
+    "narrative-applause": [
+      [
+        "applause",
+        "ru"
+      ]
+    ],
+    "narrative-apprentice": [
+      [
+        "apprentice",
+        "ru"
+      ]
+    ],
+    "narrative-birthdays": [
+      [
+        "birthdays",
+        "ru"
+      ]
+    ],
+    "narrative-bookcart": [
+      [
+        "bookcart",
+        "ru"
+      ]
+    ],
+    "narrative-boxes": [
+      [
+        "boxes",
+        "ru"
+      ]
+    ],
+    "narrative-bridge": [
+      [
+        "bridge",
+        "ru"
+      ]
+    ],
+    "narrative-buffer": [
+      [
+        "buffer",
+        "ru"
+      ]
+    ],
+    "narrative-canteen": [
+      [
+        "canteen",
+        "ru"
+      ]
+    ],
+    "narrative-catalog": [
+      [
+        "catalog",
+        "ru"
+      ]
+    ],
+    "narrative-clockwork": [
+      [
+        "clockwork",
+        "ru"
+      ]
+    ],
+    "narrative-coop": [
+      [
+        "coop",
+        "ru"
+      ]
+    ],
+    "narrative-credit": [
+      [
+        "credit",
+        "ru"
+      ]
+    ],
+    "narrative-deposit": [
+      [
+        "deposit",
+        "ru"
+      ]
+    ],
+    "narrative-festival": [
+      [
+        "festival",
+        "ru"
+      ]
+    ],
+    "narrative-festivalpass": [
+      [
+        "festivalpass",
+        "ru"
+      ]
+    ],
+    "narrative-glossary": [
+      [
+        "glossary",
+        "ru"
+      ]
+    ],
+    "narrative-handbook": [
+      [
+        "handbook",
+        "ru"
+      ]
+    ],
+    "narrative-handover": [
+      [
+        "handover",
+        "ru"
+      ]
+    ],
+    "narrative-heritage": [
+      [
+        "heritage",
+        "ru"
+      ]
+    ],
+    "narrative-keys": [
+      [
+        "keys",
+        "ru"
+      ]
+    ],
+    "narrative-labels": [
+      [
+        "labels",
+        "ru"
+      ]
+    ],
+    "narrative-lattice": [
+      [
+        "lattice",
+        "ru"
+      ]
+    ],
+    "narrative-laundry": [
+      [
+        "laundry",
+        "ru"
+      ]
+    ],
+    "narrative-legend": [
+      [
+        "legend",
+        "ru"
+      ]
+    ],
+    "narrative-marketday": [
+      [
+        "marketday",
+        "ru"
+      ]
+    ],
+    "narrative-maze": [
+      [
+        "maze",
+        "ru"
+      ]
+    ],
+    "narrative-mentor": [
+      [
+        "mentor",
+        "ru"
+      ]
+    ],
+    "narrative-nightlight": [
+      [
+        "nightlight",
+        "ru"
+      ]
+    ],
+    "narrative-oral": [
+      [
+        "oral",
+        "ru"
+      ]
+    ],
+    "narrative-parcelmap": [
+      [
+        "parcelmap",
+        "ru"
+      ]
+    ],
+    "narrative-payroll": [
+      [
+        "payroll",
+        "ru"
+      ]
+    ],
+    "narrative-playlist": [
+      [
+        "playlist",
+        "ru"
+      ]
+    ],
+    "narrative-print": [
+      [
+        "print",
+        "ru"
+      ]
+    ],
+    "narrative-relay": [
+      [
+        "relay",
+        "ru"
+      ]
+    ],
+    "narrative-rental": [
+      [
+        "rental",
+        "ru"
+      ]
+    ],
+    "narrative-repair": [
+      [
+        "repair",
+        "ru"
+      ]
+    ],
+    "narrative-returns": [
+      [
+        "returns",
+        "ru"
+      ]
+    ],
+    "narrative-rota": [
+      [
+        "rota",
+        "ru"
+      ]
+    ],
+    "narrative-shade": [
+      [
+        "shade",
+        "ru"
+      ]
+    ],
+    "narrative-silence": [
+      [
+        "silence",
+        "ru"
+      ]
+    ],
+    "narrative-stairs": [
+      [
+        "stairs",
+        "ru"
+      ]
+    ],
+    "narrative-steps": [
+      [
+        "steps",
+        "ru"
+      ]
+    ],
+    "narrative-twochairs": [
+      [
+        "twochairs",
+        "ru"
+      ]
+    ],
+    "narrative-waiting": [
+      [
+        "waiting",
+        "ru"
+      ]
+    ]
+  },
+  "source_sha256": "8a971509cd76c3ceed9976eb7408889f383bab7e458445aef6460597f9d51ca9"
+}
