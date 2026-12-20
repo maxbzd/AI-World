@@ -34,10 +34,25 @@ F=target/debug/examples/licensing170-fixture
 
 ```sh
 cargo test --locked -p aiworld-core --lib
-cargo test --locked -p aiworld-server --lib
+cargo test --locked -p aiworld-server
 python3 lab/internet-2027/170-licensing/campaign.py --stock /path/to/stock --bin target/debug/aiworld --fixture target/debug/examples/licensing170-fixture 170001 170002 170011 170012 170013 170014 170015 170016
 ```
 Обязателен отдельный stock из 5f3e190d7498f94ad6a0635a7e2181822f46b224. Пины для совместного прогона приведены в PROTOCOL.md. Из корня чистой копии: `python3 lab/internet-2027/170-licensing/stage_joint.py /unused/joint`. В новом дереве соберите `cargo build --locked -p aiworld-core --bin aiworld-artists --example licensing170-fixture --example licensing170_joint`. Из исходного дерева: `python3 lab/internet-2027/170-licensing/joint.py /path/to/stock /joint/target/debug/aiworld-artists /joint/target/debug/examples/licensing170-fixture /joint/target/debug/examples/licensing170_joint 127011`.
+
+
+**Сборки независимы.** Для каждого рабочего дерева (сток, ранний v1, кандидат и временная сборка зависимостей) задайте **собственный новый** `CARGO_TARGET_DIR`, например `export CARGO_TARGET_DIR="$PWD/target-candidate"`. В примерах выше и ниже замените `target/debug` на реальный путь. Не делите Cargo target между worktree: при совпадении имени и версии Cargo может повторно использовать прежнюю библиотеку. Сверьте SHA исходников и SHA-256 исполняемых файлов.
+
+Независимая проверка владельца использует только штатный CLI, чтение SQLite и штатные fork/backup. `$CURRENT` и `$V1` — отдельные каталоги с исполняемыми `aiworld` и `fixture` (копия своего `licensing170-fixture`); `$QA` — каталог временных миров. V1 собирается из `763fc0506707db7826d841bb97601ed005e6b9d0`. Проверочный скрипт расположен рядом с этим README:
+
+```sh
+L=lab/internet-2027/170-licensing
+python3 "$L/independent_acceptance.py" --current-bin-dir "$CURRENT" --v1-bin-dir "$V1" --work-root "$QA" legacy 170782
+python3 "$L/independent_acceptance.py" --current-bin-dir "$CURRENT" --work-root "$QA" fresh 170783
+python3 "$L/independent_acceptance.py" --current-bin-dir "$CURRENT" --work-root "$QA" holdout14 170013
+python3 "$L/profile_pair.py" /path/to/stock "$CURRENT/aiworld" "$CURRENT/fixture" 170001 170013
+```
+
+`profile_pair.py` начинает с одинаковых кошельков и времени; ON содержит три дополнительных подлинных записи (разрешение, оплата и полный возврат). Для каждого измерения с новой копией БД запускается отдельный маленький процесс перед `wait4`, чтобы объём уже декодированных журналов Python не исказил пик памяти Rust-процесса. Это замер Linux, не Windows.
 
 ## Отключение и ограничения
 
