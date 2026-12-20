@@ -6,7 +6,7 @@ root=Path(__file__).resolve().parents[3]/'app/ui'
 async def run():
  async with async_playwright() as pw:
     browser=await pw.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),headless=True,args=['--disable-gpu'])
-    ctx=await browser.new_context();page=await ctx.new_page();requests=[];release=asyncio.Event();started=asyncio.Event(); fail_once=True;delayed=False
+    ctx=await browser.new_context();page=await ctx.new_page();requests=[];release=asyncio.Event();started=asyncio.Event(); fail_once=True;delayed=False; voice_allowed=True
     async def route(rt):
         nonlocal fail_once
         url=rt.request.url
@@ -21,8 +21,9 @@ async def run():
             return await rt.fulfill(json={'accepted':True,'repeated':True,'event_id':18,'revision':18})
         if delayed and r['actor']==2:
             started.set();await release.wait()
-        msg='POV '+str(r['actor'])
-        return await rt.fulfill(json={'revision':17,'now_minute':90,'view':{'enrolled':True,'receipts':True,'contacts':[],'groups':[],'invitations':[],'messages':[{'id':11,'from':3,'body':{'text':msg},'opened':False}]}})
+        msg='POV '+str(r['actor']);messages=[{'id':11,'from':3,'body':{'text':msg},'opened':False}]
+        if voice_allowed:messages.append({'id':12,'from':3,'body':{'voice':{'pcm_u8':[128]*80}},'opened':True})
+        return await rt.fulfill(json={'revision':17,'now_minute':90,'view':{'enrolled':True,'receipts':True,'contacts':[],'groups':[],'invitations':[],'messages':messages}})
     await page.route('**/*',route)
     await page.goto('http://localhost:11700/menu/messenger117.html?world=demo')
     await page.get_by_text('POV 1',exact=True).wait_for()
@@ -34,11 +35,15 @@ async def run():
     # Neither an ordinary refresh nor choosing a new resident sends a message.
     await page.locator('#refresh').click();await page.get_by_text('POV 3',exact=True).wait_for()
     assert not [r for r in requests if r['type']=='act']
+    voice_allowed=False
+    await page.get_by_role('button',name='Воспроизвести заметку').click()
+    await page.get_by_text('Заметка больше не доступна.',exact=True).wait_for()
+    assert not await page.get_by_role('button',name='Воспроизвести заметку').count()
     await page.get_by_role('button',name='Отметить прочитанным').click();await page.get_by_role('button',name='Повторить ту же команду').wait_for()
     assert await page.locator('#refresh').is_disabled()
     await page.get_by_role('button',name='Повторить ту же команду').click()
     await page.get_by_text('Принято · событие №18 (повтор без нового действия)',exact=True).wait_for()
     acts=[r['request'] for r in requests if r['type']=='act'];assert len(acts)==2 and acts[0]==acts[1]
-    await browser.close();print(json.dumps({'transport':'synthetic','browser':'chromium','stale_response_discarded':True,'read_only_refresh':True,'uncertain_write_retries_same_id':True,'distinct_writes':1}))
+    await browser.close();print(json.dumps({'transport':'synthetic','browser':'chromium','stale_response_discarded':True,'read_only_refresh':True,'uncertain_write_retries_same_id':True,'distinct_writes':1,'revoked_voice_not_played':True}))
 asyncio.run(run())
 

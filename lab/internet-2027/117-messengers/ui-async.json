@@ -1,1 +1,1 @@
-{"transport": "synthetic", "browser": "chromium", "stale_response_discarded": true, "read_only_refresh": true, "uncertain_write_retries_same_id": true, "distinct_writes": 1}
+{"transport": "synthetic", "browser": "chromium", "stale_response_discarded": true, "read_only_refresh": true, "uncertain_write_retries_same_id": true, "distinct_writes": 1, "revoked_voice_not_played": true}

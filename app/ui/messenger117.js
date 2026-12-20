@@ -39,11 +39,21 @@ function render(){
  for(const g of m.groups){const line=node('article','Группа №'+g.id+' · '+g.name+' ',host);if(g.owner!==number('actor'))button(line,'Выйти',()=>act({type:'leave',group:g.id}));}
  node('h2','Переписка',host);if(!m.messages.length)node('p','Доступных сообщений пока нет.',host);
  for(const n of m.messages){const line=node('article',null,host);node('h3','№'+n.id+' · от жителя №'+n.from+(n.forwarded?' · пересылка':''),line);
- if(typeof n.body.text==='string')node('p',n.body.text,line);else if(n.body.voice)button(line,'Воспроизвести заметку',()=>play(n.body.voice.pcm_u8));
+ if(typeof n.body.text==='string')node('p',n.body.text,line);else if(n.body.voice)button(line,'Воспроизвести заметку',()=>playVisible(n.id));
  node('span',n.status==='read'?'Прочитано':n.status==='delivered'?'Доставлено':n.opened?'Открыто жителем':'Доставлено жителю',line);
  if(n.expires!=null)node('small',' · до игровой минуты '+n.expires,line);
  if(n.opened===false)button(line,'Отметить прочитанным',()=>act({type:'read',message:n.id}));
  }
+}
+async function playVisible(id){
+ if(!stamp||busy||pending)return;
+ const generation=epoch, worldId=stamp.world_id, actor=number('actor'), platform=service();
+ const fresh=await api({type:'view',world_id:worldId,actor,service:platform});
+ if(generation!==epoch || worldId!==stamp?.world_id || actor!==number('actor') || platform!==service())return;
+ mailbox=fresh.view;stamp.revision=fresh.revision;stamp.now_minute=fresh.now_minute;render();
+ const item=mailbox.messages?.find(line=>line.id===id);
+ if(!item?.body.voice){status('Заметка больше не доступна.',true);return;}
+ await play(item.body.voice.pcm_u8);
 }
 async function play(bytes){if(player)await player.close();player=new AudioContext();const b=player.createBuffer(1,bytes.length,8000),v=b.getChannelData(0);for(let i=0;i<bytes.length;i++)v[i]=(bytes[i]-128)/128;const src=player.createBufferSource();src.buffer=b;src.connect(player.destination);await player.resume();src.start();}
 function lock(on){busy=on;const held=on||Boolean(pending);$('mode').disabled=held||!stamp;for(const el of [$('actor'),$('service'),$('apply'),$('refresh')])el.disabled=held;for(const el of $('mail').querySelectorAll('button'))el.disabled=on||(held&&!el.dataset.recovery);}
@@ -75,5 +85,18 @@ $('refresh').onclick=()=>refresh();
 for(const id of ['op','room','kind'])$(id).onchange=controls;
 $('actor').oninput=()=>{++epoch;clear();status('Выберите жителя и подтвердите номер.');};
 for(const id of ['actor','service'])$(id).onchange=()=>refresh();
+let checking=false;
+async function watch(){
+ if(checking||busy||pending||!stamp||document.hidden)return;
+ const seen=epoch, old=stamp;checking=true;
+ try{const live=await api({type:'status'});
+     if(seen===epoch && !busy && !pending && (live.enabled!==old.enabled || live.world_id!==old.world_id || live.revision!==old.revision || live.now_minute!==old.now_minute))await refresh();
+ }catch{if(seen===epoch){clear();status('Не удалось проверить актуальность. Обновите мир.',true);}}
+ finally{checking=false;}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){++epoch;clear();}else if(!pending&&!busy)refresh();});
+window.addEventListener('pagehide',()=>{++epoch;clear();});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!pending&&!busy)refresh();});
+setInterval(watch,3000);
 controls();refresh();
 
