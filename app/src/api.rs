@@ -20,7 +20,7 @@ use tower_http::services::ServeDir;
 
 type S = State<Arc<App>>;
 
-pub struct ApiErr(StatusCode, String);
+pub struct ApiErr(pub(crate) StatusCode, pub(crate) String);
 impl IntoResponse for ApiErr {
     fn into_response(self) -> Response {
         (self.0, Json(json!({"error": self.1}))).into_response()
@@ -28,7 +28,7 @@ impl IntoResponse for ApiErr {
 }
 type R = Result<Json<Value>, ApiErr>;
 
-fn bad(e: impl std::fmt::Display) -> ApiErr {
+pub(crate) fn bad(e: impl std::fmt::Display) -> ApiErr {
     ApiErr(StatusCode::BAD_REQUEST, format!("{e:#}"))
 }
 fn fail(e: impl std::fmt::Display) -> ApiErr {
@@ -96,6 +96,7 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/studio/{id}/preview", post(crate::studio::validate_scenario).layer(axum::extract::DefaultBodyLimit::max(40 * 1024 * 1024)))
         .route("/worlds", get(list_worlds).post(create_world))
         .route("/compare/{left}/{right}", get(compare_worlds))
+        .route("/worlds/{id}/messenger117", post(crate::messenger117::handle).layer(axum::extract::DefaultBodyLimit::max(100000)))
         .route("/worlds/{id}/experiment", post(experiment))
         .route("/worlds/{id}/open", post(open_world))
         .route("/worlds/{id}/duplicate", post(duplicate_world))
