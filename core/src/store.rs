@@ -292,6 +292,7 @@ impl Store {
         }
         self.commit()?;
         self.conn.execute("VACUUM INTO ?1", [out.to_string_lossy().as_ref()])?;
+        if self.meta_get("messengers117.world")?.is_some() { crate::messengers::rotate_fork(out)?; }
         Ok(())
     }
 }

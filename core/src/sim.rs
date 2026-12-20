@@ -154,6 +154,7 @@ impl Sim {
         if saved { store.begin()?; }
         let mut sim = Sim::new(store, pack, brain);
         let mut check = saved.then(|| sim.store.saved_replay()).transpose()?;
+        let mut private_history = crate::messengers::History::default();
         sim.store.visit_events(|seq, t, ev| {
             if let Event::WorldCreated { pack_hash, pack, .. } = &ev {
                 if *pack_hash != sim.pack.hash {
@@ -163,6 +164,10 @@ impl Sim {
                         sim.pack.hash
                     );
                 }
+            }
+            if let Event::Messenger117 { record } = &ev {
+                let people=sim.world.residents.values().filter(|p|p.alive && !p.real).map(|p|p.id).collect();
+                private_history.verify(seq,t.0,record,&people)?;
             }
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);

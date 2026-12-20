@@ -1,3 +1,4 @@
+mod messenger_cli;
 use aiworld_core::llm::{list_models, load_providers};
 use aiworld_core::mind::{Brain, CacheMode, InboxView, Mind, NearbyView, ReflectRequest, ResidentView};
 use aiworld_core::mock::MockMind;
@@ -30,6 +31,8 @@ struct MindArgs {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Локальные мессенджеры вымышленного мира (опыт, выключен по умолчанию)
+    Messenger { #[arg(long)] db: PathBuf, #[command(subcommand)] action: messenger_cli::Command },
     /// Показать, какие модели доступны по ключу провайдера из providers.toml
     Models {
         /// Имя провайдера из providers.toml
@@ -173,6 +176,7 @@ fn print_usage(sim: &Sim) {
 
 fn main() -> Result<()> {
     match Cli::parse().cmd {
+        Cmd::Messenger { db,action } => messenger_cli::run(&db,action)?,
         Cmd::New { db, pack, seed, residents } => {
             let pack = Pack::load(&pack)?;
             let sim = Sim::create(&db, pack, seed, residents, brain())?;
