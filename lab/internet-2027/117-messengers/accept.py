@@ -126,6 +126,12 @@ def demo(db):
     restored=json.loads(cli('messenger','--db',backup,'view','--world',scope,'--actor',1,'--service',svc))['view']
     ck(json.dumps(restored,sort_keys=True)==snapshot,'restored reader agrees with original')
     cli('report','--db',backup,'--sample','0')
+    # Isolated damaged backup only; no delivery/mutation may claim success on missing history.
+    broken=db.parent/'incomplete.db'
+    with closing(sqlite3.connect('file:'+str(db)+'?mode=ro',uri=True)) as src,closing(sqlite3.connect(broken)) as dst:src.backup(dst)
+    with closing(sqlite3.connect(broken)) as dst:dst.execute('delete from events where seq=2');dst.commit()
+    cli('messenger','--db',broken,'status',fail=True)
+    cli('messenger','--db',broken,'view','--world',scope,'--actor',1,'--service',svc,fail=True)
     cli('report','--db',db,'--sample','0')
     cli('run','--db',db,'--days','2');svc='signal';ck(not msg(3,sm),'expiry uses real R6 clock')
     cli('messenger','--db',db,'disable');cli('messenger','--db',db,'view','--world',scope,'--actor',1,'--service',svc,fail=True)

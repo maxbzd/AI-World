@@ -1,5 +1,5 @@
 """Real localhost Desktop + Chromium in a disposable session; no remote service and no fake API."""
-import argparse, json, os, socket, subprocess, tempfile, time, urllib.request, wave
+import argparse, json, os, socket, subprocess, tempfile, time, urllib.request, wave, zipfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 p=argparse.ArgumentParser();p.add_argument('app',type=Path);p.add_argument('out',type=Path);p.add_argument('--chromium',default='/usr/bin/chromium');args=p.parse_args();root=Path(__file__).resolve().parents[3];args.out.mkdir(parents=True,exist_ok=True)
@@ -66,8 +66,19 @@ with tempfile.TemporaryDirectory(prefix='net117-ui-') as tmp, sync_playwright() 
         old=request('/app/api/worlds/'+world+'/messenger117',{'type':'status'})['world_id']
         fresh=request('/app/api/worlds/'+world+'/duplicate',{'name':'Copy','reseed':False})['id']
         assert request('/app/api/worlds/'+fresh+'/messenger117',{'type':'status'})['world_id']!=old
+        page.goto(base+'/menu/#worlds')
+        page.locator('[data-id="'+world+'"] button[data-a=export]').click()
+        page.locator('#ex-db').wait_for()
+        assert not page.locator('#ex-db').is_checked()
+        with page.expect_response(lambda res:res.url.endswith('/app/api/export') and res.request.method=='POST') as saved:
+            page.locator('#ex-go').click()
+        assert saved.value.ok,saved.value.text()
+        report=saved.value.json()
+        with zipfile.ZipFile(report['path']) as archive:
+            assert 'world/world.db' not in archive.namelist()
+            assert all('Встреча в городской библиотеке'.encode() not in archive.read(k) for k in archive.namelist())
         assert not errors,errors
-        print(json.dumps({'real_app':True,'seed':117055,'input_fixture':'desktop create world; all messenger actions from product menus','invitation_seq':invite,'message_seq':msg,'widths':[390,768,1440],'reload':True,'status':'delivered then explicit read','voice_play_click':True,'stale_view_cleared':True,'keyboard_return':True,'desktop_fork_scope':True,'private_cursor':private_page['last_seq'],'page_errors':errors}))
+        print(json.dumps({'real_app':True,'seed':117055,'input_fixture':'desktop create world; all messenger actions from product menus','invitation_seq':invite,'message_seq':msg,'widths':[390,768,1440],'reload':True,'status':'delivered then explicit read','voice_play_click':True,'stale_view_cleared':True,'keyboard_return':True,'desktop_fork_scope':True,'private_cursor':private_page['last_seq'],'filtered_export':True,'page_errors':errors}))
     finally:
         ctx.close();browser.close();app.terminate();app.wait(10)
 

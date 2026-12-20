@@ -10,6 +10,9 @@ use std::{
     collections::{BTreeMap as Map, BTreeSet as Set},
     path::Path,
 };
+// Match the replay payload as well as its denormalized index tag. A damaged index tag
+// must never silently skip a withdrawal. The optional index is created on explicit activation.
+const PRIVATE_ROWS: &str = "kind IN ('born','died','messenger117') OR json_extract(payload,'$.type') IN ('born','died','messenger117')";
 const MODE: &str = "messengers117.enabled";
 const SCOPE: &str = "messengers117.world";
 fn connect(db: &Path, write: bool) -> Result<Connection> {
@@ -33,9 +36,12 @@ fn set(c: &Connection, key: &str, value: &str) -> Result<()> {
     Ok(())
 }
 fn clock(c: &Connection) -> Result<(i64, i64)> {
-    let (last,hi,first):(i64,i64,String)=c.query_row("SELECT (SELECT max(seq) FROM events),seq,(SELECT kind FROM events WHERE seq=1) FROM sqlite_sequence WHERE name='events'",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;
+    let (last, hi, first, count): (i64, i64, String, i64) = c.query_row(
+        "SELECT (SELECT max(seq) FROM events),seq,(SELECT kind FROM events WHERE seq=1),(SELECT count(*) FROM events) FROM sqlite_sequence WHERE name='events'", [],
+        |row|Ok((row.get(0)?,row.get(1)?,row.get(2)?,row.get(3)?))
+    )?;
     ensure!(
-        first == "world_created" && hi == last && last > 0,
+        first == "world_created" && hi == last && last == count && last > 0,
         "invalid world journal"
     );
     let now: i64 = key(c, "now")?.context("missing world clock")?.parse()?;
@@ -58,6 +64,11 @@ pub fn switch(db: &Path, on: bool) -> Result<Value> {
     let mut c = connect(db, true)?;
     let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
     clock(&tx)?;
+    if on {
+        tx.execute_batch(&format!(
+            "CREATE INDEX IF NOT EXISTS messenger117_projection ON events(seq) WHERE {PRIVATE_ROWS}"
+        ))?;
+    }
     if on && key(&tx, SCOPE)?.is_none() {
         let id: String = tx.query_row("SELECT lower(hex(randomblob(16)))", [], |r| r.get(0))?;
         set(&tx, SCOPE, &id)?
@@ -122,7 +133,8 @@ struct State {
 }
 fn replay(c: &Connection, now: i64) -> Result<State> {
     let mut out = State::default();
-    let mut sel=c.prepare("SELECT seq,t,kind,payload FROM events WHERE kind IN ('born','died','messenger117') ORDER BY seq")?;
+    let query = format!("SELECT seq,t,kind,payload FROM events WHERE {PRIVATE_ROWS} ORDER BY seq");
+    let mut sel = c.prepare(&query)?;
     let rows = sel.query_map([], |r| {
         Ok((
             r.get::<_, i64>(0)?,
