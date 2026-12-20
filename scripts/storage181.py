@@ -48,6 +48,7 @@ def syncdir(p):
 def publish(src, dest):
     # link() is atomic and refuses an existing destination, even on a race.
     # Staging is in dest.parent, so a supported filesystem never crosses devices.
+    os.chmod(src, 0o600)
     with src.open("rb") as f:
         os.fsync(f.fileno())
     os.link(src, dest)
