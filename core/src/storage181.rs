@@ -42,3 +42,41 @@ pub(crate) fn history(
     out.reverse();
     Ok(out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn data() -> Connection {
+        let c = Connection::open_in_memory().unwrap();
+        c.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT);
+        CREATE INDEX events_kind ON events(kind,seq); CREATE INDEX events_subject ON events(subject,seq)").unwrap();
+        for n in 1..=150 {
+            let ids = if n <= 12 { vec![1,2] } else { vec![2] };
+            let p = serde_json::json!({"type":"god","targets":ids,"ops":[],"note":format!("r{n}")}).to_string();
+            c.execute("INSERT INTO events VALUES(?1,?2,'god',NULL,?3)", params![n, n%11,p]).unwrap();
+        }
+        c
+    }
+    #[test]
+    fn overfetch_cannot_hide_relevant_history() {
+        let c = data();
+        let rows = history(&c, 1, true, 3).unwrap();
+        assert_eq!(rows.len(),3);
+        for (n,(t,e)) in (10..=12).zip(rows) {
+            assert_eq!(t.0,n%11);
+            assert!(matches!(e,Event::God{note,..} if note==format!("r{n}")));
+        }
+        assert!(history(&c,1,false,0).unwrap().is_empty());
+        assert!(history(&c,3,true,10).unwrap().is_empty());
+    }
+    #[test]
+    fn wrong_subject_or_kind_never_displays_a_neighbours_row() {
+        let c=data();
+        c.execute("UPDATE events SET kind='reflected',subject=1 WHERE seq=150", []).unwrap();
+        assert!(history(&c,1,true,10).is_err());
+        c.execute("UPDATE events SET kind='god',subject=1 WHERE seq=150", []).unwrap();
+        assert!(history(&c,1,true,10).is_err());
+        c.execute("UPDATE events SET kind='god',subject=NULL,payload='?' WHERE seq=150", []).unwrap();
+        assert!(history(&c,1,true,10).is_err());
+    }
+}
