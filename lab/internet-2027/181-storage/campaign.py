@@ -57,6 +57,26 @@ def campaign(a, seed, d):
     same(archive.stat().st_mode & 0o077,0,'archive permissions')
     same(restored.stat().st_mode & 0o077,0,'database permissions')
     saved=digest(archive)
+    # A per-process regular-file size ceiling exercises actual write errors
+    # without consuming free space outside this generated fixture.
+    if os.name == 'posix':
+        import resource, signal
+        def write_cap():
+            signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+            resource.setrlimit(resource.RLIMIT_FSIZE, (8192,8192))
+        owner('restore',archive,d/'out-of-room.db','--sha256',saved,ok=False,preexec_fn=write_cap)
+        same((d/'out-of-room.db').exists(),False,'bounded write failure published')
+    # Kill a separate owner operation immediately before its atomic publish;
+    # the input and final path remain intact; retry through the normal CLI below.
+    fault = ('import os,runpy,sys; m=runpy.run_path(sys.argv[1]); '
+             'm["restore"].__globals__["publish"]=lambda *_:os._exit(25); '
+             'sys.argv=sys.argv[1:];m["main"]()')
+    killed = subprocess.run([sys.executable,'-c',fault,str(a.script),'restore',str(archive),str(d/'interrupted.db'),
+                             '--sha256',saved,'--pack',str(a.pack),'--checker',str(a.checker)],timeout=600)
+    same(killed.returncode,25,'not interrupted at publication')
+    same((d/'interrupted.db').exists(),False,'partial restore published')
+    owner('restore',archive,d/'interrupted.db','--sha256',saved)
+    same(rows(d/'interrupted.db'),canonical,'restore after interrupted publication')
     owner('create',source,archive,ok=False)
     owner('restore',archive,restored,'--sha256',saved,ok=False)
     same(saved,digest(archive),'repeated publication overwrote archive')
