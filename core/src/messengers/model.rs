@@ -484,14 +484,39 @@ impl Channel {
                 }
             })
             .collect::<Vec<_>>();
-        let messages=self.messages.iter().filter(|(id,_)|self.visible(v,**id,now)).map(|(id,m)|{
-            let body=if let Body::Forward(src)=m.body{&self.messages[&src].body}else{&m.body};
-            let mut line=json!({"id":id,"from":m.from,"room":m.room,"body":body,"expires":m.expires,"forwarded":matches!(m.body,Body::Forward(_))});
-            if v==m.from {if let Room::Direct(other)=m.room{
-                let read=m.read.get(&other).is_some_and(|at|*at>0 && self.profiles[&v].0 && self.profiles[&other].0 && *at>self.profiles[&v].1 && *at>self.profiles[&other].1);
-                line["status"]=json!(if read{"read"}else{"delivered"});
-            }}else{line["opened"]=json!(m.read.contains_key(&v));}line
-        }).collect::<Vec<_>>();
+        let mut messages = Vec::new();
+        for (id, m) in &self.messages {
+            if !self.visible(v, *id, now) {
+                continue;
+            }
+            let (body, expires, forwarded) = match m.body {
+                Body::Forward(source) => {
+                    let original = &self.messages[&source];
+                    let effective = match (m.expires, original.expires) {
+                        (Some(a), Some(b)) => Some(a.min(b)),
+                        (a, b) => a.or(b),
+                    };
+                    (&original.body, effective, true)
+                }
+                _ => (&m.body, m.expires, false),
+            };
+            let mut line = json!({"id":id,"from":m.from,"room":m.room,"body":body,"expires":expires,"forwarded":forwarded});
+            if v == m.from {
+                if let Room::Direct(other) = m.room {
+                    let (sender_on, sender_epoch) = self.profiles[&v];
+                    let (recipient_on, recipient_epoch) = self.profiles[&other];
+                    let read = sender_on
+                        && recipient_on
+                        && m.read
+                            .get(&other)
+                            .is_some_and(|at| *at > sender_epoch.max(recipient_epoch));
+                    line["status"] = json!(if read { "read" } else { "delivered" });
+                }
+            } else {
+                line["opened"] = json!(m.read.contains_key(&v));
+            }
+            messages.push(line);
+        }
         json!({"enrolled":true,"receipts":receipts,"contacts":contacts,"invitations":invitations,"sent_invitations":sent,"groups":groups,"messages":messages})
     }
 }

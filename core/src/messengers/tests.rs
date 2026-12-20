@@ -170,3 +170,33 @@ fn withdrawal_cancels_existing_invites_but_does_not_accept_new_ones() {
     );
     assert!(d.c.view(1, 100)["contacts"].as_array().unwrap().is_empty());
 }
+
+#[test]
+fn forward_surfaces_earlier_source_deadline() {
+    let mut d = Demo::new(Service::Whatsapp);
+    d.enrolled();
+    d.link(1, 2);
+    let original = d
+        .apply(
+            1,
+            Op::Send {
+                room: Room::Direct(2),
+                body: Body::Text("expires".into()),
+                ttl: Some(5),
+            },
+        )
+        .unwrap();
+    let forwarded = d
+        .apply(
+            2,
+            Op::Send {
+                room: Room::Direct(1),
+                body: Body::Forward(original),
+                ttl: Some(90),
+            },
+        )
+        .unwrap();
+    assert_eq!(d.c.view(1, 104)["messages"][1]["id"], forwarded);
+    assert_eq!(d.c.view(1, 104)["messages"][1]["expires"], 105);
+    assert_eq!(d.c.view(1, 105)["messages"], serde_json::json!([]));
+}

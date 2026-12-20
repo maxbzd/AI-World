@@ -139,6 +139,18 @@ with tempfile.TemporaryDirectory(prefix='net117-') as tmp:
         if mode in ('a','b'):worlds.append(demo(db))
         else:cli('run','--db',db,'--days','2',binary=run_bin);worlds.append(rows(db))
     ck(worlds[0]==worlds[1],'stock = untouched OFF, full event history');ck(worlds[2]==worlds[3],'repeated directed event sequence')
+    # Compare the entire two intervention logs, excluding only random per-world opaque IDs
+    # and which of two intentionally racing, semantically identical requests won.
+    def canon(mode):
+        result=[]
+        for seq,t,kind,subject,payload in rows(d/mode/'world.db'):
+            item=json.loads(payload)
+            if kind=='messenger117':
+                cmd=item['record']['request'];cmd['world_id']='<local-world>'
+                if cmd['request_id'] in ('race0','race1'):cmd['request_id']='race-winner'
+            result.append((seq,t,kind,subject,item))
+        return result
+    ck(canon('a')==canon('b'),'full repeated native journal after accounting for intentional scope differences')
     stats.update(stock_off_events=len(worlds[0]),private_receipts=len(worlds[2]),first_private=worlds[2][0],last_private=worlds[2][-1],elapsed_s=round(time.monotonic()-start,2))
     stats['controlled_access_comparison']={policy:{'decisions':len(probes)//2,'wrong':sum(row[idx]!=row[1] for row in probes[:len(probes)//2])} for idx,policy in [(2,'native_live_reference'),(3,'static_delivery_snapshot_model'),(4,'single_graph_current_membership_model')]}
     print(json.dumps(stats,sort_keys=True))

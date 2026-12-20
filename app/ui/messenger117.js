@@ -41,6 +41,7 @@ function render(){
  for(const n of m.messages){const line=node('article',null,host);node('h3','№'+n.id+' · от жителя №'+n.from+(n.forwarded?' · пересылка':''),line);
  if(typeof n.body.text==='string')node('p',n.body.text,line);else if(n.body.voice)button(line,'Воспроизвести заметку',()=>play(n.body.voice.pcm_u8));
  node('span',n.status==='read'?'Прочитано':n.status==='delivered'?'Доставлено':n.opened?'Открыто жителем':'Доставлено жителю',line);
+ if(n.expires!=null)node('small',' · до игровой минуты '+n.expires,line);
  if(n.opened===false)button(line,'Отметить прочитанным',()=>act({type:'read',message:n.id}));
  }
 }
