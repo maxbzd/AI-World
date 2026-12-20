@@ -406,3 +406,75 @@ async fn residents_can_have_photos() {
     assert_eq!(http(s.port, "DELETE", "/api/photo/3", None, &[]).await.json()["removed"], false);
     assert_eq!(http(s.port, "GET", "/api/photo/3", None, &[]).await.status, 404);
 }
+
+#[tokio::test]
+async fn licensing_receipts_are_opaque_over_http_without_breaking_paging() {
+    use aiworld_core::{licensing170 as lic, model::Primitive};
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("world.db");
+    let pack = pack_dir();
+    // Produce native receipts, not manually inserted fixture rows.
+    let (author, operator) = {
+        let mut sim = Sim::create(&db, Pack::load(&pack).unwrap(), 170001, 16,
+            Brain::new(Box::new(MockMind), CacheMode::Record)).unwrap();
+        sim.run_until(sim.world.now.plus_days(14)).unwrap();
+        let mut adults = sim.world.residents.values().filter(|r| !r.real && r.alive &&
+            r.age(sim.world.now) >= 18 && r.works.is_empty()).map(|r| r.id);
+        let author = adults.next().unwrap();
+        let operator = adults.next().unwrap();
+        let action = sim.act_now(author, "Сочинить стихи", vec![Primitive::CreateWork {
+            work: "poem".into(), title: "Фонарщики вымышленного порта".into(),
+        }], sim.world.now).unwrap();
+        assert!(action.iter().any(|v| v.ok));
+        sim.run_until(sim.world.now.plus_days(32)).unwrap();
+        assert!(sim.world.residents[&author].works.iter().any(|w| w.id == 1 && w.published.is_some()));
+        (author, operator)
+    };
+    let call = |who, mode| lic::local(&db, &pack, who, mode, true).unwrap();
+    let init = call(author, lic::Mode::Init);
+    let start = init["minute"].as_i64().unwrap();
+    let submit = |who, key: &str, op: Value| {
+        let desk = call(who, lic::Mode::Desk);
+        let mode = serde_json::from_value(json!({"mode":"submit","request":{
+            "key":key, "world":desk["world"], "expected":desk["revision"], "minute":desk["minute"], "op":op
+        }})).unwrap();
+        call(who, mode)["receipt"]["seq"].as_i64().unwrap()
+    };
+    let service = json!({"operator":operator, "key":"private-stage-170"});
+    let grant = submit(author, "private-grant-170", json!({"op":"grant","terms":{
+        "work":1,"service":service,"rights":["show"],"start":start,"end":start+1440,
+        "price_minor":7,"author_bp":10000,"team":[],"publisher":null
+    }}));
+    let sale = submit(operator, "private-use-170", json!({"op":"use","usage":"private-screening-170",
+        "grant":grant,"service":service,"right":"show"}));
+    let refund = submit(operator, "private-refund-170", json!({"op":"refund","sale":sale}));
+    assert_eq!([grant + 1, sale + 1], [sale, refund]);
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let cfg = Config { db, pack, static_dir: None };
+    let server = tokio::spawn(serve(cfg, listener));
+    let mut after = grant - 1;
+    for expected in [grant, sale, refund] {
+        let path = format!("/api/events?after={after}&limit=1");
+        let r = http(port, "GET", &path, None, &[]).await;
+        assert_eq!(r.status, 200);
+        let page = r.json();
+        assert_eq!(page["events"].as_array().unwrap().len(), 1);
+        let row = &page["events"][0];
+        assert_eq!(row, &json!({"seq":expected,"t":start,"date":row["date"].as_str().unwrap(),
+            "kind":"private_record","subject":null,"payload":{"type":"private_record"}}));
+        after = page["last_seq"].as_i64().unwrap();
+        assert_eq!(after, expected);
+    }
+    let path = format!("/api/events?after={after}&limit=1");
+    let tail = http(port, "GET", &path, None, &[]).await.json();
+    assert_eq!(tail["events"], json!([]));
+    assert_eq!(tail["last_seq"], after);
+    // Ordinary events remain reachable using the exact cursor returned for the private refund.
+    let step = http(port, "POST", "/api/run", Some(r#"{"days":1}"#), &[]).await;
+    assert_eq!(step.status, 200);
+    let next = http(port, "GET", &path, None, &[]).await.json();
+    assert_eq!(next["last_seq"], after + 1);
+    assert_ne!(next["events"][0]["kind"], "private_record");
+    server.abort();
+}
