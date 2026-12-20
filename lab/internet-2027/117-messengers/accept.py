@@ -8,6 +8,27 @@ from contextlib import closing
 p=argparse.ArgumentParser();p.add_argument('bin',type=Path);p.add_argument('--stock',type=Path);p.add_argument('--seed',type=int,default=117001);opts=p.parse_args()
 bin=str(opts.bin.resolve());stock=str((opts.stock or opts.bin).resolve()); root=Path(__file__).resolve().parents[3]
 stats={'commands':0,'denials':0,'checks':0,'seed':opts.seed}
+probes=[]
+def probe(db, name, viewer, mid, observed, wanted):
+    # Independent cheap designs on exactly the same native journal. Neither is the product.
+    inv={}; groups={}; contacts=set(); messages={}
+    for seq,_,kind,_,payload in rows(db):
+        if kind!='messenger117':continue
+        record=json.loads(payload)['record'];r=record['request'];actor=r['actor'];op=r['op'];t=op['type']
+        if t in ('request_contact','invite'):inv[seq]=(actor,op['to'],op.get('group'))
+        elif t=='create_group':groups[seq]={actor}
+        elif t=='reply' and op['accept']:
+            src,dst,g=inv[op['invitation']]
+            if g is None:contacts.add(tuple(sorted((src,dst))))
+            else:groups[g].add(dst)
+        elif t=='refuse':contacts.discard(tuple(sorted((actor,op['person']))))
+        elif t=='leave':groups[op['group']].discard(actor)
+        elif t=='remove':groups[op['group']].discard(op['member'])
+        elif t=='send':messages[seq]=(actor,op['room'],record['delivered'])
+    src,room,dest=messages[mid];sticky=viewer==src or viewer in dest
+    if 'group' in room:global_view=viewer in groups[room['group']]
+    else:global_view=viewer in (src,room['direct']) and tuple(sorted((src,room['direct']))) in contacts
+    actual=bool(observed);probes.append((name,wanted,actual,sticky,global_view));ck(actual==wanted,name)
 def ck(c,why):
     stats['checks']+=1
     if not c:raise AssertionError(why)
@@ -46,8 +67,10 @@ def demo(db):
     command(1,'cancel',invitation=i4);command(4,'reply',invitation=i4,accept=True,fail=True)
     ck(not view(3)['groups'],'pending invitation is not membership');command(3,'reply',invitation=i3,accept=True)
     original=command(1,'send',room={'group':g},body={'text':'Only those present'},ttl=None)
-    ck(msg(3,original) and not msg(2,original) and not msg(4,original),'group audience')
-    i2b=command(1,'invite',group=g,to=2);command(2,'reply',invitation=i2b,accept=True);ck(not msg(2,original),'late join must not retrieve prior messages')
+    probe(db,'member-after-send',3,original,msg(3,original),True)
+    probe(db,'declined-member',2,original,msg(2,original),False)
+    probe(db,'cancelled-member',4,original,msg(4,original),False)
+    i2b=command(1,'invite',group=g,to=2);command(2,'reply',invitation=i2b,accept=True);probe(db,'joined-after-send',2,original,msg(2,original),False)
     dm=command(1,'send',room={'direct':3},body={'text':'A privately sent note'},ttl=None)
     ck(msg(1,dm)['status']=='delivered' and msg(3,dm)['opened'] is False,'delivery != read')
     command(3,'receipts',enabled=False);command(3,'read',message=dm);command(3,'receipts',enabled=True)
@@ -58,8 +81,8 @@ def demo(db):
     fwd=command(1,'send',room={'direct':3},body={'forward':original},ttl=None)
     ck(msg(3,fwd)['forwarded'] and msg(3,fwd)['body']['text']=='Only those present','forward resolves to authorized source')
     command(1,'send',room={'direct':2},body={'forward':original},ttl=None,fail=True)
-    command(3,'leave',group=g);ck(not msg(3,fwd) and not msg(3,original),'old source and forward are redacted on leave')
-    again=command(1,'invite',group=g,to=3);command(3,'reply',invitation=again,accept=True);ck(not msg(3,fwd),'rejoining does not restore old forwards')
+    command(3,'leave',group=g);probe(db,'left-old-forward',3,fwd,msg(3,fwd),False);probe(db,'left-old-original',3,original,msg(3,original),False)
+    again=command(1,'invite',group=g,to=3);command(3,'reply',invitation=again,accept=True);probe(db,'rejoined-old-forward',3,fwd,msg(3,fwd),False)
     r={'world_id':scope,'request_id':'repeat','expected_revision':state(db)['revision'],'actor':2,'service':svc,'op':{'type':'send','room':{'direct':1},'body':{'text':'once'},'ttl':None}}
     one=do(r);r2=json.loads(cli('messenger','--db',db,'act',input=r));ck(r2['repeated'] and r2['event_id']==one,'idempotent retry')
     do(dict(r,request_id='stale'),True);do(dict(r,actor=4,world_id='0'*32),True)
@@ -69,8 +92,8 @@ def demo(db):
     ck(view(1)['contacts']==[] and not view(1)['receipts'],'platform-specific contacts and defaults')
     command(1,'send',room={'direct':3},body={'text':'no consent'},ttl=None,fail=True)
     i=command(1,'request_contact',to=3);command(3,'reply',invitation=i,accept=True);sm=command(1,'send',room={'direct':3},body={'text':'signal only'},ttl=None)
-    svc='whatsapp';command(3,'refuse',person=1);ck(not msg(3,dm),'withdrawn WhatsApp contact')
-    svc='signal';ck(msg(3,sm)['body']['text']=='signal only','refusal never crosses services')
+    svc='whatsapp';command(3,'refuse',person=1);probe(db,'refused-old-dm',3,dm,msg(3,dm),False)
+    svc='signal';probe(db,'other-service-still-live',3,sm,msg(3,sm),True)
     svc='viber'
     for a in(1,2):command(a,'enrol')
     vg=command(1,'create_group',name='Viber Local');i=command(1,'invite',group=vg,to=2);command(2,'reply',invitation=i,accept=True)
@@ -100,6 +123,9 @@ def demo(db):
     backup=db.parent/'restored.db'
     with closing(sqlite3.connect('file:'+str(db)+'?mode=ro',uri=True)) as src,closing(sqlite3.connect(backup)) as dst:src.backup(dst)
     ck(state(backup)==state(db) and rows(backup)==rows(db),'backup restore')
+    restored=json.loads(cli('messenger','--db',backup,'view','--world',scope,'--actor',1,'--service',svc))['view']
+    ck(json.dumps(restored,sort_keys=True)==snapshot,'restored reader agrees with original')
+    cli('report','--db',backup,'--sample','0')
     cli('report','--db',db,'--sample','0')
     cli('run','--db',db,'--days','2');svc='signal';ck(not msg(3,sm),'expiry uses real R6 clock')
     cli('messenger','--db',db,'disable');cli('messenger','--db',db,'view','--world',scope,'--actor',1,'--service',svc,fail=True)
@@ -114,5 +140,6 @@ with tempfile.TemporaryDirectory(prefix='net117-') as tmp:
         else:cli('run','--db',db,'--days','2',binary=run_bin);worlds.append(rows(db))
     ck(worlds[0]==worlds[1],'stock = untouched OFF, full event history');ck(worlds[2]==worlds[3],'repeated directed event sequence')
     stats.update(stock_off_events=len(worlds[0]),private_receipts=len(worlds[2]),first_private=worlds[2][0],last_private=worlds[2][-1],elapsed_s=round(time.monotonic()-start,2))
+    stats['controlled_access_comparison']={policy:{'decisions':len(probes)//2,'wrong':sum(row[idx]!=row[1] for row in probes[:len(probes)//2])} for idx,policy in [(2,'native_live_reference'),(3,'static_delivery_snapshot_model'),(4,'single_graph_current_membership_model')]}
     print(json.dumps(stats,sort_keys=True))
 

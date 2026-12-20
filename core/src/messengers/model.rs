@@ -118,6 +118,7 @@ pub struct Channel {
     blocks: Set<(Person, Person)>,
     contacts: Map<(Person, Person), Id>,
     invites: Map<Id, Invitation>,
+    pending_by_recipient: Map<Person, Set<Id>>,
     groups: Map<Id, Group>,
     messages: Map<Id, Message>,
 }
@@ -232,6 +233,7 @@ impl Channel {
                     || group.is_none() && i.from == to && i.to == from)),
             "already pending"
         );
+        self.pending_by_recipient.entry(to).or_default().insert(id);
         self.invites.insert(
             id,
             Invitation {
@@ -316,6 +318,9 @@ impl Channel {
                     }
                 }
                 self.invites.get_mut(invitation).unwrap().pending = false;
+                if let Some(waiting) = self.pending_by_recipient.get_mut(&a) {
+                    waiting.remove(invitation);
+                }
             }
             Op::Cancel { invitation } => {
                 let i = self
@@ -324,6 +329,9 @@ impl Channel {
                     .filter(|i| i.from == a && i.pending)
                     .ok_or_else(|| anyhow::anyhow!("invitation unavailable"))?;
                 i.pending = false;
+                if let Some(waiting) = self.pending_by_recipient.get_mut(&i.to) {
+                    waiting.remove(invitation);
+                }
             }
             Op::Refuse { person } => {
                 ensure!(
@@ -334,9 +342,12 @@ impl Channel {
                 );
                 self.blocks.insert((a, *person));
                 self.contacts.remove(&pair(a, *person));
-                for i in self.invites.values_mut() {
+                for (key, i) in &mut self.invites {
                     if pair(i.from, i.to) == pair(a, *person) {
                         i.pending = false;
+                        if let Some(waiting) = self.pending_by_recipient.get_mut(&i.to) {
+                            waiting.remove(key);
+                        }
                     }
                 }
             }
@@ -429,10 +440,13 @@ impl Channel {
         who: Person,
         alive: impl Fn(Person) -> bool,
     ) -> Option<(Id, Person)> {
-        self.invites
-            .iter()
-            .find(|(_, i)| i.to == who && self.pending_valid(i) && alive(i.from))
-            .map(|(id, i)| (*id, i.from))
+        self.pending_by_recipient.get(&who)?.iter().find_map(|id| {
+            let i = self.invites.get(id)?;
+            let room_has_capacity = i
+                .group
+                .is_none_or(|g| self.groups.get(&g).is_some_and(|g| g.members.len() < 128));
+            (room_has_capacity && self.pending_valid(i) && alive(i.from)).then_some((*id, i.from))
+        })
     }
     /// Read-only projection; resolving a forward never copies the original entitlement.
     pub fn view(&self, v: Person, now: i64) -> Value {
