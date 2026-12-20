@@ -126,6 +126,10 @@ def create(source, out, checker, pack, cap):
             require(hashfile(data) == manifest["sha256"], "archive readback failed")
             require(json.loads(z.read(MANIFEST)) == manifest, "manifest readback failed")
         digest = filehash(stage)
+        # A readable ZIP is not yet a usable backup: exercise the real restore,
+        # including index recovery and strict replay, before publication.
+        proof = restore(stage, digest, root / "proof.db", checker, pack, cap)
+        require(proof["replay"] == info, "archive did not restore")
         publish(stage, out)
         return {"archive_sha256": digest, "world_bytes": manifest["bytes"],
                 "archive_bytes": out.stat().st_size, "replay": info}
