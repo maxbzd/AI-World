@@ -81,7 +81,7 @@ pub fn rotate_fork(db: &Path) -> Result<()> {
 #[derive(Default)]
 pub(crate) struct History {
     channels: Map<Service, Channel>,
-    requests: Map<(String, Person, String), (i64, Box<Request>)>,
+    requests: Map<(String, Person, String), i64>,
 }
 impl History {
     pub(crate) fn verify(
@@ -111,7 +111,7 @@ impl History {
             record.delivered == delivered,
             "delivery does not match consent at #{seq}"
         );
-        self.requests.insert(key, (seq, Box::new(r.clone())));
+        self.requests.insert(key, seq);
         Ok(())
     }
 }
@@ -192,13 +192,17 @@ pub fn act(db: &Path, r: Request) -> Result<Value> {
     enabled(&tx, &r.world_id)?;
     let (rev, now) = clock(&tx)?;
     let mut s = replay(&tx, now)?;
-    if let Some((id, prior)) =
-        s.history
-            .requests
-            .get(&(r.world_id.clone(), r.actor, r.request_id.clone()))
+    if let Some(id) = s
+        .history
+        .requests
+        .get(&(r.world_id.clone(), r.actor, r.request_id.clone()))
     {
+        let payload: String =
+            tx.query_row("SELECT payload FROM events WHERE seq=?", [id], |row| {
+                row.get(0)
+            })?;
         ensure!(
-            prior.as_ref() == &r,
+            matches!(serde_json::from_str::<Event>(&payload)?, Event::Messenger117 {record} if record.request == r),
             "request ID reused with different content"
         );
         return Ok(
@@ -279,3 +283,6 @@ impl History {
         Some((service, invite, draw < (probability * 10000.) as u64))
     }
 }
+
+#[cfg(test)]
+mod tests;
