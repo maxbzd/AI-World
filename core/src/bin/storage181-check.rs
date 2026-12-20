@@ -48,7 +48,7 @@ fn main() -> Result<()> {
         let _: SimTime = SimTime(r.get(1)?);
     }
     let history = if let Some(id) = a.resident {
-        Some(sim.store.events_of(id, false, a.limit)?)
+        Some(sim.store.dossier_events(id, false, a.limit)?)
     } else {
         None
     };

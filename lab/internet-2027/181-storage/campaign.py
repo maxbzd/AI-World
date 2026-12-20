@@ -100,7 +100,7 @@ def campaign(a, seed, d):
     clone=d/'repeat.db'
     owner('restore',archive,clone,'--sha256',saved)
     for p in [restored,clone]:
-        cli('run','--db',p,'--days','7','--mind','mock')
+        cli('run','--db',p,'--days','7','--mind','mock',env={**os.environ,'AIWORLD_STORAGE181':'1' if p==restored else '0'})
     same(rows(restored),rows(clone),'7-day continuation differs')
     before_crash=rows(restored)
     s="import os,sqlite3,sys;c=sqlite3.connect(sys.argv[1]);c.execute('BEGIN IMMEDIATE');c.execute(\"UPDATE meta SET value='0' WHERE key='now'\");os._exit(19)"
