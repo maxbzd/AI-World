@@ -1,0 +1,87 @@
+//! №117: explicit, local God-mode interactions and read-only resident projections.
+//! Ordinary simulation runs never enrol a resident or enable an experimental service.
+pub mod model;
+use crate::events::Event;
+use anyhow::{Context, Result, ensure};
+use model::{Channel,Op,Person,Record,Request,Service};
+use rusqlite::{Connection,OpenFlags,OptionalExtension,TransactionBehavior,params};
+use serde_json::{Value,json};
+use std::{collections::{BTreeMap as Map,BTreeSet as Set},path::Path};
+const MODE:&str="messengers117.enabled"; const SCOPE:&str="messengers117.world";
+fn connect(db:&Path,write:bool)->Result<Connection>{
+    let flags=if write{OpenFlags::SQLITE_OPEN_READ_WRITE}else{OpenFlags::SQLITE_OPEN_READ_ONLY};
+    let c=Connection::open_with_flags(db,flags)?;c.busy_timeout(std::time::Duration::from_secs(5))?;Ok(c)
+}
+fn key(c:&Connection,key:&str)->Result<Option<String>>{Ok(c.query_row("SELECT value FROM meta WHERE key=?",[key],|r|r.get(0)).optional()?)}
+fn set(c:&Connection,key:&str,value:&str)->Result<()>{c.execute("INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",params![key,value])?;Ok(())}
+fn clock(c:&Connection)->Result<(i64,i64)>{
+    let (last,hi,first):(i64,i64,String)=c.query_row("SELECT (SELECT max(seq) FROM events),seq,(SELECT kind FROM events WHERE seq=1) FROM sqlite_sequence WHERE name='events'",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;
+    ensure!(first=="world_created"&&hi==last&&last>0,"invalid world journal");
+    let now:i64=key(c,"now")?.context("missing world clock")?.parse()?;ensure!(now>=0,"invalid world clock");Ok((last,now))
+}
+fn stamp(c:&Connection)->Result<Value>{let(rev,now)=clock(c)?;Ok(json!({"world_id":key(c,SCOPE)?,"enabled":key(c,MODE)?.as_deref()==Some("1"),"revision":rev,"now_minute":now}))}
+pub fn status(db:&Path)->Result<Value>{let mut c=connect(db,false)?;let tx=c.transaction()?;stamp(&tx)}
+/// Only explicit enable initializes the world scope. Read-only views and normal loads do not migrate a save.
+pub fn switch(db:&Path,on:bool)->Result<Value>{let mut c=connect(db,true)?;let tx=c.transaction_with_behavior(TransactionBehavior::Immediate)?;clock(&tx)?;
+    if on && key(&tx,SCOPE)?.is_none(){let id:String=tx.query_row("SELECT lower(hex(randomblob(16)))",[],|r|r.get(0))?;set(&tx,SCOPE,&id)?}
+    if on||key(&tx,MODE)?.is_some(){set(&tx,MODE,if on{"1"}else{"0"})?}let v=stamp(&tx)?;tx.commit()?;Ok(v)}
+/// A game fork is a new command namespace; historical source events remain valid.
+pub(crate) fn rotate_fork(db:&Path)->Result<()>{let c=connect(db,true)?;c.execute("UPDATE meta SET value=lower(hex(randomblob(16))) WHERE key=?",[SCOPE])?;Ok(())}
+#[derive(Default)]pub(crate) struct History {channels:Map<Service,Channel>,requests:Map<(String,Person,String),(i64,Box<Request>)>}
+impl History {
+    pub(crate) fn verify(&mut self, seq:i64, at:i64, record:&Record, people:&Set<Person>)->Result<()> {
+        let r=&record.request;
+        ensure!(record.version==1 && r.expected_revision==seq-1,"invalid messenger receipt #{seq}");request_shape(r)?;
+        let key=(r.world_id.clone(),r.actor,r.request_id.clone());ensure!(!self.requests.contains_key(&key),"duplicate request #{seq}");
+        let delivered=self.channels.entry(r.service).or_default().apply(seq,at,r,people)?;
+        ensure!(record.delivered==delivered,"delivery does not match consent at #{seq}");
+        self.requests.insert(key,(seq,Box::new(r.clone())));Ok(())
+    }
+}
+#[derive(Default)]struct State {history:History,people:Set<Person>}
+fn replay(c:&Connection,now:i64)->Result<State>{
+    let mut out=State::default();
+    let mut sel=c.prepare("SELECT seq,t,kind,payload FROM events WHERE kind IN ('born','died','messenger117') ORDER BY seq")?;
+    let rows=sel.query_map([],|r|Ok((r.get::<_,i64>(0)?,r.get::<_,i64>(1)?,r.get::<_,String>(2)?,r.get::<_,String>(3)?)))?;
+    for row in rows {let(seq,t,kind,payload)=row?;
+        match serde_json::from_str::<Event>(&payload).with_context(||format!("corrupt event #{seq}"))?{
+            Event::Born{id,real,..} if kind=="born"=>{if !real {out.people.insert(id);}},
+            Event::Died{id,..} if kind=="died"=>{out.people.remove(&id);},
+            Event::Messenger117{record} if kind=="messenger117"=>{
+                ensure!(t>=0 && t<=now,"invalid receipt timestamp #{seq}");out.history.verify(seq,t,&record,&out.people)?;
+            }
+            _=>anyhow::bail!("invalid world projection #{seq}"),
+        }
+    }Ok(out)
+}
+fn enabled(c:&Connection,world:&str)->Result<()>{
+    ensure!(key(c,MODE)?.as_deref()==Some("1"),"messengers disabled");
+    ensure!(key(c,SCOPE)?.as_deref()==Some(world),"world changed");Ok(())
+}
+fn request_shape(r:&Request)->Result<()>{ensure!(r.world_id.len()==32&&r.world_id.bytes().all(|b|b.is_ascii_hexdigit()) && (1..=96).contains(&r.request_id.len())&&r.request_id.bytes().all(|b|b.is_ascii_alphanumeric()||matches!(b,b'-'|b'_'|b'.')),"invalid command identifier");Ok(())}
+pub fn view(db:&Path,world:&str,actor:Person,service:Service)->Result<Value>{
+    let mut c=connect(db,false)?;let tx=c.transaction()?;enabled(&tx,world)?;let (revision,now)=clock(&tx)?;
+    let mut s=replay(&tx,now)?;ensure!(s.people.contains(&actor),"resident unavailable");
+    Ok(json!({"world_id":world,"revision":revision,"now_minute":now,"actor":actor,"service":service,"view":s.history.channels.entry(service).or_default().view(actor,now)}))
+}
+pub fn act(db:&Path,r:Request)->Result<Value>{
+    request_shape(&r)?;let mut c=connect(db,true)?;let tx=c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    enabled(&tx,&r.world_id)?;let(rev,now)=clock(&tx)?;let mut s=replay(&tx,now)?;
+    if let Some((id,prior))=s.history.requests.get(&(r.world_id.clone(),r.actor,r.request_id.clone())){
+        ensure!(prior.as_ref()==&r,"request ID reused with different content");return Ok(json!({"accepted":true,"repeated":true,"event_id":id,"revision":rev,"amount_minor":0,"cost_minutes":0}))
+    }
+    ensure!(r.expected_revision==rev,"stale revision; refresh");let seq=rev.checked_add(1).context("journal exhausted")?;
+    let recipients=s.history.channels.entry(r.service).or_default().apply(seq,now,&r,&s.people)?;
+    let ev=Event::Messenger117{record:Box::new(Record{version:1,request:r,delivered:recipients})};
+    tx.execute("INSERT INTO events(t,kind,subject,payload) VALUES(?,'messenger117',NULL,?)",params![now,serde_json::to_string(&ev)?])?;
+    ensure!(tx.last_insert_rowid()==seq,"wrong revision");tx.commit()?;
+    Ok(json!({"accepted":true,"repeated":false,"event_id":seq,"revision":seq,"amount_minor":0,"cost_minutes":0}))
+}
+/// Advance R6's existing communication counters without copying private text into residents' public diaries.
+pub(crate) fn fold(world:&mut crate::world::World,record:&Record){
+    if matches!(record.request.op,Op::Send{..}){
+        if let Some(p)=world.residents.get_mut(&record.request.actor){p.life.messages_sent=p.life.messages_sent.saturating_add(1)}
+        for id in &record.delivered{if let Some(p)=world.residents.get_mut(id){p.life.messages_received=p.life.messages_received.saturating_add(1)}}
+    }
+}
+
