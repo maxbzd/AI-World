@@ -57,6 +57,6 @@ class Storage(unittest.TestCase):
     def test_invalid_existing_index(self):
         with contextlib.closing(sqlite3.connect(self.db)) as c:
             c.execute('CREATE INDEX events_kind ON events(subject)')
-        with self.assertRaises(ValueError):self.restore(self.create())
-        self.assertFalse(self.out.exists())
+        with self.assertRaises(ValueError):self.create()
+        self.assertFalse(self.z.exists());self.assertFalse(self.out.exists())
 if __name__=='__main__':unittest.main()
