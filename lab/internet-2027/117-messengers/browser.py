@@ -28,8 +28,8 @@ with tempfile.TemporaryDirectory(prefix='net117-ui-') as tmp, sync_playwright() 
                 if k in ('room','kind'):fld.select_option(val)
                 else:fld.fill(str(val))
             with page.expect_response(lambda r:'/messenger117' in r.url and 'application/json' in r.request.headers.get('content-type','') and '"type":"act"' in (r.request.post_data or '')) as pending:page.locator('#apply').click()
-            assert pending.value.ok,pending.value.text();page.wait_for_function("document.querySelector('#notice').textContent.includes('Принято · событие №')")
-            return pending.value.json()['event_id']
+            assert pending.value.ok,pending.value.text();event=pending.value.json()['event_id'];page.wait_for_function("id=>document.querySelector('#notice').textContent.includes('Принято · событие №'+id)",arg=event)
+            return event
         def actor(i):
             f=page.locator('#actor');f.fill(str(i));f.press('Tab');page.wait_for_function("document.querySelector('#notice').textContent.includes('просмотр без отметки')")
         apply('enrol');actor(2);apply('enrol');actor(1);invite=apply('request_contact',person=2);actor(2);page.get_by_role('button',name='Принять',exact=True).click();page.wait_for_function("document.querySelector('#notice').textContent.includes('Принято · событие №')")

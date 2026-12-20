@@ -47,7 +47,7 @@ function render(){
 async function play(bytes){if(player)await player.close();player=new AudioContext();const b=player.createBuffer(1,bytes.length,8000),v=b.getChannelData(0);for(let i=0;i<bytes.length;i++)v[i]=(bytes[i]-128)/128;const src=player.createBufferSource();src.buffer=b;src.connect(player.destination);await player.resume();src.start();}
 function lock(on){busy=on;const held=on||Boolean(pending);$('mode').disabled=held||!stamp;for(const el of [$('actor'),$('service'),$('apply'),$('refresh')])el.disabled=held;for(const el of $('mail').querySelectorAll('button'))el.disabled=on||(held&&!el.dataset.recovery);}
 async function transmit(){
- if(!pending||busy)return;const req=pending;lock(true);
+ if(!pending||busy)return;const req=pending;lock(true);status('Записываем действие…');
  try{const ok=await api({type:'act',request:req});pending=null;await refresh('Принято · событие №'+ok.event_id+(ok.repeated?' (повтор без нового действия)':''));}
  catch(err){if(err.confirmed){pending=null;await refresh();status(err.message,true);}
  else{clear();status('Ответ потерян. Повторите ту же команду, не создавая нового действия.',true);button($('mail'),'Повторить ту же команду',transmit).dataset.recovery='1';button($('mail'),'Не повторять и перечитать мир',async()=>{pending=null;lock(false);await refresh();}).dataset.recovery='1';}}
