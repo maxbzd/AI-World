@@ -1,0 +1,190 @@
+{
+  "product_sha": "7af075e7a471f9230db112febea54d2b2f67a9ab",
+  "method": "pristine detached source / static frontend / fresh profile; previously built native executables checked against byte-identical Rust sources; not a second cold compile",
+  "binary_sha256": {
+    "aiworld": "57c5320fb3e329d9c39483483576500a3a9a2770c3501695c1f5679706b8d5d2",
+    "AIWorld": "c0892b01e4670175b53249f9de3bb2a5b301ed3466345c8dd22b699b1b3d5f14"
+  },
+  "directed": {
+    "checks": 191,
+    "commands": 412,
+    "controlled_access_comparison": {
+      "native_live_reference": {
+        "decisions": 9,
+        "wrong": 0
+      },
+      "single_graph_current_membership_model": {
+        "decisions": 9,
+        "wrong": 4
+      },
+      "static_delivery_snapshot_model": {
+        "decisions": 9,
+        "wrong": 4
+      }
+    },
+    "denials": 24,
+    "elapsed_s": 58.57,
+    "first_private": [
+      14,
+      0,
+      "enrol"
+    ],
+    "last_private": [
+      68,
+      826,
+      "reply"
+    ],
+    "private_receipts": 46,
+    "seed": 117413,
+    "stock_off_events": 37
+  },
+  "natural": {
+    "seed": 117421,
+    "residents": 40,
+    "initially_invited": 20,
+    "manual_decline": 20,
+    "revoked_before_decision": 21,
+    "days": 14,
+    "auto_reply": 18,
+    "auto_accept": 11,
+    "auto_decline": 7,
+    "earliest_minute": 674,
+    "last_minute": 8435,
+    "identical_repeat": true,
+    "off": 0,
+    "evidence": [
+      [
+        674,
+        7,
+        true
+      ],
+      [
+        697,
+        5,
+        false
+      ],
+      [
+        826,
+        2,
+        true
+      ],
+      [
+        2182,
+        3,
+        false
+      ],
+      [
+        2201,
+        15,
+        true
+      ],
+      [
+        2224,
+        9,
+        true
+      ],
+      [
+        2251,
+        13,
+        false
+      ],
+      [
+        2336,
+        18,
+        true
+      ],
+      [
+        2448,
+        19,
+        true
+      ],
+      [
+        3580,
+        10,
+        false
+      ],
+      [
+        3713,
+        11,
+        true
+      ],
+      [
+        3857,
+        17,
+        false
+      ],
+      [
+        4004,
+        6,
+        false
+      ],
+      [
+        4777,
+        4,
+        true
+      ],
+      [
+        5114,
+        8,
+        true
+      ],
+      [
+        5256,
+        12,
+        true
+      ],
+      [
+        5472,
+        14,
+        false
+      ],
+      [
+        8435,
+        16,
+        true
+      ]
+    ]
+  },
+  "clean_browser": {
+    "real_app": true,
+    "seed": 117055,
+    "input_fixture": "desktop create world; all messenger actions from product menus",
+    "invitation_seq": 16,
+    "message_seq": 18,
+    "widths": [
+      390,
+      768,
+      1440
+    ],
+    "reload": true,
+    "status": "delivered then explicit read",
+    "voice_play_click": true,
+    "stale_view_cleared": true,
+    "keyboard_return": true,
+    "desktop_fork_scope": true,
+    "private_cursor": 18,
+    "filtered_export": true,
+    "page_errors": []
+  },
+  "screens_browser": {
+    "real_app": true,
+    "seed": 117055,
+    "input_fixture": "desktop create world; all messenger actions from product menus",
+    "invitation_seq": 16,
+    "message_seq": 18,
+    "widths": [
+      390,
+      768,
+      1440
+    ],
+    "reload": true,
+    "status": "delivered then explicit read",
+    "voice_play_click": true,
+    "stale_view_cleared": true,
+    "keyboard_return": true,
+    "desktop_fork_scope": true,
+    "private_cursor": 18,
+    "filtered_export": true,
+    "page_errors": []
+  }
+}

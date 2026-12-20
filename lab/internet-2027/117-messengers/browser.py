@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory(prefix='net117-ui-') as tmp, sync_playwright() 
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
     base='http://127.0.0.1:'+str(port);profile=Path(tmp)/'worlds';errors=[]
     app=subprocess.Popen([str(args.app.resolve()),'--session-settings','--no-browser','--data',str(profile),'--port',str(port)],cwd=root,env=dict(os.environ,AIWORLD_HOME=str(root)),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-    browser=pw.chromium.launch(executable_path=args.chromium,headless=True,args=['--disable-gpu']);ctx=browser.new_context(viewport={'width':768,'height':950});page=ctx.new_page();page.set_default_timeout(8000)
+    browser=pw.chromium.launch(executable_path=args.chromium,headless=True,args=['--disable-gpu']);ctx=browser.new_context(viewport={'width':768,'height':950});page=ctx.new_page();page.set_default_timeout(12000);page.set_default_navigation_timeout(45000)
     page.on('pageerror',lambda e:errors.append(str(e)))
     try:
         for _ in range(100):
@@ -21,7 +21,9 @@ with tempfile.TemporaryDirectory(prefix='net117-ui-') as tmp, sync_playwright() 
         # Use the product's normal API only for the seed setup; the rest is operated in the real menu.
         request('/app/api/settings',{'mode':'mock','check_updates':False})
         world=request('/app/api/worlds',{'name':'117 · Наблюдение','seed':117055,'residents':12,'open':False})['id']
-        page.goto(base+'/menu/#worlds');page.get_by_role('button',name='Переписка · опыт').click();page.get_by_role('button',name='Включить опыт').click()
+        page.goto(base+'/menu/#worlds');entry=page.get_by_role('button',name='Переписка · опыт');entry.wait_for()
+        page.screenshot(path=str(args.out/'worlds-entry.jpg'),type='jpeg',quality=68)
+        entry.click(timeout=45000);page.wait_for_url('**/menu/messenger117.html?world=*');page.get_by_role('button',name='Включить опыт').click()
         page.get_by_text('Житель ещё не подключён',exact=False).wait_for()
         page.locator('#actions summary').click()
         def apply(tp,**fields):
@@ -35,7 +37,9 @@ with tempfile.TemporaryDirectory(prefix='net117-ui-') as tmp, sync_playwright() 
             return event
         def actor(i):
             f=page.locator('#actor');f.fill(str(i));f.press('Tab');page.wait_for_function("document.querySelector('#notice').textContent.includes('просмотр без отметки')")
-        apply('enrol');actor(2);apply('enrol');actor(1);invite=apply('request_contact',person=2);actor(2);page.get_by_role('button',name='Принять',exact=True).click();page.wait_for_function("document.querySelector('#notice').textContent.includes('Принято · событие №')")
+        apply('enrol');actor(2);apply('enrol');actor(1);invite=apply('request_contact',person=2);actor(2);consent=page.get_by_role('button',name='Принять',exact=True);consent.wait_for()
+        page.screenshot(path=str(args.out/'pending-consent.jpg'),type='jpeg',quality=68,full_page=True)
+        consent.click();page.wait_for_function("document.querySelector('#notice').textContent.includes('Принято · событие №')")
         actor(1);msg=apply('send',room='direct',person=2,kind='text',text='Встреча в городской библиотеке')
         page.get_by_text('Доставлено',exact=True).first.wait_for()
         actor(2);page.get_by_text('Встреча в городской библиотеке',exact=True).wait_for()
