@@ -5,7 +5,9 @@ from playwright.sync_api import sync_playwright
 p=argparse.ArgumentParser();p.add_argument('app',type=Path);p.add_argument('out',type=Path);p.add_argument('--chromium',default='/usr/bin/chromium');args=p.parse_args();root=Path(__file__).resolve().parents[3];args.out.mkdir(parents=True,exist_ok=True)
 def request(path,body=None):
     h={} if body is None else {'Content-Type':'application/json','X-AIWorld':'1'}
-    with urllib.request.urlopen(urllib.request.Request(base+path,data=None if body is None else json.dumps(body).encode(),headers=h),timeout=10) as res:return json.load(res)
+    try:
+        with urllib.request.urlopen(urllib.request.Request(base+path,data=None if body is None else json.dumps(body).encode(),headers=h),timeout=15) as res:return json.load(res)
+    except urllib.error.HTTPError as e:raise RuntimeError((path,e.code,e.read().decode())) from e
 with tempfile.TemporaryDirectory(prefix='net117-ui-') as tmp, sync_playwright() as pw:
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
     base='http://127.0.0.1:'+str(port);profile=Path(tmp)/'worlds';errors=[]
@@ -17,6 +19,7 @@ with tempfile.TemporaryDirectory(prefix='net117-ui-') as tmp, sync_playwright() 
             try:request('/app/api/worlds');break
             except OSError:time.sleep(.1)
         # Use the product's normal API only for the seed setup; the rest is operated in the real menu.
+        request('/app/api/settings',{'mode':'mock','check_updates':False})
         world=request('/app/api/worlds',{'name':'117 · Наблюдение','seed':117055,'residents':12,'open':False})['id']
         page.goto(base+'/menu/#worlds');page.get_by_role('button',name='Переписка · опыт').click();page.get_by_role('button',name='Включить опыт').click()
         page.get_by_text('Житель ещё не подключён',exact=False).wait_for()
@@ -48,6 +51,7 @@ with tempfile.TemporaryDirectory(prefix='net117-ui-') as tmp, sync_playwright() 
         for width in (390,768,1440):
             page.set_viewport_size({'width':width,'height':950});page.locator('#notice').wait_for()
             assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth+1')
+            assert page.evaluate("""() => { const outer=document.querySelector('#actions').getBoundingClientRect();const el=document.querySelector('#voice').getBoundingClientRect();return el.left>=outer.left && el.right<=outer.right; }""")
             page.screenshot(path=str(args.out/f'messenger-{width}.jpg'),type='jpeg',quality=72,full_page=True)
         page.reload();page.get_by_text('Прочитано',exact=True).wait_for()
         # Old view is removed immediately, before the next response.
@@ -85,6 +89,10 @@ with tempfile.TemporaryDirectory(prefix='net117-ui-') as tmp, sync_playwright() 
                 assert ('world/world.db' in archive.namelist())==raw
         assert not errors,errors
         print(json.dumps({'real_app':True,'seed':117055,'input_fixture':'desktop create world; all messenger actions from product menus','invitation_seq':invite,'message_seq':msg,'widths':[390,768,1440],'reload':True,'status':'delivered then explicit read','voice_play_click':True,'stale_view_cleared':True,'keyboard_return':True,'desktop_fork_scope':True,'private_cursor':private_page['last_seq'],'filtered_export':True,'page_errors':errors}))
+    except Exception:
+        # Capture only the disposable synthetic test page for local diagnosis.
+        print('page:',page.url,'errors:',errors,'body:',page.locator('body').inner_text()[:1400],file=__import__('sys').stderr)
+        raise
     finally:
         ctx.close();browser.close();app.terminate();app.wait(10)
 
