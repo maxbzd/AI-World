@@ -1,0 +1,323 @@
+{
+  "code": "d4d6e8ed0f551ae99e268083200061c24e7921fb",
+  "native_binary_sha256": "57c5320fb3e329d9c39483483576500a3a9a2770c3501695c1f5679706b8d5d2",
+  "stock_binary_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+  "stock_base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "directed": [
+    {
+      "checks": 191,
+      "commands": 412,
+      "controlled_access_comparison": {
+        "native_live_reference": {
+          "decisions": 9,
+          "wrong": 0
+        },
+        "single_graph_current_membership_model": {
+          "decisions": 9,
+          "wrong": 4
+        },
+        "static_delivery_snapshot_model": {
+          "decisions": 9,
+          "wrong": 4
+        }
+      },
+      "denials": 24,
+      "elapsed_s": 44.73,
+      "first_private": [
+        14,
+        0,
+        "enrol"
+      ],
+      "last_private": [
+        69,
+        826,
+        "reply"
+      ],
+      "private_receipts": 46,
+      "seed": 117001,
+      "stock_off_events": 36
+    },
+    {
+      "checks": 191,
+      "commands": 412,
+      "controlled_access_comparison": {
+        "native_live_reference": {
+          "decisions": 9,
+          "wrong": 0
+        },
+        "single_graph_current_membership_model": {
+          "decisions": 9,
+          "wrong": 4
+        },
+        "static_delivery_snapshot_model": {
+          "decisions": 9,
+          "wrong": 4
+        }
+      },
+      "denials": 24,
+      "elapsed_s": 44.33,
+      "first_private": [
+        14,
+        0,
+        "enrol"
+      ],
+      "last_private": [
+        69,
+        826,
+        "reply"
+      ],
+      "private_receipts": 46,
+      "seed": 117012,
+      "stock_off_events": 39
+    },
+    {
+      "checks": 191,
+      "commands": 412,
+      "controlled_access_comparison": {
+        "native_live_reference": {
+          "decisions": 9,
+          "wrong": 0
+        },
+        "single_graph_current_membership_model": {
+          "decisions": 9,
+          "wrong": 4
+        },
+        "static_delivery_snapshot_model": {
+          "decisions": 9,
+          "wrong": 4
+        }
+      },
+      "denials": 24,
+      "elapsed_s": 39.6,
+      "first_private": [
+        14,
+        0,
+        "enrol"
+      ],
+      "last_private": [
+        68,
+        826,
+        "reply"
+      ],
+      "private_receipts": 46,
+      "seed": 117031,
+      "stock_off_events": 42
+    }
+  ],
+  "native_weekly": [
+    {
+      "seed": 117193,
+      "residents": 40,
+      "initially_invited": 20,
+      "manual_decline": 20,
+      "revoked_before_decision": 21,
+      "days": 14,
+      "auto_reply": 18,
+      "auto_accept": 8,
+      "auto_decline": 10,
+      "earliest_minute": 674,
+      "last_minute": 8435,
+      "identical_repeat": true,
+      "off": 0,
+      "evidence": [
+        [
+          674,
+          7,
+          false
+        ],
+        [
+          697,
+          5,
+          false
+        ],
+        [
+          826,
+          2,
+          false
+        ],
+        [
+          2182,
+          3,
+          true
+        ],
+        [
+          2201,
+          15,
+          false
+        ],
+        [
+          2224,
+          9,
+          true
+        ],
+        [
+          2251,
+          13,
+          false
+        ],
+        [
+          2336,
+          18,
+          true
+        ],
+        [
+          2448,
+          19,
+          true
+        ],
+        [
+          3580,
+          10,
+          false
+        ],
+        [
+          3713,
+          11,
+          false
+        ],
+        [
+          3857,
+          17,
+          true
+        ],
+        [
+          4004,
+          6,
+          false
+        ],
+        [
+          4777,
+          4,
+          true
+        ],
+        [
+          5114,
+          8,
+          false
+        ],
+        [
+          5256,
+          12,
+          true
+        ],
+        [
+          5472,
+          14,
+          false
+        ],
+        [
+          8435,
+          16,
+          true
+        ]
+      ]
+    },
+    {
+      "seed": 117211,
+      "residents": 40,
+      "initially_invited": 20,
+      "manual_decline": 20,
+      "revoked_before_decision": 21,
+      "days": 14,
+      "auto_reply": 18,
+      "auto_accept": 9,
+      "auto_decline": 9,
+      "earliest_minute": 674,
+      "last_minute": 8435,
+      "identical_repeat": true,
+      "off": 0,
+      "evidence": [
+        [
+          674,
+          7,
+          true
+        ],
+        [
+          697,
+          5,
+          true
+        ],
+        [
+          826,
+          2,
+          false
+        ],
+        [
+          2182,
+          3,
+          false
+        ],
+        [
+          2201,
+          15,
+          true
+        ],
+        [
+          2224,
+          9,
+          false
+        ],
+        [
+          2251,
+          13,
+          false
+        ],
+        [
+          2336,
+          18,
+          true
+        ],
+        [
+          2448,
+          19,
+          false
+        ],
+        [
+          3580,
+          10,
+          false
+        ],
+        [
+          3713,
+          11,
+          false
+        ],
+        [
+          3857,
+          17,
+          true
+        ],
+        [
+          4004,
+          6,
+          true
+        ],
+        [
+          4777,
+          4,
+          true
+        ],
+        [
+          5114,
+          8,
+          true
+        ],
+        [
+          5256,
+          12,
+          true
+        ],
+        [
+          5472,
+          14,
+          false
+        ],
+        [
+          8435,
+          16,
+          false
+        ]
+      ]
+    }
+  ]
+}
