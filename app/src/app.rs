@@ -278,13 +278,13 @@ pub struct Peek {
 /// A quick look into a world file without replaying it: the date, how much has happened, who lives.
 pub fn peek_world(db: &Path) -> Peek {
     use rusqlite::{Connection, OpenFlags};
-    let Ok(c) = Connection::open_with_flags(db, OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX) else { return Peek::default() };
+    let Ok(c) = Connection::open_with_flags(db, OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX) else { return Peek { private_messenger_history: true, ..Peek::default() } };
     let _ = c.busy_timeout(std::time::Duration::from_secs(2));
     let now: Option<i64> = c.query_row("SELECT value FROM meta WHERE key='now'", [], |r| r.get::<_, String>(0)).ok().and_then(|s| s.parse().ok());
     let events: i64 = c.query_row("SELECT COALESCE(MAX(seq),0) FROM events", [], |r| r.get(0)).unwrap_or(0);
     let born: Option<u32> = c.query_row("SELECT COUNT(*) FROM events WHERE kind='born'", [], |r| r.get(0)).ok();
     let died: u32 = c.query_row("SELECT COUNT(*) FROM events WHERE kind='died'", [], |r| r.get(0)).unwrap_or(0);
-    let private_messenger_history=c.query_row("SELECT EXISTS(SELECT 1 FROM events WHERE kind='messenger117')",[],|r|r.get(0)).unwrap_or(true);
+    let private_messenger_history=c.query_row("SELECT EXISTS(SELECT 1 FROM meta WHERE key='messengers117.world') OR EXISTS(SELECT 1 FROM events WHERE kind='messenger117')",[],|r|r.get(0)).unwrap_or(true);
     Peek { private_messenger_history, date: now.map(|t| aiworld_core::time::SimTime(t).date_string()).unwrap_or_default(), events, residents: born, alive: born.map(|b| b.saturating_sub(died)) }
 }
 

@@ -77,6 +77,12 @@ with tempfile.TemporaryDirectory(prefix='net117-ui-') as tmp, sync_playwright() 
         with zipfile.ZipFile(report['path']) as archive:
             assert 'world/world.db' not in archive.namelist()
             assert all('Встреча в городской библиотеке'.encode() not in archive.read(k) for k in archive.namelist())
+        # Omitting the flag through the normal API must also omit the raw world;
+        # a trusted owner can still choose a full local backup explicitly.
+        for explicit,raw in (({},False),({'include_db':True},True)):
+            result=request('/app/api/export',{'world':world,**explicit})
+            with zipfile.ZipFile(result['path']) as archive:
+                assert ('world/world.db' in archive.namelist())==raw
         assert not errors,errors
         print(json.dumps({'real_app':True,'seed':117055,'input_fixture':'desktop create world; all messenger actions from product menus','invitation_seq':invite,'message_seq':msg,'widths':[390,768,1440],'reload':True,'status':'delivered then explicit read','voice_play_click':True,'stale_view_cleared':True,'keyboard_return':True,'desktop_fork_scope':True,'private_cursor':private_page['last_seq'],'filtered_export':True,'page_errors':errors}))
     finally:

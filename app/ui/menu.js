@@ -964,7 +964,7 @@ async function exportPage(host) {
     <div class="card"><div class="row sp"><h2 style="margin:0">Прежние выгрузки</h2><button class="sm" id="ex-open">Открыть папку</button></div><div id="ex-list" style="margin-top:8px"></div></div>`;
   const renderList = list => { $('#ex-list').innerHTML = list.exports.length ? `<table><tr><th>Файл</th><th>Размер</th><th>Когда (UTC)</th><th></th></tr>${list.exports.map(f => `<tr><td class="mono">${esc(f.file)}</td><td>${f.size_mb} МБ</td><td>${esc(f.time)}</td><td style="text-align:right;white-space:nowrap"><a class="btn sm" href="${esc(f.url)}" download>Скачать</a> <button class="sm danger ghost" data-del="${esc(f.file)}">Удалить</button></td></tr>`).join('')}</table>` : '<p class="muted small">Пока ничего нет.</p>'; };
   renderList(ex);
-  const setExportDefaults = () => { $('#ex-db').checked = !list.find(w=>w.id===$('#ex-w').value)?.private_messenger_history; };
+  const setExportDefaults = () => { $('#ex-db').checked = list.find(w=>w.id===$('#ex-w').value)?.private_messenger_history === false; };
   setExportDefaults(); $('#ex-w').addEventListener('change',setExportDefaults);
   $('#ex-list').onclick = async e => { const b = e.target.closest('[data-del]'); if (!b) return; if (!await dialog({ title: 'Удалить выгрузку?', body: esc(b.dataset.del), ok: 'Удалить', danger: true })) return; await act(b, async () => { await api('/exports/' + encodeURIComponent(b.dataset.del), 'DELETE'); renderList(await api('/exports')); }); };
   $('#ex-open').onclick = () => api('/open-folder', 'POST', { what: 'exports' }).catch(e => toast(e.message, 'bad'));
