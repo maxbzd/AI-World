@@ -1,0 +1,63 @@
+{
+  "seed": 151031,
+  "simulated": true,
+  "concurrent_results": [
+    "replayed",
+    "committed"
+  ],
+  "charged": 500,
+  "event": 121,
+  "first_window": {
+    "declined_or_already_active": 7,
+    "new_charge_minor": 1500,
+    "opens": 7,
+    "revision": 128,
+    "snapshot": "e309d01892f53697",
+    "status": "completed_window"
+  },
+  "seven_day_continuation": {
+    "at": 20160,
+    "multi_active_30d": 1,
+    "products": [
+      {
+        "active_30d": 4,
+        "churn_30d": 0,
+        "first_to_return_30d": 0,
+        "opens": 4,
+        "owner": 1,
+        "paid_minor_all_catalog_operations": 0,
+        "reach": 4,
+        "returned_after_gap_30d": 0,
+        "work": 151
+      },
+      {
+        "active_30d": 5,
+        "churn_30d": 0,
+        "first_to_return_30d": 0,
+        "opens": 5,
+        "owner": 2,
+        "paid_minor_all_catalog_operations": 2500,
+        "reach": 5,
+        "returned_after_gap_30d": 0,
+        "work": 151
+      },
+      {
+        "active_30d": 4,
+        "churn_30d": 0,
+        "first_to_return_30d": 0,
+        "opens": 4,
+        "owner": 3,
+        "paid_minor_all_catalog_operations": 3600,
+        "reach": 4,
+        "returned_after_gap_30d": 0,
+        "work": 151
+      }
+    ],
+    "revision": 201,
+    "simulation": true,
+    "snapshot": "b154f3c893cbee36",
+    "unique_active_30d": 12,
+    "world_id": "08f32c1b6a15a87c"
+  },
+  "read_only_denials": 7
+}

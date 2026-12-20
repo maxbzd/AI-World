@@ -30,11 +30,19 @@ def main():
         def submit(_):
             cmd=[str(a.growth),'--db',str(p),'apply','--actor',str(actor),'--policy','balanced','--max-minor','1000','--confirm']
             proc=subprocess.run(cmd,env=ENV,input=json.dumps(q),text=True,capture_output=True)
-            return 'rejected_stale' if proc.returncode else json.loads(proc.stdout)['status']
-        with ThreadPoolExecutor(2) as pool:answers=list(pool.map(submit,[0,1]))
+            return {'status':'rejected_stale','new_charge_minor':0} if proc.returncode else json.loads(proc.stdout)
+        with ThreadPoolExecutor(2) as pool:results=list(pool.map(submit,[0,1]))
+        answers=[x['status'] for x in results]
         assert answers.count('committed')==1 and len(rows(p))==n+1,answers
         assert all(x in ('committed','already_committed','replayed','rejected_stale') for x in answers)
         retry=grow(p,a.growth,actor,'balanced','apply',q);assert retry['new_charge_minor']==0
+        # Quote != debit. Inspect the single newly appended native receipt and both concurrent responses.
+        added=rows(p)[n:];assert len(added)==1
+        seq,_,kind,_,payload=added[0];receipt=json.loads(payload)['record']
+        assert kind=='appstores_v1' and seq==retry['event'] and receipt['request']==q
+        actual_paid=receipt['paid_minor'];assert actual_paid==q['approved_minor']
+        assert sum(x['new_charge_minor'] for x in results)==actual_paid
+
         window(p,v,False);mark=summary(p);res=json.loads(window(p,mark));assert res['opens']>0
         after=sig(p);window(p,mark,False);assert after==sig(p)
         # No ledger modification by opening new process or aggregate view; never expose note/body/visitor list.
@@ -49,5 +57,5 @@ def main():
         damaged=sig(tamper);run(a.growth,'--db',tamper,'summary',ok=False);assert sig(tamper)==damaged
         # Valid #149 native game can open and continue the post-window save.
         run(a.game,'run','--db',p,'--days',7,'--mind','mock','--parallel',0)
-        print(json.dumps(dict(seed=151031,simulated=True,concurrent_results=answers,charged=q['approved_minor'],event=retry['event'],first_window=res,seven_day_continuation=summary(p),read_only_denials=7),ensure_ascii=False))
+        print(json.dumps(dict(seed=151031,simulated=True,concurrent_results=answers,charged=actual_paid,request_quote=q['approved_minor'],event=retry['event'],first_window=res,seven_day_continuation=summary(p),read_only_denials=7),ensure_ascii=False))
 if __name__=='__main__':main()
