@@ -1,0 +1,14 @@
+Python transport on clean 5df9e282f37f0d24479bd2bf0e64e26a9dc08938; isolated strict-replay stub in those tests only. Query comparison on 0a539771da03d86b914644b1ad6a76c8e1c3ada6 is SQL + Python decode, not native Rust or desktop startup. Same answer is not claimed: one query loses valid rows under skew.
+
+test_invalid_existing_index (__main__.Storage.test_invalid_existing_index) ... ok
+test_sqlite_full_isolated_database_only (__main__.Storage.test_sqlite_full_isolated_database_only) ... ok
+test_stale_pin_no_replace_and_orphan_sidecar (__main__.Storage.test_stale_pin_no_replace_and_orphan_sidecar) ... ok
+test_unknown_member_and_version (__main__.Storage.test_unknown_member_and_version) ... ok
+test_wal_and_derived_index (__main__.Storage.test_wal_and_derived_index) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.039s
+
+OK
+{"label": "ordinary", "new_count": 20, "ordinary": 80000, "other_god": 0, "plan": ["MERGE (UNION ALL)", "LEFT", "SEARCH events USING INDEX events_subject (subject=?)", "RIGHT", "SEARCH events USING INDEX events_kind (kind=?)"], "sql_python_p50_us": {"new": 106.84, "stock": 980.23}, "sqlite": "3.55.0", "stock_count": 20}
+{"label": "foreign-interventions", "new_count": 20, "ordinary": 80000, "other_god": 1200, "plan": ["MERGE (UNION ALL)", "LEFT", "SEARCH events USING INDEX events_subject (subject=?)", "RIGHT", "SEARCH events USING INDEX events_kind (kind=?)"], "sql_python_p50_us": {"new": 49596.77, "stock": 40369.36}, "sqlite": "3.55.0", "stock_count": 0}
