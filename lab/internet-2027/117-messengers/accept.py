@@ -1,0 +1,103 @@
+"""Owner entry point acceptance; no fixture writer, no real contacts or network.
+Usage: python accept.py /path/to/aiworld [--stock /path/to/original] [--seed 117001]
+"""
+import argparse, json, sqlite3, subprocess, tempfile, time, hashlib, os
+from pathlib import Path
+from contextlib import closing
+
+p=argparse.ArgumentParser();p.add_argument('bin',type=Path);p.add_argument('--stock',type=Path);p.add_argument('--seed',type=int,default=117001);opts=p.parse_args()
+bin=str(opts.bin.resolve());stock=str((opts.stock or opts.bin).resolve()); root=Path(__file__).resolve().parents[3]
+stats={'commands':0,'denials':0,'checks':0,'seed':opts.seed}
+def ck(c,why):
+    stats['checks']+=1
+    if not c:raise AssertionError(why)
+def cli(*a,binary=bin,input=None,fail=False):
+    r=subprocess.run([binary,*map(str,a)],input=None if input is None else json.dumps(input),text=True,capture_output=True,cwd=root)
+    stats['commands']+=1
+    if fail:
+        ck(r.returncode!=0,('should refuse',a,r.stdout));stats['denials']+=1;return r.stderr
+    if r.returncode:raise RuntimeError((a,r.stderr))
+    return r.stdout
+def state(db):return json.loads(cli('messenger','--db',db,'status'))
+def rows(db):
+    with closing(sqlite3.connect('file:'+str(db)+'?mode=ro',uri=True)) as c:
+        return c.execute('select seq,t,kind,subject,payload from events order by seq').fetchall()
+def demo(db):
+    serial=0
+    starts=state(db);ck(starts['world_id'] is None and not starts['enabled'],'unmigrated')
+    pre=rows(db);cli('messenger','--db',db,'view','--world','x','--actor','1','--service','signal',fail=True);ck(pre==rows(db),'disabled read')
+    st=json.loads(cli('messenger','--db',db,'enable'));scope=st['world_id'];svc='whatsapp';m=[]
+    def command(a,kind,fail=False,**kw):
+        nonlocal serial;serial+=1;r={'world_id':scope,'request_id':'r'+str(serial),'expected_revision':state(db)['revision'],'actor':a,'service':svc,'op':{'type':kind,**kw}}
+        return do(r,fail)
+    def do(r,fail=False):
+        before=state(db)['revision'];out=cli('messenger','--db',db,'act',input=r,fail=fail)
+        if fail:ck(state(db)['revision']==before,'denial appended a row');return None
+        result=json.loads(out);ck(result['revision']==result['event_id'] and result['accepted'],'receipt');return result['event_id']
+    def view(a):
+        return json.loads(cli('messenger','--db',db,'view','--world',scope,'--actor',a,'--service',svc))['view']
+    def msg(a,id):return next((m for m in view(a)['messages'] if m['id']==id),None)
+    for a in (1,2,3,4):command(a,'enrol')
+    for other in (2,3,4):
+        invite=command(1,'request_contact',to=other);command(other,'reply',invitation=invite,accept=True)
+    g=command(1,'create_group',name='Local study circle')
+    i2=command(1,'invite',group=g,to=2);i3=command(1,'invite',group=g,to=3);i4=command(1,'invite',group=g,to=4)
+    command(2,'reply',invitation=i2,accept=False);ck(not view(2)['groups'],'refusal is not participation')
+    command(1,'cancel',invitation=i4);command(4,'reply',invitation=i4,accept=True,fail=True)
+    ck(not view(3)['groups'],'pending invitation is not membership');command(3,'reply',invitation=i3,accept=True)
+    original=command(1,'send',room={'group':g},body={'text':'Only those present'},ttl=None)
+    ck(msg(3,original) and not msg(2,original) and not msg(4,original),'group audience')
+    i2b=command(1,'invite',group=g,to=2);command(2,'reply',invitation=i2b,accept=True);ck(not msg(2,original),'late join must not retrieve prior messages')
+    dm=command(1,'send',room={'direct':3},body={'text':'A privately sent note'},ttl=None)
+    ck(msg(1,dm)['status']=='delivered' and msg(3,dm)['opened'] is False,'delivery != read')
+    command(3,'receipts',enabled=False);command(3,'read',message=dm);command(3,'receipts',enabled=True)
+    ck(msg(1,dm)['status']=='delivered','private read cannot become a receipt later')
+    voice=command(1,'send',room={'direct':3},body={'voice':{'pcm_u8':[128,129,130,129]*40}},ttl=120)
+    ck(len(msg(3,voice)['body']['voice']['pcm_u8'])==160,'real playable PCM payload')
+    command(3,'read',message=voice);ck(msg(1,voice)['status']=='read','explicit public receipt while enabled')
+    fwd=command(1,'send',room={'direct':3},body={'forward':original},ttl=None)
+    ck(msg(3,fwd)['forwarded'] and msg(3,fwd)['body']['text']=='Only those present','forward resolves to authorized source')
+    command(1,'send',room={'direct':2},body={'forward':original},ttl=None,fail=True)
+    command(3,'leave',group=g);ck(not msg(3,fwd) and not msg(3,original),'old source and forward are redacted on leave')
+    again=command(1,'invite',group=g,to=3);command(3,'reply',invitation=again,accept=True);ck(not msg(3,fwd),'rejoining does not restore old forwards')
+    r={'world_id':scope,'request_id':'repeat','expected_revision':state(db)['revision'],'actor':2,'service':svc,'op':{'type':'send','room':{'direct':1},'body':{'text':'once'},'ttl':None}}
+    one=do(r);r2=json.loads(cli('messenger','--db',db,'act',input=r));ck(r2['repeated'] and r2['event_id']==one,'idempotent retry')
+    do(dict(r,request_id='stale'),True);do(dict(r,actor=4,world_id='0'*32),True)
+    do(dict(r,op={'type':'receipts','enabled':False}),True)
+    svc='signal'
+    for a in(1,3):command(a,'enrol')
+    ck(view(1)['contacts']==[] and not view(1)['receipts'],'platform-specific contacts and defaults')
+    command(1,'send',room={'direct':3},body={'text':'no consent'},ttl=None,fail=True)
+    i=command(1,'request_contact',to=3);command(3,'reply',invitation=i,accept=True);sm=command(1,'send',room={'direct':3},body={'text':'signal only'},ttl=None)
+    svc='whatsapp';command(3,'refuse',person=1);ck(not msg(3,dm),'withdrawn WhatsApp contact')
+    svc='signal';ck(msg(3,sm)['body']['text']=='signal only','refusal never crosses services')
+    svc='viber'
+    for a in(1,2):command(a,'enrol')
+    vg=command(1,'create_group',name='Viber Local');i=command(1,'invite',group=vg,to=2);command(2,'reply',invitation=i,accept=True)
+    command(2,'send',room={'group':vg},body={'text':'announcement'},ttl=None,fail=True)
+    post=command(1,'send',room={'group':vg},body={'text':'local announcement'},ttl=None);ck(msg(2,post) is not None,'Viber owner posting')
+    command(1,'remove',group=vg,member=2);ck(not msg(2,post),'revoked group recipient')
+    snapshot=json.dumps(view(1),sort_keys=True);fork=db.parent/'fork.db';cli('fork','--db',db,'--out',fork)
+    f=state(fork);ck(f['world_id']!=scope,'fork scope differs');cli('messenger','--db',fork,'view','--world',scope,'--actor',1,'--service',svc,fail=True)
+    fv=json.loads(cli('messenger','--db',fork,'view','--world',f['world_id'],'--actor',1,'--service',svc))
+    ck(json.dumps(fv['view'],sort_keys=True)==snapshot,'native fork replay')
+    # An ordinary SQLite backup reopens the same world, not a new game branch.
+    backup=db.parent/'restored.db'
+    with closing(sqlite3.connect('file:'+str(db)+'?mode=ro',uri=True)) as src,closing(sqlite3.connect(backup)) as dst:src.backup(dst)
+    ck(state(backup)==state(db) and rows(backup)==rows(db),'backup restore')
+    cli('report','--db',db,'--sample','0')
+    cli('run','--db',db,'--days','2');svc='signal';ck(not msg(3,sm),'expiry uses real R6 clock')
+    cli('messenger','--db',db,'disable');cli('messenger','--db',db,'view','--world',scope,'--actor',1,'--service',svc,fail=True)
+    ck(not state(db)['enabled'],'disable');cli('messenger','--db',db,'enable');ck(not msg(3,sm),'expiry survives re-enable')
+    evidence=rows(db);private=[row for row in evidence if row[2]=='messenger117'];return [(seq,t,json.loads(pay)['record']['request']['op']['type']) for seq,t,_,_,pay in private]
+with tempfile.TemporaryDirectory(prefix='net117-') as tmp:
+    d=Path(tmp);start=time.monotonic(); worlds=[]
+    for mode in ('stock','off','a','b'):
+        run_bin=stock if mode=='stock' else bin;path=d/mode;path.mkdir();db=path/'world.db'
+        cli('new','--db',db,'--seed',opts.seed,'--residents','12',binary=run_bin)
+        if mode in ('a','b'):worlds.append(demo(db))
+        else:cli('run','--db',db,'--days','2',binary=run_bin);worlds.append(rows(db))
+    ck(worlds[0]==worlds[1],'stock = untouched OFF, full event history');ck(worlds[2]==worlds[3],'repeated directed event sequence')
+    stats.update(stock_off_events=len(worlds[0]),private_receipts=len(worlds[2]),first_private=worlds[2][0],last_private=worlds[2][-1],elapsed_s=round(time.monotonic()-start,2))
+    print(json.dumps(stats,sort_keys=True))
+

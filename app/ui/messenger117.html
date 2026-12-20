@@ -1,0 +1,15 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><link rel="stylesheet" href="messenger117.css"><title>Переписка · AI World</title></head>
+<body><main><a href="/menu/#worlds">← Мои миры</a><header><p class="kicker">AI WORLD · ЛОКАЛЬНЫЙ ОПЫТ</p><h1>Переписка</h1><p>Вымышленные площадки и жители. Просмотр ничего не отправляет. Команды ниже — явное вмешательство владельца в выбранный мир.</p></header>
+<section aria-label="Доступ"><div class="bar"><button id="mode" disabled>Загрузка…</button><button id="refresh">Обновить</button></div><p id="notice" role="status" aria-live="polite">Читаем мир…</p></section>
+<section id="controls" hidden><div class="bar"><label>Площадка<select id="service"><option value="whatsapp">WhatsApp</option><option value="signal">Signal</option><option value="viber">Viber</option></select></label><label>Житель №<input id="actor" type="number" value="1" min="1" max="4294967295"></label></div><p id="policy"></p><div id="mail" aria-live="polite"></div>
+<details id="actions"><summary>Действие от лица жителя</summary><form id="compose"><label>Действие<select id="op"><option value="enrol">Подключить жителя</option><option value="request_contact">Запросить контакт</option><option value="create_group">Создать группу</option><option value="invite">Пригласить в группу</option><option value="refuse">Отказаться от контакта</option><option value="unblock">Разрешить новые запросы</option><option value="remove">Исключить из группы</option><option value="send">Отправить сообщение</option></select></label>
+<label id="person-wrap" hidden>Получатель / участник №<input id="person" type="number" min="1"></label>
+<label id="group-wrap" hidden>Группа №<input id="group" type="number" min="1"></label>
+<label id="name-wrap" hidden>Название группы<input id="name" maxlength="120"></label>
+<label id="room-wrap" hidden>Куда<select id="room"><option value="direct">Личный диалог</option><option value="group">Группа</option></select></label>
+<label id="kind-wrap" hidden>Формат<select id="kind"><option value="text">Текст</option><option value="voice">Голосовая заметка</option><option value="forward">Пересылка</option></select></label>
+<label id="text-wrap" hidden>Текст<textarea id="text" rows="2" maxlength="2000"></textarea></label>
+<label id="voice-wrap" hidden>Вымышленная запись WAV (PCM8 mono, 8 кГц, до 2 секунд)<input id="voice" type="file" accept=".wav,audio/wav"></label>
+<label id="forward-wrap" hidden>Номер исходного сообщения<input id="forward" type="number" min="1"></label>
+<label id="ttl-wrap" hidden>Срок в игровых минутах (необязательно)<input id="ttl" type="number" min="1" max="43200"></label><button type="submit" id="apply">Выполнить</button></form></details></section></main>
+<script type="module" src="messenger117.js"></script></body></html>
