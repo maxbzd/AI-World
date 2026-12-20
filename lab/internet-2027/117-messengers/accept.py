@@ -77,6 +77,21 @@ def demo(db):
     command(2,'send',room={'group':vg},body={'text':'announcement'},ttl=None,fail=True)
     post=command(1,'send',room={'group':vg},body={'text':'local announcement'},ttl=None);ck(msg(2,post) is not None,'Viber owner posting')
     command(1,'remove',group=vg,member=2);ck(not msg(2,post),'revoked group recipient')
+    # A cancelled command blocked before its write leaves no event or partial delivery.
+    barrier={'world_id':scope,'request_id':'interrupted','expected_revision':state(db)['revision'],'actor':1,'service':svc,'op':{'type':'request_contact','to':2}}
+    precrash=rows(db)
+    with closing(sqlite3.connect(db)) as lock:
+        lock.execute('BEGIN IMMEDIATE')
+        cp=subprocess.Popen([bin,'messenger','--db',str(db),'act'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,cwd=root)
+        cp.stdin.write(json.dumps(barrier).encode());cp.stdin.close();time.sleep(.15);cp.terminate();cp.wait(3)
+        lock.rollback()
+    ck(rows(db)==precrash,'cancellation cannot partially write')
+    # Two competing owners send with the same displayed revision; only one may win.
+    procs=[]
+    for j in range(2):
+        cmd=dict(barrier,request_id='race'+str(j));proc=subprocess.Popen([bin,'messenger','--db',str(db),'act'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,cwd=root)
+        proc.stdin.write(json.dumps(cmd).encode());proc.stdin.close();procs.append(proc)
+    wins=[pr.wait(10)==0 for pr in procs];ck(sum(wins)==1 and len(rows(db))==len(precrash)+1,'single winner under equal revision')
     snapshot=json.dumps(view(1),sort_keys=True);fork=db.parent/'fork.db';cli('fork','--db',db,'--out',fork)
     f=state(fork);ck(f['world_id']!=scope,'fork scope differs');cli('messenger','--db',fork,'view','--world',scope,'--actor',1,'--service',svc,fail=True)
     fv=json.loads(cli('messenger','--db',fork,'view','--world',f['world_id'],'--actor',1,'--service',svc))

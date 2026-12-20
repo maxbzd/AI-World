@@ -45,15 +45,15 @@ function render(){
  }
 }
 async function play(bytes){if(player)await player.close();player=new AudioContext();const b=player.createBuffer(1,bytes.length,8000),v=b.getChannelData(0);for(let i=0;i<bytes.length;i++)v[i]=(bytes[i]-128)/128;const src=player.createBufferSource();src.buffer=b;src.connect(player.destination);await player.resume();src.start();}
-function lock(on){busy=on;$('mode').disabled=on||!stamp;for(const el of [$('actor'),$('service'),$('apply'),$('refresh'),...$('mail').querySelectorAll('button')])el.disabled=on;}
+function lock(on){busy=on;const held=on||Boolean(pending);$('mode').disabled=held||!stamp;for(const el of [$('actor'),$('service'),$('apply'),$('refresh')])el.disabled=held;for(const el of $('mail').querySelectorAll('button'))el.disabled=on||(held&&!el.dataset.recovery);}
 async function transmit(){
  if(!pending||busy)return;const req=pending;lock(true);
  try{const ok=await api({type:'act',request:req});pending=null;await refresh('Принято · событие №'+ok.event_id+(ok.repeated?' (повтор без нового действия)':''));}
  catch(err){if(err.confirmed){pending=null;await refresh();status(err.message,true);}
- else{clear();status('Ответ потерян. Повторите ту же команду, не создавая нового действия.',true);button($('mail'),'Повторить ту же команду',transmit);}}
+ else{clear();status('Ответ потерян. Повторите ту же команду, не создавая нового действия.',true);button($('mail'),'Повторить ту же команду',transmit).dataset.recovery='1';button($('mail'),'Не повторять и перечитать мир',async()=>{pending=null;lock(false);await refresh();}).dataset.recovery='1';}}
  finally{lock(false);}
 }
-async function act(op){if(busy)return;if(pending)return transmit();if(!mailbox||!stamp?.enabled)throw Error('Сначала обновите выбранный мир.');
+async function act(op){if(busy)return;if(pending)throw Error('Сначала разрешите предыдущий запрос.');if(!mailbox||!stamp?.enabled)throw Error('Сначала обновите выбранный мир.');
  pending={world_id:stamp.world_id,request_id:crypto.randomUUID(),expected_revision:stamp.revision,actor:number('actor'),service:service(),op};await transmit();}
 async function wave(file){if(!file||file.size>18000)throw Error('Выберите короткий синтетический WAV.');
  const buf=await file.arrayBuffer(),d=new DataView(buf),u=new Uint8Array(buf),str=(p,n)=>String.fromCharCode(...u.slice(p,p+n));
@@ -63,15 +63,16 @@ async function wave(file){if(!file||file.size>18000)throw Error('Выберит�
  if(str(p,4)==='data')pcm=u.slice(a,a+n);p=a+n+(n%2);}
  if(!good||!pcm||pcm.length<80||pcm.length>16000)throw Error('Требуется PCM8 mono 8 кГц, 10 мс–2 с.');return Array.from(pcm);
 }
-$('compose').onsubmit=async ev=>{ev.preventDefault();try{if(pending)return transmit();if(!mailbox)return;const e=epoch,type=$('op').value;let op={type};
+$('compose').onsubmit=async ev=>{ev.preventDefault();try{if(pending)throw Error('Сначала разрешите предыдущий запрос.');if(!mailbox)return;const e=epoch,type=$('op').value;let op={type};
  if(type==='create_group')op.name=$('name').value;if(['request_contact','invite'].includes(type))op.to=number('person');if(['invite','remove'].includes(type))op.group=number('group');if(type==='remove')op.member=number('person');if(['refuse','unblock'].includes(type))op.person=number('person');
  if(type==='send'){op.room=$('room').value==='direct'?{direct:number('person')}:{group:number('group')};op.ttl=$('ttl').value?number('ttl'):null;
  op.body=$('kind').value==='text'?{text:$('text').value}:$('kind').value==='forward'?{forward:number('forward')}:{voice:{pcm_u8:await wave($('voice').files[0])}};}
  if(e===epoch)await act(op);
  }catch(err){status(err.message,true);}};
 $('mode').onclick=async()=>{if(!stamp||busy)return;lock(true);try{await api({type:stamp.enabled?'disable':'enable'});pending=null;await refresh();}catch(e){status(e.message,true);}finally{lock(false);}};
-$('refresh').onclick=()=>{if(pending){transmit();return;}refresh();};
+$('refresh').onclick=()=>refresh();
 for(const id of ['op','room','kind'])$(id).onchange=controls;
-for(const id of ['actor','service'])$(id).onchange=()=>{pending=null;refresh();};
+$('actor').oninput=()=>{++epoch;clear();status('Выберите жителя и подтвердите номер.');};
+for(const id of ['actor','service'])$(id).onchange=()=>refresh();
 controls();refresh();
 
