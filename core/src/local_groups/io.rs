@@ -30,9 +30,11 @@ fn stamp(c: &Connection) -> Result<(String, bool, i64, i64)> {
         |r| r.get(0),
     )?;
     let now = meta(c, "now")?.context("Нет даты мира")?.parse()?;
+    let scope=meta(c,SCOPE)?;
+    let on=enabled(meta(c,MODE)?.as_deref(),scope.as_deref())?;
     Ok((
-        meta(c, SCOPE)?.unwrap_or_default(),
-        meta(c, MODE)?.as_deref() == Some("1"),
+        scope.unwrap_or_default(),
+        on,
         rev,
         now,
     ))
@@ -58,6 +60,7 @@ pub fn switch(db: &Path, on: bool) -> Result<Value> {
     let mut c = connect(db, true)?;
     let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
     world(&tx)?;
+    stamp(&tx)?;
     if on {
         tx.execute(
             "insert or ignore into meta values(?,lower(hex(randomblob(16))))",

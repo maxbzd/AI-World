@@ -105,3 +105,24 @@ fn changed_request_key_or_foreign_world_is_not_an_ack() {
     changed["action"]["name"] = json!("Другое");
     assert!(act(&f, changed).is_err());
 }
+
+#[test]
+fn corrupt_flag_or_identity_is_not_a_silent_feature_toggle() {
+    let (_d,f,mut sim)=fresh();
+    io::switch(&f,true).unwrap();
+    let c=Connection::open(&f).unwrap();
+    c.execute("update meta set value='x' where key='local121.on'",[]).unwrap();
+    assert!(io::view(&f,1).is_err());
+    assert!(io::switch(&f,true).is_err());
+    c.execute("update meta set value='1' where key='local121.on'",[]).unwrap();
+    c.execute("delete from meta where key='local121.scope'",[]).unwrap();
+    assert!(sim.run_until(SimTime(1440)).is_err());
+    assert!(io::switch(&f,true).is_err());
+}
+#[test]
+fn disabling_does_not_let_an_old_simulation_overwrite_new_history(){
+    let (_d,f,mut sim)=fresh(); io::switch(&f,true).unwrap();
+    act(&f,found(&f)).unwrap(); io::switch(&f,false).unwrap();
+    assert!(sim.run_until(SimTime(1440)).is_err());
+    assert_eq!(io::view(&f,0).unwrap()["revision"],20);
+}

@@ -502,10 +502,13 @@ impl Sim {
         }Ok(())
     }
     fn run_inner(&mut self, until: SimTime) -> Result<()> {
-        let on=self.store.meta_get("local121.on")?.as_deref()==Some("1");
-        self.local121_scope=if on {self.store.meta_get("local121.scope")?}else{None};
-        if self.local121_scope.is_some() {
+        let scope=self.store.meta_get("local121.scope")?;
+        let on=crate::local_groups::enabled(self.store.meta_get("local121.on")?.as_deref(),scope.as_deref())?;
+        if scope.is_some() {
             anyhow::ensure!(self.store.revision()?==self.local121_revision,"Мир изменился; откройте его заново");
+        }
+        self.local121_scope=if on {scope}else{None};
+        if self.local121_scope.is_some() {
             for at in self.world.local121.times(self.world.now.0,until.0){self.queue.push(Reverse(Task{at:SimTime(at),kind:TaskKind::DistrictMeeting121,id:0}));}
         }
         while let Some(Reverse(task)) = self.queue.peek().copied() {

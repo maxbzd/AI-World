@@ -163,6 +163,15 @@ struct Meeting {
     replies: Map<u32, Reply>,
     visits: Set<u32>,
 }
+pub(crate) fn scope_valid(scope: &str) -> bool {
+    scope.len() == 32 && scope.bytes().all(|b| b.is_ascii_hexdigit())
+}
+pub(crate) fn enabled(value: Option<&str>, scope: Option<&str>) -> Result<bool> {
+    ensure!(matches!(value, None | Some("0") | Some("1")), "Повреждён режим районного модуля");
+    ensure!(scope.is_none_or(scope_valid), "Повреждён идентификатор района");
+    ensure!(value != Some("1") || scope.is_some(), "Нет идентификатора включённого модуля");
+    Ok(value == Some("1"))
+}
 fn short(s: &str) -> bool {
     !s.trim().is_empty() && s.chars().count() <= 100 && !s.chars().any(char::is_control)
 }
@@ -191,8 +200,7 @@ impl Ledger {
         ensure!(
             r.revision == seq - 1
                 && seq > 0
-                && r.world.len() == 32
-                && r.world.bytes().all(|b| b.is_ascii_hexdigit())
+                && scope_valid(&r.world)
                 && r.key.len() <= 100
                 && !r.key.is_empty()
                 && r.key
