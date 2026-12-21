@@ -114,5 +114,15 @@
     "teamwork-1440.jpg": "7094a12bb0f6505301855f9458485e6a4ef32aa34d3a29405b6862fe604fc685",
     "teamwork-768.jpg": "f06597974ab3dc61c2f520bc54acb32afe4298785678ecf4991ec5d5cf3a7613",
     "teamwork-390.jpg": "ff704530c759e627ea5a74d195224bdca4f8ea7b7d1421422afdc3dc3f1337d0"
+  },
+  "joint105": {
+    "sha": "bf4ae7232d5b95d4fd15c5825f887fa0f31043e6",
+    "fixture_seed": 135105,
+    "name": "real_library_and_teamwork_keep_disjoint_rights",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "test_time_seconds": 0.71,
+    "scope": "two real modules, common local world, private documents, publication/withdrawal and reopen; not June acceptance"
   }
 }
