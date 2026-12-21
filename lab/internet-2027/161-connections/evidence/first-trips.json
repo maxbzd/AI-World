@@ -1,0 +1,36 @@
+{
+  "engine_tree_source": "bc70a3899036eee8406307f14f7182fe89f46e94",
+  "build": "local debug core CLI; offline mock",
+  "exe_sha256": "760aef397fb000fac6602595d3dd8b9109ac5a0b8b9e0cdb8d5b528a509d6e89",
+  "purpose": "two examples, not attendance rate; second command replayed without a second native action",
+  "trips": [
+    {
+      "seed": 161042,
+      "residents": 16,
+      "service": "tinder",
+      "actor": 4,
+      "peer": 3,
+      "effect_source": "action_resolved/meet",
+      "minutes": 190,
+      "fare_minor": 6000,
+      "attended": true,
+      "couple_effects": 0,
+      "journal_meet_count": 1,
+      "other_resident_affected": true
+    },
+    {
+      "seed": 161043,
+      "residents": 16,
+      "service": "bumble",
+      "actor": 12,
+      "peer": 1,
+      "effect_source": "action_resolved/meet",
+      "minutes": 145,
+      "fare_minor": 6000,
+      "attended": false,
+      "couple_effects": 0,
+      "journal_meet_count": 1,
+      "other_resident_affected": false
+    }
+  ]
+}
