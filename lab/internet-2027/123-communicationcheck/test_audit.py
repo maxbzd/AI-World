@@ -15,6 +15,39 @@ class Audit(unittest.TestCase):
     def test_self_report_cannot_accept(self):
         case=self.case();case["month_accepted"]=True
         with self.assertRaises(ValueError):verify(case)
+    def test_missing_shared_save_calendar_probe(self):
+        case=self.case();case["shared_save"].pop("calendar_view")
+        with self.assertRaisesRegex(ValueError,"missing or incomplete"):verify(case)
+    def test_shared_save_success_substitution_rejected(self):
+        case=self.case();case["shared_save"]["calendar_view"]={"returncode":0,"stderr":""}
+        with self.assertRaisesRegex(ValueError,"did not record an application refusal"):verify(case)
+    def test_shared_save_signal_is_not_an_application_refusal(self):
+        case=self.case();case["shared_save"]["calendar_view"]["returncode"]=-9
+        with self.assertRaisesRegex(ValueError,"did not record an application refusal"):verify(case)
+    def test_shared_save_diagnostic_required(self):
+        case=self.case();case["shared_save"]["calendar_view"]["stderr"]=" "
+        with self.assertRaisesRegex(ValueError,"has no diagnostic"):verify(case)
+    def test_shared_save_changed_diagnostic_rejected_for_pinned_binaries(self):
+        case=self.case();case["shared_save"]["calendar_view"]["stderr"]="different build diagnostic"
+        with self.assertRaisesRegex(ValueError,"differs from the pinned capture"):verify(case)
+        with self.assertRaisesRegex(ValueError,"differs from the pinned capture"):verify(case,compare_binary_hashes=False)
+    def test_rebuilt_binary_can_format_refusal_differently(self):
+        case=self.case();case["executables_sha256"]["calendar"]="f"*64
+        case["shared_save"]["calendar_view"]["stderr"]="different build diagnostic"
+        self.assertEqual(verify(case,compare_binary_hashes=False),[])
+    def test_repeated_reply_rejected_in_normal_and_mutation_replays(self):
+        from oracle import mutations
+        for name in ("pilot","altered"):
+            with self.subTest(name=name):
+                case=json.loads(Path(__file__).with_name(name+".json").read_text())
+                for reply in case["observations"]["chat_replies"]:reply["reply_ref"]=99
+                self.assertIn("source: reply lineage",evaluate(case["plan"],case["observations"]))
+                case["failures"]=evaluate(case["plan"],case["observations"])
+                case["mutations"]=mutations(case["plan"],case["observations"])
+                with self.assertRaisesRegex(ValueError,"source: reply lineage"):verify(case)
+    def test_reply_cannot_also_be_an_invitation(self):
+        case=self.case();items=case["observations"]["chat_replies"];items[0]["reply_ref"]=items[-1]["invitation_ref"]
+        with self.assertRaisesRegex(ValueError,"source: reply lineage"):verify(case)
     def test_unknown_is_not_zero(self):
         case=self.case();case["observations"]["room_minutes"]["5"]=0
         self.assertIn("time: actor totals",evaluate(case["plan"],case["observations"]))

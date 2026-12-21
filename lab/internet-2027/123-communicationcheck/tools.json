@@ -24,5 +24,15 @@
     "core_tree": "c608e501552c814aa20c03e7826945490285801e",
     "hash": "fc29b757a65f3a6f38eb7eb7a4081b1634b461919d5d60b900e844a8a6c1eff2",
     "author_record": "lab/internet-2027/121-groups/evidence/after-first-booking-fix.json"
+  },
+  "shared_save_probe": {
+    "sources": [
+      "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+      "1a68706d0d41ee8ba38c7e827bc73d12df853784",
+      "ae9547b0ae1dd8a1a0f2b8728c3cc687dae2cdfe",
+      "3cbe6264886d2791d6bbb3b03eb0b7a737fe8eae"
+    ],
+    "method": "SHA-256 of the UTF-8 canonical JSON (sorted keys, no whitespace, non-ASCII preserved) of the recorded calendar_view on the shared save in the four published, unmodified runs. Bound only to the four pinned binaries, not a requirement for future source versions.",
+    "sha256": "dd8bbc6e3f6056bc9c40922b574d58bb0dc0d1ea521f4caa9557209ff05d133d"
   }
 }

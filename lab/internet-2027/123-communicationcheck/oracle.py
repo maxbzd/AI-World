@@ -29,8 +29,13 @@ def evaluate(plan, obs):
     require(all(type(q["accepted"]) is bool and type(q["recipient"]) is int and type(q["actor"]) is int for q in entries), "recipient: typed decisions")
     require(sorted((q["recipient"],q["accepted"]) for q in entries)==sorted(want) and
             all(q["actor"]==q["recipient"] for q in entries),"recipient: consent")
-    require(len({q["invitation_ref"] for q in entries})==4 and
-            all(q["reply_ref"]>q["invitation_ref"]>0 for q in entries),"source: reply lineage")
+    # Both types live in the same events sequence. Each action needs its own
+    # positive native row; a reply cannot also serve as an invitation.
+    refs=[q.get(k) for q in entries for k in ("invitation_ref","reply_ref")]
+    require(len(refs)==8 and all(type(ref) is int and ref>0 for ref in refs)
+            and len(set(refs))==len(refs)
+            and all(q["reply_ref"]>q["invitation_ref"] for q in entries),
+            "source: reply lineage")
     control=plan["busy_control"]["intervals"]
     if any(type(x[k]) is not int for x in control for k in ("actor","at","seq","minutes")) or any(x["minutes"]<=0 or x["seq"]<=0 for x in control):
         raise ValueError("invalid stock interval")

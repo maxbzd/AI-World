@@ -1,10 +1,27 @@
 """Verify the captured independent case. Ordinary success is NOT month acceptance."""
-import argparse, json
+import argparse, hashlib, json
 from pathlib import Path
 from oracle import evaluate, mutations
 HERE=Path(__file__).resolve().parent
+def verify_shared_probe(gate, artifacts, tools):
+    probe=gate.get("calendar_view")
+    if not isinstance(probe,dict) or set(probe)!={"returncode","stderr"}:
+        raise ValueError("missing or incomplete shared-save calendar probe")
+    if type(probe["returncode"]) is not int or probe["returncode"]<=0:
+        raise ValueError("shared-save calendar probe did not record an application refusal")
+    if not isinstance(probe["stderr"],str) or not probe["stderr"].strip():
+        raise ValueError("shared-save calendar probe has no diagnostic")
+    # Byte-for-byte check applies only to the recorded combination of shipped
+    # binaries. A locally rebuilt binary can format its diagnosis differently.
+    if all(artifacts[k]==tools[k]["hash"] for k in ("stock","group","chat","calendar")):
+        canonical=json.dumps(probe,ensure_ascii=False,sort_keys=True,separators=(",",":"))
+        if hashlib.sha256(canonical.encode("utf-8")).hexdigest()!=tools["shared_save_probe"]["sha256"]:
+            raise ValueError("shared-save calendar probe differs from the pinned capture")
+
 def verify(row, *, compare_binary_hashes=True):
     failures=evaluate(row["plan"],row["observations"])
+    if any(problem.startswith("source:") for problem in failures):
+        raise ValueError("invalid source lineage: "+", ".join(failures))
     if row["failures"]!=failures:raise ValueError("recorded verdict disagrees with independent oracle")
     if row["changed_native_inputs"]:
         if not {"recipient","time","visibility"} <= {s.split(":")[0] for s in failures}:raise ValueError("native mutation undetected")
@@ -21,6 +38,7 @@ def verify(row, *, compare_binary_hashes=True):
     if compare_binary_hashes and row["executables_sha256"]!={k:tools[k]["hash"] for k in controls}:raise ValueError("executable mismatch")
     if row["month_accepted"] is not False:raise ValueError("separate worlds cannot certify the month")
     gate=row["shared_save"];dm=gate["private_handoff"]
+    verify_shared_probe(gate,row["executables_sha256"],tools)
     if gate["visible"] is not True or not dm or dm["reader"]!=gate["viewer"] or dm["writer"]!=gate["host"] or dm["visible_to_recipient"] is not True:
         raise ValueError("unverified public/private handoff")
     if dm["source_rows"]!=[[gate["club_ref"],"local121"],[gate["bulletin_ref"],"local121"],[dm["invitation_ref"],"messenger117"],[dm["consent_ref"],"messenger117"],[dm["private_ref"],"messenger117"]]:
