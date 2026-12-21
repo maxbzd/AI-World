@@ -30,6 +30,12 @@ struct MindArgs {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Локальные программные продукты жителей. Запись только как явное вмешательство владельца мира.
+    Software {
+        #[arg(long)] db: PathBuf,
+        /// JSON: view (просмотр), act (явный ход), run (вызов установленной игровой возможности)
+        #[arg(long)] request: String,
+    },
     /// Показать, какие модели доступны по ключу провайдера из providers.toml
     Models {
         /// Имя провайдера из providers.toml
@@ -173,6 +179,11 @@ fn print_usage(sim: &Sim) {
 
 fn main() -> Result<()> {
     match Cli::parse().cmd {
+        Cmd::Software { db, request } => {
+            anyhow::ensure!(request.len() <= 16_384, "request too large");
+            let req = serde_json::from_str(&request)?;
+            println!("{}", aiworld_core::software::call(&db, req)?);
+        }
         Cmd::New { db, pack, seed, residents } => {
             let pack = Pack::load(&pack)?;
             let sim = Sim::create(&db, pack, seed, residents, brain())?;
