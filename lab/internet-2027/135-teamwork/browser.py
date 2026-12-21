@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import time
 import urllib.request
+import urllib.error
 import zipfile
 from playwright.sync_api import sync_playwright, expect
 
@@ -34,6 +35,10 @@ with tempfile.TemporaryDirectory(prefix="135-screen-") as d,sync_playwright() as
         req("/app/api/settings",{"mode":"mock","check_updates":False})
         world=req("/app/api/worlds",{"name":"Синтетический мир №135","residents":20,"seed":cfg.seed,"open":False})["id"]
         route="/app/api/worlds/"+world+"/teamwork"
+        studio=req("/app/api/worlds",{"name":"Контроль ожидающего редактора","residents":4,"seed":cfg.seed+1,"open":False,"studio":True})["id"]
+        try:req("/app/api/worlds/"+studio+"/teamwork",{"method":"view","actor":0})
+        except urllib.error.HTTPError as e:assert e.code==400 and "студии" in json.load(e)["error"]
+        else:raise AssertionError("uncommitted studio unexpectedly readable")
         browser=pw.chromium.launch(headless=True,executable_path=os.getenv("CHROMIUM","/usr/bin/chromium"),args=["--disable-gpu"])
         page=browser.new_page(viewport={"width":768,"height":930});errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)));page.set_default_timeout(10000)
