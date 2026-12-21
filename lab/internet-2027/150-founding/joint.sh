@@ -10,7 +10,7 @@ v85=3d914c850b975f9204550f41f2304071871f098b
 v137=b505636ff6d8cae2c7eaa86e7c75e9bc95cc9b22
 mine=$(git rev-parse HEAD);git merge-base --is-ancestor "$base" "$mine"
 mkdir -p "$dst";dst=$(cd "$dst" && pwd)
-git archive "$base" Cargo.toml Cargo.lock core server app/Cargo.toml app/src/main.rs data/world/kyiv-2019 data/world/cities data/world/migration.toml data/world/start_cities.toml providers.toml | tar -x -C "$dst"
+git archive "$base" Cargo.toml Cargo.lock core server app/Cargo.toml app/src/main.rs data/initiative-needs data/initiative-needs-atlas lab/idea_diversity lab/initiatives lab/study-v1.json lab/fixtures.json lab/world_sketch lab/fork_lab data/world/kyiv-2019 data/world/cities data/world/migration.toml data/world/start_cities.toml providers.toml | tar -x -C "$dst"
 git archive "$v85" core/src/founders lab/world-v7-social/85-founders | tar -x -C "$dst"
 git archive "$v137" core/src/software | tar -x -C "$dst"
 git archive "$mine" core/src/founding lab/internet-2027/150-founding | tar -x -C "$dst"

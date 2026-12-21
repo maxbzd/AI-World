@@ -44,3 +44,12 @@ fn services_do_not_interpret_or_retain_input() {
     assert_eq!(Service::Count.use_it(&[-1, -1, 0, 7]), 4);
     assert_eq!(Service::Distinct.use_it(&[]), 0);
 }
+
+#[test]
+fn policy_basic_skill_is_in_points_and_start_covers_actual_materials() {
+    assert!(wants_start(30., 0.7, 0.7, 225));
+    assert!(!wants_start(29.99, 0.7, 0.7, 225));
+    assert!(!wants_start(99., 0.7, 0.7, 224));
+    assert!(!wants_start(99., 0.6, 0.7, 225));
+    assert!(!wants_start(99., 0.7, 0.54, 225));
+}

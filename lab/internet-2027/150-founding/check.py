@@ -1,5 +1,6 @@
 """Independent processes, native R6 SQLite saves; no network or external accounts."""
 import argparse
+from collections import defaultdict
 import concurrent.futures
 import hashlib
 import json
@@ -39,22 +40,28 @@ class Player:
 def controlled(game,stock,seed):
     with tempfile.TemporaryDirectory() as temp:
         root=Path(temp);db=root/"played.db"
-        run(stock,"new","--db",db,"--seed",seed,"--residents",20)
+        run(stock,"new","--db",db,"--seed",seed,"--residents",48)
         run(stock,"run","--db",db,"--days",2,"--mind","mock","--parallel",0)
         control=root/"control.db";run(stock,"fork","--db",db,"--out",control)
         player=Player(game,db);og=snap(db);allv=[]
-        for a in range(1,21):
+        for a in range(1,49):
             try: v=player.view(a)
             except AssertionError: continue
             if v["cash_minor"]>=1000:allv.append((a,v))
-        assert len(allv)>=6
-        worker=next(x for x,v in allv if v["companies_founded"]==0 and v["profession"] not in {None,"entrepreneur","pensioner","student","unemployed"})
-        (lead,mate,buyer,buyer2,outsider)=([x for x,v in allv if x!=worker])[:5]
+        groups=defaultdict(list)
+        for a,v in allv:groups[v["city"]].append((a,v))
+        def ordinary(v):return v["companies_founded"]==0 and v["profession"] not in {None,"entrepreneur","pensioner","student","unemployed"}
+        group=max((g for g in groups.values() if len(g)>=6 and any(ordinary(v) for _,v in g)),key=len)
+        worker=next(a for a,v in group if ordinary(v))
+        lead,mate,buyer,buyer2,outsider=([x for x,v in group if x!=worker])[:5]
+        foreign=next(x for x,v in allv if v["city"]!=group[0][1]["city"])
         before={x:player.view(x) for x in (lead,mate,buyer,buyer2,worker)}
         assert snap(db)==og and snap(control)==og
         terms=dict(title="Одинаковое имя",form="cooperative",service="distinct",price_minor=101)
         q=player.req(lead,0,"start",**terms);started=player.send(q);p=started["product"]
-        state=snap(db);assert player.send(q)["charged_now_minutes"]==0 and snap(db)==state
+        state=snap(db);retry=player.send(q)
+        assert (retry["seq"],retry["product"],retry["original_cost_minutes"],retry["charged_now_minutes"])==(p,p,15,0) and snap(db)==state
+        player.refuse(player.req(lead,p,"invite",resident=foreign,bps=100,duty="check"),"invitation unavailable")
         player.refuse(dict(q,op=dict(q["op"],title="Другое имя")),"request conflict")
         player.refuse(dict(q,expected_revision=started["seq"]),"request conflict")
         player.refuse(dict(q,request_id="new-stale"),"stale")
@@ -66,7 +73,9 @@ def controlled(game,stock,seed):
         player.refuse(player.req(lead,p,"ready"),"prototype unavailable")
         player.act(lead,p,"invite",resident=worker,bps=1800,duty="design")
         assert player.view(worker)["offers"][0]["terms"]["bps"]==1800
-        player.act(worker,p,"decline");wv=player.view(worker)
+        player.act(worker,p,"decline");player.act(worker,0,"career",allow_founding=False);wv=player.view(worker)
+        assert wv["allow_founding"] is False
+        player.refuse(player.req(worker,0,"start",**dict(terms,form="solo")),"employee-only")
         assert (wv["companies_founded"],wv["profession"],wv["employer"])==tuple(before[worker][k] for k in ("companies_founded","profession","employer"))
         player.refuse(player.req(lead,p,"invite",resident=worker,bps=900,duty="design"),"invitation unavailable")
         player.act(lead,p,"invite",resident=mate,bps=3333,duty="build")

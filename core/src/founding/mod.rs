@@ -21,6 +21,11 @@ const WHOLE: u16 = 10_000;
 pub(crate) const CAUSE: &str = "founding_agreement_150_v1";
 const PROTOTYPE_MIN: i64 = 90;
 const LABOR_COST: i64 = 75;
+/// Skill is on R6's 0..100 scale. Threshold 30 is an explicit illustrative
+/// basic skill requirement, not a fitted prevalence estimate. Traits are 0..1.
+fn wants_start(skill: f32, openness: f32, diligence: f32, cash: i64) -> bool {
+    skill >= 30.0 && openness > 0.63 && diligence > 0.54 && cash >= 3 * LABOR_COST
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -54,6 +59,10 @@ impl Service {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Op {
+    /// A standing preference distinct from declining a particular invitation.
+    Career {
+        allow_founding: bool,
+    },
     Start {
         title: String,
         form: Form,
@@ -85,6 +94,7 @@ pub enum Op {
 impl Op {
     fn minutes(&self) -> i64 {
         match self {
+            Self::Career { .. } => 0,
             Self::Start { .. } => 15,
             Self::Work => 30,
             Self::Ready => 10,
@@ -121,6 +131,7 @@ struct Agreement {
 }
 #[derive(Clone, Default)]
 struct Ledger {
+    employee_only: Set<Who>,
     products: Map<Id, Agreement>,
     reserved: Map<(i64, Who), i64>,
     origins: Map<i64, (Who, &'static str)>,
@@ -175,6 +186,37 @@ impl Ledger {
     ) -> Result<Event> {
         let r = valid(w, actor, at)?;
         let mins = op.minutes();
+        if let Op::Career { allow_founding } = op {
+            ensure!(id == 0, "career targets self");
+            if *allow_founding {
+                ensure!(
+                    self.employee_only.remove(&actor),
+                    "unchanged career preference"
+                );
+            } else {
+                ensure!(
+                    self.employee_only.insert(actor),
+                    "unchanged career preference"
+                );
+                for p in self.products.values_mut() {
+                    p.offers.remove(&actor);
+                    if p.nominee == Some(actor) {
+                        p.nominee = None;
+                    }
+                }
+            }
+            return Ok(Event::Effects {
+                id: actor,
+                cause: CAUSE.into(),
+                effects: vec![],
+            });
+        }
+        if self.employee_only.contains(&actor)
+            && matches!(op, Op::Start { .. } | Op::Accept | Op::TakeLead)
+        {
+            bail!("employee-only preference");
+        }
+
         let job = r.occupation.as_ref().map_or_else(
             || {
                 if at.weekday() < 5 && r.profession.is_some() {
@@ -306,7 +348,7 @@ impl Ledger {
                 );
             }
             match op {
-                Op::Start { .. } => unreachable!(),
+                Op::Start { .. } | Op::Career { .. } => unreachable!(),
                 Op::Invite {
                     resident,
                     bps,
@@ -319,6 +361,7 @@ impl Ledger {
                     let partner = valid(w, *resident, at)?;
                     ensure!(
                         partner.city == p.city
+                            && !self.employee_only.contains(resident)
                             && !p.members.contains_key(resident)
                             && !p.offers.contains_key(resident)
                             && !p.refused.contains(resident),
@@ -462,7 +505,7 @@ impl Ledger {
             }
         }
         Ok(
-            json!({"agreements":agreements,"offers":offers,"catalog":catalog,"cash_minor":r.cash_minor,"profession":r.profession,"employer":r.employer,
+            json!({"agreements":agreements,"offers":offers,"catalog":catalog,"cash_minor":r.cash_minor,"city":r.city,"skill":r.skill,"allow_founding":!self.employee_only.contains(&actor),"profession":r.profession,"employer":r.employer,
    "owned_companies":w.businesses.values().filter(|b|b.owner==actor && b.open && b.city==r.city).map(|b|b.id).collect::<Vec<_>>(),"companies_founded":r.life.businesses_founded,"reserved_today":self.reserved.get(&(w.now.0.div_euclid(1440),actor)).unwrap_or(&0)}),
         )
     }

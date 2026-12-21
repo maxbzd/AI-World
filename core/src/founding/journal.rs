@@ -233,7 +233,7 @@ impl Session {
                 "request conflict"
             );
             return Ok(
-                json!({"accepted":true,"seq":old.seq,"revision":self.revision,"replayed":true,"charged_now_minutes":0}),
+                json!({"accepted":true,"seq":old.seq,"product":if matches!(op,Op::Start{..}){old.seq}else{product},"original_cost_minutes":op.minutes(),"revision":self.revision,"replayed":true,"charged_now_minutes":0}),
             );
         }
         ensure!(expected == self.revision, "stale revision");
@@ -253,7 +253,7 @@ impl Session {
             params![seq, req, product, serde_json::to_string(&op)?],
         )?;
         Ok(
-            json!({"accepted":true,"seq":seq,"revision":seq,"product":if matches!(op,Op::Start{..}){seq}else{product},"replayed":false,"charged_now_minutes":op.minutes()}),
+            json!({"accepted":true,"seq":seq,"original_cost_minutes":op.minutes(),"revision":seq,"product":if matches!(op,Op::Start{..}){seq}else{product},"replayed":false,"charged_now_minutes":op.minutes()}),
         )
     }
     fn turn(&mut self, tx: &Connection, expected: Id) -> Result<Value> {
@@ -265,25 +265,33 @@ impl Session {
             return Ok(json!({"accepted":false,"reason":"already considered","revision":expected}));
         }
         let mut choices = vec![];
-        for r in w.residents.values().filter(|r| {
-            valid(w, r.id, w.now).is_ok() && r.body.energy >= 25.0 && r.cash_minor >= 4 * LABOR_COST
-        }) {
-            let own = self.ledger.products.iter().find(|(_, p)| p.founder == r.id);
-            if let Some((&id, p)) = own {
-                if p.closed || p.ready || p.members.len() != 1 || p.form != Form::Solo {
-                    continue;
-                }
-                choices.push((
-                    0,
-                    r.id,
-                    id,
-                    if p.labor.values().sum::<i64>() < PROTOTYPE_MIN {
-                        Op::Work
-                    } else {
-                        Op::Ready
-                    },
-                ));
-            } else if r.traits.openness > 0.63 && r.traits.conscientiousness > 0.54 && r.skill > 0.3
+        for r in w
+            .residents
+            .values()
+            .filter(|r| valid(w, r.id, w.now).is_ok() && !self.ledger.employee_only.contains(&r.id))
+        {
+            // Previous, closed or partnered products do not shadow a later active solo.
+            for (&id, p) in self.ledger.products.iter().filter(|(_, p)| {
+                p.lead == r.id
+                    && !p.closed
+                    && !p.ready
+                    && p.members.len() == 1
+                    && p.form == Form::Solo
+            }) {
+                let op = if p.labor.values().sum::<i64>() < PROTOTYPE_MIN {
+                    Op::Work
+                } else {
+                    Op::Ready
+                };
+                choices.push((0, r.id, id, op)); // transition checks only this action's price
+            }
+            if !self.ledger.products.values().any(|p| p.founder == r.id)
+                && wants_start(
+                    r.skill,
+                    r.traits.openness,
+                    r.traits.conscientiousness,
+                    r.cash_minor,
+                )
             {
                 let service = if r.traits.extraversion > 0.5 {
                     Service::Count
