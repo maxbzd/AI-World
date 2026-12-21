@@ -32,7 +32,10 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     let mut last = after;
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
+        // Private messenger operations never enter public HTTP/WebSocket views.
+        if kind == "messenger117" { last = seq; continue; }
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        if payload.get("type").and_then(Value::as_str) == Some("messenger117") { last = seq; continue; }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;

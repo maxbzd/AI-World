@@ -18,7 +18,7 @@ use crate::store::Store;
 use crate::time::{MIN_PER_DAY, MIN_PER_WEEK, SimTime};
 use crate::world::World;
 use std::collections::BTreeSet;
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 use std::path::Path;
@@ -79,6 +79,8 @@ pub struct Sim {
     scheduled: BTreeSet<ResidentId>,
     pub stats: RunStats,
     pub reading: social::reading::Reading,
+    messenger_history: crate::messengers::History,
+    messenger_scope: Option<String>,
     /// Commit granularity of `run_until`, in simulated days. `None` commits once a month. A smaller
     /// step lets a viewer follow a slow run (real models) and bounds what a failure rolls back.
     pub chunk_days: Option<i64>,
@@ -107,7 +109,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
-        Sim { reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+        Sim { messenger_history: Default::default(), messenger_scope: None, reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -154,6 +156,7 @@ impl Sim {
         if saved { store.begin()?; }
         let mut sim = Sim::new(store, pack, brain);
         let mut check = saved.then(|| sim.store.saved_replay()).transpose()?;
+        let mut private_history = crate::messengers::History::default();
         sim.store.visit_events(|seq, t, ev| {
             if let Event::WorldCreated { pack_hash, pack, .. } = &ev {
                 if *pack_hash != sim.pack.hash {
@@ -163,6 +166,10 @@ impl Sim {
                         sim.pack.hash
                     );
                 }
+            }
+            if let Event::Messenger117 { record } = &ev {
+                let people=sim.world.residents.values().filter(|p|p.alive && !p.real).map(|p|p.id).collect();
+                private_history.verify(seq,t.0,record,&people)?;
             }
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
@@ -178,6 +185,10 @@ impl Sim {
             sim.store.commit()?;
         } else if let Some(now) = sim.store.meta_get("now")?.and_then(|s| s.parse::<i64>().ok()) {
             sim.world.now = SimTime(now);
+        }
+        sim.messenger_history=private_history;
+        if sim.store.meta_get("messengers117.enabled")?.as_deref()==Some("1"){
+            sim.messenger_scope=Some(sim.store.meta_get("messengers117.world")?.context("missing messenger world scope")?);
         }
         sim.rebuild_queue();
         Ok(sim)
@@ -916,6 +927,19 @@ impl Sim {
         let offline = source == "mock-v1";
         if weekly && player.is_none() && offline {
             crate::initiative_runtime::offline(&self.world, &req.view, t, &mut resp);
+        }
+        if weekly && player.is_none() {
+            if let Some(scope)=self.messenger_scope.as_ref()
+                && let Some((service,invitation,accept))=self.messenger_history.proposal(&self.world,id) {
+                let seq=self.store.messenger_tail()?;
+                let request=crate::messengers::model::Request {world_id:scope.clone(),
+                    request_id:format!("sim.reply.{invitation}"),expected_revision:seq,actor:id,service,
+                    op:crate::messengers::model::Op::Reply{invitation,accept}};
+                let record=crate::messengers::model::Record{version:1,request,delivered:vec![]};
+                let people=self.world.residents.values().filter(|p|p.alive&&!p.real).map(|p|p.id).collect();
+                self.messenger_history.verify(seq+1,t.0,&record,&people)?;
+                self.emit(t,Event::Messenger117{record:Box::new(record)})?;
+            }
         }
         if weekly {
             let effects=crate::life::week(&self.world,&self.world.residents[&id],t);

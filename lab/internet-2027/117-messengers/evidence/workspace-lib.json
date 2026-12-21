@@ -1,0 +1,20 @@
+{
+  "tested_checkout": "95f2cd0859ab211f369b73d873e53145be8f9ac5",
+  "product": "7af075e7a471f9230db112febea54d2b2f67a9ab",
+  "matching": "byte-identical core/, server/ and Cargo.lock",
+  "command": "cargo test --locked --offline --workspace --lib --no-fail-fast",
+  "test_results": [
+    "test result: ok. 116 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 231.49s",
+    "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s"
+  ],
+  "ignored": [
+    "test business::tests::print_economics ... ignored",
+    "test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture"
+  ],
+  "ci": {
+    "sha": "7af075e7a471f9230db112febea54d2b2f67a9ab",
+    "github_actions_push_runs": 0,
+    "github_actions_pull_request_runs": 0,
+    "green_ci_claimed": false
+  }
+}

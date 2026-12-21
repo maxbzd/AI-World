@@ -1,0 +1,51 @@
+{
+  "source_of_second_build": "95f2cd0859ab211f369b73d873e53145be8f9ac5",
+  "verified_identical_source_trees_to_product": [
+    "core/",
+    "server/",
+    "Cargo.lock"
+  ],
+  "native_binary_sha256": "57c5320fb3e329d9c39483483576500a3a9a2770c3501695c1f5679706b8d5d2",
+  "second_build_bit_identical_to_first": true,
+  "cold_case": {
+    "checks": 191,
+    "commands": 412,
+    "controlled_access_comparison": {
+      "native_live_reference": {
+        "decisions": 9,
+        "wrong": 0
+      },
+      "single_graph_current_membership_model": {
+        "decisions": 9,
+        "wrong": 4
+      },
+      "static_delivery_snapshot_model": {
+        "decisions": 9,
+        "wrong": 4
+      }
+    },
+    "denials": 24,
+    "elapsed_s": 22.58,
+    "first_private": [
+      14,
+      0,
+      "enrol"
+    ],
+    "last_private": [
+      69,
+      826,
+      "reply"
+    ],
+    "private_receipts": 46,
+    "seed": 117901,
+    "stock_off_events": 37
+  },
+  "targeted_unit_test_output": [
+    "test messengers::tests::expired_at_exact_world_minute_and_private_read_epochs ... ok",
+    "test messengers::tests::forward_surfaces_earlier_source_deadline ... ok",
+    "test messengers::tests::group_authority_and_non_retroactive_membership ... ok",
+    "test messengers::tests::request_bounds_no_malformed_or_unpermitted_voice ... ok",
+    "test messengers::tests::withdrawal_cancels_existing_invites_but_does_not_accept_new_ones ... ok",
+    "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 113 filtered out; finished in 0.01s"
+  ]
+}

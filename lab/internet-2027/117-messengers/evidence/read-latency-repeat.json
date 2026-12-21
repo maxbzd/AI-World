@@ -1,0 +1,71 @@
+{
+  "unit": "local subprocess + native authorisation + JSON round trip",
+  "residents": 120,
+  "seed": 117407,
+  "off_status": {
+    "samples": 25,
+    "median_ms": 33.48,
+    "p95_ms": 100.695
+  },
+  "rows_at_end": 222,
+  "series": [
+    {
+      "sent": 0,
+      "revision": 126,
+      "actor": {
+        "samples": 25,
+        "median_ms": 58.875,
+        "p95_ms": 159.408
+      },
+      "bystander": {
+        "samples": 25,
+        "median_ms": 35.473,
+        "p95_ms": 127.961
+      },
+      "status": {
+        "samples": 25,
+        "median_ms": 15.915,
+        "p95_ms": 58.825
+      }
+    },
+    {
+      "sent": 24,
+      "revision": 150,
+      "actor": {
+        "samples": 25,
+        "median_ms": 74.018,
+        "p95_ms": 122.32
+      },
+      "bystander": {
+        "samples": 25,
+        "median_ms": 57.585,
+        "p95_ms": 123.316
+      },
+      "status": {
+        "samples": 25,
+        "median_ms": 28.859,
+        "p95_ms": 81.49
+      }
+    },
+    {
+      "sent": 96,
+      "revision": 222,
+      "actor": {
+        "samples": 25,
+        "median_ms": 58.545,
+        "p95_ms": 221.482
+      },
+      "bystander": {
+        "samples": 25,
+        "median_ms": 44.019,
+        "p95_ms": 89.011
+      },
+      "status": {
+        "samples": 25,
+        "median_ms": 16.563,
+        "p95_ms": 23.84
+      }
+    }
+  ],
+  "claim": "one workstation, no Windows or large-world extrapolation"
+}

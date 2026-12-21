@@ -235,6 +235,10 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
     }
 
+    pub(crate) fn messenger_tail(&self)->Result<i64>{
+        Ok(self.conn.query_row("SELECT COALESCE(MAX(seq),0) FROM events",[],|r|r.get(0))?)
+    }
+
     pub fn meta_get(&self, key: &str) -> Result<Option<String>> {
         Ok(self.conn.query_row("SELECT value FROM meta WHERE key=?1", [key], |r| r.get(0)).optional()?)
     }
@@ -292,6 +296,7 @@ impl Store {
         }
         self.commit()?;
         self.conn.execute("VACUUM INTO ?1", [out.to_string_lossy().as_ref()])?;
+        if self.meta_get("messengers117.world")?.is_some() { crate::messengers::rotate_fork(out)?; }
         Ok(())
     }
 }

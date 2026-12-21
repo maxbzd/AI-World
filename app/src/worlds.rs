@@ -111,6 +111,7 @@ pub async fn duplicate(app: &Arc<App>, id: &str, name: &str, reseed: bool) -> Re
         let c = rusqlite::Connection::open_with_flags(s.join("world.db"), rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
         c.busy_timeout(std::time::Duration::from_secs(10))?;
         c.execute("VACUUM INTO ?1", [d.join("world.db").to_string_lossy().as_ref()])?;
+        aiworld_core::messengers::rotate_fork(&d.join("world.db"))?;
         if reseed {
             let store = aiworld_core::store::Store::open(&d.join("world.db"))?;
             let now: i64 = store.meta_get("now")?.and_then(|v| v.parse().ok()).unwrap_or(0);
