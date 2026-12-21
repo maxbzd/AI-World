@@ -35,7 +35,7 @@ with tempfile.TemporaryDirectory(prefix="135-screen-") as d,sync_playwright() as
         req("/app/api/settings",{"mode":"mock","check_updates":False})
         world=req("/app/api/worlds",{"name":"Синтетический мир №135","residents":20,"seed":cfg.seed,"open":False})["id"]
         route="/app/api/worlds/"+world+"/teamwork"
-        studio=req("/app/api/worlds",{"name":"Контроль ожидающего редактора","residents":4,"seed":cfg.seed+1,"open":False,"studio":True})["id"]
+        studio=req("/app/api/worlds",{"name":"Контроль ожидающего редактора","residents":5,"seed":cfg.seed+1,"open":False,"studio":True})["id"]
         try:req("/app/api/worlds/"+studio+"/teamwork",{"method":"view","actor":0})
         except urllib.error.HTTPError as e:assert e.code==400 and "студии" in json.load(e)["error"]
         else:raise AssertionError("uncommitted studio unexpectedly readable")
