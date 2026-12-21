@@ -66,6 +66,12 @@ pub async fn read(State(s): State<AppState>, Query(p): Query<Read>) -> Result<Re
     }
     Ok(out(s
         .query(Box::new(move |sim| {
+            if !sim.store.club_snapshot_current() {
+                return Err((
+                    StatusCode::CONFLICT,
+                    "Мир изменён другим процессом. Переоткройте его".into(),
+                ));
+            }
             let mut v = hidden::view(&sim.world, session.actor, p.room, &q);
             v["enabled"] = json!(true);
             v["scope"] = json!(session.scope);

@@ -17,6 +17,7 @@ def run(opt, seed):
         @contextlib.contextmanager
         def host(hero=None, enabled=True):
             nonlocal base
+            prior=base
             port=free_port();base='http://127.0.0.1:'+str(port)
             env=os.environ|{'AIWORLD_MIND':'mock','AIWORLD_CLUBS':str(int(enabled)),'AIWORLD_CLUB_HERO':str(hero or 0)}
             with (root/'log').open('ab') as log:
@@ -29,7 +30,7 @@ def run(opt, seed):
                     else:raise TimeoutError('server')
                     yield
                 finally:
-                    p.terminate();p.wait(10)
+                    p.terminate();p.wait(10);base=prior
         def request(path,data=None):
             r=Request(base+path,data=None if data is None else json.dumps(data).encode(),headers={'Content-Type':'application/json'})
             try:
@@ -80,8 +81,12 @@ def run(opt, seed):
         with host(2):
             must('reload retains posts',read(3)['open']['lines'][0]['text']=='Маркер '+str(seed))
             must('stale world handle',request('/api/clubs',stale)[0]==409)
-        with host(1):
-            submit('revoke',room=3,to=2);submit('invite',room=2,to=2)
+        with host(2):
+            original=body('discuss',room=3,text='старые права')
+            with host(1):
+                submit('revoke',room=3,to=2);submit('invite',room=2,to=2)
+            must('parallel reader fails closed',request('/api/clubs?room=3')[0]==409)
+            must('parallel writer fails closed',request('/api/clubs',original)[0]==409)
         with host(2):
             must('revoke survives reopen',read(3)['open'] is None)
             must('revoke denies writes',request('/api/clubs',body('discuss',room=3,text='нет'))[0]==409)

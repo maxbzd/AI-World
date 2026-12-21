@@ -235,6 +235,10 @@ pub fn replay(w: &mut World, at: SimTime, r: &Record) -> Result<()> {
     Ok(())
 }
 pub fn submit(sim: &mut Sim, r: Record) -> Result<bool> {
+    ensure!(
+        sim.store.club_snapshot_current(),
+        "Переоткройте изменённый мир"
+    );
     ensure!(live(&sim.world, r.actor), "Герой недоступен");
     if sim.world.hidden.last.get(&r.actor) == Some(&(r.step, r.action.clone())) {
         return Ok(false);
@@ -242,7 +246,7 @@ pub fn submit(sim: &mut Sim, r: Record) -> Result<bool> {
     let now = sim.world.now;
     check(&sim.world, now, &r)?;
     let event = Event::ClubMove { record: r };
-    sim.store.append(now, &event)?;
+    sim.store.append_club_current(now, &event)?;
     sim.world.apply(now, &event);
     Ok(true)
 }
