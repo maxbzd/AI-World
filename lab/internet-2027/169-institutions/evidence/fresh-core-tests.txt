@@ -1,0 +1,123 @@
+Source SHA 591e724066ec6a341a2eb395292b154fdbbb6837
+Tree dc538e0b4d3aec0788765cb1b48a02083247235d
+Command: AIWORLD_169_TEST_SEED=16973 RUST_TEST_THREADS=1 cargo test --locked --offline -p aiworld-core --test institutions169 -- --nocapture
+Exit 0. Test binary SHA256 8a9be6f49d29a94c86ff50b476f8e322764d5bb712830613cb320fc03fe894d6. Clean separate source and target; no prior project artifacts. Embedded source path matched fresh-checkout/core. Only machine-dependent path prefixes below replaced.
+
+warning: unused build dependency `winres`
+  --> app/Cargo.toml:29:1
+   |
+29 | winres = "0.1"
+   | ^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `winres`
+warning: `aiworld-app` (manifest) generated 1 warning
+   Compiling aiworld-core v0.1.0 (<fresh-checkout>/core)
+warning: constant `MAX_PAYMENT_SHARE` is never used
+  --> core/src/bank.rs:12:7
+   |
+12 | const MAX_PAYMENT_SHARE: f64 = 0.4;
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `categories` is never read
+   --> core/src/llm.rs:136:5
+    |
+135 | pub struct WorldMenu {
+    |            --------- field in this struct
+136 |     categories: Vec<(String, Vec<(Tier, f64)>)>,
+    |     ^^^^^^^^^^
+
+warning: method `text` is never used
+   --> core/src/llm.rs:167:8
+    |
+145 | impl WorldMenu {
+    | -------------- method in this implementation
+...
+167 |     fn text(&self) -> String {
+    |        ^^^^
+
+warning: method `chat` is never used
+    --> core/src/llm.rs:1169:8
+     |
+1019 | impl OpenAiCompat {
+     | ----------------- method in this implementation
+...
+1169 |     fn chat(&self, kind: &str, user: &str) -> Result<String> {
+     |        ^^^^
+
+warning: `aiworld-core` (lib) generated 4 warnings
+warning: unused imports: `InboxView`, `NearbyView`, and `ResidentView`
+ --> core/src/main.rs:2:44
+  |
+2 | use aiworld_core::mind::{Brain, CacheMode, InboxView, Mind, NearbyView, ReflectRequest, ResidentView};
+  |                                            ^^^^^^^^^        ^^^^^^^^^^                  ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Traits`
+ --> core/src/main.rs:4:32
+  |
+4 | use aiworld_core::model::{Sex, Traits, WakeReason};
+  |                                ^^^^^^
+
+warning: `aiworld-core` (bin "aiworld") generated 2 warnings (run `cargo fix --bin "aiworld" -p aiworld-core` to apply 2 suggestions)
+    Finished `test` profile [unoptimized] target(s) in 1m 34s
+     Running tests/institutions169.rs (<fresh-target>/debug/build/aiworld-core/08735e487609d24e/out/institutions169-08735e487609d24e)
+
+running 7 tests
+test corrupted_receipt_is_not_a_valid_save ... 
+running 1 test
+test corrupted_receipt_is_not_a_valid_save ... corrupt saved receipt correctly rejected at journal seq 16
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 1.73s
+
+ok
+test dated_rights_restore_and_saved_game ... 
+running 1 test
+test dated_rights_restore_and_saved_game ... TRACE group=1 effective_minute=5760 versions=3 other_floor_unchanged=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 2.39s
+
+ok
+test distinct_worlds_and_public_projection ... 
+running 1 test
+test distinct_worlds_and_public_projection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 4.25s
+
+ok
+test original_motion_only_publishes_text ... 
+running 1 test
+test original_motion_only_publishes_text ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.53s
+
+ok
+test quorum_excludes_members_who_cannot_cast ... 
+running 1 test
+test quorum_excludes_members_who_cannot_cast ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 2.13s
+
+ok
+test tie_quorum_electorate_and_isolation ... 
+running 1 test
+test tie_quorum_electorate_and_isolation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 1.78s
+
+ok
+test withdrawal_alternative_transfer_and_stale_revision ... 
+running 1 test
+test withdrawal_alternative_transfer_and_stale_revision ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 1.14s
+
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.24s
+
