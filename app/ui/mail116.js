@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id),world=new URLSearchParams(location.search).get('world'),path='/app/api/worlds/'+encodeURIComponent(world||'')+'/mail116';
 let stamp=null,view=null,epoch=0,locked=false,pending=null,slot=null,timer=0;
-const label=a=>a.kind==='person'?'Житель №'+a.id:'Фирма №'+a.company+' · '+({office:'Приёмная',people:'Кадры',orders:'Заявки'}[a.dept]||a.dept);
+const label=a=>a.kind==='person'?'p'+a.id+'@gmail.sim':a.dept+'-'+a.company+'@outlook.sim';
 function elt(tag,value,parent){const e=document.createElement(tag);if(value!==null)e.textContent=value;if(parent)parent.append(e);return e}
 function btn(parent,title,run){const e=elt('button',title,parent);e.type='button';e.onclick=run;return e}
 function opts(node,values){node.replaceChildren();for(const [v,label] of values){const o=elt('option',label,node);o.value=v}}
