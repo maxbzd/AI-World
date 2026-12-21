@@ -1,0 +1,30 @@
+{
+  "A": {
+    "events": 152,
+    "count_by_kind": {
+      "action_resolved": 59,
+      "bank_monthly": 1,
+      "born": 20,
+      "effects": 20,
+      "payday": 20,
+      "reflected": 31,
+      "world_created": 1
+    },
+    "journal_sha256": "865e5bae50af0b8db51806ff10b26ebed66fa68d0174a44fee1a68a20aea3a97",
+    "now": "10080"
+  },
+  "B": {
+    "events": 152,
+    "count_by_kind": {
+      "action_resolved": 59,
+      "bank_monthly": 1,
+      "born": 20,
+      "effects": 20,
+      "payday": 20,
+      "reflected": 31,
+      "world_created": 1
+    },
+    "journal_sha256": "865e5bae50af0b8db51806ff10b26ebed66fa68d0174a44fee1a68a20aea3a97",
+    "now": "10080"
+  }
+}
