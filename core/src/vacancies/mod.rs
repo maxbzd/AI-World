@@ -47,7 +47,12 @@ pub fn view(db:&Path,scope:&str,actor:u32,site:Site,query:&str)->Result<Value>{
  format!("{} {} {}",j.terms.title,j.terms.duties,j.terms.city).to_lowercase().contains(&q)).collect();
  jobs.sort_by_key(|j|{let priority=match site{Site::LinkedIn=>i64::from(p.relations.get(&j.owner).is_some_and(|v|*v>0.0))*2+i64::from(j.terms.city==p.city),
  Site::Indeed=>i64::from(j.terms.mode==Mode::Remote||j.terms.city==p.city)};std::cmp::Reverse((priority,if site==Site::Indeed{j.terms.wage_minor}else{0},j.id))});
- let apps:Vec<_>=w.vacancies.apps.values().filter(|a|w.vacancies.jobs.get(&a.vacancy).is_some_and(|j|j.terms.site==site&&(a.candidate==actor||j.owner==actor))).collect();
+ let apps:Vec<_>=w.vacancies.apps.values().filter_map(|a|{
+ let j=w.vacancies.jobs.get(&a.vacancy)?;
+ let own=a.candidate==actor;let recruiter=j.owner==actor&&w.businesses.get(&j.terms.company).is_some_and(|x|x.open&&x.owner==actor);
+ if j.terms.site!=site||(!own&&!recruiter){return None}
+ let mut v=json!(a);if !own&&(!a.stage.pending()||!j.open){v["cv"]=Value::Null;}Some(v)
+ }).collect();
  let companies:Vec<_>=w.businesses.values().filter(|b|b.open&&b.owner==actor).map(|b|json!({"id":b.id,"name":b.name,"city":b.city,"staff":b.employees,"cash_minor":b.cash_minor})).collect();
  Ok(json!({"actor":actor,"scope":scope,"revision":tail(&tx)?,"now":w.now.0,"resume":w.vacancies.resumes.get(&actor),"employer":p.employer,"wage_minor":p.wage_minor,"wallet_minor":p.cash_minor,"city":p.city,"jobs":jobs,"applications":apps,"companies":companies}))
 }
@@ -69,6 +74,16 @@ pub(crate) fn proposal(w:&World,id:u32,t:SimTime,scope:String,revision:i64)->Opt
  for a in offers{let j=b.jobs.get(&a.vacancy)?;choices.push(if p.wage_minor<=0||j.terms.wage_minor>p.wage_minor.saturating_mul(11)/10{Op::Sign{application:a.id}}else{Op::Decline{application:a.id}});}
  for a in b.apps.values().filter(|a|b.jobs.get(&a.vacancy).is_some_and(|j|j.owner==id)){
  match a.stage{Stage::Applied=>choices.push(Op::Interview{application:a.id}),Stage::Interviewed=>choices.push(Op::Offer{application:a.id}),_=>{}}}
+ // Company owners who explicitly chose the automated weekly path may advertise one
+ // affordable, genuine opening. The same authorisation and budget checks run on replay.
+ for firm in w.businesses.values().filter(|f|f.owner==id&&f.open&&f.employees.len()<f.target_staff as usize
+     && !b.jobs.values().any(|j|j.terms.company==f.id&&j.open)){
+     let site=if firm.id%2==0{Site::Indeed}else{Site::LinkedIn};
+     let rate=firm.wage_minor.clamp(10000,100000000);
+     if firm.cash_minor/3>=rate {choices.push(Op::Post{terms:model::Terms{company:firm.id,site,
+       title:format!("Специалист · {}",firm.name),duties:"Выполнять оплачиваемую работу по профилю компании".into(),
+       city:firm.city.clone(),mode:if matches!(firm.archetype.as_str(),"consulting"|"software_startup"|"online_store"){Mode::Remote}else{Mode::Onsite},wage_minor:rate}});}
+ }
  for j in b.jobs.values().filter(|j|j.open&&j.owner!=id&&j.terms.wage_minor>p.wage_minor){
  choices.push(Op::Apply{vacancy:j.id});}
  for op in choices {let req=Request{scope:scope.clone(),revision,id:format!("sim.{}.{}",id,t.0),actor:id,op};

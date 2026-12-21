@@ -375,7 +375,7 @@ async fn export_world(State(app): S, Json(b): Json<Value>) -> R {
         None => app.current_state().map(|c| c.0).ok_or_else(|| bad("не выбран мир"))?,
     };
     worlds_check(&id)?;
-    let opts = export::Opts { include_db: b["include_db"].as_bool().unwrap_or(false), full_calls: b["full_calls"].as_bool().unwrap_or(false) };
+    let opts = export::Opts { include_db: b["include_db"].as_bool().unwrap_or_else(|| !peek_world(&app.world_db(&id)).private_vacancies), full_calls: b["full_calls"].as_bool().unwrap_or(false) };
     let mut live = export::Live::default();
     if let Some((cid, _, st)) = app.current_state() {
         // While a run is going the simulation answers no questions; the log in the file is enough.
