@@ -79,7 +79,7 @@ fn main() -> Result<()> {
                     .world
                     .society
                     .institutions
-                    .view(&s.world.groups[&g], id, s.world.now)
+                    .view(&s.world.residents, &s.world.groups[&g], id, s.world.now)
                     .context("нет прав")?;
                 act(
                     s,
@@ -107,7 +107,7 @@ fn main() -> Result<()> {
                 .world
                 .society
                 .institutions
-                .view(&s.world.groups[&g], 2, s.world.now)
+                .view(&s.world.residents, &s.world.groups[&g], 2, s.world.now)
                 .unwrap()
                 .proposal
                 .unwrap();

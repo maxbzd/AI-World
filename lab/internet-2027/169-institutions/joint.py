@@ -9,7 +9,7 @@ PINS=[
  ('1a68706d0d41ee8ba38c7e827bc73d12df853784',('core/src/events.rs core/src/lib.rs core/src/local_groups/io.rs core/src/local_groups/mod.rs core/src/main.rs core/src/replay.rs core/src/sim.rs core/src/store.rs core/src/world.rs core/tests/local_groups121.rs').split()),
  ('c4fdcf9d04d0bf9dda007b740647f3973e36ac0d',('core/Cargo.toml core/examples/moderation166.rs core/src/bin/aiworld-moderation.rs core/src/events.rs core/src/lib.rs core/src/moderation/mod.rs core/src/moderation/read.rs core/src/moderation/session.rs core/src/replay.rs core/src/sim.rs core/src/world.rs core/tests/moderation166.rs lab/internet-2027/166-moderation/rig.rs').split())]
 out=Path(sys.argv[1]).resolve();out.mkdir(exist_ok=False); root=Path.cwd(); assert (root/'core/src/society/institutions.rs').is_file()
-for name in ['core','Cargo.toml','Cargo.lock','app/Cargo.toml','server/Cargo.toml','lab/world-v6/80-social/run.rs']:
+for name in ['core','Cargo.toml','Cargo.lock','app/Cargo.toml','server/Cargo.toml','lab/world-v6/80-social/run.rs','lab/study-v1.json','lab/fixtures.json','lab/initiatives/weights.json','lab/idea_diversity','lab/world_sketch']:
  s=root/name;d=out/name;d.parent.mkdir(exist_ok=True,parents=True)
  if s.is_dir():shutil.copytree(s,d)
  else:shutil.copy(s,d)

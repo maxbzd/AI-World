@@ -108,7 +108,9 @@ impl Case {
     }
     fn view(&self, g: u32, id: u32) -> Option<View> {
         let w = &self.sim.world;
-        w.society.institutions.view(&w.groups[&g], id, w.now)
+        w.society
+            .institutions
+            .view(&w.residents, &w.groups[&g], id, w.now)
     }
     fn run(&mut self, t: SimTime) {
         self.sim.run_until(t).unwrap();
@@ -616,6 +618,26 @@ fn quorum_excludes_members_who_cannot_cast() {
     let p = c.draft(g, 1, Target::Set(Floor::Chair), 100);
     c.cmd(g, 1, Move::Open { proposal: p }, true);
     assert_eq!(c.view(g, 1).unwrap().required, Some(2));
+    c.sim
+        .god(
+            vec![2],
+            vec![GodOp::SetAge { years: 13 }],
+            "Временная недоступность",
+        )
+        .unwrap();
+    assert!(!c.view(g, 2).unwrap().may_vote);
+    c.cmd(
+        g,
+        2,
+        Move::Cast {
+            proposal: p,
+            choice: Yes,
+        },
+        false,
+    );
+    c.sim
+        .god(vec![2], vec![GodOp::SetAge { years: 30 }], "Восстановление")
+        .unwrap();
     assert!(!c.view(g, 3).unwrap().may_vote);
     c.cmd(
         g,

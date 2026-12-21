@@ -178,6 +178,7 @@ pub struct View {
     pub yes: usize,
     pub no: usize,
     pub abstained: usize,
+    pub can_participate: bool,
     pub may_vote: bool,
     pub comments: Vec<(Id, String)>,
 }
@@ -219,7 +220,13 @@ impl Registry {
             .map(|b| b.latest(t, g.founded).floor)
             .unwrap_or_default()
     }
-    pub fn view(&self, g: &Group, id: Id, t: SimTime) -> Option<View> {
+    pub fn view(
+        &self,
+        people: &BTreeMap<Id, Resident>,
+        g: &Group,
+        id: Id,
+        t: SimTime,
+    ) -> Option<View> {
         if !g.members.contains(&id) {
             return None;
         }
@@ -264,7 +271,9 @@ impl Registry {
             yes: y,
             no: n,
             abstained: a,
-            may_vote: phase == Some(Phase::Voting)
+            can_participate: eligible(people, id, t),
+            may_vote: eligible(people, id, t)
+                && phase == Some(Phase::Voting)
                 && p.is_some_and(|p| p.eligible.contains(&id) && !p.votes.contains_key(&id)),
             comments: p.map(|p| p.comments.clone()).unwrap_or_default(),
         })
@@ -286,7 +295,7 @@ impl Registry {
             .get(&group)
             .filter(|g| g.members.contains(&id))
             .ok_or("Только действующие участники клуба")?;
-        let v = self.view(g, id, t).ok_or("Клуб недоступен")?;
+        let v = self.view(&w.residents, g, id, t).ok_or("Клуб недоступен")?;
         if v.serial != serial {
             return Err("Обновите карточку: версия предложения изменилась");
         }
@@ -485,7 +494,7 @@ pub fn decide(
         let Some(council) = v.society.councils.iter().find(|x| x.group == c.group) else {
             continue;
         };
-        if council.members < 2 {
+        if !c.can_participate || council.members < 2 {
             continue;
         }
         let (wish, change) = match (c.phase, c.proposal) {
