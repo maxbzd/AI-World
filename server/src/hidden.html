@@ -10,11 +10,25 @@ function go(id){if(location.hash)history.replaceState(null,'',location.pathname)
 function fromLink(){const p=new URLSearchParams(location.hash.slice(1));room=p.get('room')==='1'&&p.has('world')?1:null;load()}
 function readParams(){const p=new URLSearchParams({q});if(room!==null)p.set('room',room);if(location.hash){const w=new URLSearchParams(location.hash.slice(1)).get('world');if(w!==null)p.set('world',w)}return p}
 function field(p,label,value=''){const l=node('label',label,p),i=node('input',null,l);i.value=value;return i}
-async function load(){const g=++generation;snapshot=null;main.replaceChildren();if(document.hidden){statusBox.textContent='';return}statusBox.textContent='Читаем мир…';try{
-const params=readParams();
-const res=await fetch('/api/clubs?'+params,{cache:'no-store'});if(!res.ok)throw Error(res.status===409?'Мир или сеанс изменился. Вернитесь в соцсеть и откройте кружки снова.':'Не удалось открыть кружки');const d=await res.json();if(g!==generation)return;
+let pending=null,pollBusy=false;
+function cancelRead(){pending?.stop('Чтение отменено')}
+async function readView(){
+ const controller=new AbortController();let rejectWait;
+ const stopped=new Promise((_,reject)=>{rejectWait=reject});
+ const job={stop:msg=>{controller.abort();rejectWait(Error(msg))}};pending=job;
+ const timer=setTimeout(()=>job.stop('Мир не ответил вовремя. Закрытое содержимое скрыто.'),4000);
+ try{return await Promise.race([stopped,(async()=>{
+   const res=await fetch('/api/clubs?'+readParams(),{cache:'no-store',signal:controller.signal});
+   if(!res.ok)throw Error(res.status===409?'Мир или сеанс изменился. Вернитесь в соцсеть и откройте кружки снова.':'Не удалось открыть кружки');
+   return await res.json();
+ })()]);}finally{clearTimeout(timer);if(pending===job)pending=null;}
+}
+function failClosed(e){snapshot=null;main.replaceChildren();statusBox.textContent=e.message;btn(main,'Повторить',load)}
+async function load(){const g=++generation;cancelRead();snapshot=null;main.replaceChildren();if(document.hidden){statusBox.textContent='';return}statusBox.textContent='Читаем мир…';try{
+const d=await readView();if(g!==generation)return;
 snapshot=d;statusBox.textContent=d.enabled?(d.hero?'Действия меняют мир за героя №'+d.hero:'Только наблюдение'):'Эксперимент выключен у владельца мира.';
 if(!d.enabled)return;
+if(d.story_blocked)node('p',d.story_blocked);
 if(d.story){const letter=group('Письмо от организатора');node('p','В городе готовят вечер чтений и живой музыки. Хотите получить программу и личные приглашения? Брать обещания пока не нужно.',letter);btn(letter,'Получить сюжетное письмо',()=>act({op:'story'}));}
 const search=group('Поиск публичных площадок'),form=node('form',null,search),input=field(form,'Название ',q);input.maxLength=60;node('button','Найти',form);form.onsubmit=e=>{e.preventDefault();q=input.value;go(null)};
 for(const v of d.search)btn(search,v.title,()=>go(v.room));if(!d.search.length)node('p','Ничего не найдено.',search);
@@ -27,16 +41,16 @@ const v=d.open;node('p',v.summary,t);for(const l of v.lines)node('p',l.by+': '+l
 if(v.member){const f=node('form',null,t),i=field(f,'Реплика о работе ');i.maxLength=240;node('button','Опубликовать',f);f.onsubmit=e=>{e.preventDefault();act({op:'discuss',room,text:i.value.trim()})};}
 if(v.member&&!v.owner)btn(t,'Выйти из кружка',()=>act({op:'leave',room}));
 if(v.owner){if(v.restricted){const i=field(t,'Номер жителя ');i.type='number';i.min='1';for(const [op,l] of [['invite','Пригласить'],['revoke','Отозвать доступ']])btn(t,l,()=>act({op,room,to:Number(i.value)}));}btn(t,'Закрыть кружок',()=>{if(confirm('Закрыть кружок для всех?'))act({op:'close',room})});}
-}catch(e){if(g===generation){statusBox.textContent=e.message;btn(main,'Повторить',load)}}}
-async function act(action){if(busy||!snapshot)return;busy=true;let msg='';const d=snapshot;snapshot=null;main.replaceChildren();statusBox.textContent='Сохраняем…';try{
+}catch(e){if(g===generation)failClosed(e)}}
+async function act(action){if(busy||!snapshot)return;busy=true;cancelRead();let msg='';const d=snapshot;snapshot=null;main.replaceChildren();statusBox.textContent='Сохраняем…';try{
 const res=await fetch('/api/clubs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scope:d.scope,step:d.step+1,action})});const body=await res.json();if(!res.ok||!body.accepted)throw Error(body.error||'Не подтверждено');
 }catch(e){msg=e.message}finally{busy=false;await load();if(msg)statusBox.textContent=msg;}}
 // Refresh changed permissions without stealing focus from an unchanged form.
-setInterval(async()=>{if(busy||document.hidden||!snapshot||!snapshot.enabled)return;
-const g=generation;const p=readParams();
-try{const r=await fetch('/api/clubs?'+p,{cache:'no-store'});if(!r.ok)throw Error();
-const fresh=await r.json();if(g!==generation||busy)return;
+setInterval(async()=>{if(pollBusy||pending||busy||document.hidden||!snapshot||!snapshot.enabled)return;
+pollBusy=true;const g=generation;
+try{const fresh=await readView();if(g!==generation||busy)return;
 const compare=v=>JSON.stringify(v,(k,x)=>k==='now'?undefined:x);
-if(compare(fresh)!==compare(snapshot))load();}catch{if(g===generation&&!busy)load()}},1500);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){++generation;snapshot=null;main.replaceChildren();}else if(!busy)load()});addEventListener('hashchange',()=>{if(!busy)fromLink()});addEventListener('pageshow',()=>{if(!busy)fromLink()});addEventListener('pagehide',()=>{++generation;snapshot=null;main.replaceChildren()});
+if(compare(fresh)!==compare(snapshot))await load();
+}catch(e){if(g===generation&&!busy)failClosed(e)}finally{pollBusy=false}},1500);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){++generation;cancelRead();snapshot=null;main.replaceChildren();}else if(!busy)load()});addEventListener('hashchange',()=>{if(!busy)fromLink()});addEventListener('pageshow',()=>{if(!busy)fromLink()});addEventListener('pagehide',()=>{++generation;cancelRead();snapshot=null;main.replaceChildren()});
 </script></html>

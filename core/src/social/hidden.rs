@@ -76,6 +76,9 @@ fn host(w: &World, visitor: u32) -> Option<u32> {
         .copied()
         .find(|id| *id != visitor && live(w, *id))
 }
+fn story_available(w: &World, visitor: u32) -> bool {
+    w.hidden.rooms.is_empty() && live(w, visitor) && host(w, visitor).is_some()
+}
 fn mode(room: u8) -> Mode {
     SPACES[room as usize].0
 }
@@ -101,16 +104,7 @@ pub fn check(w: &World, at: SimTime, r: &Record) -> Result<()> {
     );
     let room = match &r.action {
         Move::Story => {
-            ensure!(
-                h.rooms.is_empty()
-                    && w.residents
-                        .keys()
-                        .filter(|id| live(w, **id))
-                        .take(2)
-                        .count()
-                        == 2,
-                "Сюжет недоступен"
-            );
+            ensure!(story_available(w, a), "Сюжет недоступен");
             return Ok(());
         }
         Move::Invite { room, .. }
@@ -281,8 +275,11 @@ pub fn view(w: &World, actor: Option<u32>, direct: Option<u8>, query: &str) -> V
             opened = json!({"room":id,"title":title,"summary":summary,"lines":lines,"member":member,"owner":a==Some(s.owner),"restricted":matches!(m,Mode::Private|Mode::Alias)});
         }
     }
+    let story = a.is_some_and(|id| story_available(w, id));
+    let reason = (!story && a.is_some() && h.rooms.is_empty())
+        .then_some("Для письма нужен второй живой вымышленный житель.");
     json!({"hero":a,"step":a.map(|id|h.step(id)),"search":search,"invites":passes,"joined":joined,"open":opened,
-        "story":a.is_some() && h.rooms.is_empty(),"link":a.filter(|id|h.opened.contains(id)).and_then(|_|h.rooms.get(&1)).filter(|s|!s.closed).map(|_|1)})
+        "story":story,"story_blocked":reason,"link":a.filter(|id|h.opened.contains(id)).and_then(|_|h.rooms.get(&1)).filter(|s|!s.closed).map(|_|1)})
 }
 
 #[cfg(test)]

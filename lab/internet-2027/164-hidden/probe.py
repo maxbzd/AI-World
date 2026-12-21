@@ -1,6 +1,8 @@
 """Black-box R6 server; no network except the tested loopback listener."""
 import argparse, contextlib, hashlib, json, os, socket, statistics, subprocess, sqlite3, tempfile, time
 from pathlib import Path
+from urllib.parse import urlencode
+from probe_assert import checked_search,checked_surface
 from urllib.error import HTTPError
 from urllib.request import urlopen, Request
 
@@ -62,14 +64,25 @@ def run(opt, seed):
             must('wrong-world bookmark denied',request('/api/clubs?room=1&world=other')[0]==409)
             link_scope=d['link_scope']
             must('invite not preview',read(3)['open'] is None)
-            must('global search ignores private name',request('/api/clubs?q=ZZZ')[1]['search']==[])
+            public=d['search'][0]['title'];private=next(i['title'] for i in d['invites'] if i['room']==3);marker='Маркер '+str(seed)
             submit('decline',room=2)
             retry=body('accept',room=3);must('accept',request('/api/clubs',retry)[1]['applied'])
             must('repeat no duplicate',not request('/api/clubs',retry)[1]['applied'])
             submit('discuss',room=3,text='Маркер '+str(seed));must('alias only',read(3)['open']['lines']==[{'by':'Голос 2','text':'Маркер '+str(seed)}])
             stale=body('discuss',room=3,text='старый')
-            for surface in ['/api/events','/api/world','/api/news','/api/resident/2']:
-                v=request(surface)[1];must('public '+surface,'Маркер' not in str(v) and 'club_move' not in str(v))
+            with sqlite3.connect(db) as c:
+                seqs=c.execute("SELECT seq FROM events WHERE kind='club_move' AND json_extract(payload,'$.record.action.op')='discuss' AND json_extract(payload,'$.record.action.text')=?", (marker,)).fetchall()
+                assert len(seqs)==1,seqs
+                discussion_seq=seqs[0][0]
+            assert (public,private)==('Городская афиша','Комната эха')
+            with host():
+                checked_search(lambda term:request('/api/clubs?'+urlencode({'q':term})),public,private,marker)
+                must('observer public-positive, known title and actual private text excluded',True)
+                must('observer no preview or notifications during membership',read(3)['open'] is None and read()['invites']==[])
+                for surface in ['/api/events','/api/world','/api/news','/api/resident/2']:
+                    path=surface if surface!='/api/events' else surface+'?after='+str(discussion_seq-1)+'&limit=1'
+                    checked_surface(surface,request(path),marker,private,discussion_seq)
+                    must('validated public '+surface,True)
             after=request('/api/world')[1];must('no unrelated sim effects',before==after)
             if opt.browser:
                 from playwright.sync_api import sync_playwright

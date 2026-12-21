@@ -106,3 +106,13 @@ fn invalid_input_and_observation_leave_state_unchanged() {
     w.residents.get_mut(&2).unwrap().alive = false;
     assert!(view(&w, Some(2), Some(2), "")["open"].is_null());
 }
+
+#[test]
+fn a_single_eligible_resident_sees_the_same_denial_as_the_engine() {
+    let mut w = world();
+    w.residents.retain(|id, _| *id == 2);
+    let d = view(&w, Some(2), None, "");
+    assert_eq!(d["story"], false);
+    assert!(d["story_blocked"].is_string());
+    assert!(act(&mut w, 2, Move::Story).is_err());
+}

@@ -10,12 +10,12 @@ class El{
  text(){return [this.textContent,...this.children.map(c=>c.text())].join(' ')}
 }
 function app(){
- const main=new El('main'),status=new El('p'),queue=[],listeners={},doc={hidden:false,
+ const main=new El('main'),status=new El('p'),queue=[],listeners={},timers=new Map();let id=0;const doc={hidden:false,
  querySelector:s=>s==='main'?main:status,createElement:t=>new El(t),addEventListener:(k,f)=>listeners[k]=f};
  const box=vm.createContext({document:doc,URLSearchParams,location:{hash:'',pathname:'/api/clubs/screen'},
- history:{replaceState(){}},setInterval(){},addEventListener:(k,f)=>listeners[k]=f,
+ history:{replaceState(){}},AbortController,setTimeout:(f,ms)=>{timers.set(++id,{f,ms});return id},clearTimeout:i=>timers.delete(i),setInterval:f=>listeners.poll=f,addEventListener:(k,f)=>listeners[k]=f,
  fetch:(url,opt)=>new Promise(resolve=>queue.push({url,opt,reply:(v,ok=true,status=200)=>resolve({ok,status,json:async()=>v})}))});
- vm.runInContext(code,box);return {main,status,queue,doc,listeners,run:x=>vm.runInContext(x,box)}
+ vm.runInContext(code,box);return {main,status,queue,doc,listeners,timers,run:x=>vm.runInContext(x,box)}
 }
 const state=(more={})=>({enabled:true,scope:'scope',link_scope:'save:world',hero:2,step:4,story:false,search:[],joined:[],invites:[],link:null,open:null,...more});
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
@@ -52,4 +52,16 @@ test('a command finishing in a hidden tab cannot fetch a private view',async()=>
  const readsAfter=a.queue.length;
  if(a.queue[2])a.queue[2].reply(state({joined:[{room:3,title:'PRIVATE'}]}));
  await send;assert.equal(readsAfter,2);assert.equal(a.main.children.length,0);
+});
+
+test('one permission poll, bounded wait, clears stale content',async()=>{
+ const a=app(),f=a.run('room=3;load()');a.queue[0].reply(state({open:{title:'private',lines:[]}}));await f;
+ const one=a.listeners.poll();a.listeners.poll();a.listeners.poll();
+ assert.equal(a.queue.length,2);const timer=[...a.timers.values()][0];assert.ok(timer && timer.ms>0 && timer.ms<=5000);
+ timer.f();await one;assert.equal(a.queue[1].opt.signal.aborted,true);assert.doesNotMatch(a.main.text(),/private/);assert.match(a.main.text(),/Повторить/);
+});
+test('closing aborts an in-flight poll; old permission reply is ignored',async()=>{
+ const a=app(),f=a.run('room=3;load()');a.queue[0].reply(state({open:{title:'old',lines:[]}}));await f;
+ const one=a.listeners.poll();a.listeners.pagehide();a.queue[1].reply(state({open:{title:'reopened',lines:[]}}));await one;
+ assert.equal(a.queue.length,2);assert.ok(a.queue[1].opt.signal.aborted);assert.equal(a.main.children.length,0);
 });
