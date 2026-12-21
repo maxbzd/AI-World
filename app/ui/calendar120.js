@@ -9,7 +9,7 @@ function button(box,label,fn){const b=el('button',label);b.type='button';b.oncli
 function field(box,name,input){const l=el('label',name);l.append(input);box.append(l);return input}
 function personSelect(box,people,name){const s=field(box,name,el('select'));for(const p of people){const o=el('option',p.name+' · №'+p.id);o.value=p.id;s.append(o)}return s}
 async function api(x){const r=await fetch('/app/api/worlds/'+encodeURIComponent(world)+'/calendar120',{method:'POST',headers:{'Content-Type':'application/json','X-AIWorld':'1'},body:JSON.stringify(x)});let j;try{j=await r.json()}catch{throw Error('Сервер не вернул представление календаря')}if(!r.ok)throw Error(j.error||('HTTP '+r.status));return j}
-function clear(){view=null;$('private').hidden=true;$('rooms').replaceChildren();$('now').textContent='';$('switch').disabled=true}
+function clear(){view=null;$('private').hidden=true;$('new').reset();$('rooms').replaceChildren();$('now').textContent='';$('switch').disabled=true}
 async function reload(msg=''){const token=++generation;clear();try{
  let v=await api({type:'view',actor});if(token!==generation)return;
  if(!v.people.some(p=>p.id===actor)&&v.people.length){actor=v.people[0].id;v=await api({type:'view',actor});if(token!==generation)return}

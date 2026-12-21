@@ -2,6 +2,7 @@
   "scope": "Chromium page with intercepted synthetic views; not native R6 acceptance",
   "checks": [
     "private DOM cleared immediately while loading",
+    "unsubmitted agenda cleared when switching resident",
     "out-of-order allowed response discarded",
     "denied view leaves no old body"
   ],
