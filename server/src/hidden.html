@@ -10,7 +10,7 @@ function go(id){if(location.hash)history.replaceState(null,'',location.pathname)
 function fromLink(){const p=new URLSearchParams(location.hash.slice(1));room=p.get('room')==='1'&&p.has('world')?1:null;load()}
 function readParams(){const p=new URLSearchParams({q});if(room!==null)p.set('room',room);if(location.hash){const w=new URLSearchParams(location.hash.slice(1)).get('world');if(w!==null)p.set('world',w)}return p}
 function field(p,label,value=''){const l=node('label',label,p),i=node('input',null,l);i.value=value;return i}
-async function load(){const g=++generation;snapshot=null;main.replaceChildren();statusBox.textContent='Читаем мир…';try{
+async function load(){const g=++generation;snapshot=null;main.replaceChildren();if(document.hidden){statusBox.textContent='';return}statusBox.textContent='Читаем мир…';try{
 const params=readParams();
 const res=await fetch('/api/clubs?'+params,{cache:'no-store'});if(!res.ok)throw Error(res.status===409?'Мир или сеанс изменился. Вернитесь в соцсеть и откройте кружки снова.':'Не удалось открыть кружки');const d=await res.json();if(g!==generation)return;
 snapshot=d;statusBox.textContent=d.enabled?(d.hero?'Действия меняют мир за героя №'+d.hero:'Только наблюдение'):'Эксперимент выключен у владельца мира.';
