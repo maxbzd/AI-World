@@ -278,7 +278,7 @@ pub fn stats(sim: &Sim) -> Value {
 }
 
 pub fn dossier(sim: &Sim, id: u32) -> Result<Value, String> {
-    let events = sim.store.events_of(id, true, 120).map_err(|e| format!("{e:#}"))?;
+    let events = sim.store.dossier_events(id, true, 120).map_err(|e| format!("{e:#}"))?;
     aiworld_core::dossier::dossier(&sim.world, &sim.pack, id, &events).ok_or_else(|| format!("no resident {id}"))
 }
 

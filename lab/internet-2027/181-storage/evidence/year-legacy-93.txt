@@ -1,0 +1,9 @@
+World 181025, 365 days, native R6
+{"archive_bytes": 1462593, "clock": 525600, "days": 365, "db_bytes": 7725056, "events": 8134, "failure_and_reopen": "pass", "history_base": 0, "history_candidate": 6, "residents": 24, "restore_ms": 8262.02, "seed": 181025, "source_rows": "063c18df58532154f11bd2675adf69a3b2656e640b329a92e2197298cce239f6", "wallet": "245089977", "world_digest": "cd2a0975df2ff219"}
+Historical 0.3.2 reader
+{"archive_bytes": 88469, "clock": 50400, "events": 514, "legacy_report_sha256": "3fe5ff039c0d36eeaaa0dfd6ee82cc3c7a1c563f806d61e2868759d291c16abe", "wallet_total": "49009063", "world_bytes": 487424, "world_digest": "a21a05abd50ff428"}
+Native digital receipts, #93
+{"archive_sha256": "5d9ecc4c1066b211dd2e54162ec223a95ba584469ebb2f07b2c823cbc8778744", "replay": {"calls": 0, "clock": 1140, "events": 31, "history": null, "residents": 12, "seed": 181093, "wallet_total": "85842388", "world_digest": "e647a389b29118ac"}, "restored_sha256": "104f5f6cf4db5c083a46007c7a161bad3ac5e7f002f414b67aebf79a82b698e4"}
+test history::digital::tests::storage181_fixture ... restored duplicate suppressed, revision=31 cash=(132782, 3357846)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 122 filtered out; finished in 2.24s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.18s

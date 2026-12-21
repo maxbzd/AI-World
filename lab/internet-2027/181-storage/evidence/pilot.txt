@@ -1,0 +1,8 @@
+Native Linux binaries: 3869f89a6f76006666ac2ae68d5ecacb17c5b559; core/server tree identical on clean 5df9e282f37f0d24479bd2bf0e64e26a9dc08938. Archive and campaign: latter SHA. Real owner CLI, real HTTP dossier, no graphical/Windows claim.
+
+{"archive_bytes": 2489, "archive_sha256": "0e64ac1ca9fdfce004e51df10b4ca24cb30d94b485bd45d2e693d26dc9fc9ad4", "replay": {"calls": 0, "clock": 0, "events": 5, "history": null, "residents": 4, "seed": 181000, "wallet_total": "15655008", "world_digest": "a652c83839d25c83"}, "world_bytes": 36864}
+{"archive_sha256": "0e64ac1ca9fdfce004e51df10b4ca24cb30d94b485bd45d2e693d26dc9fc9ad4", "replay": {"calls": 0, "clock": 0, "events": 5, "history": null, "residents": 4, "seed": 181000, "wallet_total": "15655008", "world_digest": "a652c83839d25c83"}, "restored_sha256": "a607fad29fd2e52c62c6e95a8363894ee3a1fa1871dfab3aae20ddf542618f97"}
+{"archive_bytes": 85498, "clock": 50400, "days": 35, "db_bytes": 479232, "events": 528, "failure_and_reopen": "pass", "history_base": 0, "history_candidate": 6, "residents": 16, "restore_ms": 1304.72, "seed": 181001, "source_rows": "dc2e6a929cdbafcd70d31160aea833e4b783f1bcda9c9b1f3d677dc0af6ac161", "wallet": "96501881", "world_digest": "027ea4524f038066"}
+{"seed": 181090, "other_events": 604, "target_event_in_dossier_base": false, "target_event_in_dossier_candidate": true, "foreign_notes_in_timeline": 0}
+core-tests:test result: ok. 113 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 138.57s
+server-tests:test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
