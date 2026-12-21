@@ -8,7 +8,7 @@ if not re.fullmatch('[0-9a-f]{40}',sha) or dst.exists():raise ValueError('Requir
 def git(*cmd,check=True):return subprocess.run(['git','-C',root,*cmd],stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=check)
 for x in [sha,BASE,ATT,MAIL]:git('cat-file','-e',x+'^{commit}')
 dst.mkdir(parents=True)
-paths=['Cargo.toml','Cargo.lock','core','app/Cargo.toml','app/src','server/Cargo.toml','server/src','data/world/kyiv-2019','data/initiative-needs','data/initiative-needs-atlas','data/world/cities','lab/fixtures.json','lab/study-v1.json','lab/initiatives/weights.json','lab/idea_diversity','lab/fork_lab']
+paths=['Cargo.toml','Cargo.lock','core','app/Cargo.toml','app/src','server/Cargo.toml','server/src','data/world/kyiv-2019','data/initiative-needs','data/initiative-needs-atlas','data/world/cities','data/world/migration.toml','data/world/start_cities.toml','data/taxonomy','lab/fixtures.json','lab/study-v1.json','lab/initiatives/weights.json','lab/idea_diversity','lab/fork_lab']
 for f in git('ls-tree','-r','--name-only',sha,'--',*paths).stdout.decode().splitlines():
  p=dst/f;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(git('show',sha+':'+f).stdout)
 for pin in (ATT,MAIL):
