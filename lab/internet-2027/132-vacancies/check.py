@@ -66,11 +66,15 @@ def post(db,own,co,site='linked_in',mode='onsite',wage=3500000):
  return act(db,own,'post',terms={'company':co['id'],'site':site,'title':'Инженер '+str(co['id']),'duties':'Проверять готовые макеты для вымышленной мастерской','city':co['city'],'wage_minor':wage,'mode':mode})
 with tempfile.TemporaryDirectory(prefix='net132-local-') as temp:
  d=args.keep or Path(temp);d.mkdir(parents=True,exist_ok=True);db=d/'world.db';setup=run([FIX,'setup',str(db),str(args.seed)])
- owners=setup['ids'][:3];applicant,other,visitor=setup['ids'][3:];companies=[next(c for c in setup['companies'] if c['owner']==o) for o in owners]
+ owners=setup['ids'][:3];companies=[next(c for c in setup['companies'] if c['owner']==o) for o in owners]
+ initial=snapshot(db);people={p['id'] for p in status(db)['people']}
+ eligible=[r for r in initial['residents'] if r['id'] in people and r['id'] not in owners and r['employer'] is None]
+ candidate=next(r for r in eligible if r['city']!=companies[1]['city']);applicant=candidate['id']
+ other,visitor=[r['id'] for r in eligible if r['id']!=applicant][:2]
  start=events(db);check(not status(db)['enabled'],'off by default');check(start==events(db),'read-only status')
  get(db,{'type':'enable'}); note='CV private only selected employer '+str(args.seed)
  act(db,applicant,'resume',summary=note,automatic=False);act(db,other,'resume',summary='Архитектор платформы',automatic=False)
- old=post(db,owners[0],companies[0],wage=3000000);application=act(db,applicant,'apply',vacancy=old)
+ old=post(db,owners[0],companies[0],mode='onsite' if companies[0]['city']==candidate['city'] else 'remote',wage=3000000);application=act(db,applicant,'apply',vacancy=old)
  before=snapshot(db);act(db,owners[0],'interview',application=application);after=snapshot(db)
  check(before==after,'interview must not change staff, clock or wallet')
  refuse(db,owners[0],'offer',application=application);refuse(db,owners[2],'reject',application=application);advance(db,45)
@@ -81,7 +85,7 @@ with tempfile.TemporaryDirectory(prefix='net132-local-') as temp:
  advance(db,32*1440);pays=payroll(db,applicant);check(any(x[3]==companies[0]['id'] for x in pays),('actual previous salary missing',pays))
  s=snapshot(db);check(res(s,applicant)['employer']==companies[0]['id'],('lost original job naturally',s));oldcity=res(s,applicant)['city']
  job1=post(db,owners[1],companies[1],site='indeed',mode='remote',wage=3550000)
- job2=post(db,owners[2],companies[2],wage=3400000)
+ job2=post(db,owners[2],companies[2],mode='onsite' if companies[2]['city']==oldcity else 'remote',wage=3400000)
  remote_onsite=post(db,owners[1],companies[1],site='indeed',mode='onsite');refuse(db,applicant,'apply',vacancy=remote_onsite)
  a1=act(db,applicant,'apply',vacancy=job1);a2=act(db,applicant,'apply',vacancy=job2)
  check(note in json.dumps(view(db,owners[1],'indeed')),'sent CV missing')

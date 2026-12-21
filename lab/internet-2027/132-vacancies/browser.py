@@ -22,7 +22,11 @@ with tempfile.TemporaryDirectory(prefix='local-vacancy132-ui-') as temp, sync_pl
             except OSError:time.sleep(.15)
         request('/app/api/settings',{'mode':'mock','check_updates':False})
         world=request('/app/api/worlds',{'name':'132 · Вакансии','seed':132051,'residents':24,'open':False})['id'];db=profile/'worlds'/world/'world.db'
-        setup=native('populate',db);owner=setup['ids'][1];person,visitor=setup['ids'][3],setup['ids'][5];cv='Резюме: проверяю городские макеты'
+        setup=native('populate',db);owner=setup['ids'][1];owners=setup['ids'][:3];city=next(c['city'] for c in setup['companies'] if c['owner']==owner)
+        adults={p['id'] for p in request('/app/api/worlds/'+world+'/vacancies',{'type':'status'})['people']};profiles=native('snapshot',db)['residents']
+        person=next(p['id'] for p in profiles if p['id'] in adults and p['id'] not in owners and p['city']!=city)
+        visitor=next(i for i in sorted(adults) if i not in owners and i!=person)
+        cv='Резюме: проверяю городские макеты'
         page.goto(base+'/menu/#worlds');page.get_by_role('button',name='Биржа вакансий').click();page.wait_for_url('**/menu/vacancies.html?world=*')
         page.get_by_role('button',name='Включить опыт').click();page.locator('#desk').wait_for()
         def fresh():page.wait_for_function("!document.querySelector('#desk').hidden&&!document.querySelector('#desk').inert && document.querySelector('#msg').textContent!=='Загрузка…'")
