@@ -1,0 +1,1322 @@
+{
+  "seed": 151030,
+  "base_week": {
+    "events": 98,
+    "ok": 42,
+    "minutes": 3114,
+    "meet": 2,
+    "storage": 98304
+  },
+  "unmanaged_base_aa_off": [
+    "74025a4ca82c0ddcd6c422a4a39c6e5b0673bacb909e48ff9dcde2683036ae4c",
+    {
+      "events": 172,
+      "ok": 85,
+      "minutes": 6469,
+      "meet": 3,
+      "storage": 172032
+    }
+  ],
+  "off": {
+    "summary": {
+      "at": 100800,
+      "multi_active_30d": 0,
+      "products": [
+        {
+          "active_30d": 0,
+          "churn_30d": 0,
+          "first_to_return_30d": 0,
+          "opens": 0,
+          "owner": 1,
+          "paid_minor_all_catalog_operations": 0,
+          "reach": 0,
+          "returned_after_gap_30d": 0,
+          "work": 151
+        },
+        {
+          "active_30d": 0,
+          "churn_30d": 0,
+          "first_to_return_30d": 0,
+          "opens": 1,
+          "owner": 2,
+          "paid_minor_all_catalog_operations": 500,
+          "reach": 1,
+          "returned_after_gap_30d": 0,
+          "work": 151
+        },
+        {
+          "active_30d": 0,
+          "churn_30d": 0,
+          "first_to_return_30d": 0,
+          "opens": 4,
+          "owner": 3,
+          "paid_minor_all_catalog_operations": 3600,
+          "reach": 4,
+          "returned_after_gap_30d": 0,
+          "work": 151
+        }
+      ],
+      "revision": 944,
+      "simulation": true,
+      "snapshot": "fc9bc0d0bcca4b49",
+      "unique_active_30d": 0,
+      "world_id": "ab8f27faa56e540e"
+    },
+    "facts": {
+      "events": 944,
+      "ok": 427,
+      "minutes": 33716,
+      "meet": 12,
+      "storage": 868352
+    },
+    "hash": "94f25920b76ffe0119802a5a9808e37ad613a8ce90ba7fa0ced997a5d283428d",
+    "opportunities": 0,
+    "growth_charges": 0,
+    "negative": 0,
+    "trace": [],
+    "elapsed_s": 9.196
+  },
+  "audience": {
+    "summary": {
+      "at": 100800,
+      "multi_active_30d": 0,
+      "products": [
+        {
+          "active_30d": 1,
+          "churn_30d": 0,
+          "first_to_return_30d": 1,
+          "opens": 3,
+          "owner": 1,
+          "paid_minor_all_catalog_operations": 0,
+          "reach": 1,
+          "returned_after_gap_30d": 1,
+          "work": 151
+        },
+        {
+          "active_30d": 0,
+          "churn_30d": 2,
+          "first_to_return_30d": 0,
+          "opens": 5,
+          "owner": 2,
+          "paid_minor_all_catalog_operations": 2000,
+          "reach": 4,
+          "returned_after_gap_30d": 0,
+          "work": 151
+        },
+        {
+          "active_30d": 3,
+          "churn_30d": 1,
+          "first_to_return_30d": 3,
+          "opens": 18,
+          "owner": 3,
+          "paid_minor_all_catalog_operations": 7200,
+          "reach": 8,
+          "returned_after_gap_30d": 0,
+          "work": 151
+        }
+      ],
+      "revision": 936,
+      "simulation": true,
+      "snapshot": "799b41b5cf85ccd0",
+      "unique_active_30d": 4,
+      "world_id": "7cb2988e1430efdf"
+    },
+    "facts": {
+      "events": 936,
+      "ok": 411,
+      "minutes": 39142,
+      "meet": 14,
+      "storage": 819200
+    },
+    "hash": "f8c8d3000110e437de77cc24e2745eee5d444f0d9af7e0a0a8c5de6bdd048472",
+    "opportunities": 24,
+    "growth_charges": 5100,
+    "negative": 0,
+    "trace": [
+      {
+        "day": 0,
+        "actor": 4,
+        "publisher": 2,
+        "seq": 117,
+        "price": 500,
+        "factors": {
+          "audience": 8,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 20,
+          "outside": 23,
+          "price_penalty": 0,
+          "score": 45,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 0,
+        "actor": 5,
+        "publisher": 3,
+        "seq": 118,
+        "price": 900,
+        "factors": {
+          "audience": 16,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 17,
+          "outside": 16,
+          "price_penalty": 0,
+          "score": 50,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 0,
+        "actor": 6,
+        "publisher": 3,
+        "seq": 119,
+        "price": 900,
+        "factors": {
+          "audience": 16,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 3,
+          "outside": 17,
+          "price_penalty": 0,
+          "score": 36,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 0,
+        "actor": 7,
+        "publisher": 3,
+        "seq": 120,
+        "price": 900,
+        "factors": {
+          "audience": 16,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 12,
+          "outside": 15,
+          "price_penalty": 0,
+          "score": 45,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 7,
+        "actor": 4,
+        "publisher": 3,
+        "seq": 197,
+        "price": 900,
+        "factors": {
+          "audience": 24,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 6,
+          "outside": 21,
+          "price_penalty": 0,
+          "score": 47,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 7,
+        "actor": 5,
+        "publisher": 1,
+        "seq": 198,
+        "price": 0,
+        "factors": {
+          "audience": 0,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 17,
+          "outside": 10,
+          "price_penalty": 0,
+          "score": 34,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 7,
+        "actor": 6,
+        "publisher": 3,
+        "seq": 199,
+        "price": 0,
+        "factors": {
+          "audience": 24,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 10,
+          "outside": 36,
+          "price_penalty": 0,
+          "score": 51,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 7,
+        "actor": 7,
+        "publisher": 2,
+        "seq": 200,
+        "price": 500,
+        "factors": {
+          "audience": 8,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": -4,
+          "outside": 20,
+          "price_penalty": 0,
+          "score": 21,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 14,
+        "actor": 4,
+        "publisher": 3,
+        "seq": 270,
+        "price": 0,
+        "factors": {
+          "audience": 24,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 20,
+          "outside": 37,
+          "price_penalty": 0,
+          "score": 61,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 14,
+        "actor": 5,
+        "publisher": 3,
+        "seq": 271,
+        "price": 0,
+        "factors": {
+          "audience": 24,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 20,
+          "outside": 37,
+          "price_penalty": 0,
+          "score": 61,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 14,
+        "actor": 6,
+        "publisher": 3,
+        "seq": 272,
+        "price": 0,
+        "factors": {
+          "audience": 24,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 2,
+          "outside": 38,
+          "price_penalty": 0,
+          "score": 43,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 14,
+        "actor": 7,
+        "publisher": 3,
+        "seq": 273,
+        "price": 0,
+        "factors": {
+          "audience": 24,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 4,
+          "outside": 39,
+          "price_penalty": 0,
+          "score": 45,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 30,
+        "actor": 4,
+        "publisher": 3,
+        "seq": 522,
+        "price": 0,
+        "factors": {
+          "audience": 24,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 10,
+          "outside": 23,
+          "price_penalty": 0,
+          "score": 51,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 30,
+        "actor": 5,
+        "publisher": 2,
+        "seq": 523,
+        "price": 500,
+        "factors": {
+          "audience": 16,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 20,
+          "outside": 46,
+          "price_penalty": 0,
+          "score": 53,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 30,
+        "actor": 7,
+        "publisher": 2,
+        "seq": 524,
+        "price": 0,
+        "factors": {
+          "audience": 16,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 16,
+          "outside": 10,
+          "price_penalty": 0,
+          "score": 49,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 42,
+        "actor": 4,
+        "publisher": 3,
+        "seq": 630,
+        "price": 0,
+        "factors": {
+          "audience": 24,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 13,
+          "outside": 46,
+          "price_penalty": 0,
+          "score": 54,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 42,
+        "actor": 5,
+        "publisher": 1,
+        "seq": 631,
+        "price": 0,
+        "factors": {
+          "audience": 8,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 10,
+          "outside": 17,
+          "price_penalty": 0,
+          "score": 35,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 42,
+        "actor": 6,
+        "publisher": 3,
+        "seq": 632,
+        "price": 0,
+        "factors": {
+          "audience": 24,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 4,
+          "outside": 29,
+          "price_penalty": 0,
+          "score": 45,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 42,
+        "actor": 7,
+        "publisher": 3,
+        "seq": 633,
+        "price": 0,
+        "factors": {
+          "audience": 24,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 18,
+          "outside": 11,
+          "price_penalty": 0,
+          "score": 59,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 63,
+        "actor": 5,
+        "publisher": 1,
+        "seq": 935,
+        "price": 0,
+        "factors": {
+          "audience": 8,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 18,
+          "outside": 20,
+          "price_penalty": 0,
+          "score": 43,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      },
+      {
+        "day": 63,
+        "actor": 7,
+        "publisher": 3,
+        "seq": 936,
+        "price": 0,
+        "factors": {
+          "audience": 24,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 5,
+          "outside": 25,
+          "price_penalty": 0,
+          "score": 46,
+          "switching_penalty": 0,
+          "usefulness": 17
+        }
+      }
+    ],
+    "elapsed_s": 87.599
+  },
+  "balanced": {
+    "summary": {
+      "at": 100800,
+      "multi_active_30d": 1,
+      "products": [
+        {
+          "active_30d": 3,
+          "churn_30d": 1,
+          "first_to_return_30d": 3,
+          "opens": 13,
+          "owner": 1,
+          "paid_minor_all_catalog_operations": 0,
+          "reach": 4,
+          "returned_after_gap_30d": 1,
+          "work": 151
+        },
+        {
+          "active_30d": 0,
+          "churn_30d": 2,
+          "first_to_return_30d": 0,
+          "opens": 5,
+          "owner": 2,
+          "paid_minor_all_catalog_operations": 1500,
+          "reach": 3,
+          "returned_after_gap_30d": 0,
+          "work": 151
+        },
+        {
+          "active_30d": 1,
+          "churn_30d": 0,
+          "first_to_return_30d": 0,
+          "opens": 6,
+          "owner": 3,
+          "paid_minor_all_catalog_operations": 5400,
+          "reach": 6,
+          "returned_after_gap_30d": 0,
+          "work": 151
+        }
+      ],
+      "revision": 942,
+      "simulation": true,
+      "snapshot": "b96eef98d6514336",
+      "unique_active_30d": 3,
+      "world_id": "6a5505e02cf2ac29"
+    },
+    "facts": {
+      "events": 942,
+      "ok": 414,
+      "minutes": 35164,
+      "meet": 11,
+      "storage": 839680
+    },
+    "hash": "db98c303eda4fe0c2690dc54b412b9ca18dd82a9288bbf6c43f382f08480b8d3",
+    "opportunities": 24,
+    "growth_charges": 2800,
+    "negative": 9,
+    "trace": [
+      {
+        "day": 0,
+        "actor": 4,
+        "publisher": 2,
+        "seq": 117,
+        "price": 500,
+        "factors": {
+          "audience": 3,
+          "colleagues": 9,
+          "habit": 0,
+          "occasion": 20,
+          "outside": 23,
+          "price_penalty": 2,
+          "score": 52,
+          "switching_penalty": 0,
+          "usefulness": 22
+        }
+      },
+      {
+        "day": 0,
+        "actor": 5,
+        "publisher": 3,
+        "seq": 118,
+        "price": 900,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 17,
+          "outside": 16,
+          "price_penalty": 2,
+          "score": 39,
+          "switching_penalty": 0,
+          "usefulness": 18
+        }
+      },
+      {
+        "day": 0,
+        "actor": 6,
+        "publisher": 2,
+        "seq": 119,
+        "price": 500,
+        "factors": {
+          "audience": 3,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 11,
+          "outside": 17,
+          "price_penalty": 2,
+          "score": 34,
+          "switching_penalty": 0,
+          "usefulness": 22
+        }
+      },
+      {
+        "day": 0,
+        "actor": 7,
+        "publisher": 1,
+        "seq": 120,
+        "price": 0,
+        "factors": {
+          "audience": 0,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 18,
+          "outside": 15,
+          "price_penalty": 0,
+          "score": 46,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 7,
+        "actor": 4,
+        "publisher": 2,
+        "seq": 183,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 9,
+          "habit": 4,
+          "occasion": 12,
+          "outside": 21,
+          "price_penalty": 0,
+          "score": 53,
+          "switching_penalty": 0,
+          "usefulness": 22
+        }
+      },
+      {
+        "day": 7,
+        "actor": 5,
+        "publisher": 1,
+        "seq": 184,
+        "price": 0,
+        "factors": {
+          "audience": 3,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 17,
+          "outside": 10,
+          "price_penalty": 0,
+          "score": 42,
+          "switching_penalty": 6,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 7,
+        "actor": 6,
+        "publisher": 2,
+        "seq": 185,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 4,
+          "occasion": 17,
+          "outside": 36,
+          "price_penalty": 0,
+          "score": 49,
+          "switching_penalty": 0,
+          "usefulness": 22
+        }
+      },
+      {
+        "day": 7,
+        "actor": 7,
+        "publisher": 1,
+        "seq": 186,
+        "price": 0,
+        "factors": {
+          "audience": 3,
+          "colleagues": 0,
+          "habit": 4,
+          "occasion": -4,
+          "outside": 20,
+          "price_penalty": 0,
+          "score": 31,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 14,
+        "actor": 4,
+        "publisher": 1,
+        "seq": 266,
+        "price": 0,
+        "factors": {
+          "audience": 3,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 15,
+          "outside": 37,
+          "price_penalty": 0,
+          "score": 41,
+          "switching_penalty": 5,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 14,
+        "actor": 5,
+        "publisher": 1,
+        "seq": 267,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 4,
+          "occasion": 6,
+          "outside": 37,
+          "price_penalty": 0,
+          "score": 44,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 14,
+        "actor": 6,
+        "publisher": 1,
+        "seq": 268,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 10,
+          "outside": 38,
+          "price_penalty": 0,
+          "score": 39,
+          "switching_penalty": 5,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 14,
+        "actor": 7,
+        "publisher": 1,
+        "seq": 269,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 4,
+          "occasion": 7,
+          "outside": 39,
+          "price_penalty": 0,
+          "score": 45,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 30,
+        "actor": 4,
+        "publisher": 1,
+        "seq": 520,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 7,
+          "outside": 23,
+          "price_penalty": 0,
+          "score": 41,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 30,
+        "actor": 7,
+        "publisher": 1,
+        "seq": 521,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 21,
+          "outside": 10,
+          "price_penalty": 0,
+          "score": 55,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 42,
+        "actor": 5,
+        "publisher": 1,
+        "seq": 640,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 10,
+          "outside": 17,
+          "price_penalty": 0,
+          "score": 44,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 42,
+        "actor": 7,
+        "publisher": 1,
+        "seq": 641,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 4,
+          "occasion": 5,
+          "outside": 11,
+          "price_penalty": 0,
+          "score": 43,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 63,
+        "actor": 4,
+        "publisher": 1,
+        "seq": 940,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 5,
+          "outside": 34,
+          "price_penalty": 0,
+          "score": 39,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 63,
+        "actor": 5,
+        "publisher": 1,
+        "seq": 941,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 18,
+          "outside": 20,
+          "price_penalty": 0,
+          "score": 52,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 63,
+        "actor": 7,
+        "publisher": 3,
+        "seq": 942,
+        "price": 900,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 5,
+          "outside": 25,
+          "price_penalty": 3,
+          "score": 30,
+          "switching_penalty": 0,
+          "usefulness": 22
+        }
+      }
+    ],
+    "elapsed_s": 60.001
+  },
+  "repeat": {
+    "summary": {
+      "at": 100800,
+      "multi_active_30d": 1,
+      "products": [
+        {
+          "active_30d": 3,
+          "churn_30d": 1,
+          "first_to_return_30d": 3,
+          "opens": 13,
+          "owner": 1,
+          "paid_minor_all_catalog_operations": 0,
+          "reach": 4,
+          "returned_after_gap_30d": 1,
+          "work": 151
+        },
+        {
+          "active_30d": 0,
+          "churn_30d": 2,
+          "first_to_return_30d": 0,
+          "opens": 5,
+          "owner": 2,
+          "paid_minor_all_catalog_operations": 1500,
+          "reach": 3,
+          "returned_after_gap_30d": 0,
+          "work": 151
+        },
+        {
+          "active_30d": 1,
+          "churn_30d": 0,
+          "first_to_return_30d": 0,
+          "opens": 6,
+          "owner": 3,
+          "paid_minor_all_catalog_operations": 5400,
+          "reach": 6,
+          "returned_after_gap_30d": 0,
+          "work": 151
+        }
+      ],
+      "revision": 942,
+      "simulation": true,
+      "snapshot": "b96eef98d6514336",
+      "unique_active_30d": 3,
+      "world_id": "b1284501eadd8c4a"
+    },
+    "facts": {
+      "events": 942,
+      "ok": 414,
+      "minutes": 35164,
+      "meet": 11,
+      "storage": 839680
+    },
+    "hash": "db98c303eda4fe0c2690dc54b412b9ca18dd82a9288bbf6c43f382f08480b8d3",
+    "opportunities": 24,
+    "growth_charges": 2800,
+    "negative": 0,
+    "trace": [
+      {
+        "day": 0,
+        "actor": 4,
+        "publisher": 2,
+        "seq": 117,
+        "price": 500,
+        "factors": {
+          "audience": 3,
+          "colleagues": 9,
+          "habit": 0,
+          "occasion": 20,
+          "outside": 23,
+          "price_penalty": 2,
+          "score": 52,
+          "switching_penalty": 0,
+          "usefulness": 22
+        }
+      },
+      {
+        "day": 0,
+        "actor": 5,
+        "publisher": 3,
+        "seq": 118,
+        "price": 900,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 17,
+          "outside": 16,
+          "price_penalty": 2,
+          "score": 39,
+          "switching_penalty": 0,
+          "usefulness": 18
+        }
+      },
+      {
+        "day": 0,
+        "actor": 6,
+        "publisher": 2,
+        "seq": 119,
+        "price": 500,
+        "factors": {
+          "audience": 3,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 11,
+          "outside": 17,
+          "price_penalty": 2,
+          "score": 34,
+          "switching_penalty": 0,
+          "usefulness": 22
+        }
+      },
+      {
+        "day": 0,
+        "actor": 7,
+        "publisher": 1,
+        "seq": 120,
+        "price": 0,
+        "factors": {
+          "audience": 0,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 18,
+          "outside": 15,
+          "price_penalty": 0,
+          "score": 46,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 7,
+        "actor": 4,
+        "publisher": 2,
+        "seq": 183,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 9,
+          "habit": 4,
+          "occasion": 12,
+          "outside": 21,
+          "price_penalty": 0,
+          "score": 53,
+          "switching_penalty": 0,
+          "usefulness": 22
+        }
+      },
+      {
+        "day": 7,
+        "actor": 5,
+        "publisher": 1,
+        "seq": 184,
+        "price": 0,
+        "factors": {
+          "audience": 3,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 17,
+          "outside": 10,
+          "price_penalty": 0,
+          "score": 42,
+          "switching_penalty": 6,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 7,
+        "actor": 6,
+        "publisher": 2,
+        "seq": 185,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 4,
+          "occasion": 17,
+          "outside": 36,
+          "price_penalty": 0,
+          "score": 49,
+          "switching_penalty": 0,
+          "usefulness": 22
+        }
+      },
+      {
+        "day": 7,
+        "actor": 7,
+        "publisher": 1,
+        "seq": 186,
+        "price": 0,
+        "factors": {
+          "audience": 3,
+          "colleagues": 0,
+          "habit": 4,
+          "occasion": -4,
+          "outside": 20,
+          "price_penalty": 0,
+          "score": 31,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 14,
+        "actor": 4,
+        "publisher": 1,
+        "seq": 266,
+        "price": 0,
+        "factors": {
+          "audience": 3,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 15,
+          "outside": 37,
+          "price_penalty": 0,
+          "score": 41,
+          "switching_penalty": 5,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 14,
+        "actor": 5,
+        "publisher": 1,
+        "seq": 267,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 4,
+          "occasion": 6,
+          "outside": 37,
+          "price_penalty": 0,
+          "score": 44,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 14,
+        "actor": 6,
+        "publisher": 1,
+        "seq": 268,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 10,
+          "outside": 38,
+          "price_penalty": 0,
+          "score": 39,
+          "switching_penalty": 5,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 14,
+        "actor": 7,
+        "publisher": 1,
+        "seq": 269,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 4,
+          "occasion": 7,
+          "outside": 39,
+          "price_penalty": 0,
+          "score": 45,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 30,
+        "actor": 4,
+        "publisher": 1,
+        "seq": 520,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 7,
+          "outside": 23,
+          "price_penalty": 0,
+          "score": 41,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 30,
+        "actor": 7,
+        "publisher": 1,
+        "seq": 521,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 21,
+          "outside": 10,
+          "price_penalty": 0,
+          "score": 55,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 42,
+        "actor": 5,
+        "publisher": 1,
+        "seq": 640,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 10,
+          "outside": 17,
+          "price_penalty": 0,
+          "score": 44,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 42,
+        "actor": 7,
+        "publisher": 1,
+        "seq": 641,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 4,
+          "occasion": 5,
+          "outside": 11,
+          "price_penalty": 0,
+          "score": 43,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 63,
+        "actor": 4,
+        "publisher": 1,
+        "seq": 940,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 5,
+          "outside": 34,
+          "price_penalty": 0,
+          "score": 39,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 63,
+        "actor": 5,
+        "publisher": 1,
+        "seq": 941,
+        "price": 0,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 18,
+          "outside": 20,
+          "price_penalty": 0,
+          "score": 52,
+          "switching_penalty": 0,
+          "usefulness": 28
+        }
+      },
+      {
+        "day": 63,
+        "actor": 7,
+        "publisher": 3,
+        "seq": 942,
+        "price": 900,
+        "factors": {
+          "audience": 6,
+          "colleagues": 0,
+          "habit": 0,
+          "occasion": 5,
+          "outside": 25,
+          "price_penalty": 3,
+          "score": 30,
+          "switching_penalty": 0,
+          "usefulness": 22
+        }
+      }
+    ],
+    "elapsed_s": 54.412
+  },
+  "max_child_rss_kib": 27564
+}

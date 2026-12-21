@@ -1,0 +1,180 @@
+{
+  "off": {
+    "by_role": {
+      "opens": [
+        0,
+        20,
+        80
+      ],
+      "reach": [
+        0,
+        20,
+        80
+      ],
+      "active_30d": [
+        0,
+        0,
+        0
+      ],
+      "churn_30d": [
+        0,
+        0,
+        0
+      ],
+      "first_to_return_30d": [
+        0,
+        0,
+        0
+      ],
+      "returned_after_gap_30d": [
+        0,
+        0,
+        0
+      ],
+      "paid_minor_all_catalog_operations": [
+        0,
+        10000,
+        72000
+      ]
+    },
+    "unique_active": 0,
+    "multi_active": 0,
+    "growth_open_count": 0,
+    "growth_charged": 0,
+    "single_active_product_worlds": 0,
+    "unique_winner_worlds": [
+      0,
+      0,
+      0
+    ],
+    "tied_worlds": 0,
+    "worlds_no_active": 20,
+    "ordinary": {
+      "ok": 8581,
+      "minutes": 804772,
+      "meet": 102,
+      "storage": 17113088
+    },
+    "median_arm_seconds": 9.763
+  },
+  "audience": {
+    "by_role": {
+      "opens": [
+        27,
+        99,
+        349
+      ],
+      "reach": [
+        23,
+        65,
+        160
+      ],
+      "active_30d": [
+        9,
+        22,
+        64
+      ],
+      "churn_30d": [
+        13,
+        19,
+        14
+      ],
+      "first_to_return_30d": [
+        1,
+        12,
+        61
+      ],
+      "returned_after_gap_30d": [
+        1,
+        7,
+        21
+      ],
+      "paid_minor_all_catalog_operations": [
+        0,
+        32500,
+        144000
+      ]
+    },
+    "unique_active": 77,
+    "multi_active": 18,
+    "growth_open_count": 375,
+    "growth_charged": 94500,
+    "single_active_product_worlds": 2,
+    "unique_winner_worlds": [
+      0,
+      2,
+      17
+    ],
+    "tied_worlds": 1,
+    "worlds_no_active": 0,
+    "ordinary": {
+      "ok": 8563,
+      "minutes": 826967,
+      "meet": 104,
+      "storage": 17158144
+    },
+    "median_arm_seconds": 68.383
+  },
+  "balanced": {
+    "by_role": {
+      "opens": [
+        158,
+        127,
+        150
+      ],
+      "reach": [
+        73,
+        74,
+        118
+      ],
+      "active_30d": [
+        55,
+        33,
+        17
+      ],
+      "churn_30d": [
+        15,
+        20,
+        16
+      ],
+      "first_to_return_30d": [
+        28,
+        17,
+        12
+      ],
+      "returned_after_gap_30d": [
+        18,
+        12,
+        8
+      ],
+      "paid_minor_all_catalog_operations": [
+        0,
+        37000,
+        106200
+      ]
+    },
+    "unique_active": 73,
+    "multi_active": 32,
+    "growth_open_count": 335,
+    "growth_charged": 61200,
+    "single_active_product_worlds": 2,
+    "unique_winner_worlds": [
+      10,
+      3,
+      1
+    ],
+    "tied_worlds": 6,
+    "worlds_no_active": 0,
+    "ordinary": {
+      "ok": 8445,
+      "minutes": 823088,
+      "meet": 103,
+      "storage": 17076224
+    },
+    "median_arm_seconds": 71.20949999999999
+  },
+  "equal_replays": 20,
+  "old_control_event_rows": 3465,
+  "negative_checks": 180,
+  "max_child_rss_kib": 27880
+}
