@@ -1,0 +1,28 @@
+{
+  "actor": 2,
+  "carrier": null,
+  "heard_not_enacted": [
+    [
+      41,
+      591,
+      {
+        "carrier": 29,
+        "channel": {
+          "group": 1,
+          "via": "group_meeting"
+        },
+        "form": {
+          "founder": 1,
+          "register": "workshop",
+          "root": 29,
+          "saying": "Звичай: Після ремонту ділимося прийомом",
+          "seed": 175001,
+          "subject": "craft"
+        },
+        "from": 1,
+        "to": 2
+      }
+    ]
+  ],
+  "minute": 120960
+}

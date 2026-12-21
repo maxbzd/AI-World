@@ -1,7 +1,13 @@
 """Independent physical-action recount; exact source IDs, not game summary names."""
 import json,pathlib,sqlite3,sys
+def open_snapshot(path):
+  # Static exported fixture only. Immutable mode must never silently ignore a pending WAL.
+  p=pathlib.Path(path).resolve();journal=pathlib.Path(str(p)+"-wal")
+  if not p.is_file() or (journal.exists() and journal.stat().st_size):
+    raise ValueError("expected a closed and checkpointed copy, not a live/unflushed save")
+  return sqlite3.connect(p.as_uri()+"?mode=ro&immutable=1",uri=True)
 def scan(path):
-  db=sqlite3.connect(pathlib.Path(path).resolve().as_uri()+"?mode=ro",uri=True)
+  db=open_snapshot(path)
   practice={};heard={};adopt=[];roots=[];published={};groups={};members={};warnings=[]
   for seq,t,k,data in db.execute("select seq,t,kind,payload from events order by seq"):
     e=json.loads(data);assert e['type']==k

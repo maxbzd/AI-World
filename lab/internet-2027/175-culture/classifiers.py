@@ -2,11 +2,11 @@
 This is comparison against an operational case definition, not independent human ground truth.
 """
 import collections,json,pathlib,sqlite3,sys
-from recount import scan
+from recount import open_snapshot,scan
 def classify(p):
     adoptions, roots = scan(p)
     expected={(a['actor'],a['founder']) for a in adoptions}
-    db=sqlite3.connect(p.resolve().as_uri()+'?mode=ro',uri=True)
+    db=open_snapshot(p)
     lex=collections.defaultdict(set);words=collections.defaultdict(set)
     enrolled=collections.defaultdict(set);met=set()
     for _,kind,row in db.execute('select seq,kind,payload from events order by seq'):
