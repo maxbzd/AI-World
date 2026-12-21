@@ -1,0 +1,18 @@
+{
+  "mode": "counterfactuals; real candidate tested in acceptance.py",
+  "last_writer_live_link": {
+    "two_competing_writes_committed": 2,
+    "lost_conflict_warning": 1,
+    "original_link_reads": "v2-B"
+  },
+  "version_guard_live_link": {
+    "two_competing_writes_committed": 1,
+    "lost_conflict_warning": 0,
+    "original_link_reads": "v2-A"
+  },
+  "version_guard_pinned_link": {
+    "two_competing_writes_committed": 1,
+    "lost_conflict_warning": 0,
+    "original_link_reads": "v1"
+  }
+}
