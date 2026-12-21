@@ -92,3 +92,7 @@ pub fn due(&self,after:i64,until:i64)->Vec<(i64,u32,u32)>{let mut out=vec![];for
 pub fn answer(&self,w:&World,a:u32,t:i64)->Option<Op>{let p=resident(w,a).ok()?;for (&id,m) in &self.meetings{let c=&self.clubs[&m.club];if let Some(s)=m.chosen&&knows(c,m,a)&&t<m.slots[s].0&&!m.replies.contains_key(&a){let interest=p.traits.agreeableness+p.traits.extraversion;return Some(Op::Respond{meeting:id,reply:if !local(c,p)||p.cash_minor<m.fee||interest<0.8{Reply::No}else if interest<0.98{Reply::Later}else{Reply::Yes}});}}None}
 }
 
+
+impl Ledger{
+pub fn times(&self,from:i64,until:i64)->Set<i64>{self.meetings.values().filter(|m|self.clubs[&m.club].open).filter_map(|m| m.chosen.map(|s|m.slots[s].0)).filter(|&t| from<t&&t<=until).collect()}
+}

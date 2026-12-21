@@ -80,6 +80,7 @@ pub fn router(app: Arc<App>) -> Router {
     let dl = ServeDir::new(app.exports_dir());
     let art = ServeDir::new(app.data.join("art"));
     let api = Router::new()
+        .route("/worlds/{id}/groups121",post(groups121).layer(axum::extract::DefaultBodyLimit::max(8192)))
         .route("/ping", get(ping))
         .route("/heartbeat", post(heartbeat))
         .route("/state", get(state))
@@ -374,7 +375,7 @@ async fn export_world(State(app): S, Json(b): Json<Value>) -> R {
         None => app.current_state().map(|c| c.0).ok_or_else(|| bad("не выбран мир"))?,
     };
     worlds_check(&id)?;
-    let opts = export::Opts { include_db: b["include_db"].as_bool().unwrap_or(true), full_calls: b["full_calls"].as_bool().unwrap_or(false) };
+    let opts = export::Opts { include_db: b["include_db"].as_bool().unwrap_or(false), full_calls: b["full_calls"].as_bool().unwrap_or(false) };
     let mut live = export::Live::default();
     if let Some((cid, _, st)) = app.current_state() {
         // While a run is going the simulation answers no questions; the log in the file is enough.
@@ -462,4 +463,19 @@ async fn quit(State(app): S, Json(b): Json<Value>) -> R {
         std::process::exit(0);
     });
     Ok(Json(json!({"ok": true})))
+}
+
+#[derive(serde::Deserialize)]
+#[serde(tag="type",rename_all="snake_case",deny_unknown_fields)]
+enum DistrictIntent { View{actor:u32}, Enable, Disable, Act{request:aiworld_core::local_groups::Request} }
+async fn groups121(State(app):S,Path(id):Path<String>,Json(intent):Json<DistrictIntent>)->R{
+    use aiworld_core::local_groups::io;
+    check_id(&id).map_err(bad)?;
+    let _switch=app.switch.lock().await;
+    if !matches!(intent,DistrictIntent::View{..}) && (app.current.read().unwrap().as_ref().is_some_and(|w|w.id==id)||app.job.lock().unwrap().as_ref().is_some_and(|j|!j.finished&&j.world==id)){
+        return Err(ApiErr(StatusCode::CONFLICT,"Закройте мир и дождитесь завершения расчёта перед изменением.".into()))
+    }
+    let db=app.world_db(&id);
+    let v=tokio::task::spawn_blocking(move||match intent{DistrictIntent::View{actor}=>io::view(&db,actor),DistrictIntent::Enable=>io::switch(&db,true),DistrictIntent::Disable=>io::switch(&db,false),DistrictIntent::Act{request}=>io::act(&db,request)}).await.map_err(bad)?.map_err(bad)?;
+    Ok(Json(v))
 }
