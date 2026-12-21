@@ -49,6 +49,7 @@ def check(root, binpath, stock, seed, pack):
         q=req(a,p,dict(kind=kind,**kw),rid)
         out=send(q)
         yes(rid+":commit",out["accepted"] and not out["replayed"] and out["event_seq"]==q["expected_revision"]+1)
+        assert out["labor_scope"]=="software_daily_budget" and out["native_clock_advanced_minutes"]==0
         costs[a]=costs.get(a,0)+out["cost_minutes"]
         return out["event_seq"],q
     def reject(name,q,why):
@@ -69,6 +70,10 @@ def check(root, binpath, stock, seed, pack):
     yes("no private existence oracle",send(missing,False)==send(known,False))
     reject("unknown structured operation",dict(c,request_id="code",op={"kind":"execute","source":"test"}),"unknown variant")
     reject("no extra payload fields",dict(c,request_id="extra",op={"kind":"create","title":"Unaudited","private":True,"source":"opaque"}),"unknown field")
+    # A local user who has installed nothing receives the same run response in both cases.
+    def never_installed(product):
+        return send(dict(method="run",scope=v["scope"],actor=4,product=product,capability="count",input=[1]),False)
+    yes("uninstalled execution has one public result",never_installed(p)==never_installed(999999))
     for a in (2,3):
         act(1,p,"invite","invite"+str(a),resident=a)
         yes("invited not a source reader "+str(a),view(a)["invitations"]==[p] and not view(a)["repositories"])

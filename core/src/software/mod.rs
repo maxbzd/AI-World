@@ -164,8 +164,10 @@ impl Board {
     }
     fn run(&self,w:&World,actor:u32,product:Id,cap:Capability,input:&[i32])->Result<Value>{
         living(w,actor)?;ensure!(input.len()<=512,"input too long");
-        let p=self.projects.get(&product).ok_or_else(||anyhow::anyhow!("product unavailable"))?;
-        let Some(v)=p.installed.get(&actor).and_then(|id|p.versions.get(id)) else{bail!("not installed")};
+        // Resolve only the viewer's installation. Missing product and inaccessible unreleased
+        // source are identical externally, including the error wording.
+        let Some(v)=self.projects.get(&product).and_then(|p|
+            p.installed.get(&actor).and_then(|id|p.versions.get(id))) else { bail!("not installed") };
         ensure!(v.features.contains(&cap),"installed version lacks capability");Ok(cap.apply(input))
     }
 }

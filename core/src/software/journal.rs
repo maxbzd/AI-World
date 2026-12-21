@@ -87,7 +87,7 @@ pub fn call(path:&Path,req:Request)->Result<Value>{
                 tx.execute("INSERT INTO software_137_data(seq,request,project,op) VALUES (?1,?2,?3,?4)",params![seq,request_id,project,serde_json::to_string(&op)?])?;
                 (seq,false)
             };
-            json!({"accepted":true,"event_seq":seq,"revision":if replayed{rev}else{seq},"replayed":replayed,"cost_minutes":op.minutes(),"debited_now_minutes":if replayed{0}else{op.minutes()},"amount_minor":0})
+            json!({"accepted":true,"event_seq":seq,"revision":if replayed{rev}else{seq},"replayed":replayed,"cost_minutes":op.minutes(),"debited_now_minutes":if replayed{0}else{op.minutes()},"amount_minor":0,"labor_scope":"software_daily_budget","native_clock_advanced_minutes":0})
         }
     };
     tx.commit()?;Ok(result)
