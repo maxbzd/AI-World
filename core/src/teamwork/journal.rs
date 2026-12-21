@@ -140,6 +140,15 @@ pub fn call(file: &Path, req: Request) -> Result<Value> {
     } else {
         TransactionBehavior::Deferred
     })?;
+    let pending: bool = tx.query_row(
+        "SELECT EXISTS(SELECT 1 FROM meta WHERE key='studio' AND value='pending')",
+        [],
+        |r| r.get(0),
+    )?;
+    ensure!(
+        !pending,
+        "Сначала завершите или отмените редактирование состава мира в студии"
+    );
     let rows = rows(&tx)?;
     let (w, mut board, wr) = replay(&tx, &rows)?;
     let header: String =
