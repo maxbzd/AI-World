@@ -11,6 +11,7 @@ import { openGod } from './god.js';
 export const NAV = [
   { group: 'Главное' },
   { id: 'overview', label: 'Сцена', icon: 'overview' },
+  { id: 'player', label: 'Мой герой', icon: 'people', url: '/player.html' },
   { id: 'planet', label: 'Планета', icon: 'world' },
   { id: 'world', label: 'Город 3D', icon: 'pin' },
   { group: 'Данные' },

@@ -239,6 +239,25 @@ impl Store {
         Ok(self.conn.query_row("SELECT value FROM meta WHERE key=?1", [key], |r| r.get(0)).optional()?)
     }
 
+    pub(crate) fn player_data_version(&self) -> Result<i64> {
+        Ok(self.conn.query_row("PRAGMA data_version", [], |r| r.get(0))?)
+    }
+
+    pub(crate) fn player_head(&self) -> Result<i64> {
+        Ok(self.conn.query_row("SELECT COALESCE(MAX(seq), 0) FROM events", [], |row| row.get(0))?)
+    }
+
+    /// This player projects native R6 events only. A social-V7 or studio draft must
+    /// supply its own policy adapter before exposing a profile or resolving a private receipt.
+    pub(crate) fn player_scope_ready(&self, now: i64) -> Result<bool> {
+        let answer = self.conn.query_row(
+            "SELECT (SELECT value FROM meta WHERE key='now')=?1
+                AND NOT EXISTS(SELECT 1 FROM meta WHERE key='studio' AND value='pending')
+                AND NOT EXISTS(SELECT 1 FROM events WHERE kind IN ('social_v7','reaction_v7','boundary_v7'))",
+            [now.to_string()], |r| r.get(0))?;
+        Ok(answer)
+    }
+
     pub fn meta_set(&self, key: &str, value: &str) -> Result<()> {
         self.conn.execute(
             "INSERT INTO meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value=excluded.value",

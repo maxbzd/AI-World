@@ -22,6 +22,8 @@ use tokio::sync::{broadcast, mpsc, oneshot};
 use tower_http::cors::{AllowOrigin, CorsLayer};
 use tower_http::services::ServeDir;
 
+mod player;
+
 const WS_CHUNK: i64 = 500;
 /// Largest photo accepted (the viewer shrinks pictures before sending; this is a safety limit).
 const PHOTO_MAX_BYTES: usize = 8 * 1024 * 1024;
@@ -43,6 +45,7 @@ enum Cmd {
 
 #[derive(Clone)]
 pub struct AppState {
+    player: player::Session,
     world_id: Option<String>,
     paths: Paths,
     tx: std::sync::mpsc::Sender<Cmd>,
@@ -104,7 +107,7 @@ impl AppState {
         })?;
         ready_rx.recv()?.map_err(|e| anyhow::anyhow!(e))?;
         let (bus, _) = broadcast::channel(16384);
-        Ok(AppState { world_id, paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
+        Ok(AppState { player: player::Session::new(world_id.as_deref())?, world_id, paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
     }
 
     pub async fn snapshot(&self) -> Result<Value, ApiError> {
@@ -564,6 +567,11 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .route("/api/people", post(api_add_person))
         .route("/api/news", get(api_news))
         .route("/api/exchange", get(api_exchange))
+        .route("/api/player", get(player::view))
+        .route("/api/player/site/{id}", get(player::site))
+        .route("/api/player/receipt/{id}", get(player::receipt))
+        .route("/api/player/mode", post(player::mode))
+        .route("/api/player/act", post(player::act).layer(DefaultBodyLimit::max(4096)))
         .route("/api/usage", get(api_usage).post(decision_limit))
         .route("/api/company/{id}", get(api_company))
         .route("/api/company/{id}/pilot", post(api_company_pilot))

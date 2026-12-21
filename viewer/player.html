@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Мой герой · AI World</title>
+<link rel="stylesheet" href="/app/css/tokens.css"><link rel="stylesheet" href="/player.css">
+<body><main><header><a href="/" id="back">← Сцена</a><span>AI WORLD / ЛОКАЛЬНАЯ СИМУЛЯЦИЯ</span></header>
+<h1>Мой герой</h1><p>Здесь живёт отдельный вымышленный человек. Аккаунты, сообщения и покупки не выходят за пределы этого мира.</p>
+<nav aria-label="Роль"><button id="observer">Наблюдатель</button><button id="player">Войти как герой</button><button id="god">Режим Бога</button></nav>
+<p id="mode" aria-live="polite">Наблюдатель</p><p id="status" role="status">Загрузка мира…</p>
+<button id="refresh">Обновить данные</button><button id="retry" hidden>Повторить тот же запрос</button>
+<div id="panel" hidden>
+<section><h2>Профиль</h2><p id="profile"></p><button id="enroll" hidden>Создать вымышленного героя</button></section>
+<section id="work" hidden><h2>Действовать от своего имени</h2>
+<form id="write"><label>Действие<select id="kind"><option value="post">Публичная запись</option><option value="message">Личное сообщение</option><option value="publish_site">Опубликовать личную страницу</option><option value="order">Заказать из каталога мира</option></select></label>
+<label id="recipient" hidden>Кому<select id="to"></select></label><label id="choice" hidden>Товар (обычный вариант)<select id="category"></select></label>
+<label id="content">Текст<textarea maxlength="500" rows="4" id="text"></textarea></label>
+<button type="submit" id="submit">Подтвердить действие</button></form>
+<p>Действия занимают игровое время. Цену и результат считает движок. Ответ жителя не гарантирован. Время идёт в симуляции независимо от этой страницы.</p>
+<h3>Личный разговор</h3><ul id="mail"></ul></section>
+<section><h2>Публичные записи мира</h2><ul id="feed"></ul><article id="site" hidden><h3>Личная страница</h3><p id="body"></p><button id="close">Закрыть страницу</button></article></section></div>
+</main><script type="module" src="/player.js"></script></body></html>
