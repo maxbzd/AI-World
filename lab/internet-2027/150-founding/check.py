@@ -48,7 +48,7 @@ def controlled(game,stock,seed):
             except AssertionError: continue
             if v["cash_minor"]>=1000:allv.append((a,v))
         assert len(allv)>=6
-        worker=next(x for x,v in allv if v["profession"] is not None)
+        worker=next(x for x,v in allv if v["companies_founded"]==0 and v["profession"] not in {None,"entrepreneur","pensioner","student","unemployed"})
         (lead,mate,buyer,buyer2,outsider)=([x for x,v in allv if x!=worker])[:5]
         before={x:player.view(x) for x in (lead,mate,buyer,buyer2,worker)}
         assert snap(db)==og and snap(control)==og
@@ -116,7 +116,7 @@ def controlled(game,stock,seed):
         for b,x in [(stock,control),(game,off)]:run(b,"run","--db",x,"--days",2,"--mind","mock","--parallel",0)
         assert snap(control)==snap(off)
         return dict(seed=seed,manual=True,before=og,after=snap(db),prototype_minutes=90,materials_minor=225,price=101,
-                    payments=ag["paid_minor"],second_payment_after_exit=101,native_reopened=True,off_digest=snap(off)[2],
+                    payments=ag["paid_minor"],ordinary_worker=wv["profession"],worker_companies=wv["companies_founded"],second_payment_after_exit=101,native_reopened=True,off_digest=snap(off)[2],
                     calls=len(player.ms),median_cli_ms=round(statistics.median(player.ms),2),max_cli_ms=round(max(player.ms),2),db_bytes=db.stat().st_size)
 
 def natural(game,seed,days=10):
