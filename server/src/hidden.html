@@ -1,0 +1,33 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Кружки · AI World</title>
+<style>html{color-scheme:dark;background:#101822;color:#f1f0ea;font:16px system-ui}body{max-width:48rem;margin:4vh auto;padding:1rem}small,a{color:#a8dcd5}section,form{margin:1.2rem 0;padding:1rem;background:#192632;border-radius:.8rem}button,input{font:inherit;padding:.55rem;margin:.25rem;border:1px solid #6e9396;border-radius:.4rem}button{cursor:pointer}p{overflow-wrap:anywhere}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffcd71}</style>
+<a href="/#/social">← Соцсеть</a><header><small>AI WORLD · ЛОКАЛЬНАЯ СИМУЛЯЦИЯ</small><h1>Кружки города</h1></header><p id="status" role="status"></p><main id="main"></main>
+<script>
+const main=document.querySelector('main'),statusBox=document.querySelector('#status');let generation=0,room=null,q='',snapshot=null,busy=false;
+const node=(tag,txt,parent=main)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;parent.append(e);return e};
+const btn=(p,label,fn)=>{const b=node('button',label,p);b.type='button';b.onclick=fn;return b};
+const group=(label)=>{const s=node('section');node('h2',label,s);return s};
+function go(id){room=id;load()}
+function field(p,label,value=''){const l=node('label',label,p),i=node('input',null,l);i.value=value;return i}
+async function load(){const g=++generation;snapshot=null;main.replaceChildren();statusBox.textContent='Читаем мир…';try{
+const params=new URLSearchParams({q});if(room!==null)params.set('room',room);
+const res=await fetch('/api/clubs?'+params,{cache:'no-store'});if(!res.ok)throw Error('Не удалось открыть кружки');const d=await res.json();if(g!==generation)return;
+snapshot=d;statusBox.textContent=d.enabled?(d.hero?'Действия меняют мир за героя №'+d.hero:'Только наблюдение'):'Эксперимент выключен у владельца мира.';
+if(!d.enabled)return;
+if(d.story)btn(main,'Получить сюжетное письмо',()=>act({op:'story'}));
+const search=group('Поиск публичных площадок'),form=node('form',null,search),input=field(form,'Название ',q);input.maxLength=60;node('button','Найти',form);form.onsubmit=e=>{e.preventDefault();q=input.value;go(null)};
+for(const v of d.search)btn(search,v.title,()=>go(v.room));if(!d.search.length)node('p','Ничего не найдено.',search);
+if(d.link!==null)btn(main,'Открыть страницу из письма',()=>go(d.link));
+if(d.invites.length){const t=group('Личные приглашения');for(const i of d.invites){const p=node('p',i.title+' · до минуты '+i.until,t);btn(p,'Принять',()=>act({op:'accept',room:i.room}));btn(p,'Отказаться',()=>act({op:'decline',room:i.room}));}}
+if(d.joined.length){const t=group('Мои кружки');for(const i of d.joined)btn(t,i.title,()=>go(i.room))}
+if(room===null)return;
+const t=group(d.open?.title||'Недоступно');btn(t,'Назад к кружкам',()=>go(null));if(!d.open)return;
+const v=d.open;node('p',v.summary,t);for(const l of v.lines)node('p',l.by+': '+l.text,t);
+if(v.member){const f=node('form',null,t),i=field(f,'Реплика о работе ');i.maxLength=240;node('button','Опубликовать',f);f.onsubmit=e=>{e.preventDefault();act({op:'discuss',room,text:i.value.trim()})};}
+if(v.member&&!v.owner)btn(t,'Выйти из кружка',()=>act({op:'leave',room}));
+if(v.owner){if(v.restricted){const i=field(t,'Номер жителя ');i.type='number';i.min='1';for(const [op,l] of [['invite','Пригласить'],['revoke','Отозвать доступ']])btn(t,l,()=>act({op,room,to:Number(i.value)}));}btn(t,'Закрыть кружок',()=>{if(confirm('Закрыть кружок для всех?'))act({op:'close',room})});}
+}catch(e){if(g===generation){statusBox.textContent=e.message;btn(main,'Повторить',load)}}}
+async function act(action){if(busy||!snapshot)return;busy=true;let msg='';const d=snapshot;snapshot=null;main.replaceChildren();statusBox.textContent='Сохраняем…';try{
+const res=await fetch('/api/clubs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scope:d.scope,step:d.step+1,action})});const body=await res.json();if(!res.ok||!body.accepted)throw Error(body.error||'Не подтверждено');
+}catch(e){msg=e.message}finally{busy=false;await load();if(msg)statusBox.textContent=msg;}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){++generation;snapshot=null;main.replaceChildren();}else if(!busy)load()});addEventListener('pageshow',()=>{if(!busy)load()});addEventListener('pagehide',()=>{++generation;snapshot=null;main.replaceChildren()});
+</script></html>
