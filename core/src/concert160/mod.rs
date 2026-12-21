@@ -83,6 +83,17 @@ pub fn execute(path:&Path,input:Input)->Result<Value>{
 }
 /// No module time loop when OFF. When enabled, start/end are ordered against the
 /// native simulation queue; completion and payouts commit in its own transaction.
+fn occupied(c:&Connection,from:i64,to:i64)->Result<std::collections::BTreeMap<u32,Vec<(i64,i64)>>>{
+    let mut st=c.prepare("SELECT subject,t,payload FROM events WHERE kind='action_resolved' AND t<?1 AND t+(SELECT coalesce(sum(json_extract(value,'$.minutes')),0) FROM json_each(events.payload,'$.actions') WHERE json_extract(value,'$.ok')=1)>?2")?;
+    let mut rows=st.query(params![to,from])?;
+    let mut result=std::collections::BTreeMap::<u32,Vec<(i64,i64)>>::new();
+    while let Some(row)=rows.next()?{let id:u32=row.get(0)?;let t:i64=row.get(1)?;
+        let Event::ActionResolved{id:owner,actions,..}=serde_json::from_str(row.get_ref(2)?.as_str()?)? else{anyhow::bail!("Некорректная запись занятости")};
+        ensure!(owner==id,"Некорректный владелец действия");
+        let end=actions.iter().filter(|a|a.ok).try_fold(t,|v,a|v.checked_add(a.minutes.max(0))).context("Некорректный интервал")?;
+        result.entry(id).or_default().push((t,end));
+    }Ok(result)
+}
 pub(crate) struct Runtime(Board);
 impl Runtime{
     pub(crate) fn read(sim:&Sim)->Result<Self>{Ok(Self(load(sim.store.concert_connection())?))}
@@ -90,7 +101,14 @@ impl Runtime{
         while let Some(at)=self.0.next().filter(|&n|n<=end.0){
             ensure!(at>=sim.world.now.0,"Просроченная граница концерта; не начисляем задним числом");
             sim.world.now=SimTime(at);
-            for (t,e) in self.0.tick(&sim.world,at)?{sim.emit(SimTime(t),e)?;}
+            let end=self.0.concerts.values().filter(|c|c.phase==model::Phase::Sale&&c.start==at).map(|c|at+c.minutes).max();
+            let busy=if let Some(end)=end {occupied(sim.store.concert_connection(),at,end)?}else{Default::default()};
+            for (t,e) in self.0.tick(&sim.world,at,&busy)?{
+                if let Event::Effects{effects,..}=&e { for (id,fx) in effects{
+                    if let crate::model::Delta::Cash{amount}=fx{sim.world.residents.get(id).context("Неизвестный кошелёк")?.cash_minor.checked_add(*amount).context("Переполнение кошелька")?;}
+                }}
+                sim.emit(SimTime(t),e)?;
+            }
             save(sim.store.concert_connection(),at,&self.0)?;
         }Ok(())
     }

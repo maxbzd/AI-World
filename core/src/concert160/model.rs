@@ -38,7 +38,7 @@ fn cash(f:&mut Fx,id:u32,amount:i64){if amount!=0 {f.push((id,Delta::Cash{amount
 fn available(w:&World,id:u32,c:&Concert)->Result<()> {
     let r=resident(w,id)?;
     ensure!(r.city==c.city && !r.away.as_ref().is_some_and(|(_,until)|until.0>c.start) && !r.deployed && !r.jail_until.is_some_and(|t|t.0>c.start),"Житель не в городе или недоступен");
-    let sched=r.occupation.as_ref().map(|o|o.schedule).unwrap_or_else(|| if r.wage_minor>0 {WorkSchedule::FullTime} else {WorkSchedule::Freelance});
+    let sched=r.occupation.as_ref().map(|o|o.schedule).unwrap_or_else(|| if r.employer.is_some() || !matches!(r.profession.as_deref(),None|Some("unemployed"|"pensioner"|"freelancer")) {WorkSchedule::FullTime} else {WorkSchedule::Freelance});
     ensure!(!(c.start..c.start+c.minutes).any(|m|{let t=SimTime(m);(540..540+sched.minutes(t)).contains(&t.minute_of_day())}),"Конфликт с рабочей сменой");
     ensure!(!w.paths.get(&id).and_then(|p|p.booking.as_ref()).is_some_and(|b|b.when.0<c.start+c.minutes && b.when.0.saturating_add(60)>c.start),"Время занято личной встречей");
     Ok(())
@@ -68,7 +68,7 @@ impl Board{
             if let Some(id)=work{ensure!(artist_r.works.iter().any(|a|a.id==*id && a.published.is_some() && matches!(a.kind.as_str(),"song"|"album")),"Нет изданной песни или альбома исполнителя");}
             let c=Concert{service:*service,title:title.trim().into(),venue:venue.trim().into(),city:me.city.clone(),district:me.district.clone(),host:actor,artist:*artist,work:*work,start:*start,minutes:*minutes,capacity:*capacity,price:*price_minor,version:1,confirmed:false,phase:Phase::Sale,invites:Default::default(),tickets:Default::default(),reserve:0,artist_income:0,host_income:0};
             available(w,actor,&c)?;
-            ensure!(!self.conflict(actor,0,c.start,c.start+c.minutes) && !self.concerts.values().any(|p|matches!(p.phase,Phase::Sale|Phase::Live)&&p.city==c.city&&p.district==c.district&&p.venue.eq_ignore_ascii_case(&c.venue)&&p.start<c.start+c.minutes&&c.start<p.start+p.minutes),"Организатор или площадка заняты");
+            ensure!(!self.conflict(actor,0,c.start,c.start+c.minutes) && !self.concerts.values().any(|p|matches!(p.phase,Phase::Sale|Phase::Live)&&p.city==c.city&&p.district==c.district&&p.start<c.start+c.minutes&&c.start<p.start+p.minutes),"Организатор или площадка заняты");
             self.concerts.insert(self.concerts.len() as u32+1,c);return Ok(fx)
         }
         let id=match op {Op::ConfirmSet{concert}|Op::Invite{concert,..}|Op::Buy{concert}|Op::Plan{concert}|Op::Return{concert}|Op::Postpone{concert,..}|Op::Cancel{concert}=>*concert,_=>unreachable!()};
@@ -77,7 +77,7 @@ impl Board{
         if matches!(op,Op::ConfirmSet{..}|Op::Plan{..}) {available(w,actor,c)?;ensure!(!self.conflict(actor,id,c.start,c.start+c.minutes),"Время занято другим концертом");}
         if let Op::Postpone{start,..}=op{
             ensure!(actor==c.host && *start>c.start && valid_start(now,*start,c.minutes),"Недопустимый перенос");
-            ensure!(!self.conflict(actor,id,*start,*start+c.minutes) && !self.concerts.iter().any(|(&i,p)|i!=id&&matches!(p.phase,Phase::Sale|Phase::Live)&&p.city==c.city&&p.district==c.district&&p.venue.eq_ignore_ascii_case(&c.venue)&&p.start<*start+c.minutes&&*start<p.start+p.minutes),"Новое время занято");
+            ensure!(!self.conflict(actor,id,*start,*start+c.minutes) && !self.concerts.iter().any(|(&i,p)|i!=id&&matches!(p.phase,Phase::Sale|Phase::Live)&&p.city==c.city&&p.district==c.district&&p.start<*start+c.minutes&&*start<p.start+p.minutes),"Новое время занято");
         }
         let c=self.concerts.get_mut(&id).unwrap();
         match op{
@@ -93,13 +93,14 @@ impl Board{
     }
     pub fn next(&self)->Option<i64>{self.enabled.then(||self.concerts.values().filter_map(|c|match c.phase{Phase::Sale=>Some(c.start),Phase::Live=>Some(c.start+c.minutes),_=>None}).min()).flatten()}
     pub fn busy_until(&self,id:u32,at:i64)->Option<i64>{self.concerts.values().find(|c|c.phase==Phase::Live && c.start<=at && at<c.start+c.minutes && (c.host==id||c.artist==id||c.tickets.get(&id).is_some_and(|t|t.seat==Seat::Inside))).map(|c|c.start+c.minutes)}
-    pub fn tick(&mut self,w:&World,at:i64)->Result<Vec<(i64,Event)>>{
+    pub fn tick(&mut self,w:&World,at:i64,blocked:&BTreeMap<u32,Vec<(i64,i64)>>)->Result<Vec<(i64,Event)>>{
         let mut events=vec![];
         for c in self.concerts.values_mut(){
             if c.phase==Phase::Sale && c.start==at{
                 let mut cash_fx=vec![];
-                if !c.confirmed || !present(w,c.host,c) || !present(w,c.artist,c){c.refund_all(&mut cash_fx);events.push((at,Event::Effects{id:c.host,cause:"Концерт отменён".into(),effects:cash_fx}));continue}
-                let arrived:BTreeSet<_>=c.tickets.iter().filter_map(|(&a,t)|(t.seat==Seat::Planned && present(w,a,c)).then_some(a)).collect();
+                let can_enter=|a:u32| present(w,a,c) && !blocked.get(&a).is_some_and(|xs|xs.iter().any(|&(start,end)|start<c.start+c.minutes && end>c.start));
+                if !c.confirmed || !can_enter(c.host) || !can_enter(c.artist){c.refund_all(&mut cash_fx);events.push((at,Event::Effects{id:c.host,cause:"Концерт отменён".into(),effects:cash_fx}));continue}
+                let arrived:BTreeSet<_>=c.tickets.iter().filter_map(|(&a,t)|(t.seat==Seat::Planned && can_enter(a)).then_some(a)).collect();
                 for (&a,t) in &mut c.tickets {t.seat=match t.seat{Seat::Returned=>Seat::Returned,_ if arrived.contains(&a)=>Seat::Inside,_=>Seat::Absent};}
                 c.phase=Phase::Live;
             }
