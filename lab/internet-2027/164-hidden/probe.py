@@ -1,5 +1,5 @@
 """Black-box R6 server; no network except the tested loopback listener."""
-import argparse, contextlib, json, os, socket, statistics, subprocess, sqlite3, tempfile, time
+import argparse, contextlib, hashlib, json, os, socket, statistics, subprocess, sqlite3, tempfile, time
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import urlopen, Request
@@ -119,11 +119,20 @@ def run(opt, seed):
             d=read();must('observer cannot write',not d['invites'] and request('/api/clubs',{'scope':d['scope'],'step':1,'action':{'op':'story'}})[0]==403)
             must('observer sees no private preview',read(2)['open'] is None)
         with host(2,False):must('disable does not erase events',read()=={'enabled':False} and clubs()==10)
-        return {'seed':seed,'checks':checks,'count':len(checks),'club_events':clubs(),'sqlite_bytes':db.stat().st_size,'reads':measures}
+        with sqlite3.connect(db) as ledger:
+            raw=list(ledger.execute('SELECT seq,t,kind,subject,payload FROM events ORDER BY seq'))
+        journal=hashlib.sha256(json.dumps(raw,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+        return {'seed':seed,'journal_sha256':journal,'journal_events':len(raw),'checks':checks,'count':len(checks),'club_events':clubs(),'sqlite_bytes':db.stat().st_size,'reads':measures}
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for k in ('stock','server','pack','viewer'):p.add_argument('--'+k,required=True)
     p.add_argument('--seeds',type=int,nargs='+',default=[16401,16437]);p.add_argument('--browser',action='store_true');p.add_argument('--shots');p.add_argument('--chromium',default='/usr/bin/chromium')
     opt=p.parse_args()
-    for seed in opt.seeds:print(json.dumps(run(opt,seed),ensure_ascii=False),flush=True)
+    for i,seed in enumerate(opt.seeds):
+        result=run(opt,seed)
+        if i==0:
+            repeat=run(argparse.Namespace(**(vars(opt)|{'browser':False,'shots':None})),seed)
+            assert result['journal_sha256']==repeat['journal_sha256'],(result['journal_sha256'],repeat['journal_sha256'])
+            result['same_seed_fresh_repetition']={'sha256':repeat['journal_sha256'],'events':repeat['journal_events'],'checks':repeat['count']}
+        print(json.dumps(result,ensure_ascii=False),flush=True)
 
