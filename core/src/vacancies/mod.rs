@@ -262,8 +262,8 @@ pub fn act(db: &Path, r: Request) -> Result<Value> {
     tx.commit()?;
     Ok(json!({"event":seq,"revision":seq,"repeated":false,"cash_delta":0}))
 }
-/// Opted-in residents may propose at most one stage per normal weekly turn. Owners publish
-/// real vacancies explicitly; this path does not manufacture demand or auto-enrol candidates.
+/// Opted-in residents may propose at most one stage per normal weekly turn. An owner
+/// may advertise a real, affordable opening. This never enrols someone automatically.
 pub(crate) fn proposal(
     w: &World,
     id: u32,

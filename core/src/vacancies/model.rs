@@ -165,6 +165,19 @@ pub fn validate(w: &World, t: SimTime, seq: i64, r: &Request) -> Result<Option<H
         .get(&r.actor)
         .filter(|p| p.alive && !p.real && p.age(t) >= 18)
         .context("доступно только совершеннолетним вымышленным жителям")?;
+    if matches!(
+        r.op,
+        Op::Post { .. }
+            | Op::Apply { .. }
+            | Op::Interview { .. }
+            | Op::Offer { .. }
+            | Op::Sign { .. }
+    ) {
+        ensure!(
+            crate::life::available(p, t),
+            "житель сейчас недоступен для работы"
+        );
+    }
     let job = |id: &i64| b.jobs.get(id).context("вакансия не найдена");
     let owner = |j: &Vacancy| -> Result<()> {
         ensure!(
@@ -185,7 +198,7 @@ pub fn validate(w: &World, t: SimTime, seq: i64, r: &Request) -> Result<Option<H
         let c = w
             .residents
             .get(&candidate)
-            .filter(|c| c.alive && !c.real && c.age(t) >= 18)
+            .filter(|c| !c.real && c.age(t) >= 18 && crate::life::available(c, t))
             .context("кандидат недоступен")?;
         ensure!(
             candidate != x.owner && c.employer != Some(x.id),
@@ -500,6 +513,45 @@ mod tests {
         );
         b.note_pay(7, 25_100, day(5, 3));
         assert!(b.already_paid(7, day(5, 4)));
+    }
+
+    #[test]
+    fn absent_resident_cannot_commit_to_work_but_can_decline() {
+        let mut w = World::default();
+        let t = SimTime::from_ymd(2019, 3, 4);
+        let ev:crate::events::Event=serde_json::from_value(serde_json::json!({
+            "type":"born","id":3,"name":"Fictional candidate","sex":"male",
+            "born":SimTime::from_ymd(1990,1,1),"district":"center","profession":null,
+            "skill":20.0,"traits":{"openness":0.5,"conscientiousness":0.5,"extraversion":0.5,"agreeableness":0.5,"neuroticism":0.5},
+            "body":{"health":75.0,"energy":75.0,"fitness":75.0,"appearance":75.0,"mood":75.0},
+            "wage_minor":0,"cash_minor":0,"owns_home":false,"lifestyle":"budget","real":false,
+            "mother":null,"father":null,"city":"kyiv"
+        })).unwrap();
+        w.apply(t, &ev);
+        w.vacancies
+            .apply(1, t, &record(1, 0, Op::Post { terms: terms(1) }));
+        w.vacancies.apply(
+            2,
+            t,
+            &record(
+                3,
+                1,
+                Op::Resume {
+                    summary: "CV".into(),
+                    automatic: false,
+                },
+            ),
+        );
+        w.vacancies
+            .apply(3, t, &record(3, 2, Op::Apply { vacancy: 1 }));
+        w.residents.get_mut(&3).unwrap().deployed = true;
+        let blocked =
+            validate(&w, t, 4, &record(3, 3, Op::Sign { application: 3 }).req).unwrap_err();
+        assert!(blocked.to_string().contains("недоступен для работы"));
+        let refusal = record(3, 3, Op::Decline { application: 3 });
+        assert_eq!(validate(&w, t, 4, &refusal.req).unwrap(), None);
+        w.vacancies.apply(4, t, &refusal);
+        assert_eq!(w.vacancies.apps[&3].stage, Stage::Declined);
     }
 
     #[test]
