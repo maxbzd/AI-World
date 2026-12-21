@@ -15,6 +15,8 @@ fn home_country() -> String {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Event {
+    /// Private replay only; not part of the public event feed or a resident dossier.
+    PrivateAlias { fact: crate::aliases::Fact },
     WorldCreated {
         seed: u64,
         residents: u32,
@@ -135,8 +137,16 @@ pub enum Event {
 }
 
 impl Event {
+    /// Keep existing non-alias formats untouched; either side claiming a private
+    /// alias must agree. Never include the private payload in the error text.
+    pub fn check_alias_row(&self, stored: &str) -> anyhow::Result<()> {
+        anyhow::ensure!(matches!(self, Event::PrivateAlias { .. }) == (stored == "private_alias"), "inconsistent private event type");
+        Ok(())
+    }
+
     pub fn kind(&self) -> &'static str {
         match self {
+            Event::PrivateAlias { .. } => "private_alias",
             Event::WorldCreated { .. } => "world_created",
             Event::Born { .. } => "born",
             Event::Reflected { .. } => "reflected",
@@ -192,7 +202,7 @@ impl Event {
             | Event::Died { id, .. }
             | Event::Bequest { to: id, .. } => Some(*id),
             Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } | Event::Estate { .. } | Event::GroupMonthly { .. } => None,
-            Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
+            Event::PrivateAlias { .. } | Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
         }
     }
 }

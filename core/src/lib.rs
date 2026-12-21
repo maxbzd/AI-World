@@ -4,6 +4,8 @@
 //! decide what residents want; they never produce the numbers the world runs on.
 
 pub mod agenda;
+#[path = "social/aliases.rs"]
+pub mod aliases;
 pub mod assets;
 pub mod bank;
 pub mod beliefs;

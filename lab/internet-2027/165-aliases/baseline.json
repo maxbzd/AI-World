@@ -1,0 +1,42 @@
+[
+  {
+    "seed": 16501,
+    "rows": 6,
+    "aliases": 0,
+    "bytes": 36864,
+    "ms": 1163,
+    "native_log_sha256": "76f9b997913fc525b757b50a1c994d987483162f202400bca0db4a208d99b8ee"
+  },
+  {
+    "seed": 16501,
+    "rows": 6,
+    "aliases": 0,
+    "bytes": 36864,
+    "ms": 1936,
+    "native_log_sha256": "76f9b997913fc525b757b50a1c994d987483162f202400bca0db4a208d99b8ee"
+  },
+  {
+    "seed": 16509,
+    "rows": 6,
+    "aliases": 0,
+    "bytes": 36864,
+    "ms": 1355,
+    "native_log_sha256": "ec2a48f161e8afbf0e886f9e0f49079ac30c3ad9c5afd0a4c1359b68ff9b9e78"
+  },
+  {
+    "seed": 16531,
+    "rows": 6,
+    "aliases": 0,
+    "bytes": 36864,
+    "ms": 2795,
+    "native_log_sha256": "28cf36ff0c6e987244fd39538bb539aca4d46d09b807611e78dd7c7707e90b79"
+  },
+  {
+    "seed": 16547,
+    "rows": 6,
+    "aliases": 0,
+    "bytes": 36864,
+    "ms": 897,
+    "native_log_sha256": "afaf4a894d0e5bf738597fc8e067760f741c17c670e72247c6a8de582c0961ac"
+  }
+]

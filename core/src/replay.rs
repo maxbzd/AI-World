@@ -66,6 +66,7 @@ impl SavedReplay {
                 !world.residents.contains_key(id),
                 "Повторный номер жителя в записи №{seq}"
             ),
+            Event::PrivateAlias { fact } => world.aliases.check(world, fact)?,
             Event::ActionResolved { id, actions, .. } => {
                 crate::social::reading::check(world, *id, at, actions)
                     .with_context(|| format!("Ошибка подписки в записи №{seq}"))?;
