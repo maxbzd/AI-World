@@ -36,7 +36,11 @@ impl Sim {
         let link=self.player_link()?;
         let hero=link.actor.and_then(|id|self.world.residents.get(&id));
         ensure!(link.actor.is_none() || hero.is_some_and(|r|!r.real),"Нарушена привязка героя");
-        let latest=self.world.posts.iter().rev().take(32).map(|p|json!({"id":p.id,"author":p.author,"text":p.text,"site":p.topic==SITE})).collect::<Vec<_>>();
+        let mut latest=Vec::new();
+        for p in self.world.posts.iter().rev().filter(|p|p.at<=self.world.now && self.world.residents.get(&p.author).is_some_and(|r|!r.real)).take(32) {
+            let site=p.topic==SITE && self.player_site(p.id)?.is_some();
+            latest.push(json!({"id":p.id,"author":p.author,"text":p.text,"site":site}));
+        }
         let mut v=json!({"revision":self.store.player_head()?,"minute":self.world.now.0,"profile":hero.map(|r|json!({"id":r.id,"name":r.name,"alive":r.alive})),"publications":latest});
         if private {
             v["wallet_minor"]=json!(hero.map(|r|r.cash_minor));v["busy_until"]=json!(link.busy_until);

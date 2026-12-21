@@ -9,7 +9,12 @@ use tokio::sync::Mutex;
 #[derive(Clone)]
 pub(super) struct Session { world:String, active:Arc<Mutex<Option<String>>> }
 impl Session {
-    pub(super) fn new()->anyhow::Result<Self>{Ok(Self{world:nonce()?,active:Default::default()})}
+    pub(super) fn new(host:Option<&str>)->anyhow::Result<Self>{
+        // Desktop uses its canonical save id, exactly like #101. Standalone servers have no
+        // save id; reject stale requests with a fresh per-open scope rather than using a seed.
+        let world=match host.filter(|s|!s.is_empty()){Some(id)=>id.to_owned(),None=>nonce()?};
+        Ok(Self{world,active:Default::default()})
+    }
 }
 fn nonce()->anyhow::Result<String>{
     Ok(rusqlite::Connection::open_in_memory()?.query_row("SELECT lower(hex(randomblob(24)))",[],|r|r.get(0))?)

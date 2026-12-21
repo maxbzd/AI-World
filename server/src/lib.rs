@@ -106,7 +106,7 @@ impl AppState {
         })?;
         ready_rx.recv()?.map_err(|e| anyhow::anyhow!(e))?;
         let (bus, _) = broadcast::channel(16384);
-        Ok(AppState { player: player::Session::new()?, world_id, paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
+        Ok(AppState { player: player::Session::new(world_id.as_deref())?, world_id, paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
     }
 
     pub async fn snapshot(&self) -> Result<Value, ApiError> {

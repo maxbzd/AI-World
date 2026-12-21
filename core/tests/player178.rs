@@ -35,3 +35,11 @@ fn enter(s:&mut Sim)->u32{submit(s,"enroll-player-01",Action::Enroll).unwrap()["
  let mut s=Sim::open_saved(&db,pack(),brain()).unwrap();let before=s.player_view(false).unwrap();let until=s.world.now.plus_days(8);s.run_until(until).unwrap();let after=s.player_view(false).unwrap();assert!(after["minute"].as_i64()>before["minute"].as_i64());assert!(after["revision"].as_i64()>before["revision"].as_i64());assert_eq!(s.player_site(pid).unwrap().unwrap(),page);
  assert!(s.player_apply("stale-view-00001",before["revision"].as_i64().unwrap(),before["minute"].as_i64().unwrap(),Action::Post{text:"Устарело".into()}).is_err());
 }
+
+#[test] fn only_published_registered_pages_are_openable_and_future_content_is_absent(){
+ let (_d,_db,mut s)=world(17873,"visibility");let id=enter(&mut s);
+ let rec=aiworld_core::world::PostRec{id:991,author:id,text:"not an actual page".into(),topic:"Личный сайт".into(),likes:0,comments:0,at:s.world.now};
+ let mut future=rec.clone();future.id=992;future.text="future text".into();future.at=s.world.now.plus_days(1);
+ s.world.posts.extend([rec,future]);let view=s.player_view(false).unwrap();assert_eq!(view["publications"][0]["site"],false);
+ assert!(!view.to_string().contains("future text"));assert!(s.player_site(991).unwrap().is_none());
+}
