@@ -128,11 +128,15 @@ pub struct Board {
     pub last_seq: i64,
     pub busy: Map<u32, SimTime>,
 }
-fn clean(s: &str, n: usize) -> bool {
+fn clean_text(s: &str, n: usize, multiline: bool) -> bool {
     !s.trim().is_empty()
         && s == s.trim()
         && s.chars().count() <= n
-        && !s.chars().any(char::is_control)
+        && s.chars()
+            .all(|c| !c.is_control() || (multiline && c == '\n'))
+}
+fn clean(s: &str, n: usize) -> bool {
+    clean_text(s, n, false)
 }
 pub fn validate(w: &World, t: SimTime, seq: i64, r: &Request) -> Result<Option<Hire>> {
     let b = &w.vacancies;
@@ -216,7 +220,7 @@ pub fn validate(w: &World, t: SimTime, seq: i64, r: &Request) -> Result<Option<H
     };
     match &r.op {
         Op::Resume { summary, .. } => ensure!(
-            clean(summary, 500),
+            clean_text(summary, 500, true),
             "резюме должно содержать 1–500 символов"
         ),
         Op::Post { terms: s } => {
@@ -226,7 +230,7 @@ pub fn validate(w: &World, t: SimTime, seq: i64, r: &Request) -> Result<Option<H
                 .filter(|x| x.open && x.owner == p.id)
                 .context("нет открытой компании этого владельца")?;
             ensure!(
-                clean(&s.title, 90) && clean(&s.duties, 350) && s.city == x.city,
+                clean(&s.title, 90) && clean_text(&s.duties, 350, true) && s.city == x.city,
                 "проверьте город, название и обязанности"
             );
             ensure!(
@@ -565,6 +569,8 @@ mod tests {
         }
         assert!(!clean("текст\nс переводом", 500));
         assert!(!clean(" ", 500));
+        assert!(clean_text("Опыт\nНавыки", 500, true));
+        assert!(!clean_text("Опыт\u{0007}Навыки", 500, true));
         assert!(clean(&"я".repeat(500), 500));
         assert!(!clean(&"я".repeat(501), 500));
     }
