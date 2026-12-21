@@ -23,3 +23,13 @@ test('restricted fields are never rendered; displayed date and names are escaped
  const html=render([{...row,floor:'members',reason:'PRIVATE',comments:[[1,'PRIVATE']],since:'<raw-date>'}],[{...council,name:'<club-name>'}]);
  assert.ok(!html.includes('PRIVATE'));assert.ok(html.includes('&lt;raw-date&gt;'));assert.ok(html.includes('&lt;club-name&gt;'));assert.ok(html.includes('любой участник'));
 });
+
+test('an effective charter does not look like it expired at the earlier voting deadline',()=>{
+ const active=render([{...row,phase:'effective',floor:'members'}]);
+ assert.ok(active.includes('Действует с 2019-04-02 09:15'));
+ assert.ok(active.includes('Голосование завершилось 2019-04-01 09:15'));
+ assert.doesNotMatch(active,/Вступило в силу · до/);
+ const voting=render([{...row,phase:'voting'}]);
+ assert.ok(voting.includes('Голосование до 2019-04-01 09:15'));
+ assert.ok(voting.includes('Действует с 2019-03-03'));
+});

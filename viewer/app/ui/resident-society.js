@@ -89,10 +89,12 @@ function evening(p) {
 function charter(a) {
   if (!a) return '';
   const states = { discussion:'Обсуждение',voting:'Идёт голосование',no_quorum:'Нет кворума',tie:'Ничья',rejected:'Отклонено',scheduled:'Решение принято; ещё не действует',effective:'Вступило в силу' };
+  const since = a.phase === 'effective' && a.effective_if_passed ? a.effective_if_passed : a.since;
   return `<details data-keep="charter-${Number(a.group)}"><summary>Устав · версия ${Number(a.version)}</summary>
-    <p>Обычные предложения вносит ${a.floor === 'chair' ? 'только организатор' : 'любой участник'}. Действует с ${esc(a.since)}.</p>
+    <p>Обычные предложения вносит ${a.floor === 'chair' ? 'только организатор' : 'любой участник'}. Действует с ${esc(since)}.</p>
     ${a.proposed_floor ? `<p>Предложение: ${a.proposed_floor === 'chair' ? 'слово даёт только организатор' : 'вносить вопросы может любой участник'}. Кворум: ${Number(a.quorum_percent)}%.</p>` : ''}
-    ${a.phase ? `<p>${esc(states[a.phase] || 'Неизвестный итог')}${a.deadline ? ' · до '+esc(a.deadline) : ''}</p>` : ''}
+    ${a.phase ? `<p>${esc(states[a.phase] || 'Неизвестный итог')}</p>
+      ${a.deadline ? `<small>${a.phase === 'voting' ? 'Голосование до' : 'Голосование завершилось'} ${esc(a.deadline)}</small>` : ''}` : ''}
     ${a.required != null ? `<small>За: ${Number(a.yes)} · против: ${Number(a.no)} · воздержались: ${Number(a.abstained)} · кворум: ${Number(a.required)}</small>` : ''}
     ${a.phase === 'scheduled' ? `<small>Новые права с ${esc(a.effective_if_passed)}</small>` : ''}
   </details>`;
