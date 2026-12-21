@@ -35,14 +35,15 @@ impl Sim {
         if private {
             v["wallet_minor"]=json!(hero.map(|r|r.cash_minor));v["busy_until"]=json!(link.busy_until);
             v["outbox"]=json!(link.recent);
+            v["inbox"]=json!(hero.into_iter().flat_map(|r|r.threads.iter()).filter(|(from,_)|self.world.residents.get(from).is_some_and(|r|!r.real)).flat_map(|(from,thread)|thread.iter().filter(|m|!m.out).map(move |m|json!({"from":from,"text":m.text,"at":m.at.0}))).take(256).collect::<Vec<_>>());
             v["contacts"]=json!(self.world.residents.values().filter(|r|Some(r.id)!=link.actor && !r.real && r.alive && r.age(self.world.now)>=18).take(256).map(|r|json!({"id":r.id,"name":r.name})).collect::<Vec<_>>());
             v["catalog"]=json!(self.pack.items.iter().filter(|i|i.tier==Tier::Standard).map(|i|&i.category).collect::<BTreeSet<_>>());
         }
         Ok(v)
     }
     /// Chunk-independent local page. Route IDs refer to actual public R6 posts; no URL is followed.
-    pub fn player_site(&self,id:u32)->Option<Value>{
-        self.world.posts.iter().find(|p|p.id==id && p.topic==SITE).map(|p|json!({"id":p.id,"author":p.author,"text":p.text,"at":p.at.0}))
+    pub fn player_site(&self,id:u32)->Result<Option<Value>>{
+        self.store.meta_get(&format!("player178:site:{id}"))?.map(|s|serde_json::from_str(&s)).transpose().context("Повреждён указатель страницы")
     }
     pub fn player_apply(&mut self,request:&str,expected:i64,minute:i64,action:Action)->Result<Value>{
         ensure!((12..=80).contains(&request.len()) && request.bytes().all(|b|b.is_ascii_alphanumeric()||b==b'-'),"Некорректный request_id");
@@ -86,13 +87,14 @@ impl Sim {
                     Primitive::Buy{category:category.clone(),tier:*tier,seller:None}
                 },
                 Action::Post{text}|Action::PublishSite{text}=>Primitive::Post{text:text.clone(),topic:if matches!(action,Action::PublishSite{..}){SITE}else{"Публикация"}.into()},
-                Action::Message{to,..}=>{
+                Action::Message{to,text}=>{
                     let peer=self.world.residents.get(to).filter(|r|r.id!=id && !r.real && r.age(now)>=18 && r.alive).context("Нет подходящего адресата")?;
                     // A clear refusal is not overridden even if the player can see this resident.
                     if peer.deployed || peer.jail_until.is_some_and(|end|end>now) || peer.relations.get(&id).copied().unwrap_or(0.) < -0.15 || peer.body.mood<25. {
                         accepted=false;reason="Житель сейчас не принимает сообщения".into();
                     }
-                    Primitive::Message{to:*to,text:PRIVATE.into()}
+                    if link.recent.iter().rev().find(|m|m.to==*to).is_some_and(|m|m.text==*text && m.at.div_euclid(MIN_PER_DAY)==now.0.div_euclid(MIN_PER_DAY)) {accepted=false;reason="Такое сообщение уже отправлено сегодня".into();}
+                    Primitive::Message{to:*to,text:text.clone()}
                 },
             };
             if accepted {
@@ -103,6 +105,11 @@ impl Sim {
                 if accepted {
                     minutes=a.minutes; amount=a.cash_delta_for(id); link.busy_until=now.0.checked_add(minutes).context("Некорректное время")?;
                     if let Action::Message{to,text}=&action {
+                        // The base observer feed, dossier and WebSocket all expose ordinary event text.
+                        // Private bodies never enter a public event, diary, or simulated model prompt.
+                        a.primitive=Primitive::Message{to:*to,text:PRIVATE.into()};
+                        for (_,d) in &mut a.effects { if let Delta::Message{text,..}=d {*text=PRIVATE.into();} }
+                        a.note="Передано личное сообщение; ответа пока нет".into();reason=a.note.clone();
                         link.recent.push(Mail{at:now.0,to:*to,text:text.clone()});
                         if link.recent.len()>32 {link.recent.remove(0);}
                         wake=Some(*to);
@@ -116,6 +123,12 @@ impl Sim {
         let disk=(||->Result<Value>{
             let seq=event.as_ref().map(|e|self.store.append(now,e)).transpose()?;
             let out=json!({"accepted":accepted,"reason":reason,"actor":link.actor,"event_refs":seq.into_iter().collect::<Vec<_>>(),"revision":seq.unwrap_or(expected),"cost_minutes":minutes,"delta_minor":amount});
+            if accepted && matches!(action,Action::PublishSite{..}) {
+                if let Some(Event::ActionResolved{id:author,actions,..})=&event {
+                    let page=actions.iter().flat_map(|a|&a.effects).find_map(|(_,d)|if let Delta::Post{id,text,..}=d {Some((*id,text))}else{None}).context("Нет опубликованной страницы")?;
+                    self.store.meta_set(&format!("player178:site:{}",page.0),&json!({"id":page.0,"author":author,"text":page.1,"at":now.0,"event_ref":seq}).to_string())?;
+                }
+            }
             if accepted { self.store.meta_set(LINK,&serde_json::to_string(&link)?)?; }
             self.store.meta_set(&key,&serde_json::to_string(&Receipt{action:action.clone(),result:out.clone()})?)?;
             self.store.commit()?; Ok(out)

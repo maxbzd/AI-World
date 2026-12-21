@@ -19,7 +19,7 @@ fn enabled()->Result<(),ApiError>{
 }
 fn origin(headers:&HeaderMap)->Result<(),ApiError>{
     enabled()?;
-    if headers.get(header::ORIGIN).is_some_and(|v|!v.to_str().is_ok_and(super::origin_allowed)){return Err(ApiError(StatusCode::FORBIDDEN,"Недопустимый источник".into()))}Ok(())
+    if headers.get(header::ORIGIN).is_some_and(|v|!v.to_str().is_ok_and(|o|super::origin_allowed(o) && o.strip_prefix("http://")==headers.get(header::HOST).and_then(|h|h.to_str().ok()))){return Err(ApiError(StatusCode::FORBIDDEN,"Недопустимый источник".into()))}Ok(())
 }
 fn token(h:&HeaderMap)->Option<&str>{h.get("x-aiworld-player").and_then(|v|v.to_str().ok()).filter(|v|v.len()==48)}
 fn no_store(v:Value)->Response{([(header::CACHE_CONTROL,"no-store")],Json(v)).into_response()}
@@ -52,7 +52,10 @@ pub(super) async fn act(State(s):State<AppState>,h:HeaderMap,Json(i):Json<Intent
     let v=s.query(Box::new(move|sim|sim.player_apply(&i.request_id,i.expected_revision,i.minute,i.action).map_err(|e|(StatusCode::CONFLICT,e.to_string())))).await?;
     Ok(no_store(v))
 }
-pub(super) async fn site(State(s):State<AppState>,UrlPath(id):UrlPath<u32>)->Result<Response,ApiError>{
-    enabled()?;
-    Ok(no_store(s.query(Box::new(move|sim|sim.player_site(id).ok_or_else(||(StatusCode::NOT_FOUND,"Страница не найдена".into())))).await?))
+#[derive(Deserialize)]
+pub(super) struct SiteQuery{world_id:String}
+pub(super) async fn site(State(s):State<AppState>,UrlPath(id):UrlPath<u32>,Query(q):Query<SiteQuery>,h:HeaderMap)->Result<Response,ApiError>{
+    origin(&h)?;
+    if q.world_id!=s.player.world{return Err(ApiError(StatusCode::CONFLICT,"Мир сменился".into()))}
+    Ok(no_store(s.query(Box::new(move|sim|sim.player_site(id).map_err(|_|(StatusCode::INTERNAL_SERVER_ERROR,"Не удалось прочитать страницу".into()))?.ok_or_else(||(StatusCode::NOT_FOUND,"Страница не найдена".into())))).await?))
 }
