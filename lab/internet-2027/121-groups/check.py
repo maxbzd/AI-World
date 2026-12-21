@@ -63,6 +63,8 @@ with tempfile.TemporaryDirectory() as tmp:
  assert command('act',obj=req)['replayed'];command('act',obj=dict(req,action=dict(req['action'],name='Другая')),allowed=False)
  command('off');before_raw=rows(db);assert 'view' not in view(c);command('act',obj=req,allowed=False);assert before_raw==rows(db)
  result=dict(seed=o.seed,synthetic_residents=32,off_rows=off,accepted=counts['commits'],refusals=counts['expected errors'],no_write_refusals=counts['unchanged on refusal'],visitors=1,minutes=45,fee_minor=900,declined=1,revoked_after_rsvp=1,offline_visitor=c,closed_fork_arrivals=0,sim_command_replay=True,concurrent_single_commit=True)
+ charged=[(j[0],j[1],json.loads(j[4])['record']) for j in rows(db) if j[2]=='local121' and json.loads(j[4])['record']['request']['action']['op']=='arrive']
+ result['evidence']={'world_id':original['world'],'club_seq':g,'meeting_seq':m,'off_events_sha256':hashlib.sha256(json.dumps(rows(base),ensure_ascii=False,separators=(',',':')).encode()).hexdigest(),'actual_earlier_cash_minor':before,'closed_fork_cash_same_clock':view(c,alt)['view']['cash_minor'],'final_cash_same_clock':view(c,fork)['view']['cash_minor'],'trace':[{'seq':s,'at_minute':t,'actor':r['request']['actor'],'meeting':r['request']['action']['meeting'],'cost_minor':r['spent'],'cost_minutes':r['minutes']} for s,t,r in charged],'rsvp_equals_attendance_prediction':2,'observed_arrival_count':len(charged),'baseline_closed_club_prediction_if_rsvp_were_attendance':2}
  print(json.dumps(result)); 
  if o.out:o.out.write_text(json.dumps(result,indent=2)+'\n')
 
