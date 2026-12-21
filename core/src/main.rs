@@ -30,6 +30,8 @@ struct MindArgs {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Локальная игровая почта. JSON-команда из stdin или --json.
+    Mail { #[arg(long)] db: PathBuf, #[arg(long)] json: Option<String> },
     /// Показать, какие модели доступны по ключу провайдера из providers.toml
     Models {
         /// Имя провайдера из providers.toml
@@ -173,6 +175,7 @@ fn print_usage(sim: &Sim) {
 
 fn main() -> Result<()> {
     match Cli::parse().cmd {
+        Cmd::Mail { db, json } => { use std::io::Read; let s = if let Some(s)=json {s} else { let mut s=String::new(); std::io::stdin().take(65_537).read_to_string(&mut s)?; s }; anyhow::ensure!(s.len()<=65_536,"Команда велика"); println!("{}",serde_json::to_string(&aiworld_core::mail116::execute(&db,serde_json::from_str(&s)?)?)?); },
         Cmd::New { db, pack, seed, residents } => {
             let pack = Pack::load(&pack)?;
             let sim = Sim::create(&db, pack, seed, residents, brain())?;

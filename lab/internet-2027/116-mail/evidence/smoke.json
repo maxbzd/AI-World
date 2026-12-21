@@ -1,0 +1,23 @@
+{
+  "source_sha": "e7a4496ce3ff1aa5f62a31899f19f1b56021cbaa",
+  "source_tree": "f6a7f43f1a8544c80f79fd3cb49b89915e316258",
+  "binary_sha256": "a47a5aa20a5ca9e4955a44ae4eeba6b2a01e36b8efe745f0ae4923452bbb38a7",
+  "seed": 116001,
+  "native_stock_records": 51,
+  "residents": 12,
+  "private_receipts": 1,
+  "event_id": 52,
+  "first": "committed",
+  "retry": {
+    "cost_minor": 0,
+    "cost_minutes": 0,
+    "event": 52,
+    "revision": 52,
+    "status": "replayed"
+  },
+  "recipient_unread_after_reopen": 1,
+  "unrelated_actor_matching": 0,
+  "invitation_answer_after_delivery": null,
+  "native_journal_omits_text": true,
+  "scope": "Real Linux CLI. Not a browser, dependency or clean-run result."
+}

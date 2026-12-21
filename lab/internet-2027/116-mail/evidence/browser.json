@@ -1,0 +1,26 @@
+{
+  "seed": 116041,
+  "draft": 14,
+  "sent": 15,
+  "deferred": 16,
+  "answer": 17,
+  "widths": [
+    390,
+    768,
+    1440
+  ],
+  "browser_errors": [],
+  "external_request_hosts": [],
+  "checks": [
+    "menu click",
+    "edited draft sent once",
+    "actor revocation",
+    "deferred folder",
+    "consent and reload",
+    "no horizontal overflow",
+    "public feed omits bodies",
+    "locked active write rejected",
+    "readable export omits bodies and database",
+    "opted-in backup contains all four transactions"
+  ]
+}

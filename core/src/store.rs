@@ -25,6 +25,7 @@ pub struct Store {
 }
 
 impl Store {
+    pub(crate) fn mail116_conn(&self) -> &Connection { &self.conn }
     pub fn create(path: &Path) -> Result<Store> {
         if path.exists() {
             bail!("{} already exists; choose another name or delete it", path.display());
@@ -292,6 +293,7 @@ impl Store {
         }
         self.commit()?;
         self.conn.execute("VACUUM INTO ?1", [out.to_string_lossy().as_ref()])?;
+        crate::mail116::rotate_file(out)?;
         Ok(())
     }
 }
