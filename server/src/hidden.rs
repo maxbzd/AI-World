@@ -51,11 +51,25 @@ pub async fn screen() -> impl IntoResponse {
 pub struct Read {
     room: Option<u8>,
     q: Option<String>,
+    world: Option<String>,
 }
 pub async fn read(State(s): State<AppState>, Query(p): Query<Read>) -> Result<Response, ApiError> {
     let session = s.clubs.clone();
     if !session.enabled {
         return Ok(out(json!({"enabled":false})));
+    }
+    // A bookmark is not a capability. A desktop save has a host-provided stable ID;
+    // an anonymous standalone instance can promise only a session-scoped link.
+    let link_scope = s
+        .world_id
+        .as_deref()
+        .map(|id| format!("save:{id}"))
+        .unwrap_or_else(|| format!("session:{}", session.scope));
+    if p.world.as_ref().is_some_and(|world| world != &link_scope) {
+        return Err(ApiError(
+            StatusCode::CONFLICT,
+            "Ссылка из другого мира или сеанса".into(),
+        ));
     }
     let q = p.q.unwrap_or_default();
     if q.len() > 240 {
@@ -75,6 +89,7 @@ pub async fn read(State(s): State<AppState>, Query(p): Query<Read>) -> Result<Re
             let mut v = hidden::view(&sim.world, session.actor, p.room, &q);
             v["enabled"] = json!(true);
             v["scope"] = json!(session.scope);
+            v["link_scope"] = json!(link_scope);
             v["now"] = json!(sim.world.now.0);
             Ok(v)
         }))

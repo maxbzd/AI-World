@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Кружки · AI World</title>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Кружки · AI World</title>
 <style>html{color-scheme:dark;background:#101822;color:#f1f0ea;font:16px system-ui}body{max-width:48rem;margin:4vh auto;padding:1rem}small,a{color:#a8dcd5}section,form{margin:1.2rem 0;padding:1rem;background:#192632;border-radius:.8rem}button,input{font:inherit;padding:.55rem;margin:.25rem;border:1px solid #6e9396;border-radius:.4rem}button{cursor:pointer}p{overflow-wrap:anywhere}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffcd71}</style>
 <a href="/#/social">← Соцсеть</a><header><small>AI WORLD · ЛОКАЛЬНАЯ СИМУЛЯЦИЯ</small><h1>Кружки города</h1></header><p id="status" role="status"></p><main id="main"></main>
 <script>
@@ -6,17 +6,19 @@ const main=document.querySelector('main'),statusBox=document.querySelector('#sta
 const node=(tag,txt,parent=main)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;parent.append(e);return e};
 const btn=(p,label,fn)=>{const b=node('button',label,p);b.type='button';b.onclick=fn;return b};
 const group=(label)=>{const s=node('section');node('h2',label,s);return s};
-function go(id){room=id;load()}
+function go(id){if(location.hash)history.replaceState(null,'',location.pathname);room=id;load()}
+function fromLink(){const p=new URLSearchParams(location.hash.slice(1));room=p.get('room')==='1'&&p.has('world')?1:null;load()}
+function readParams(){const p=new URLSearchParams({q});if(room!==null)p.set('room',room);if(location.hash){const w=new URLSearchParams(location.hash.slice(1)).get('world');if(w!==null)p.set('world',w)}return p}
 function field(p,label,value=''){const l=node('label',label,p),i=node('input',null,l);i.value=value;return i}
 async function load(){const g=++generation;snapshot=null;main.replaceChildren();statusBox.textContent='Читаем мир…';try{
-const params=new URLSearchParams({q});if(room!==null)params.set('room',room);
-const res=await fetch('/api/clubs?'+params,{cache:'no-store'});if(!res.ok)throw Error('Не удалось открыть кружки');const d=await res.json();if(g!==generation)return;
+const params=readParams();
+const res=await fetch('/api/clubs?'+params,{cache:'no-store'});if(!res.ok)throw Error(res.status===409?'Мир или сеанс изменился. Вернитесь в соцсеть и откройте кружки снова.':'Не удалось открыть кружки');const d=await res.json();if(g!==generation)return;
 snapshot=d;statusBox.textContent=d.enabled?(d.hero?'Действия меняют мир за героя №'+d.hero:'Только наблюдение'):'Эксперимент выключен у владельца мира.';
 if(!d.enabled)return;
 if(d.story){const letter=group('Письмо от организатора');node('p','В городе готовят вечер чтений и живой музыки. Хотите получить программу и личные приглашения? Брать обещания пока не нужно.',letter);btn(letter,'Получить сюжетное письмо',()=>act({op:'story'}));}
 const search=group('Поиск публичных площадок'),form=node('form',null,search),input=field(form,'Название ',q);input.maxLength=60;node('button','Найти',form);form.onsubmit=e=>{e.preventDefault();q=input.value;go(null)};
 for(const v of d.search)btn(search,v.title,()=>go(v.room));if(!d.search.length)node('p','Ничего не найдено.',search);
-if(d.link!==null)btn(main,'Открыть страницу из письма',()=>go(d.link));
+if(d.link!==null){const a=node('a','Открыть страницу из письма');a.href='#'+new URLSearchParams({room:d.link,world:d.link_scope})}
 if(d.invites.length){const t=group('Личные приглашения');for(const i of d.invites){const p=node('p',i.title+' · до минуты '+i.until,t);btn(p,'Принять',()=>act({op:'accept',room:i.room}));btn(p,'Отказаться',()=>act({op:'decline',room:i.room}));}}
 if(d.joined.length){const t=group('Мои кружки');for(const i of d.joined)btn(t,i.title,()=>go(i.room))}
 if(room===null)return;
@@ -31,10 +33,10 @@ const res=await fetch('/api/clubs',{method:'POST',headers:{'content-type':'appli
 }catch(e){msg=e.message}finally{busy=false;await load();if(msg)statusBox.textContent=msg;}}
 // Refresh changed permissions without stealing focus from an unchanged form.
 setInterval(async()=>{if(busy||document.hidden||!snapshot||!snapshot.enabled)return;
-const g=generation;const p=new URLSearchParams({q});if(room!==null)p.set('room',room);
+const g=generation;const p=readParams();
 try{const r=await fetch('/api/clubs?'+p,{cache:'no-store'});if(!r.ok)throw Error();
 const fresh=await r.json();if(g!==generation||busy)return;
 const compare=v=>JSON.stringify(v,(k,x)=>k==='now'?undefined:x);
 if(compare(fresh)!==compare(snapshot))load();}catch{if(g===generation&&!busy)load()}},1500);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){++generation;snapshot=null;main.replaceChildren();}else if(!busy)load()});addEventListener('pageshow',()=>{if(!busy)load()});addEventListener('pagehide',()=>{++generation;snapshot=null;main.replaceChildren()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){++generation;snapshot=null;main.replaceChildren();}else if(!busy)load()});addEventListener('hashchange',()=>{if(!busy)fromLink()});addEventListener('pageshow',()=>{if(!busy)fromLink()});addEventListener('pagehide',()=>{++generation;snapshot=null;main.replaceChildren()});
 </script></html>

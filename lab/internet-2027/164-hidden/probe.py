@@ -59,6 +59,8 @@ def run(opt, seed):
             sample('enabled_after_story');d=read();must('story two personal invitations',len(d['invites'])==2)
             must('only public indexed',[v['room'] for v in d['search']]==[0])
             must('link preview not indexed',read(1)['open'] is not None)
+            must('wrong-world bookmark denied',request('/api/clubs?room=1&world=other')[0]==409)
+            link_scope=d['link_scope']
             must('invite not preview',read(3)['open'] is None)
             must('global search ignores private name',request('/api/clubs?q=ZZZ')[1]['search']==[])
             submit('decline',room=2)
@@ -76,7 +78,13 @@ def run(opt, seed):
                     try:
                         for width in [390,768,1440]:
                             page=browser.new_page(viewport={'width':width,'height':820})
-                            page.goto(base+'/#/social');page.get_by_role('link',name='Кружки города').click();page.get_by_role('button',name='Комната эха',exact=True).click()
+                            page.goto(base+'/#/social');page.get_by_role('link',name='Кружки города').click()
+                            link=page.get_by_role('link',name='Открыть страницу из письма');link.click()
+                            page.get_by_role('heading',name='Малая сцена').wait_for()
+                            must('scoped link '+str(width),'world=' in page.url and '#room=' in page.url)
+                            page.reload();page.get_by_role('heading',name='Малая сцена').wait_for()
+                            page.get_by_role('button',name='Назад к кружкам').click()
+                            page.get_by_role('button',name='Комната эха',exact=True).click()
                             page.get_by_text('Голос 2: Маркер '+str(seed),exact=True).wait_for()
                             if opt.shots:
                                 out=Path(opt.shots);out.mkdir(parents=True,exist_ok=True);page.screenshot(path=str(out/f'club-discuss-{seed}-{width}.png'))
@@ -88,6 +96,7 @@ def run(opt, seed):
                             page.close()
                     finally:browser.close()
         with host(2):
+            must('old standalone bookmark fails closed',request('/api/clubs?room=1&world='+link_scope)[0]==409)
             must('reload retains posts',read(3)['open']['lines'][0]['text']=='Маркер '+str(seed))
             must('stale world handle',request('/api/clubs',stale)[0]==409)
         with host(2):
