@@ -54,7 +54,7 @@ struct Project {
 struct Board { projects:Map<Id,Project>, spent:Map<(i64,u32),i64> }
 
 fn living(w:&World, id:u32)->Result<()> {
-    ensure!(w.residents.get(&id).is_some_and(|r|r.alive && r.away.is_none()), "resident unavailable");
+    ensure!(w.residents.get(&id).is_some_and(|r|r.alive && !r.real && r.away.is_none()), "resident unavailable");
     Ok(())
 }
 fn text_ok(s:&str)->bool { !s.trim().is_empty() && s==s.trim() && s.chars().count()<=72 && !s.chars().any(char::is_control) }
@@ -153,7 +153,7 @@ impl Board {
         for (&id,p) in &self.projects {
             if p.invitations.contains(&actor){offers.push(id);}
             if p.members.contains(&actor)||!p.private{
-                work.push(json!({"project":id,"title":p.title,"owner":p.owner,"members":p.members.iter().filter(|id|w.residents.get(id).is_some_and(|r|r.alive)).collect::<Vec<_>>(),
+                work.push(json!({"project":id,"title":p.title,"owner":p.owner,"members":p.members.iter().filter(|id|w.residents.get(*id).is_some_and(|r|r.alive && !r.real)).collect::<Vec<_>>(),
                     "issues":p.issues,"versions":p.versions,"labor_minutes":p.labor,"private":p.private}));
             }
             if let Some(v)=p.stable {
