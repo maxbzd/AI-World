@@ -9,7 +9,7 @@ def request(path,data=None):
 with tempfile.TemporaryDirectory(prefix='net121-browser') as d,sync_playwright() as pw:
  with socket.socket() as s:s.bind(('127.0.0.1',0));port=s.getsockname()[1]
  base=f'http://127.0.0.1:{port}';profile=Path(d)/'profile';proc=subprocess.Popen([str(o.app.resolve()),'--session-settings','--no-browser','--data',str(profile),'--port',str(port)],env=dict(os.environ,AIWORLD_HOME=str(root)),cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
- browser=pw.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--disable-gpu']);page=browser.new_page(viewport={'width':768,'height':950});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_default_timeout(12000)
+ browser=pw.chromium.launch(headless=True,executable_path=__import__('os').environ.get('CHROMIUM','/usr/bin/chromium'),args=['--disable-gpu']);page=browser.new_page(viewport={'width':768,'height':950});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_default_timeout(12000)
  try:
   for i in range(120):
    try:request('/app/api/worlds');break

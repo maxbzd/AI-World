@@ -78,6 +78,10 @@ pub enum Op {
         section: Section,
         text: String,
     },
+    Bulletin {
+        club: u32,
+        text: String,
+    },
     Plan {
         club: u32,
         task: String,
@@ -143,6 +147,7 @@ struct Club {
     invites: Set<u32>,
     blocked: Set<u32>,
     posts: Vec<(i64, Section, String)>,
+    bulletin: Option<String>,
 }
 #[derive(Debug, Clone)]
 struct Meeting {
@@ -223,6 +228,7 @@ impl Ledger {
                         invites: Set::new(),
                         blocked: Set::new(),
                         posts: vec![],
+                        bulletin: None,
                     },
                 );
             }
@@ -309,6 +315,11 @@ impl Ledger {
                     "Нет прав или некорректный текст"
                 );
                 c.posts.push((seq, *section, text.clone()));
+            }
+            Bulletin { club, text } => {
+                let c = self.clubs.get_mut(club).context("Клуб недоступен")?;
+                ensure!(c.open && c.admin == a && short(text), "Районную страницу может менять только администратор");
+                c.bulletin = Some(text.clone());
             }
             Plan {
                 club,
@@ -490,11 +501,15 @@ impl Ledger {
     pub fn projection(&self, w: &World, a: u32, t: i64) -> Result<Value> {
         let person = resident(w, a)?;
         let mut clubs = vec![];
+        let mut directory = vec![];
         let mut board = vec![];
         let mut meetings = vec![];
         for (id, c) in &self.clubs {
             if !c.open || c.blocked.contains(&a) {
                 continue;
+            }
+            if local(c, person) && let Some(text) = &c.bulletin {
+                directory.push(json!({"club":id,"district":c.district,"surface":c.surface,"name":c.name,"text":text}));
             }
             let member = c.members.contains(&a);
             if member || c.invites.contains(&a) {
@@ -516,11 +531,12 @@ impl Ledger {
                 );
             }
             if knows(c, m, a) {
-                meetings.push(json!({"id":id,"club":m.club,"task":m.task,"slots":m.slots,"chosen":m.chosen,"fee":m.fee,"minutes":m.minutes,"reply":m.replies.get(&a),"attended":m.visits.contains(&a),"attendance":m.visits.len()}));
+                let member=c.members.contains(&a); let slots=if member{m.slots.to_vec()}else{m.chosen.map(|i|m.slots[i]).into_iter().collect()}; let picked=if member{m.chosen}else{m.chosen.map(|_|0)};
+                meetings.push(json!({"id":id,"club":m.club,"task":m.task,"slots":slots,"chosen":picked,"fee":m.fee,"minutes":m.minutes,"reply":m.replies.get(&a),"attended":m.visits.contains(&a),"attendance":m.visits.len()}));
             }
         }
         Ok(
-            json!({"clubs":clubs,"board":board,"meetings":meetings,"cash_minor":person.cash_minor,"district":person.district,"city":person.city,"busy_until":self.busy.get(&a),"friend_requests":self.asks.iter().filter_map(|(from,to)|(*to==a).then_some(from)).collect::<Vec<_>>() }),
+            json!({"clubs":clubs,"directory":directory,"board":board,"meetings":meetings,"cash_minor":person.cash_minor,"district":person.district,"city":person.city,"busy_until":self.busy.get(&a),"friend_requests":self.asks.iter().filter_map(|(from,to)|(*to==a).then_some(from)).collect::<Vec<_>>() }),
         )
     }
     pub fn due(&self, after: i64, until: i64) -> Vec<(i64, u32, u32)> {

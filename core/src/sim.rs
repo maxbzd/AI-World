@@ -170,6 +170,9 @@ impl Sim {
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }
+            if let Event::Local121 { record } = &ev {
+                crate::local_groups::Ledger::check(&sim.world, t.0, seq, record)?;
+            }
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
