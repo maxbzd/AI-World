@@ -244,6 +244,7 @@ fn main() -> Result<()> {
             println!("Описано жителей: {}", n?);
         }
         Cmd::Founding { db, json } => {
+            anyhow::ensure!(json.len()<=16_384,"request too large");
             let req=serde_json::from_str(&json)?;
             println!("{}",aiworld_core::founding::call(&db,req)?);
         }

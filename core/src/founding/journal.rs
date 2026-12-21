@@ -193,7 +193,10 @@ impl Session {
         ensure!(key(req), "invalid request id");
         if let Some(old) = self.seen.get(req) {
             ensure!(
-                old.actor == actor && old.product == product && old.op == op,
+                old.actor == actor
+                    && old.product == product
+                    && old.op == op
+                    && old.seq - 1 == expected,
                 "request conflict"
             );
             return Ok(

@@ -292,6 +292,12 @@ impl Ledger {
             ensure!(!p.closed && r.city == p.city, "product unavailable");
             let owner = p.lead == actor;
             let member = p.members.contains_key(&actor);
+            if !member {
+                let invited =
+                    p.offers.contains_key(&actor) && matches!(op, Op::Accept | Op::Decline);
+                let public_purchase = p.ready && matches!(op, Op::Buy);
+                ensure!(invited || public_purchase, "product unavailable");
+            }
             if p.company
                 .is_some_and(|n| !w.businesses.get(&n).is_some_and(|b| b.open))
             {

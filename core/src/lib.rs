@@ -6,6 +6,7 @@
 pub mod agenda;
 pub mod assets;
 pub mod bank;
+pub mod founding;
 pub mod beliefs;
 pub mod business;
 pub mod calendar;
@@ -15,7 +16,6 @@ pub mod discovery;
 pub mod dossier;
 pub mod education;
 pub mod events;
-pub mod founding;
 pub mod exchange;
 pub mod news;
 pub mod health;
