@@ -1,7 +1,8 @@
 """Real CLI + native Judge fixture, no SQL writes except corruption inside disposable copies."""
 from pathlib import Path
-import argparse, concurrent.futures as cf, hashlib, json, os, shutil, sqlite3, subprocess, tempfile,time
+import argparse, concurrent.futures as cf, json, resource, sqlite3, subprocess, tempfile,time
 ap=argparse.ArgumentParser();ap.add_argument('cli',type=Path);ap.add_argument('fixture',type=Path);ap.add_argument('seed',type=int);ap.add_argument('--output',type=Path);ap.add_argument('--keep',type=Path);args=ap.parse_args()
+wall_clock=time.perf_counter()
 CLI,FIX=map(lambda p:str(p.resolve()),[args.cli,args.fixture]); calls=0;rejections=0;checks=0
 def check(ok,why):
  global checks
@@ -39,6 +40,28 @@ def payroll(db,r):
    for x,a in v['wages']:
     if x==r and a>0:out.append([seq,t,k,v['id'],a])
  return out
+def compare_policy(db,candidate):
+ # Counterfactual evaluation of the SAME observed decisions, not three different simulated worlds.
+ # A policy passes a checkpoint iff its projected job equals the signed native contract there.
+ jobs={};applications={};authority=None;projection={k:None for k in ('apply','offer','sign')};wrong={k:0 for k in projection};n=0
+ for seq,t,kind,subject,text in events(db):
+  if kind!='vacancy132':continue
+  r=json.loads(text)['record']['req'];o=r['op'];tp=o['type']
+  if tp=='post':jobs[seq]=o['terms']['company']
+  elif tp=='apply':
+   applications[seq]=(r['actor'],jobs[o['vacancy']])
+   if r['actor']!=candidate:continue
+   projection['apply']=jobs[o['vacancy']]
+  elif tp in ('offer','sign','decline','reject','interview'):
+   resident,firm=applications[o['application']]
+   if resident!=candidate:continue
+   if tp=='offer':projection['offer']=firm
+   if tp=='sign':authority=firm;projection['sign']=firm
+  else:continue
+  if tp!='post':
+   for k in projection:wrong[k]+=projection[k]!=authority
+   n+=1
+ return {'method':'offline replay of exactly the same observed decisions; not a separate world or payroll forecast','checkpoints':n,'incorrect_job_checkpoints':wrong}
 def post(db,own,co,site='linked_in',mode='onsite',wage=3500000):
  return act(db,own,'post',terms={'company':co['id'],'site':site,'title':'Инженер '+str(co['id']),'duties':'Проверять готовые макеты для вымышленной мастерской','city':co['city'],'wage_minor':wage,'mode':mode})
 with tempfile.TemporaryDirectory(prefix='net132-local-') as temp:
@@ -94,6 +117,7 @@ with tempfile.TemporaryDirectory(prefix='net132-local-') as temp:
  with sqlite3.connect(corrupt) as c:c.execute("update events set payload=json_set(payload,'$.record.hire.wage_minor',7) where seq=?",(receipts[0]['event'],))
  get(corrupt,{'type':'status'},False)
  control=d/'control.db';backup(copied,control);get(control,{'type':'disable'});withheld=events(control);before_off=advance(control,2*1440);check(len(events(control))>=len(withheld),'disabled old save failed')
- out=dict(seed=args.seed,checks=checks,cli_calls=calls,rejected=rejections,baseline_events=len(start),signature=receipts[0]['event'],replayed=2,old_company=companies[0]['id'],new_company=companies[1]['id'],resident=applicant,city=oldcity,remote_company_city=companies[1]['city'],archived_wages=pays,all_native_wages=allp,old_wallet=res(pre,applicant)['cash'],new_wallet=actual['cash'],view_private=True,restore=True,interview_no_hire=True,withdrawal_no_hire=True,two_offers=True,compared_policies={'hire_at_apply':'would change native roster before interview/consent','hire_at_offer':'would replace old employer twice before signature','signed_only':'rosters stable at both checkpoints'})
+ policies=compare_policy(db,applicant);check(policies['incorrect_job_checkpoints']['apply']>0 and policies['incorrect_job_checkpoints']['offer']>0 and not policies['incorrect_job_checkpoints']['sign'],policies)
+ out=dict(wall_seconds=round(time.perf_counter()-wall_clock,3),peak_child_RSS_KiB_Linux=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,seed=args.seed,checks=checks,cli_calls=calls,rejected=rejections,baseline_events=len(start),signature=receipts[0]['event'],replayed=2,old_company=companies[0]['id'],new_company=companies[1]['id'],resident=applicant,city=oldcity,remote_company_city=companies[1]['city'],archived_wages=pays,all_native_wages=allp,old_wallet=res(pre,applicant)['cash'],new_wallet=actual['cash'],view_private=True,restore=True,interview_no_hire=True,withdrawal_no_hire=True,two_offers=True,compared_policies=policies)
  if args.output:args.output.write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
  print(json.dumps(out,ensure_ascii=False))
