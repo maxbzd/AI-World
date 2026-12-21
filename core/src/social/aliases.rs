@@ -36,6 +36,7 @@ struct Persona { actor: Person, club: Club, nick: String }
 #[derive(Clone, Debug, Default)]
 pub struct Aliases {
     personas: BTreeMap<Role, Persona>,
+    retired_or_active: BTreeSet<Role>,
     local: BTreeMap<(Person, Club), Role>,
     // Unordered explicit pair only. Do NOT take a transitive closure.
     links: BTreeSet<(Role, Role)>,
@@ -94,7 +95,7 @@ impl Aliases {
         }
         Ok(())
     }
-    fn ever_allocated(&self,r:Role)->bool { self.personas.contains_key(&r) || self.receipts.values().any(|(_,v)|*v==Some(r)) }
+    fn ever_allocated(&self,r:Role)->bool { self.retired_or_active.contains(&r) }
     fn repeated(&self,actor:Person, request:&str, change:&Change)->Result<Option<Option<Role>>> {
         match self.receipts.get(&(actor,request.into())) {
             None=>Ok(None), Some((old,role))=>{ensure!(old==change,"request conflict"); Ok(Some(*role))}
@@ -103,6 +104,7 @@ impl Aliases {
     pub(crate) fn apply(&mut self,f:&Fact) {
         match &f.change {
             Change::Adopt{club,nick}=>{ if let Some(r)=f.new_role {
+                self.retired_or_active.insert(r);
                 self.personas.insert(r,Persona{actor:f.actor,club:*club,nick:nick.clone()});
                 self.local.insert((f.actor,*club),r);
             }}

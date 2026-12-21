@@ -1,0 +1,75 @@
+//! Invoke the actual opt-in CLI in a fresh process on independent native game saves.
+//! Fixed scenarios measure correctness, not the frequency of natural behavior.
+use aiworld_core::{mind::{Brain,CacheMode},mock::MockMind,model::Primitive,pack::Pack,sim::Sim};
+use serde_json::{json,Value};
+use std::{io::Write,path::{Path,PathBuf},process::{Command,Stdio},time::Instant};
+fn pack()->Pack {Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019")).unwrap()}
+fn brain()->Brain {Brain::new(Box::new(MockMind),CacheMode::Record)}
+struct Temp(PathBuf);
+impl Drop for Temp {fn drop(&mut self){let _=std::fs::remove_dir_all(&self.0);}}
+fn tmp(tag:&str)->Temp {let t=std::env::temp_dir().join(format!("aliases-{}-{tag}",std::process::id()));std::fs::create_dir(&t).unwrap();Temp(t)}
+fn native(s:&mut Sim,id:u32,p:Primitive) {
+    let a=s.act_now(id,"Локальный тест участия вымышленного жителя",vec![p],s.world.now).unwrap();assert!(a.iter().any(|a|a.ok),"{a:?}");
+}
+fn prepare(db:&Path,seed:u64) {
+    let mut s=Sim::create(db,pack(),seed,5,brain()).unwrap();
+    for i in 1..=3 {native(&mut s,1,Primitive::CreateGroup{name:format!("Клуб {i}"),topic:"игра".into()});
+        native(&mut s,2,Primitive::JoinGroup{group:i});
+    } native(&mut s,3,Primitive::JoinGroup{group:1});
+    for author in [1,2] {native(&mut s,author,Primitive::Post{text:"Один текст".into(),topic:"Один заголовок".into()});}
+    let paired=&s.world.posts[s.world.posts.len()-2..];
+    assert_eq!(paired[0].at,paired[1].at);assert_eq!(paired[0].text,paired[1].text);assert_ne!(paired[0].author,paired[1].author);
+}
+fn cli(db:&Path,args:&[&str],body:Option<&Value>,on:bool)->Result<Value,String>{
+    let mut c=Command::new(env!("CARGO_BIN_EXE_aiworld-aliases"));c.arg("--db").arg(db).args(args).env_remove("AIWORLD_LOCAL_ALIASES");
+    if on{c.env("AIWORLD_LOCAL_ALIASES","1");}
+    let mut child=c.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    if let Some(body)=body{write!(child.stdin.take().unwrap(),"{}",body).unwrap();}
+    let r=child.wait_with_output().unwrap(); if !r.status.success(){return Err(String::from_utf8_lossy(&r.stderr).into_owned())}
+    Ok(serde_json::from_slice(&r.stdout).unwrap())
+}
+fn status(d:&Path)->Value{cli(d,&["status"],None,true).unwrap()}
+fn read(d:&Path,viewer:&str,club:&str)->Result<Value,String>{cli(d,&["club","--viewer",viewer,"--club",club],None,true)}
+fn env(d:&Path,key:&str,change:Value)->Value{let v=status(d);json!({"world_id":v["world_id"],"expected_revision":v["revision"],"request_id":key,"change":change})}
+fn act(d:&Path,id:&str,v:&Value)->Result<Value,String>{cli(d,&["act","--actor",id],Some(v),true)}
+fn send(d:&Path,id:&str,key:&str,ch:Value)->Value{act(d,id,&env(d,key,ch)).unwrap()}
+fn role(d:&Path,id:&str,club:u32,nick:&str)->u64{send(d,id,&format!("adopt-{club}"),json!({"kind":"adopt","club":club,"nick":nick}))["new_role"].as_u64().unwrap()}
+fn card(list:&Value,r:u64)->&Value{list.as_array().unwrap().iter().find(|x|x["role"]==r).unwrap()}
+fn link(a:u64,b:u64,on:bool)->Value{json!({"kind":"disclose","left":a,"right":b,"on":on})}
+fn case(seed:u64){
+    let timer=Instant::now();let root=tmp(&seed.to_string());let db=root.0.join("world.db");let d=db.as_path();prepare(d,seed);
+    assert!(cli(d,&["status"],None,false).unwrap_err().contains("disabled"));
+    let base=status(d);assert_eq!(base["roles"],0);assert_eq!(read(d,"3","1").unwrap(),json!([]));
+    let nick="Одинаковый ник";let a=role(d,"1",1,nick); let b=role(d,"1",2,nick);let c=role(d,"1",3,nick);let peer=role(d,"2",1,nick);
+    assert_eq!([a,b,c,peer].into_iter().collect::<std::collections::BTreeSet<_>>().len(),4);
+    let v=read(d,"2","1").unwrap();assert_eq!(v.as_array().unwrap().len(),2);
+    for card in v.as_array().unwrap(){assert_eq!(card.as_object().unwrap().len(),3);assert_eq!(card["nick"],nick);assert_eq!(card["endorsements"],0);assert!(card.get("linked_roles").is_none());}
+    for (k,value) in [("image",json!("identical.png")),("text",json!("Один текст")),("at_minute",json!(1)),("snapshot",json!({"id":1})),("account_id",json!(1))] {
+        let mut ch=json!({"kind":"adopt","club":1,"nick":nick});ch[k]=value;
+        let packet=env(d,"spoof",ch);let before=status(d);assert!(act(d,"3",&packet).is_err());assert_eq!(status(d),before);
+    }
+    let deny=env(d,"foreign",link(a,peer,true));assert!(act(d,"2",&deny).is_err());
+    assert!(read(d,"5","1").is_err());assert!(read(d,"3","2").is_err());
+    let cross=env(d,"cross",json!({"kind":"endorse","from":peer,"to":b,"on":true}));assert!(act(d,"2",&cross).is_err());
+    let good=env(d,"thumb",json!({"kind":"endorse","from":peer,"to":a,"on":true}));
+    let first=act(d,"2",&good).unwrap(); assert_eq!(act(d,"2",&good).unwrap()["replayed"],true);
+    assert_eq!(status(d)["revision"],first["revision"]);assert_eq!(card(&read(d,"2","1").unwrap(),a)["endorsements"],1);
+    assert_eq!(card(&read(d,"2","2").unwrap(),b)["endorsements"],0);
+    let mut bad=good.clone();bad["change"]["on"]=json!(false);assert!(act(d,"2",&bad).unwrap_err().contains("conflict"));
+    bad["request_id"]=json!("stale");assert!(act(d,"2",&bad).unwrap_err().contains("stale"));
+    send(d,"1","ab",link(a,b,true));send(d,"1","bc",link(b,c,true));
+    assert_eq!(card(&read(d,"2","1").unwrap(),a)["linked_roles"],json!([b]));
+    assert!(card(&read(d,"3","1").unwrap(),a).get("linked_roles").is_none());
+    let own=cli(d,&["own","--actor","1"],None,true).unwrap();assert_eq!(own.as_array().unwrap().len(),3);
+    send(d,"1","revoke",link(a,b,false));assert!(card(&read(d,"2","1").unwrap(),a).get("linked_roles").is_none());
+    let stable=read(d,"2","1").unwrap();let other=root.0.join("other.db");prepare(&other,seed);
+    assert!(act(&other,"2",&good).unwrap_err().contains("world mismatch"));assert_eq!(status(&other)["roles"],0);
+    let mut s=Sim::open_saved(d,pack(),brain()).unwrap();assert_eq!(s.world.aliases.counts(),(4,8));
+    assert_eq!(serde_json::to_value(s.world.aliases.audience(&s.world,2,1).unwrap()).unwrap(),stable);
+    native(&mut s,1,Primitive::LeaveGroup{group:2});native(&mut s,1,Primitive::JoinGroup{group:2});drop(s);
+    assert_eq!(read(d,"2","2").unwrap(),json!([]));assert!(card(&read(d,"2","3").unwrap(),c).get("linked_roles").is_none());
+    let replacement=send(d,"1","adopt-again",json!({"kind":"adopt","club":2,"nick":nick}))["new_role"].as_u64().unwrap();assert_ne!(replacement,b);
+    let last=status(d);println!("seed={seed} initial_seq={} final_seq={} active_roles={} accepted={} elapsed_ms={} db_bytes={}",base["revision"],last["revision"],last["roles"],last["changes"],timer.elapsed().as_millis(),std::fs::metadata(d).unwrap().len());
+}
+#[test] fn primary_and_repeat(){case(16501);case(16501);case(16509);}
+#[test] fn independent_holdouts(){case(16531);case(16547);}

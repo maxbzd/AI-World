@@ -33,6 +33,10 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        // Refuse a damaged/mislabeled private row rather than returning its contents.
+        if payload.get("type").and_then(Value::as_str) == Some("private_alias") {
+            return Err(format!("inconsistent event type at seq {seq}"));
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
@@ -65,6 +69,29 @@ fn public_effects(payload: &mut Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn private_aliases_are_never_in_public_feed_or_head_cursor() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = dir.path().join("world.db");
+        let c = Connection::open(&db).unwrap();
+        c.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INT,kind TEXT,subject INT,payload TEXT)").unwrap();
+        let private = r#"{"type":"private_alias","fact":{"actor":9876,"request":"hidden"}}"#;
+        let add = |n:i64,kind:&str,payload:&str| {
+            c.execute("INSERT INTO events VALUES (?1,1,?2,9876,?3)",params![n,kind,payload]).unwrap();
+        };
+        add(1,"private_alias",private);
+        assert_eq!(last_seq(&db).unwrap(),0);
+        assert_eq!(events_after(&db,0,1).unwrap(),(vec![],0));
+        add(2,"quotes",r#"{"type":"quotes","prices":[]}"#);
+        add(3,"private_alias",private);
+        let (rows,page) = events_after(&db,0,1).unwrap();
+        assert_eq!((rows.len(),page,last_seq(&db).unwrap()),(1,2,2));
+        assert!(!rows[0].to_string().contains("hidden"));
+        assert_eq!(events_after(&db,2,12).unwrap(),(vec![],2));
+        add(4,"reflected",private);
+        assert!(!events_after(&db,2,12).unwrap_err().contains("hidden"));
+    }
 
     #[test]
     fn replay_only_research_values_are_absent_from_public_events() {
