@@ -1,0 +1,40 @@
+{
+  "before": "Viewport width 390px; who and peer selectors extended to x=464px. No overflow clipping used as workaround.",
+  "after": [
+    {
+      "seed": 121055,
+      "club": 26,
+      "meeting": 30,
+      "service": "vk",
+      "widths": [
+        390,
+        768,
+        1440
+      ],
+      "page_errors": [],
+      "restored_rights_checked": true,
+      "public_feed_redacted": true,
+      "default_export_private_text_and_db_absent": true
+    },
+    {
+      "seed": 121071,
+      "club": 26,
+      "meeting": 30,
+      "service": "vk",
+      "widths": [
+        390,
+        768,
+        1440
+      ],
+      "page_errors": [],
+      "restored_rights_checked": true,
+      "public_feed_redacted": true,
+      "default_export_private_text_and_db_absent": true
+    }
+  ],
+  "desktop_build_sha256": "e816dd7ada2ac36053ba4dafce8f17efb9bcf1b0ccfd7bb986189b63dd013d0f",
+  "desktop_runtime": "Linux Desktop R6 local server with Chromium, different world, empty profile and mock native minds each run. Not Windows installer testing.",
+  "ui_git": "05a1148958566a73127f44239b407f607d06a7bc",
+  "native_git": "c6f1d9ae4b5a86a2e30d0dc95aca61ce44316b31",
+  "screenshots": "Unmodified Chromium full-page JPEG, seed 121071 (second run)"
+}
