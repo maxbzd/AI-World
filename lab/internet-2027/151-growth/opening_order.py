@@ -8,13 +8,13 @@ from campaign import ENV, cp, grow, rows, run, seed_catalog, sig
 
 
 def native_open(exe, path, actor, publisher, request_id, price):
-    view = json.loads(run(exe, "view", "--db", path, "--owner", publisher,
+    view = json.loads(run(exe, "--db", path, "view", "--owner", publisher,
                           "--work", 151, "--my", actor, env=ENV))
     ticket = dict(product=dict(owner=publisher, work=151), actor=actor, request_id=request_id,
                   world_id=view["world_id"], snapshot=view["snapshot"], revision=view["revision"],
                   now=view["now"], approved_minor=0 if view["mine"]["licensed"] else price,
                   intent=dict(kind="open_web"))
-    result = json.loads(run(exe, "god", "--db", path, "--actor", actor, "--confirm",
+    result = json.loads(run(exe, "--db", path, "god", "--actor", actor, "--confirm",
                             body=ticket, env=ENV))
     assert result["reason"] == "committed"
     assert result["event_ref"] == ticket["revision"] + 1
