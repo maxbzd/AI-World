@@ -1,0 +1,87 @@
+{
+  "baseline": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "scope": "Independent April participant route. This is a frozen test plan, not an acceptance decision.",
+  "pins": [
+    {
+      "task": 115,
+      "pr": 137,
+      "branch": "ai/net-115-knowledgecheck",
+      "sha": "39cc17d9128a33111738b5114bb4333979a7ba6b",
+      "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224"
+    },
+    {
+      "task": 116,
+      "pr": 222,
+      "branch": "ai/net-116-mail",
+      "sha": "5cfaa9dc67000ed5b7734813d641e1c922b50a58",
+      "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224"
+    },
+    {
+      "task": 117,
+      "pr": 218,
+      "branch": "ai/net-117-messengers",
+      "sha": "ae9547b0ae1dd8a1a0f2b8728c3cc687dae2cdfe",
+      "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224"
+    },
+    {
+      "task": 118,
+      "pr": 93,
+      "branch": "ai/net-118-communities",
+      "sha": "2edfb838643b2c19e064c407250ea9ba740f4a8c",
+      "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224"
+    },
+    {
+      "task": 119,
+      "pr": 113,
+      "branch": "ai/net-119-forums",
+      "sha": "ad2deb362766ff6815abef93ae84196769064b6d",
+      "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224"
+    },
+    {
+      "task": 120,
+      "pr": 224,
+      "branch": "ai/net-120-calendar",
+      "sha": "3cbe6264886d2791d6bbb3b03eb0b7a737fe8eae",
+      "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224"
+    },
+    {
+      "task": 121,
+      "pr": 219,
+      "branch": "ai/net-121-groups",
+      "sha": "1a68706d0d41ee8ba38c7e827bc73d12df853784",
+      "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224"
+    },
+    {
+      "task": 122,
+      "pr": 95,
+      "branch": "ai/net-122-inbox",
+      "sha": "e8824c42fb935e964330170b65a6bd1ccf168cb5",
+      "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224"
+    }
+  ],
+  "seeds": [
+    12307,
+    83003
+  ],
+  "settings": "Unmodified simulation, synthetic residents only; separate clean worlds for repeat and mutation. Minutes R6; no external communications.",
+  "thresholds": {
+    "minimumRoles": [
+      "host",
+      "attendee",
+      "declined",
+      "late",
+      "removed"
+    ],
+    "recipientTimeVisibilityMutationsDetected": 3,
+    "forbiddenReads": 0,
+    "duplicateCharges": 0,
+    "crossWorldJoins": 0,
+    "maximumUnexplainedMinutes": 0,
+    "acceptance": "Single real saved world, resolved identities/resources/event references and observed world effects; isolated component logs and fixtures cannot establish this."
+  },
+  "alternatives": [
+    "Status/RSVP counts: rejected as proof; misses actual presence and duration.",
+    "Component-local acceptance: useful for narrowing defects; not proof of a shared route.",
+    "Independent relational replay from world-backed evidence, observer projections and per-resident occupied minutes, plus an isolated exact-pin source composition: selected."
+  ]
+}

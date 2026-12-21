@@ -1,0 +1,38 @@
+{
+  "method": "Binary SHA-256 independently measured before experiment. Origin recorded by component author; independently compared entire Git core tree at recorded build source and pinned PR tip. No cold rebuild claimed here.",
+  "stock": {
+    "source": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+    "hash": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238"
+  },
+  "chat": {
+    "pin": "ae9547b0ae1dd8a1a0f2b8728c3cc687dae2cdfe",
+    "source": "7af075e7a471f9230db112febea54d2b2f67a9ab",
+    "core_tree": "b1ec1eceb1728737fd75563e306fe17bdbcb22b6",
+    "hash": "57c5320fb3e329d9c39483483576500a3a9a2770c3501695c1f5679706b8d5d2",
+    "author_record": "lab/internet-2027/117-messengers/evidence/reviewed.json"
+  },
+  "calendar": {
+    "pin": "3cbe6264886d2791d6bbb3b03eb0b7a737fe8eae",
+    "source": "0bb25ec36c7f0ead0240697deabeb5d3c674d0ec",
+    "core_tree": "eea7bd5bd0393c077fda9aed808333e6c3366d3a",
+    "hash": "840c07cf82c1741ebe673495c8dc725c71e2272630292bfc8e23fbf9b8e0638c",
+    "author_record": "lab/internet-2027/120-calendar/evidence/clean-consumers.json"
+  },
+  "group": {
+    "pin": "1a68706d0d41ee8ba38c7e827bc73d12df853784",
+    "source": "c6f1d9ae4b5a86a2e30d0dc95aca61ce44316b31",
+    "core_tree": "c608e501552c814aa20c03e7826945490285801e",
+    "hash": "fc29b757a65f3a6f38eb7eb7a4081b1634b461919d5d60b900e844a8a6c1eff2",
+    "author_record": "lab/internet-2027/121-groups/evidence/after-first-booking-fix.json"
+  },
+  "shared_save_probe": {
+    "sources": [
+      "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+      "1a68706d0d41ee8ba38c7e827bc73d12df853784",
+      "ae9547b0ae1dd8a1a0f2b8728c3cc687dae2cdfe",
+      "3cbe6264886d2791d6bbb3b03eb0b7a737fe8eae"
+    ],
+    "method": "SHA-256 of the UTF-8 canonical JSON (sorted keys, no whitespace, non-ASCII preserved) of the recorded calendar_view on the shared save in the four published, unmodified runs. Bound only to the four pinned binaries, not a requirement for future source versions.",
+    "sha256": "dd8bbc6e3f6056bc9c40922b574d58bb0dc0d1ea521f4caa9557209ff05d133d"
+  }
+}
