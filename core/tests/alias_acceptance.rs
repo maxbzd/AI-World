@@ -45,6 +45,15 @@ fn case(seed:u64){
     let nick="Одинаковый ник";let a=role(d,"1",1,nick); let b=role(d,"1",2,nick);let c=role(d,"1",3,nick);let peer=role(d,"2",1,nick);
     assert_eq!([a,b,c,peer].into_iter().collect::<std::collections::BTreeSet<_>>().len(),4);
     let v=read(d,"2","1").unwrap();assert_eq!(v.as_array().unwrap().len(),2);
+    // Actual personal-photo storage used by the native R6 server (/api/photo).
+    // A correctly encoded 2x2 solid RGB PNG; no external image or human face.
+    const MATCHING_PNG:&[u8]=&[137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,0,2,0,0,0,2,8,2,0,0,0,253,212,154,115,0,0,0,22,73,68,65,84,120,156,99,148,14,93,192,192,192,192,196,192,192,192,192,192,0,0,12,101,1,20,45,181,22,157,0,0,0,0,73,69,78,68,174,66,96,130];
+    let photos=root.0.join("photos");std::fs::create_dir(&photos).unwrap();
+    for id in [1,2] {std::fs::write(photos.join(format!("{id}.png")),MATCHING_PNG).unwrap();}
+    assert_eq!(std::fs::read(photos.join("1.png")).unwrap(),std::fs::read(photos.join("2.png")).unwrap());
+    assert_eq!(read(d,"2","1").unwrap(),v,"identical files must not change the audience projection");
+    assert_eq!(status(d),json!({"world_id":base["world_id"],"revision":base["revision"].as_i64().unwrap()+4,"roles":4,"changes":4}));
+
     for card in v.as_array().unwrap(){assert_eq!(card.as_object().unwrap().len(),3);assert_eq!(card["nick"],nick);assert_eq!(card["endorsements"],0);assert!(card.get("linked_roles").is_none());}
     for (k,value) in [("image",json!("identical.png")),("text",json!("Один текст")),("at_minute",json!(1)),("snapshot",json!({"id":1})),("account_id",json!(1))] {
         let mut ch=json!({"kind":"adopt","club":1,"nick":nick});ch[k]=value;
@@ -62,7 +71,14 @@ fn case(seed:u64){
     send(d,"1","ab",link(a,b,true));send(d,"1","bc",link(b,c,true));
     assert_eq!(card(&read(d,"2","1").unwrap(),a)["linked_roles"],json!([b]));
     assert!(card(&read(d,"3","1").unwrap(),a).get("linked_roles").is_none());
-    let own=cli(d,&["own","--actor","1"],None,true).unwrap();assert_eq!(own.as_array().unwrap().len(),3);
+    let own=cli(d,&["own","--actor","1"],None,true).unwrap();
+    let mut bc=[a,c];bc.sort();
+    let row=|club:u32,role:u64,endorsements:u32,links:Value| json!({"club":club,"card":{"role":role,"nick":nick,"endorsements":endorsements,"linked_roles":links}});
+    let mut expected=vec![row(1,a,1,json!([b])),row(2,b,0,json!(bc)),row(3,c,0,json!([b]))];expected.sort_by_key(|v|v["card"]["role"].as_u64().unwrap());
+    assert_eq!(own,json!(expected));
+    assert_eq!(cli(d,&["own","--actor","2"],None,true).unwrap(),json!([{"club":1,"card":{"role":peer,"nick":nick,"endorsements":0}}]));
+    assert_eq!(cli(d,&["own","--actor","3"],None,true).unwrap(),json!([]));
+
     send(d,"1","revoke",link(a,b,false));assert!(card(&read(d,"2","1").unwrap(),a).get("linked_roles").is_none());
     let stable=read(d,"2","1").unwrap();let other=root.0.join("other.db");prepare(&other,seed);cli(&other,&["init"],None,true).unwrap();
     assert!(act(&other,"2",&good).unwrap_err().contains("world mismatch"));assert_eq!(status(&other)["roles"],0);
