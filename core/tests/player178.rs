@@ -317,3 +317,166 @@ fn second_open_writer_requires_reload_instead_of_using_a_new_head_with_stale_peo
     assert_eq!(recovered.player_view(true).unwrap()["profile"]["id"], id);
     assert_eq!(recovered.world.residents.len(), 13);
 }
+
+#[test]
+fn ordinary_incoming_chat_is_private_for_both_participants_live_and_after_replay() {
+    use aiworld_core::{dossier::dossier, model::Primitive};
+    let (_dir, db, mut sim) = world(178117, "ordinary-incoming");
+    let hero = enter(&mut sim);
+    let contacts = sim.player_view(true).unwrap()["contacts"]
+        .as_array()
+        .unwrap()
+        .clone();
+    let sender = contacts[0]["id"].as_u64().unwrap() as u32;
+    let other = contacts[1]["id"].as_u64().unwrap() as u32;
+    let at = sim.world.now;
+    let ordinary = "Открытая контрольная записка о макете маяка";
+    let private = "Вымышленное личное письмо про зелёную обсерваторию";
+    for (to, body) in [(other, ordinary), (hero, private)] {
+        let a = sim
+            .act_now(
+                sender,
+                body,
+                vec![Primitive::Message {
+                    to,
+                    text: body.into(),
+                }],
+                at,
+            )
+            .unwrap();
+        assert!(a[0].ok, "{}", a[0].note);
+    }
+    let denied = sim
+        .act_now(
+            sender,
+            private,
+            vec![Primitive::Message {
+                to: hero,
+                text: private.into(),
+            }],
+            at,
+        )
+        .unwrap();
+    assert!(
+        !denied[0].ok,
+        "ordinary anti-repeat rule still compares private content"
+    );
+    let check = |s: &Sim| {
+        let events = s.store.load_events().unwrap();
+        for who in [hero, sender, other] {
+            let d = dossier(&s.world, &s.pack, who, &events)
+                .unwrap()
+                .to_string();
+            assert!(
+                !d.contains(private),
+                "public dossier contains incoming chat body"
+            );
+        }
+        let journal = serde_json::to_string(&events).unwrap();
+        assert!(
+            !journal.contains(private),
+            "public event contains incoming chat"
+        );
+        assert!(
+            journal.contains(ordinary),
+            "ordinary NPC→NPC path must remain unchanged"
+        );
+        assert!(!s.player_view(false).unwrap().to_string().contains(private));
+        let inbox = s.player_view(true).unwrap()["inbox"]
+            .as_array()
+            .unwrap()
+            .clone();
+        assert!(
+            inbox
+                .iter()
+                .any(|m| m["from"] == sender && m["text"] == private)
+        );
+        for (viewer, peer) in [(hero, sender), (sender, hero)] {
+            assert!(
+                s.player_private_conversation(viewer, peer)
+                    .unwrap()
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|m| m["from"] == sender && m["to"] == hero && m["text"] == private)
+            );
+        }
+        assert!(
+            !s.player_private_conversation(other, hero)
+                .unwrap()
+                .to_string()
+                .contains(private)
+        );
+        assert!(s.player_private_conversation(other, sender).is_err());
+        assert_eq!(s.world.residents[&hero].life.messages_received, 1);
+    };
+    check(&sim);
+    drop(sim);
+    let sim = Sim::open_saved(&db, pack(), brain()).unwrap();
+    check(&sim);
+    // Opt-in copy of this freshly generated synthetic fixture for a separate
+    // real HTTP/Chromium run. fork_to refuses to overwrite an existing file.
+    if let Some(path) = std::env::var_os("AIWORLD_178_INCOMING_FIXTURE") {
+        sim.store.fork_to(Path::new(&path)).unwrap();
+    }
+}
+
+#[test]
+fn legacy_saves_open_unmodified_or_explain_why_draft_history_is_private() {
+    use aiworld_core::{
+        events::Event,
+        model::{Delta, Primitive, ResolvedAction},
+    };
+    let (_dir, db, mut sim) = world(178119, "old-profile");
+    let hero = enter(&mut sim);
+    let before = sim.player_view(true).unwrap();
+    let raw = sim.store.meta_get("player178:link:v1").unwrap().unwrap();
+    let mut old: Value = serde_json::from_str(&raw).unwrap();
+    old.as_object_mut().unwrap().remove("incoming");
+    old.as_object_mut().unwrap().remove("private_format");
+    sim.store
+        .meta_set("player178:link:v1", &old.to_string())
+        .unwrap();
+    drop(sim);
+    let sim = Sim::open_saved(&db, pack(), brain()).unwrap();
+    assert_eq!(before, sim.player_view(true).unwrap());
+    let body = "Синтетический текст старого черновика";
+    let sender = before["contacts"][0]["id"].as_u64().unwrap() as u32;
+    let mut a = ResolvedAction::new(Primitive::Message {
+        to: hero,
+        text: body.into(),
+    });
+    a.ok = true;
+    a.effects.push((
+        sender,
+        Delta::Message {
+            to: hero,
+            text: body.into(),
+        },
+    ));
+    sim.store
+        .append(
+            sim.world.now,
+            &Event::ActionResolved {
+                id: sender,
+                intent: body.into(),
+                actions: vec![a],
+            },
+        )
+        .unwrap();
+    let rows = sim.store.load_events().unwrap();
+    drop(sim);
+    let err = Sim::open_saved(&db, pack(), brain())
+        .err()
+        .unwrap()
+        .to_string();
+    assert!(err.contains("Оригинал не изменён"));
+    let stored = aiworld_core::store::Store::open(&db)
+        .unwrap()
+        .load_events()
+        .unwrap();
+    assert_eq!(
+        serde_json::to_value(stored).unwrap(),
+        serde_json::to_value(rows).unwrap()
+    );
+}

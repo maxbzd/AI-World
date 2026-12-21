@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 
 const LINK: &str = "player178:link:v1";
 const SITE: &str = "Личный сайт";
-const PRIVATE: &str = "Личная переписка · текст доступен участникам";
+pub(crate) const PRIVATE: &str = "Личная переписка · текст доступен участникам";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
@@ -24,11 +24,21 @@ struct Mail {
     to: u32,
     text: String,
 }
+#[derive(Serialize, Deserialize, Clone)]
+struct Received {
+    at: i64,
+    from: u32,
+    text: String,
+}
 #[derive(Default, Serialize, Deserialize)]
 struct Link {
     actor: Option<u32>,
     busy_until: i64,
     recent: Vec<Mail>,
+    #[serde(default)]
+    incoming: Vec<Received>,
+    #[serde(default)]
+    private_format: u8,
 }
 #[derive(Serialize, Deserialize)]
 struct Receipt {
@@ -45,7 +55,164 @@ fn content(text: &str, max: usize) -> Result<()> {
     );
     Ok(())
 }
+/// The judge compares to the last actual letter, not the public notification;
+/// this prevents private storage from weakening the native repeated-chat rule.
+pub(crate) fn previous_direct_body(
+    store: &Store,
+    from: u32,
+    to: u32,
+    at: i64,
+) -> Result<Option<String>> {
+    let Some(raw) = store.meta_get(LINK)? else {
+        return Ok(None);
+    };
+    let link: Link = serde_json::from_str(&raw)?;
+    Ok(if link.actor == Some(to) {
+        link.incoming
+            .into_iter()
+            .rev()
+            .find(|m| m.from == from && m.at == at)
+            .map(|m| m.text)
+    } else if link.actor == Some(from) {
+        link.recent
+            .into_iter()
+            .rev()
+            .find(|m| m.to == to && m.at == at)
+            .map(|m| m.text)
+    } else {
+        None
+    })
+}
 impl Sim {
+    pub(super) fn player_drafted_chat(&self, id: u32, planned: &[Primitive]) -> bool {
+        self.player_actor.is_some_and(|hero| {
+            planned
+                .iter()
+                .any(|p| matches!(p,Primitive::Message{to,..} if *to==hero || id==hero))
+        })
+    }
+
+    pub(super) fn player_prepare_open(&mut self) -> Result<()> {
+        let link = self.player_link()?;
+        self.player_actor = link.actor;
+        let Some(hero) = link.actor else {
+            return Ok(());
+        };
+        ensure!(
+            link.private_format <= 2,
+            "Неизвестная версия личной переписки"
+        );
+        // Old base saves have no link. Early unmerged #178 draft saves never had a
+        // private incoming store. Do not expose or silently rewrite their existing
+        // history: a reflection may already have incorporated the original text.
+        if link.private_format < 2 {
+            let mut enrolled = false;
+            self.store.visit_events(|_,_,ev|{
+                if matches!(&ev,Event::Born{id,..} if *id==hero) {enrolled=true;}
+                if !enrolled {return Ok(())}
+                let uncertain=match ev {
+                    Event::Reflected{..}=>true,
+                    Event::ActionResolved{id,actions,..}=>actions.iter().any(|a|
+                        matches!(&a.primitive,Primitive::Message{to,text} if (id==hero || *to==hero) && text!=PRIVATE)),
+                    _=>false,
+                };
+                ensure!(!uncertain,"Раннее экспериментальное сохранение №178: старая история переписки не гарантирует приватность. Оригинал не изменён. Откройте резервную копию до включения героя либо сохраните этот мир для локального просмотра старой версией без сетевого доступа.");
+                Ok(())
+            })?;
+        }
+        Ok(())
+    }
+
+    /// Persist only actual delivered direct chat, in the same SQLite transaction as
+    /// the canonical notification. Normal NPC/NPC mail and public calendar actions
+    /// keep their original contracts. Refused attempts never enter a private inbox.
+    pub(super) fn player_project_event(&self, at: SimTime, ev: &mut Event) -> Result<()> {
+        let Event::ActionResolved {
+            id,
+            intent,
+            actions,
+        } = ev
+        else {
+            return Ok(());
+        };
+        if !actions
+            .iter()
+            .any(|a| matches!(a.primitive, Primitive::Message { .. }))
+        {
+            return Ok(());
+        }
+        if self.player_open_version != Some(self.store.player_data_version()?) {
+            // An external save may have enrolled a hero since startup. Do not write an
+            // unscoped event from stale state; untouched non-player saves retain R6 behaviour.
+            ensure!(
+                self.player_actor.is_none() && self.player_link()?.actor.is_none(),
+                "Мир изменён другим процессом: откройте его заново"
+            );
+        }
+        let Some(hero) = self.player_actor else {
+            return Ok(());
+        };
+        let mut link = None;
+        for a in actions {
+            let Primitive::Message { to, text } = &mut a.primitive else {
+                continue;
+            };
+            if *id != hero && *to != hero {
+                continue;
+            }
+            *intent = PRIVATE.into();
+            *text = PRIVATE.into();
+            for (sender, effect) in &mut a.effects {
+                if let Delta::Message {
+                    to: recipient,
+                    text: body,
+                } = effect
+                {
+                    ensure!(
+                        *sender == *id && *recipient == *to,
+                        "Некорректное направление личного письма"
+                    );
+                    if a.ok
+                        && self.world.residents.get(sender).is_some_and(|r| !r.real)
+                        && self.world.residents.get(recipient).is_some_and(|r| !r.real)
+                    {
+                        if link.is_none() {
+                            link = Some(self.player_link()?);
+                        }
+                        let record = link.as_mut().expect("initialized private link");
+                        if *recipient == hero {
+                            record.incoming.push(Received {
+                                at: at.0,
+                                from: *sender,
+                                text: body.clone(),
+                            });
+                            if record.incoming.len() > 256 {
+                                record.incoming.remove(0);
+                            }
+                        } else {
+                            record.recent.push(Mail {
+                                at: at.0,
+                                to: *recipient,
+                                text: body.clone(),
+                            });
+                            if record.recent.len() > 32 {
+                                record.recent.remove(0);
+                            }
+                        }
+                    }
+                    *body = PRIVATE.into();
+                }
+            }
+            if a.ok {
+                a.note = PRIVATE.into();
+            }
+        }
+        if let Some(mut l) = link {
+            l.private_format = 2;
+            self.store.meta_set(LINK, &serde_json::to_string(&l)?)?;
+        }
+        Ok(())
+    }
     fn player_scope(&self) -> Result<()> {
         ensure!(
             self.player_open_version == Some(self.store.player_data_version()?),
@@ -102,13 +269,30 @@ impl Sim {
             "Нет доступа к чужому диалогу"
         );
         let other = if viewer == hero { peer } else { viewer };
-        Ok(json!(
-            link.recent
-                .iter()
-                .filter(|m| m.to == other)
-                .map(|m| json!({"from":hero,"to":other,"at":m.at,"text":m.text}))
-                .collect::<Vec<_>>()
-        ))
+        let mut rows: Vec<_> = link
+            .recent
+            .iter()
+            .filter(|m| m.to == other && m.at <= self.world.now.0)
+            .map(|m| {
+                (
+                    m.at,
+                    json!({"from":hero,"to":other,"at":m.at,"text":m.text}),
+                )
+            })
+            .chain(
+                link.incoming
+                    .iter()
+                    .filter(|m| m.from == other && m.at <= self.world.now.0)
+                    .map(|m| {
+                        (
+                            m.at,
+                            json!({"from":other,"to":hero,"at":m.at,"text":m.text}),
+                        )
+                    }),
+            )
+            .collect();
+        rows.sort_by_key(|(at, _)| *at);
+        Ok(json!(rows.into_iter().map(|(_, m)| m).collect::<Vec<_>>()))
     }
     pub fn player_view(&self, private: bool) -> Result<Value> {
         self.player_scope()?;
@@ -137,16 +321,17 @@ impl Sim {
         if private {
             v["wallet_minor"] = json!(hero.map(|r| r.cash_minor));
             v["busy_until"] = json!(link.busy_until);
-            v["outbox"] = json!(link.recent);
+            v["outbox"] = json!(
+                link.recent
+                    .iter()
+                    .filter(|m| m.at <= self.world.now.0)
+                    .collect::<Vec<_>>()
+            );
             v["inbox"] = json!(
-                hero.into_iter()
-                    .flat_map(|r| r.threads.iter())
-                    .filter(|(from, _)| self.world.residents.get(from).is_some_and(|r| !r.real))
-                    .flat_map(|(from, thread)| thread
-                        .iter()
-                        .filter(|m| !m.out)
-                        .map(move |m| json!({"from":from,"text":m.text,"at":m.at.0})))
-                    .take(256)
+                link.incoming
+                    .iter()
+                    .filter(|m| m.at <= self.world.now.0
+                        && self.world.residents.get(&m.from).is_some_and(|r| !r.real))
                     .collect::<Vec<_>>()
             );
             v["contacts"] = json!(
@@ -414,6 +599,7 @@ impl Sim {
                 }
             }
             if accepted {
+                link.private_format = 2;
                 self.store.meta_set(LINK, &serde_json::to_string(&link)?)?;
             }
             self.store.meta_set(
@@ -433,6 +619,7 @@ impl Sim {
                 return Err(e);
             }
         };
+        self.player_actor = link.actor;
         if let Some(ev) = event {
             self.world.apply(now, &ev);
             self.stats.events += 1;

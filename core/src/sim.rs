@@ -71,6 +71,7 @@ pub struct PersonSpec {
 
 pub struct Sim {
     player_open_version: Option<i64>,
+    player_actor: Option<u32>,
     pub world: World,
     pub store: Store,
     pub pack: Pack,
@@ -110,7 +111,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
-        Sim { player_open_version: store.player_data_version().ok(), reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+        Sim { player_actor: None, player_open_version: store.player_data_version().ok(), reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -156,6 +157,7 @@ impl Sim {
         let store = Store::open(db)?;
         if saved { store.begin()?; }
         let mut sim = Sim::new(store, pack, brain);
+        sim.player_prepare_open()?;
         let mut check = saved.then(|| sim.store.saved_replay()).transpose()?;
         sim.store.visit_events(|seq, t, ev| {
             if let Event::WorldCreated { pack_hash, pack, .. } = &ev {
@@ -220,7 +222,8 @@ impl Sim {
         self.emit(now,Event::Effects{id,cause:"Ход игрока".into(),effects:vec![(id,crate::life::delta(crate::life::Change::Turn{choice}))]})
     }
 
-    fn emit(&mut self, t: SimTime, ev: Event) -> Result<()> {
+    fn emit(&mut self, t: SimTime, mut ev: Event) -> Result<()> {
+        self.player_project_event(t, &mut ev)?;
         self.store.append(t, &ev)?;
         self.world.apply(t, &ev);
         if let Event::ActionResolved { id, actions, .. } = &ev {
@@ -944,16 +947,21 @@ impl Sim {
             ..
         } = resp;
         let intents: Vec<String> = intents.into_iter().take(3).collect();
+        // Never serialize a private planned message in the preceding public reflection. If
+        // decomposition is still pending, the free-form intent has no public classification yet.
+        let private_plan = self.player_actor.is_some_and(|hero| (0..intents.len()).any(|i|
+            plans.get(i).is_none_or(|ps| ps.iter().all(|p|matches!(p,Primitive::Noop)) || ps.iter().any(|p|
+                matches!(p, Primitive::Message{to,..} if id == hero || *to == hero)))));
         self.emit(
             t,
             Event::Reflected {
                 id,
                 reason,
-                thought,
-                recalled,
-                lookup,
+                thought: if private_plan { player::PRIVATE.into() } else { thought },
+                recalled: if private_plan { Vec::new() } else { recalled },
+                lookup: if private_plan { None } else { lookup },
                 source: Some(source),
-                intents: intents.clone(),
+                intents: if private_plan { vec![player::PRIVATE.into();intents.len()] } else { intents.clone() },
             },
         )?;
         self.sync_wake(id);
@@ -979,7 +987,8 @@ impl Sim {
                     self.stats.actions_refused += 1;
                 }
             }
-            self.emit(clock, Event::ActionResolved { id, intent: intent.clone(), actions })?;
+            let shown = if self.player_drafted_chat(id,planned) {player::PRIVATE.to_string()} else {intent.clone()};
+            self.emit(clock, Event::ActionResolved { id, intent: shown, actions })?;
             clock = clock.plus_minutes(minutes);
         }
         if allow_routine && clock < t.plus_days(1) {
@@ -1109,7 +1118,8 @@ impl Sim {
             judge.resolve(&self.world, id, intent, &prims, t, &context)?
         };
         self.store.begin()?;
-        self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })?;
+        let shown = if self.player_drafted_chat(id,&prims) {player::PRIVATE} else {intent};
+        if let Err(e)=self.emit(t, Event::ActionResolved { id, intent: shown.to_string(), actions: actions.clone() }) {self.store.rollback()?;return Err(e);}
         self.store.commit()?;
         Ok(actions)
     }

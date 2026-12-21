@@ -823,7 +823,15 @@ impl Judge<'_> {
                         a.note = format!("has already written to {} several times today; waiting for a reply or a meeting", t.name);
                         return;
                     }
-                    if th.iter().rev().find(|m| m.out).is_some_and(|m| similarity(&m.text, &text) > 0.7) {
+                    let last = th.iter().rev().find(|m| m.out);
+                    let private = match last.filter(|m|m.text==crate::sim::player::PRIVATE) {
+                        Some(m)=>match crate::sim::player::previous_direct_body(self.store,id,to,m.at.0) {
+                            Ok(body)=>body,
+                            Err(_)=>{a.note="Личный диалог временно недоступен".into();return;}
+                        },
+                        None=>None
+                    };
+                    if last.is_some_and(|m| similarity(private.as_deref().unwrap_or(&m.text), &text) > 0.7) {
                         a.note = format!("just said almost the same to {}: nothing new to add", t.name);
                         return;
                     }
