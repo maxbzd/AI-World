@@ -74,6 +74,18 @@
       "real_r6_loopback": true,
       "native_default_export_excludes_private_journal": true,
       "browser_errors": []
+    },
+    {
+      "seed": 135013,
+      "widths": [
+        390,
+        768,
+        1440
+      ],
+      "keyboard_menu_and_back": true,
+      "real_r6_loopback": true,
+      "native_default_export_excludes_private_journal": true,
+      "browser_errors": []
     }
   ],
   "independent": {
@@ -124,5 +136,10 @@
     "skipped": 0,
     "test_time_seconds": 0.71,
     "scope": "two real modules, common local world, private documents, publication/withdrawal and reopen; not June acceptance"
+  },
+  "second_run_screenshot_sha256": {
+    "teamwork-1440.jpg": "d6b7eb94980fcc9a4f3f4d1f5b44938787f2ca6ec2336f27905c420c9e361386",
+    "teamwork-768.jpg": "71691428d4bba42123087cf7c9f5144f10cfac9a4be9b1c22a50e6cee221da12",
+    "teamwork-390.jpg": "91a17676ad11c526c29a5cef7118259e122e2e73573d3158eb5690c0cc905ae3"
   }
 }
