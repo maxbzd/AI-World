@@ -45,7 +45,7 @@ def main():
             seed=args.seed+(i==2);db=Path(tmp)/f"save-{w}.db";launch(db,seed)
             with serve(db) as base:
                 initial=check(base);ctx=browser.new_context(viewport={"width":w,"height":900});page=ctx.new_page();err=[];page.on("pageerror",lambda e:err.append(str(e)))
-                page.goto(base+"/",wait_until="domcontentloaded");page.locator('a[href="/player.html"]').first.evaluate("a=>a.click()");page.wait_for_url("**/player.html");page.locator("#panel").wait_for()
+                page.goto(base+"/",wait_until="domcontentloaded");page.locator("#play-open").click();page.locator('a[href="/player.html"]').first.click();page.wait_for_url("**/player.html");page.locator("#panel").wait_for()
                 assert not page.locator("#enroll").is_visible() and check(base)["revision"]==initial["revision"]
                 page.locator("#god").click();page.wait_for_function("document.querySelector('#mode').textContent.startsWith('Режим Бога')");assert check(base)["revision"]==initial["revision"]
                 page.locator("#player").focus();page.keyboard.press("Enter");page.locator("#enroll").wait_for();assert check(base)["revision"]==initial["revision"]
