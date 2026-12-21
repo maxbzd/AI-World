@@ -1,0 +1,52 @@
+{
+  "off_records": 53,
+  "off_sha256": "17f6dff675868b1222faada9d8d2bb0ae34d82cb3acfa12827679c23a753e6ca",
+  "setup": 54,
+  "policy_comparison": {
+    "snapshot_doc_after_revocation": "open",
+    "live_doc_after_revocation": "closed",
+    "any_employee_after_rehire": true,
+    "scoped_delegate_after_rehire": false
+  },
+  "organic_response": false,
+  "cli_wall_ms": {
+    "status": {
+      "calls": 32,
+      "p50": 19.69,
+      "p95": 62.15
+    },
+    "switch": {
+      "calls": 2,
+      "p50": 26.73,
+      "p95": 34.42
+    },
+    "act": {
+      "calls": 28,
+      "p50": 43.15,
+      "p95": 193.56
+    },
+    "view": {
+      "calls": 41,
+      "p50": 46.22,
+      "p95": 121.48
+    }
+  },
+  "seed": 116012,
+  "source": 64,
+  "two_departments": [
+    66,
+    67
+  ],
+  "protected_document": 59,
+  "concurrent_receipts": [
+    "replayed",
+    "committed"
+  ],
+  "events_at_restore": 204,
+  "restore_projection_equal": true,
+  "counts": {
+    "assertions": 138,
+    "cli": 103,
+    "expected_rejections": 10
+  }
+}
