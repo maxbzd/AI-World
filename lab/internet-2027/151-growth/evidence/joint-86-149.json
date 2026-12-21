@@ -1,0 +1,28 @@
+{
+  "test": "paid_upstream_one_actor_two_frontends_and_recall",
+  "scope": "temporary combination, no upstream merge",
+  "pinned_86": "1e15f11a5828f6fb6c096de9e5dc39e878a6a0e1",
+  "pinned_149": "cfba6949b104835ec9c3340c4cbfc974f41fdc2c",
+  "cases": [
+    {
+      "seed": 149001,
+      "buyer_cash_before": 3661750,
+      "buyer_cash_subscribed": 3649405,
+      "buyer_cash_refunded": 3661750,
+      "actual_readers": 1,
+      "assigned_upstream_minutes": 5,
+      "access_after_refund": false,
+      "one_joint_test_passed": true
+    },
+    {
+      "seed": 149011,
+      "buyer_cash_before": 1698218,
+      "buyer_cash_subscribed": 1685873,
+      "buyer_cash_refunded": 1698218,
+      "actual_readers": 1,
+      "assigned_upstream_minutes": 5,
+      "access_after_refund": false,
+      "one_joint_test_passed": true
+    }
+  ]
+}

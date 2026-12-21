@@ -1,0 +1,77 @@
+{
+  "worlds": 20,
+  "first_seed": 151011,
+  "last_seed": 151030,
+  "policies": {
+    "audience": {
+      "followup_opens": 295,
+      "changed_product": 110,
+      "same_product": 185,
+      "paid_changes": 49,
+      "resident_worlds_with_switch": 57,
+      "worlds_with_switch": 19,
+      "transition_matrix": [
+        [
+          0,
+          3,
+          16
+        ],
+        [
+          3,
+          0,
+          36
+        ],
+        [
+          17,
+          35,
+          0
+        ]
+      ],
+      "first_switch": {
+        "seed": 151012,
+        "actor": 6,
+        "from_publisher": 3,
+        "from_day": 0,
+        "to_publisher": 2,
+        "to_day": 7,
+        "event_seq": 189,
+        "new_charge_minor": 500
+      }
+    },
+    "balanced": {
+      "followup_opens": 255,
+      "changed_product": 116,
+      "same_product": 139,
+      "paid_changes": 45,
+      "resident_worlds_with_switch": 68,
+      "worlds_with_switch": 20,
+      "transition_matrix": [
+        [
+          0,
+          29,
+          15
+        ],
+        [
+          32,
+          0,
+          8
+        ],
+        [
+          22,
+          10,
+          0
+        ]
+      ],
+      "first_switch": {
+        "seed": 151011,
+        "actor": 4,
+        "from_publisher": 2,
+        "from_day": 7,
+        "to_publisher": 1,
+        "to_day": 30,
+        "event_seq": 544,
+        "new_charge_minor": 0
+      }
+    }
+  }
+}
