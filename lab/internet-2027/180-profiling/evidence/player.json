@@ -1,0 +1,102 @@
+{
+  "seed": 180193,
+  "variant": "real unmodified Desktop and Chromium",
+  "results": {
+    "0": {
+      "before": {
+        "minute": 0,
+        "date": "2019-01-01",
+        "digest": "53fcadf8db07af06",
+        "state_sha256": "c10bd76399bb5b8c74777f749c04eb75fac9b4d8bfa45ce63ab88505f9a11f17",
+        "revision": 61,
+        "journal_sha256": "2616729df515bc73a14e01f7bb75a45add6b1a5630e66931fa098c14116556d9",
+        "hero_minor": 303894,
+        "wallet_sha256": "15e54948191c8649a0e118dfb58ae34d27f49696fe09144d1bcf19ccb49caee7",
+        "resident_minor": 577289509,
+        "following": 0,
+        "relation_entries": 0,
+        "actions": 0,
+        "minutes": 0,
+        "sourced": 0,
+        "last_event": [
+          61,
+          0,
+          "born",
+          60
+        ]
+      },
+      "after": {
+        "minute": 10080,
+        "date": "2019-01-08",
+        "digest": "f8b95776496da418",
+        "state_sha256": "27e603f7b78cbb3a9a389bce5b3209c25d8ef208d011be3c329336ba0d5fa1f8",
+        "revision": 426,
+        "journal_sha256": "7c05c1630d587f6a192845aa61460b5886597ed4ebee93d51718d4ee5e0067ec",
+        "hero_minor": 784900,
+        "wallet_sha256": "c9ffa919fea9bd0bda7562e896bcf3750814c6630decdbb25320dc6a679c4fbe",
+        "resident_minor": 871010031,
+        "following": 7,
+        "relation_entries": 24,
+        "actions": 194,
+        "minutes": 15037,
+        "sourced": 0,
+        "last_event": [
+          426,
+          9616,
+          "action_resolved",
+          20
+        ]
+      },
+      "run": "2019-01-08",
+      "status": 200
+    },
+    "1": {
+      "before": {
+        "minute": 0,
+        "date": "2019-01-01",
+        "digest": "53fcadf8db07af06",
+        "state_sha256": "c10bd76399bb5b8c74777f749c04eb75fac9b4d8bfa45ce63ab88505f9a11f17",
+        "revision": 61,
+        "journal_sha256": "2616729df515bc73a14e01f7bb75a45add6b1a5630e66931fa098c14116556d9",
+        "hero_minor": 303894,
+        "wallet_sha256": "15e54948191c8649a0e118dfb58ae34d27f49696fe09144d1bcf19ccb49caee7",
+        "resident_minor": 577289509,
+        "following": 0,
+        "relation_entries": 0,
+        "actions": 0,
+        "minutes": 0,
+        "sourced": 0,
+        "last_event": [
+          61,
+          0,
+          "born",
+          60
+        ]
+      },
+      "after": {
+        "minute": 10080,
+        "date": "2019-01-08",
+        "digest": "f8b95776496da418",
+        "state_sha256": "27e603f7b78cbb3a9a389bce5b3209c25d8ef208d011be3c329336ba0d5fa1f8",
+        "revision": 426,
+        "journal_sha256": "7c05c1630d587f6a192845aa61460b5886597ed4ebee93d51718d4ee5e0067ec",
+        "hero_minor": 784900,
+        "wallet_sha256": "c9ffa919fea9bd0bda7562e896bcf3750814c6630decdbb25320dc6a679c4fbe",
+        "resident_minor": 871010031,
+        "following": 7,
+        "relation_entries": 24,
+        "actions": 194,
+        "minutes": 15037,
+        "sourced": 0,
+        "last_event": [
+          426,
+          9616,
+          "action_resolved",
+          20
+        ]
+      },
+      "run": "2019-01-08",
+      "status": 200
+    }
+  }
+}

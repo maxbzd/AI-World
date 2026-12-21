@@ -1713,6 +1713,10 @@ impl World {
     // A previously resolved plan can have a later timestamp than the
     // current reflection. Preserve legacy request bytes when disabled.
     pub(crate) fn view_at(&self, id: ResidentId, now: SimTime, posts_as_of: bool) -> ResidentView {
+        self.view_at_profiled(id, now, posts_as_of, None)
+    }
+    pub(crate) fn view_at_profiled(&self, id: ResidentId, now: SimTime, posts_as_of: bool, profile: Option<&crate::profiling180::Counters>) -> ResidentView {
+        use crate::profiling180::{start, finish, Stage};
         let r = &self.residents[&id];
         let name_of = |rid: ResidentId| if rid == 0 { "an inner voice".to_string() } else { self.residents.get(&rid).map(|x| x.name.clone()).unwrap_or_else(|| format!("#{rid}")) };
         let mut nearby: Vec<NearbyView> = self
@@ -1728,6 +1732,7 @@ impl World {
         owns.dedup();
         let skip = r.diary.len().saturating_sub(8);
 
+        let inbox_timer = start(profile);
         let mut unread: Vec<&Msg> = r.unread().filter(|m| m.at <= now).collect();
         let skip_msgs = unread.len().saturating_sub(5);
         let inbox: Vec<InboxView> = unread
@@ -1735,6 +1740,7 @@ impl World {
             .map(|m| InboxView { from_id: m.from, from: name_of(m.from), text: m.text.clone(), date: m.at.date_string() })
             .collect();
 
+        finish(profile, Stage::Inbox, inbox_timer);
         let society = self.society.view(self, id, now, false);
         // People worth knowing about: friends, recent contacts and the nearest neighbours.
         let recent = now.plus_days(-21);
@@ -1785,6 +1791,7 @@ impl World {
             }
         }
         // The conversations that matter now: people who wrote and wait for an answer, then the latest chats.
+        let thread_timer = start(profile);
         let mut thread_views: Vec<ThreadView> = Vec::new();
         {
             let mut keys: Vec<(bool, SimTime, ResidentId)> = r
@@ -1814,6 +1821,8 @@ impl World {
             }
         }
 
+        finish(profile, Stage::Threads, thread_timer);
+        let feed_timer = start(profile);
         // Feed: the latest post of each followed account (21 days), plus the week's top post overall.
         let cutoff = now.plus_days(-21);
         let mut feed: Vec<PostView> = Vec::new();
@@ -1835,6 +1844,7 @@ impl World {
         }
 
         let level = if self.price_level > 0.0 { self.price_level } else { 1.0 };
+        finish(profile, Stage::Feed, feed_timer);
         let product_view = |p: &Product| ProductView { id: p.id, name: p.name.clone(), price_uah: p.price_minor as f64 * level / 100.0, quality: p.quality };
         let my_business = self.businesses.values().find(|b| b.open && b.owner == id).map(|b| BusinessView {
             id: b.id,

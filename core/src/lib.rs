@@ -36,6 +36,7 @@ pub mod mock;
 pub mod model;
 pub mod pack;
 pub mod pricing;
+pub mod profiling180;
 pub mod projects;
 mod recall;
 pub mod replay;
