@@ -85,6 +85,15 @@ with tempfile.TemporaryDirectory(prefix="135-fiction-") as tmp:
     assert inspect(db,"select count(*) from sqlite_master where name='teamwork_135'")==0
     refuse(a,"enable")
     act(0,"enable")
+    # Controlled storage failure within this synthetic SQLite copy; the exact
+    # retry must commit once after the artificial fault has been removed.
+    recovered=req(a,dict(type="create",title="Восстановленная запись"))
+    with sqlite3.connect(db) as conn:
+        conn.execute("CREATE TRIGGER test_135_storage BEFORE INSERT ON teamwork_135 BEGIN SELECT RAISE(ABORT,'simulated storage refusal'); END")
+    run(db,recovered,False);assert view(a)["rev"]==1 and view(a)["spaces"]==[]
+    with sqlite3.connect(db) as conn:conn.execute("DROP TRIGGER test_135_storage")
+    first=run(db,recovered);assert first=={"seq":2,"replayed":False}
+    assert run(db,recovered)=={"seq":2,"replayed":True}
     refuse(outsider,"create",title="Чужая фирма",firm=f)
     s=act(a,"create",title="Артель",firm=f)
     refuse(a,"invite",space=s,who=outsider)
@@ -154,4 +163,4 @@ with tempfile.TemporaryDirectory(prefix="135-fiction-") as tmp:
       "native_events_before":base["world_rev"],"native_events_after":checked["world_rev"],
       "receipts":checked["rev"],"initial_native_digest_unaffected_by_workspace":True,"competing_edits":[1,1],
       "identical_concurrent_calls":[1,1],"dismissal_denied":True,"closed_native_project_revoked_link":True,
-      "restored_off_on_and_reopen":True,"truncated_log_denied":True},indent=2))
+      "restored_off_on_and_reopen":True,"truncated_log_denied":True,"failed_transaction_retry_exactly_once":True},indent=2))
