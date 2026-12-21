@@ -143,7 +143,7 @@ fn snapshot(
     }
     let mut world = World::default();
     let mut check = aiworld_core::replay::SavedReplay::read(c)?;
-    let mut statement = c.prepare("SELECT seq,t,payload FROM events ORDER BY seq")?;
+    let mut statement = c.prepare("SELECT seq,t,payload,kind FROM events ORDER BY seq")?;
     let mut rows = statement.query([])?;
     let mut insert = dest
         .map(|db| {
@@ -158,6 +158,7 @@ fn snapshot(
         checkpoint(stop)?;
         let (seq, at, raw): (i64, i64, String) = (row.get(0)?, row.get(1)?, row.get(2)?);
         let event: Event = serde_json::from_str(&raw).context("Повреждён журнал")?;
+        event.check_alias_row(row.get_ref(3)?.as_str()?)?;
         ensure!(
             seq == last + 1
                 && (0..=SimTime::from_ymd(9999, 12, 31).0).contains(&at)
@@ -429,7 +430,13 @@ fn divergence(
         let raw = r.get_ref(4)?.as_str()?;
         // Show what changed, not just an opaque hash. Never include these
         // details (which may mention residents) in the portable recipe.
-        let detail = match serde_json::from_str::<Event>(raw)? {
+        let parsed: Event = serde_json::from_str(raw)?;
+        parsed.check_alias_row(r.get_ref(2)?.as_str()?)?;
+        if matches!(parsed, Event::PrivateAlias { .. }) {
+            // No checksum, actor or timestamp derived from private role actions in a UI response.
+            return Ok(Value::Null);
+        }
+        let detail = match parsed {
             Event::Reflected { intents, .. } => intents.join(" · "),
             Event::ActionResolved {
                 intent, actions, ..
