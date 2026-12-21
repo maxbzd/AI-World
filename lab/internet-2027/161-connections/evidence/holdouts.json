@@ -1,0 +1,81 @@
+{
+  "source": "3d4e715c60b6854f6ae6e71a0746550252d0c221",
+  "production_and_acceptance_identical_to": "5fa5d42f5d9628097e33a24c63c8c3269f802012",
+  "mode": "clean archived source; existing pair of binaries natively built using the same source files, not a full clean-dependency rebuild; independent db for every case",
+  "native_cli_sha256": "ea556810bf806117970e28d4e8108a6328b0610a3886dce16946fa2ddedb86fe",
+  "desktop_sha256": "d2b52c726391fd55933a06fbdc01e77f74a34e1abed0ff564b9f2c8f9d222378",
+  "holdouts": [
+    {
+      "seed": 161013,
+      "manual": {
+        "actor": 3,
+        "guest": 1,
+        "journal_delta": 1,
+        "minutes": 75,
+        "fare_minor": 0,
+        "attended": false,
+        "race_rc": [
+          1,
+          0
+        ]
+      },
+      "policy": "Off friends allowed; damaged policy hides cards but allows withdrawal",
+      "autonomous": {
+        "enrolled": 5,
+        "days": 14,
+        "private_transitions": 4
+      },
+      "off_stock_identical_events": 189,
+      "off_digest": "0dfcd39ed70da5856be2e3a8c179a4ada61f27505cefa266dd6c08870cc41582",
+      "elapsed_s": 312.88
+    },
+    {
+      "seed": 161025,
+      "manual": {
+        "actor": 5,
+        "guest": 1,
+        "journal_delta": 1,
+        "minutes": 145,
+        "fare_minor": 6000,
+        "attended": false,
+        "race_rc": [
+          1,
+          0
+        ]
+      },
+      "policy": "Off friends allowed; damaged policy hides cards but allows withdrawal",
+      "autonomous": {
+        "enrolled": 5,
+        "days": 14,
+        "private_transitions": 4
+      },
+      "off_stock_identical_events": 172,
+      "off_digest": "fc171045f56e3ea7021200d9508396743a39d5e19042104d658f71aa3b74ecee",
+      "elapsed_s": 241.75
+    },
+    {
+      "seed": 161031,
+      "manual": {
+        "actor": 7,
+        "guest": 4,
+        "journal_delta": 1,
+        "minutes": 190,
+        "fare_minor": 6000,
+        "attended": true,
+        "race_rc": [
+          1,
+          0
+        ]
+      },
+      "policy": "Off friends allowed; damaged policy hides cards but allows withdrawal",
+      "autonomous": {
+        "enrolled": 5,
+        "days": 14,
+        "private_transitions": 3
+      },
+      "off_stock_identical_events": 162,
+      "off_digest": "f3e23b3f45cb6b93ef781c236c0cb4937287c9af9e86f300643b6171538f5dfe",
+      "elapsed_s": 229.35
+    }
+  ]
+}
