@@ -1,0 +1,59 @@
+"""Independent expectations. Input is a captured experiment, never a source of game events."""
+from collections import Counter
+
+ROLES = ("host", "attendee", "declined", "late", "removed")
+def evaluate(plan, obs):
+    fail = []
+    def require(ok, name):
+        if not ok: fail.append(name)
+    if set(plan["roles"]) != set(ROLES): raise ValueError("invalid roles")
+    h,a,d,l,r = (plan["roles"][n] for n in ROLES)
+    if len({h,a,d,l,r})!=5: raise ValueError("role identities must be distinct")
+    begin,delay,length=plan["start"],plan["delay"],plan["duration"]
+    if not 0<delay<length: raise ValueError("invalid intervals")
+    ids={h,a,d,l,r}
+    # Rights distinguish durable delivery from visibility now. The late participant
+    # never gains retrospective access, the removed participant loses old AND new text.
+    policy={"private_before":{h,a,r},"private_after_old":{h,a},
+            "private_after_new":{h,a,l},"agenda_after":{h,a,d,l},
+            "transcript_after":{h}}
+    require(set(obs["matrix"])==set(policy),"visibility: coverage")
+    for k,allowed in policy.items():
+        actual=obs["matrix"].get(k,{})
+        require(set(actual)=={str(i) for i in ids} and
+                all(type(actual[str(i)]) is bool and actual[str(i)]==(i in allowed) for i in ids),
+                "visibility: "+k)
+    want=[(a, True),(d,False),(l,True),(r,True)]
+    entries=obs["chat_replies"]
+    require(len(entries)==4 and {q["recipient"] for q in entries}==ids-{h}, "recipient: coverage")
+    require(sorted((q["recipient"],q["accepted"]) for q in entries)==sorted(want) and
+            all(q["actor"]==q["recipient"] for q in entries),"recipient: consent")
+    require(len({q["invitation_ref"] for q in entries})==4 and
+            all(q["reply_ref"]>q["invitation_ref"]>0 for q in entries),"source: reply lineage")
+    expected_slices=sorted([(h,begin,length),(a,begin,length),(l,begin+delay,length-delay)])
+    slices=obs["debits"]
+    require(all(type(s[k]) is int for s in slices for k in ("actor","at","minutes","seq"))
+            and sorted((s["actor"],s["at"],s["minutes"]) for s in slices)==expected_slices,
+            "time: world spans")
+    require(len({s["seq"] for s in slices})==len(slices) and all(s["seq"]>0 for s in slices),"source: repeated debit")
+    refs=obs["room_refs"]
+    require(set(refs)=={str(i) for i in ids} and
+            all(sorted(s["seq"] for s in slices if s["actor"]==i)==sorted(refs[str(i)]) for i in ids),
+            "source: room-to-journal refs")
+    expected_cost={str(i):sum(n for who,_,n in expected_slices if who==i) for i in ids}
+    require(obs["room_minutes"]==expected_cost,"time: actor totals")
+    return fail
+
+def mutations(plan,obs):
+    import copy
+    variants={}
+    for name in ("recipient","time","visibility","duplicate","missing-role"):
+        row=copy.deepcopy(obs);h,a,d,l,r=(plan["roles"][k] for k in ROLES)
+        if name=="recipient":row["chat_replies"][0]["recipient"]=d
+        if name=="time":row["debits"][0]["at"]+=1
+        if name=="visibility":row["matrix"]["private_after_old"][str(r)]=True
+        if name=="duplicate":row["debits"].append(row["debits"][0])
+        if name=="missing-role":row["matrix"]["private_after_new"].pop(str(l))
+        variants[name]=evaluate(plan,row)
+    return variants
+

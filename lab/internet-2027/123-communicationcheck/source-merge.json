@@ -1,0 +1,362 @@
+{
+  "baseline": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "cumulative": [
+    {
+      "through": 115,
+      "tree": "312017abf416c1c6c8e9ecbe7745d455c8c1ec4f",
+      "conflicts": [],
+      "clean": true
+    },
+    {
+      "through": 116,
+      "tree": "6ee99074c8945b0a59952967ff1cb919e4d4d606",
+      "conflicts": [],
+      "clean": true
+    },
+    {
+      "through": 117,
+      "tree": "5c6c2ca9f4ef1a04135bd160c7c09c34720edc19",
+      "conflicts": [
+        "app/src/api.rs",
+        "app/src/worlds.rs",
+        "app/ui/menu.js",
+        "core/src/main.rs",
+        "core/src/store.rs"
+      ],
+      "clean": false
+    }
+  ],
+  "pairs": [
+    {
+      "pair": [
+        115,
+        116
+      ],
+      "tree": "6ee99074c8945b0a59952967ff1cb919e4d4d606",
+      "conflicts": [],
+      "clean": true
+    },
+    {
+      "pair": [
+        115,
+        117
+      ],
+      "tree": "cc9c48b2fb2f78efebd2815eb5a810171bd87e6d",
+      "conflicts": [],
+      "clean": true
+    },
+    {
+      "pair": [
+        115,
+        118
+      ],
+      "tree": "1a30b4dc673be85c958b8c8162176ff3ebb73e2d",
+      "conflicts": [],
+      "clean": true
+    },
+    {
+      "pair": [
+        115,
+        119
+      ],
+      "tree": "2b46bd76912d2f3dc9298225b5b10933edf364ec",
+      "conflicts": [],
+      "clean": true
+    },
+    {
+      "pair": [
+        115,
+        120
+      ],
+      "tree": "825256933183519020f402566d10f2b0036efe76",
+      "conflicts": [],
+      "clean": true
+    },
+    {
+      "pair": [
+        115,
+        121
+      ],
+      "tree": "5c55c1d35fa65ac1a8cde0f72ad9f533e675712a",
+      "conflicts": [],
+      "clean": true
+    },
+    {
+      "pair": [
+        115,
+        122
+      ],
+      "tree": "8b9217ee66b86d413b3e232f8cfb8608c4681c58",
+      "conflicts": [],
+      "clean": true
+    },
+    {
+      "pair": [
+        116,
+        117
+      ],
+      "tree": "87b073dcd8bcd98981167c1f582579293f2045d1",
+      "conflicts": [
+        "app/src/api.rs",
+        "app/src/worlds.rs",
+        "app/ui/menu.js",
+        "core/src/main.rs",
+        "core/src/store.rs"
+      ],
+      "clean": false
+    },
+    {
+      "pair": [
+        116,
+        118
+      ],
+      "tree": "6af1dc96c787cf282dbdb3a6e857de788fd069d0",
+      "conflicts": [
+        "app/src/worlds.rs",
+        "core/src/main.rs",
+        "core/src/sim.rs",
+        "core/src/store.rs"
+      ],
+      "clean": false
+    },
+    {
+      "pair": [
+        116,
+        119
+      ],
+      "tree": "85d50619d54ca51eb5090725a5ee0bdcdd5a2693",
+      "conflicts": [],
+      "clean": true
+    },
+    {
+      "pair": [
+        116,
+        120
+      ],
+      "tree": "a06beb7163d5c33f1c02d5071825de3fc7538132",
+      "conflicts": [
+        "app/src/api.rs",
+        "app/ui/menu.js",
+        "core/src/main.rs",
+        "core/src/sim.rs",
+        "core/src/store.rs"
+      ],
+      "clean": false
+    },
+    {
+      "pair": [
+        116,
+        121
+      ],
+      "tree": "5c2a3438acdd69b777ca534f805f8bf1ce4be9c7",
+      "conflicts": [
+        "app/src/worlds.rs",
+        "app/ui/menu.js",
+        "core/src/main.rs",
+        "core/src/sim.rs",
+        "core/src/store.rs"
+      ],
+      "clean": false
+    },
+    {
+      "pair": [
+        116,
+        122
+      ],
+      "tree": "319abbbf9e5327ff582160fe2cb61120a96d0175",
+      "conflicts": [],
+      "clean": true
+    },
+    {
+      "pair": [
+        117,
+        118
+      ],
+      "tree": "18b3c6fa8a5584167cc59f8134907588085e8ef7",
+      "conflicts": [
+        "app/src/worlds.rs",
+        "core/src/events.rs",
+        "core/src/main.rs",
+        "core/src/sim.rs",
+        "core/src/store.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ],
+      "clean": false
+    },
+    {
+      "pair": [
+        117,
+        119
+      ],
+      "tree": "6335f079170bbf17607fc80a77f98225bfc76479",
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/world.rs"
+      ],
+      "clean": false
+    },
+    {
+      "pair": [
+        117,
+        120
+      ],
+      "tree": "31a7de9f79fb62fb2582cba9b0890444fe04fa1b",
+      "conflicts": [
+        "app/src/api.rs",
+        "app/ui/menu.js",
+        "core/src/main.rs"
+      ],
+      "clean": false
+    },
+    {
+      "pair": [
+        117,
+        121
+      ],
+      "tree": "1d994bc50f0198738c69416125ea7d6bac3bd69f",
+      "conflicts": [
+        "app/src/api.rs",
+        "app/src/worlds.rs",
+        "app/ui/menu.js",
+        "core/src/events.rs",
+        "core/src/main.rs",
+        "core/src/sim.rs",
+        "core/src/store.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ],
+      "clean": false
+    },
+    {
+      "pair": [
+        117,
+        122
+      ],
+      "tree": "fbf62ce8a25f02ccce50fa0607eb3c8a8473597f",
+      "conflicts": [],
+      "clean": true
+    },
+    {
+      "pair": [
+        118,
+        119
+      ],
+      "tree": "43c8026ae056079570cc4bae5a431e7d1d747c44",
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ],
+      "clean": false
+    },
+    {
+      "pair": [
+        118,
+        120
+      ],
+      "tree": "91a497970461af06b93cc0479289cb9fb19f38ce",
+      "conflicts": [
+        "core/src/main.rs",
+        "core/src/sim.rs"
+      ],
+      "clean": false
+    },
+    {
+      "pair": [
+        118,
+        121
+      ],
+      "tree": "e62506020872a3e1aa273bf82fe50c6d31d11569",
+      "conflicts": [
+        "app/src/worlds.rs",
+        "core/src/events.rs",
+        "core/src/main.rs",
+        "core/src/sim.rs",
+        "core/src/store.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ],
+      "clean": false
+    },
+    {
+      "pair": [
+        118,
+        122
+      ],
+      "tree": "9be61d898ae919d529a6b0782d8bdb17fdfd9577",
+      "conflicts": [],
+      "clean": true
+    },
+    {
+      "pair": [
+        119,
+        120
+      ],
+      "tree": "f98c44bfafb988e959a78c4f417fbf7ddadd5b5a",
+      "conflicts": [
+        "core/src/main.rs"
+      ],
+      "clean": false
+    },
+    {
+      "pair": [
+        119,
+        121
+      ],
+      "tree": "300782bc6ee953ec2bbe7c833ef1436a62848947",
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/replay.rs",
+        "core/src/sim.rs",
+        "core/src/store.rs",
+        "core/src/world.rs"
+      ],
+      "clean": false
+    },
+    {
+      "pair": [
+        119,
+        122
+      ],
+      "tree": "4cebdcf58a5fa85f7f8ee0d0113188430441c04d",
+      "conflicts": [],
+      "clean": true
+    },
+    {
+      "pair": [
+        120,
+        121
+      ],
+      "tree": "ae2fd684f9419a1bcdf337abb70cc87acc0064e1",
+      "conflicts": [
+        "app/ui/menu.js",
+        "core/src/lib.rs",
+        "core/src/main.rs",
+        "core/src/sim.rs"
+      ],
+      "clean": false
+    },
+    {
+      "pair": [
+        120,
+        122
+      ],
+      "tree": "b98e38724e1a5e2cbdfc780777d85dafe562b2a5",
+      "conflicts": [],
+      "clean": true
+    },
+    {
+      "pair": [
+        121,
+        122
+      ],
+      "tree": "24dde9820afeb773ba7f1d0884c887571e1f2277",
+      "conflicts": [],
+      "clean": true
+    }
+  ],
+  "full_tree_clean": false,
+  "build_verified": false,
+  "note": "Clean text merge is not acceptance. Conflicted temporary trees are never executed."
+}
