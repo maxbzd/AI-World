@@ -1,0 +1,50 @@
+{
+  "seed": 132001,
+  "days": 56,
+  "participants": 6,
+  "preparation": "three real Judge-funded synthetic companies; six opted-in residents, no scripted applications/decisions",
+  "arms": {
+    "stock": {
+      "sha256": "be335ea595aebd4a699dd6985c5c210b582542eac228a7fa9da1601f3ae9fde9",
+      "rows": 1247,
+      "sample_seconds_not_benchmark": 6.002,
+      "automatic": {}
+    },
+    "AA": {
+      "sha256": "be335ea595aebd4a699dd6985c5c210b582542eac228a7fa9da1601f3ae9fde9",
+      "rows": 1247,
+      "sample_seconds_not_benchmark": 3.067,
+      "automatic": {}
+    },
+    "off": {
+      "sha256": "be335ea595aebd4a699dd6985c5c210b582542eac228a7fa9da1601f3ae9fde9",
+      "rows": 1247,
+      "sample_seconds_not_benchmark": 2.446,
+      "automatic": {}
+    },
+    "on": {
+      "sha256": "232ba7faff043246211ccec6f8ab59911e091b8ae25e91a7de7c92a8e09d0761",
+      "rows": 1214,
+      "sample_seconds_not_benchmark": 4.155,
+      "automatic": {
+        "apply": 5,
+        "interview": 4,
+        "offer": 3,
+        "post": 4,
+        "sign": 2
+      }
+    },
+    "on2": {
+      "sha256": "232ba7faff043246211ccec6f8ab59911e091b8ae25e91a7de7c92a8e09d0761",
+      "rows": 1214,
+      "sample_seconds_not_benchmark": 2.946,
+      "automatic": {
+        "apply": 5,
+        "interview": 4,
+        "offer": 3,
+        "post": 4,
+        "sign": 2
+      }
+    }
+  }
+}
