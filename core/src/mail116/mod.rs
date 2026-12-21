@@ -38,7 +38,7 @@ fn state(c:&Connection,now:i64)->Result<(World,Mail)>{
  ensure!(kind==e.kind()&&subject==e.subject().map(i64::from),"Неверный индекс события №{s}");
  ensure!(matches!(e,Event::WorldCreated{..})==(s==1),"Неверное начало мира");
  if let Event::WorldCreated{residents,start,..}=&e{ensure!(start.0==at,"Неверная дата основания");founders=*residents;}
- if let Event::God{targets,ops,note}=&e{if let Some(mark)=note.strip_prefix(MARK){ensure!(targets.is_empty()&&ops.is_empty(),"Недействительная квитанция");let (saved,body)=privs.remove(&s).context("Отсутствует закрытая часть квитанции")?;ensure!(saved==mark&&saved.len()==32,"Неверный маркер");
+ if let Event::God{targets,ops,note}=&e{if let Some(mark)=note.strip_prefix(MARK).filter(|v|targets.is_empty()&&ops.is_empty()&&v.len()==32&&v.bytes().all(|b|b.is_ascii_digit()||matches!(b,b'a'..=b'f'))){let (saved,body)=privs.remove(&s).context("Отсутствует закрытая часть квитанции")?;ensure!(saved==mark&&saved.len()==32,"Неверный маркер");
  let r:Request=serde_json::from_str(&body)?;m.apply(&w,s,at,&r)?;}}
  w.apply(SimTime(at),&e);if matches!(e,Event::Effects{..}|Event::God{..}|Event::Died{..}){m.retire_roles(&w)}expected+=1;}
  ensure!(privs.is_empty()&&expected-1==rev(c)?&&w.residents.len()>=founders as usize,"Неполное сохранение");w.now=SimTime(now);Ok((w,m))}
@@ -57,7 +57,7 @@ pub fn execute(db:&Path,input:Input)->Result<Value>{
  let out=match input{Input::Status=>{let mut v=stamp(&tx)?;let mut st=tx.prepare("SELECT subject,json_extract(payload,'$.name') FROM events b WHERE kind='born' AND NOT EXISTS (SELECT 1 FROM events d WHERE d.kind='died' AND d.subject=b.subject) ORDER BY seq")?;let residents=st.query_map([],|r|Ok(json!({"id":r.get::<_,u32>(0)?,"name":r.get::<_,String>(1)?})))?.collect::<rusqlite::Result<Vec<_>>>()?;v["people"]=json!(residents);v},Input::Switch{on}=>{if on{state(&tx,clock(&tx)?)?;tx.execute_batch("CREATE TABLE IF NOT EXISTS mail116_private(seq INTEGER PRIMARY KEY,token TEXT NOT NULL UNIQUE,request TEXT NOT NULL);")?;
  if get(&tx,SCOPE)?.is_none(){set(&tx,SCOPE,&token(&tx)?)?;}}if on||get(&tx,MODE)?.is_some(){set(&tx,MODE,if on{"1"}else{"0"})?;}stamp(&tx)?},
  Input::View{world_id,actor,filter,query}=>{ensure!(enabled(&tx)?&&get(&tx,SCOPE)?.as_deref()==Some(world_id.as_str()),"Мир или режим изменился");let now=clock(&tx)?;let (w,m)=state(&tx,now)?;let mut v=m.view(&w,actor,&filter,&query,now)?;v["stamp"]=stamp(&tx)?;v},
- Input::Act{request}=>{let now=clock(&tx)?;let(w,mut m)=state(&tx,now)?;save(&tx,&w,&mut m,now,&request)?}};tx.commit()?;Ok(out)
+ Input::Act{request}=>{ensure!(!request.key.starts_with("weekly:"),"Служебный ключ");let now=clock(&tx)?;let(w,mut m)=state(&tx,now)?;save(&tx,&w,&mut m,now,&request)?}};tx.commit()?;Ok(out)
 }
 pub(crate) fn rotate(c:&Connection)->Result<()>{if get(c,SCOPE)?.is_some(){set(c,SCOPE,&token(c)?)?;}Ok(())}
 pub fn rotate_file(db:&Path)->Result<()>{let c=Connection::open_with_flags(db,OpenFlags::SQLITE_OPEN_READ_WRITE)?;rotate(&c)}

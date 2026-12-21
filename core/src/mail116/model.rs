@@ -19,7 +19,7 @@ pub struct Letter { pub from:Address, pub to:Address, pub subject:String, pub te
 #[derive(Debug,Clone,Serialize,Deserialize,PartialEq)]
 #[serde(tag="kind",rename_all="snake_case",deny_unknown_fields)]
 pub enum Operation{
-    Draft{slot:String,letter:Letter}, Discard{slot:String}, SendDraft{slot:String},
+    Draft{slot:String,letter:Letter}, Discard{slot:String}, SendDraft{slot:String}, SendEditedDraft{slot:String,letter:Letter},
     Send{letter:Letter},Reply{source:i64,from:Address,text:String}, Forward{source:i64,from:Address,to:Address,text:String},
     Read{message:i64}, Later{message:i64,until:i64}, Respond{message:i64,accept:bool},
     Document{name:String,text:String}, Share{document:i64,with:Address,allow:bool},
@@ -65,6 +65,7 @@ impl Mail{
         Operation::Draft{slot,letter}=>{ensure!(key(slot),"Некорректный черновик");self.letter_ok(w,a,letter)?;self.drafts.insert((a,slot.clone()),letter.clone());}
         Operation::Discard{slot}=>{ensure!(self.drafts.remove(&(a,slot.clone())).is_some(),"Черновик недоступен");}
         Operation::SendDraft{slot}=>{let l=self.drafts.get(&(a,slot.clone())).context("Черновик недоступен")?.clone(); self.letter_ok(w,a,&l)?; self.drafts.remove(&(a,slot.clone()));self.put(seq,at,l,None,None);}
+        Operation::SendEditedDraft{slot,letter}=>{let old=self.drafts.get(&(a,slot.clone())).context("Черновик недоступен")?;ensure!(self.owns(w,a,&old.from),"Черновик недоступен");self.letter_ok(w,a,letter)?;self.drafts.remove(&(a,slot.clone()));self.put(seq,at,letter.clone(),None,None);}
         Operation::Reply{source,from,text}=>{let m=self.delivered(w,a,*source)?;let same_org=matches!((&m.letter.to,from),(Address::Desk{company:x,..},Address::Desk{company:y,..}) if x==y);ensure!(&m.letter.to==from||same_org,"Ответьте от имени адресата");let th=m.thread;
           let l=Letter{from:from.clone(),to:m.letter.from.clone(),subject:m.letter.subject.clone(),text:text.clone(),attachments:vec![],invitation:false};self.letter_ok(w,a,&l)?; self.put(seq,at,l,Some((th,*source)),None);}
         Operation::Forward{source,from,to,text}=>{self.load(w,a,*source)?;let l=Letter{from:from.clone(),to:to.clone(),subject:"Пересылка".into(),text:text.clone(),attachments:vec![],invitation:false};self.letter_ok(w,a,&l)?;self.put(seq,at,l,None,Some(*source));}
