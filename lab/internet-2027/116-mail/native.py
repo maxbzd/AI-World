@@ -55,6 +55,7 @@ with tempfile.TemporaryDirectory(prefix='mail116-') as t:
  act(2,{'kind':'later','message':sent,'until':clock+1440});ok(view(2,'later')['matching']==1 and view(2,'unread')['matching']==0,'deferred per actor');ok(view(3,'unread')['matching']==1,'other reader')
  nowrev=status()['revision'];call(req(2,{'kind':'respond','message':sent,'accept':False},rev=1),yes=False);ok(status()['revision']==nowrev,'stale no effect')
  a1=act(2,{'kind':'reply','source':sent,'from':desk('people'),'text':'Ответ кадров'});a2=act(3,{'kind':'reply','source':sent,'from':desk('orders'),'text':'Ответ заявок'})
+ qpage={'type':'view','actor':4,'world_id':scope,'filter':'all','query':'','limit':1};page1=call(qpage);page2=call(dict(qpage,before=page1['next_before']));ok(page1['messages'][0]['id']==a2 and page2['messages'][0]['id']==a1,'stable authorized pages');call(dict(qpage,limit=201),yes=False)
  box=view(4);ok(msg(box,a1)['thread']==sent==msg(box,a2)['thread'],'one application two departments');ok(msg(view(3),a1) is None,'departments separate')
  alter=dict(r);alter['request']=dict(r['request'],op={'kind':'auto','on':True});call(alter,yes=False)
  fw=act(2,{'kind':'forward','source':sent,'from':p(2),'to':p(5),'text':'Ссылка для проверки'});m=msg(view(5),fw);ok(m['forward']=={'state':'closed'} and secret not in json.dumps(view(5),ensure_ascii=False),'forward does not grant')

@@ -413,19 +413,32 @@ impl Mail {
             })
             .collect()
     }
-    pub fn view(&self, w: &World, a: Id, filter: &str, query: &str, now: i64) -> Result<Value> {
+    pub fn view(
+        &self,
+        w: &World,
+        a: Id,
+        filter: &str,
+        query: &str,
+        now: i64,
+        before: Option<i64>,
+        limit: usize,
+    ) -> Result<Value> {
         ensure!(alive(w, a), "Житель недоступен");
         ensure!(
             matches!(
                 filter,
                 "all" | "unread" | "sent" | "later" | "inbox" | "personal" | "work"
-            ) && query.chars().count() <= 120,
+            ) && query.chars().count() <= 120
+                && (1..=200).contains(&limit)
+                && before.is_none_or(|cursor| cursor > 0),
             "Неверный фильтр"
         );
         let needle = query.to_lowercase();
         let mut rows = Vec::new();
         let mut unread = 0;
         let mut visible = 0;
+        let mut next_before = None;
+        let mut last = None;
         for (s, m) in self.messages.iter().rev() {
             if !self.visible(w, a, m) {
                 continue;
@@ -456,9 +469,14 @@ impl Mail {
                 continue;
             }
             visible += 1;
-            if rows.len() == 200 {
+            if before.is_some_and(|n| *s >= n) {
                 continue;
             }
+            if rows.len() == limit {
+                next_before = last;
+                continue;
+            }
+            last = Some(*s);
             let forwarded=m.forward.map(|i|self.load(w,a,i).ok().map_or(json!({"state":"closed"}),|o|json!({"state":"open","id":i,"subject":o.letter.subject,"text":o.letter.text,"attachments":self.parts(w,a,&o.letter)})));
             rows.push(json!({"id":s,"thread":if self.load(w,a,m.thread).is_ok(){m.thread}else{*s},"reply_to":m.reply.filter(|i|self.load(w,a,*i).is_ok()),"forward":forwarded,"at":m.at,"from":m.letter.from,"to":m.letter.to,"subject":m.letter.subject,"text":m.letter.text,"unread":is_unread,"later":later,"received":received,"invitation":m.letter.invitation,"answer":self.answers.get(&(m.letter.to.clone(),*s)),"attachments":self.parts(w,a,&m.letter)}));
         }
@@ -489,7 +507,7 @@ impl Mail {
             .collect();
         let offices:Vec<_>=w.businesses.values().filter(|b|b.open&&b.owner==a).map(|b|json!({"company":b.id,"employees":b.employees.keys().collect::<Vec<_>>(),"delegates":self.roles.iter().filter(|(id,_,_)|*id==b.id).collect::<Vec<_>>()})).collect();
         Ok(
-            json!({"messages":rows,"matching":visible,"unread":unread,"drafts":drafts,"documents":docs,"boxes":boxes,"directory":directory,"offices":offices,"auto":self.auto.contains(&a)}),
+            json!({"messages":rows,"next_before":next_before,"matching":visible,"unread":unread,"drafts":drafts,"documents":docs,"boxes":boxes,"directory":directory,"offices":offices,"auto":self.auto.contains(&a)}),
         )
     }
     pub fn next_auto(&self, w: &World, a: Id, t: i64) -> Option<Operation> {

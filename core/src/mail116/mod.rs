@@ -27,6 +27,10 @@ pub enum Input {
         filter: String,
         #[serde(default)]
         query: String,
+        #[serde(default)]
+        before: Option<i64>,
+        #[serde(default)]
+        limit: Option<usize>,
     },
     Act {
         request: Request,
@@ -198,6 +202,8 @@ pub fn execute(db: &Path, input: Input) -> Result<Value> {
             actor,
             filter,
             query,
+            before,
+            limit,
         } => {
             ensure!(
                 enabled(&tx)? && get(&tx, SCOPE)?.as_deref() == Some(world_id.as_str()),
@@ -205,7 +211,15 @@ pub fn execute(db: &Path, input: Input) -> Result<Value> {
             );
             let now = clock(&tx)?;
             let (w, m) = state(&tx, now)?;
-            let mut v = m.view(&w, actor, &filter, &query, now)?;
+            let mut v = m.view(
+                &w,
+                actor,
+                &filter,
+                &query,
+                now,
+                before,
+                limit.unwrap_or(200),
+            )?;
             v["stamp"] = stamp(&tx)?;
             v
         }
