@@ -65,17 +65,29 @@ impl Board {
         let r=&w.residents[&actor];
         ensure!(r.body.energy >= 15.0+cost as f32/10., "insufficient energy");
         let day=now.div_euclid(1440);
-        // Reserve from the same finite civil day, including already recorded native activities.
-        ensure!(self.spent.get(&(day,actor)).copied().unwrap_or(0)+cost<=1440,"day exhausted");
+        // Reserve from the native civil day. Sleep, the resident's normal shift, study and
+        // actions already in the log aren't another pool of free project time.
+        let clock=crate::time::SimTime(now);
+        let job=r.occupation.as_ref().map_or_else(
+            || if clock.weekday()<5 && r.profession.is_some(){480}else{0},
+            |j|j.schedule.minutes(clock));
+        let classes=if clock.weekday()<5 && r.studying.is_some(){150}else{0};
+        let free=1440-480-job-classes;
+        ensure!(self.spent.get(&(day,actor)).copied().unwrap_or(0).saturating_add(cost)<=free,"day exhausted");
+        ensure!(!w.paths.get(&actor).and_then(|p|p.booking.as_ref()).is_some_and(|b|
+            b.when.0 < now+cost && now < b.when.0+90), "scheduled meeting");
         if let Op::Create{title,private}=op {
             ensure!(project==0 && text_ok(title),"invalid new project");
             self.projects.insert(seq,Project{owner:actor,title:title.clone(),private:*private,
                 members:Set::from([actor]),invitations:Set::new(),issues:Map::new(),versions:Map::new(),
                 stable:None,installed:Map::new(),labor:Map::from([(actor,cost)])});
         } else {
-            let p=self.projects.get_mut(&project).ok_or_else(||anyhow::anyhow!("project unavailable"))?;
+            let unavailable=if matches!(op,Op::Install{..}){"product unavailable"}else{"project unavailable"};
+            let p=self.projects.get_mut(&project).ok_or_else(||anyhow::anyhow!(unavailable))?;
             let member=p.members.contains(&actor);
             let owner=p.owner==actor;
+            if p.private && !member && !matches!(op,Op::Install{..})
+               && !(p.invitations.contains(&actor) && matches!(op,Op::Join)) { bail!("project unavailable"); }
             match op {
                 Op::Invite{resident}=>{
                     ensure!(owner,"project unavailable"); living(w,*resident)?;
@@ -141,7 +153,7 @@ impl Board {
         for (&id,p) in &self.projects {
             if p.invitations.contains(&actor){offers.push(id);}
             if p.members.contains(&actor)||!p.private{
-                work.push(json!({"project":id,"title":p.title,"owner":p.owner,"members":p.members,
+                work.push(json!({"project":id,"title":p.title,"owner":p.owner,"members":p.members.iter().filter(|id|w.residents.get(id).is_some_and(|r|r.alive)).collect::<Vec<_>>(),
                     "issues":p.issues,"versions":p.versions,"labor_minutes":p.labor,"private":p.private}));
             }
             if let Some(v)=p.stable {
