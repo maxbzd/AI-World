@@ -26,6 +26,7 @@ def evaluate(plan, obs):
     want=[(a, True),(d,False),(l,True),(r,True)]
     entries=obs["chat_replies"]
     require(len(entries)==4 and {q["recipient"] for q in entries}==ids-{h}, "recipient: coverage")
+    require(all(type(q["accepted"]) is bool and type(q["recipient"]) is int and type(q["actor"]) is int for q in entries), "recipient: typed decisions")
     require(sorted((q["recipient"],q["accepted"]) for q in entries)==sorted(want) and
             all(q["actor"]==q["recipient"] for q in entries),"recipient: consent")
     require(len({q["invitation_ref"] for q in entries})==4 and
@@ -41,6 +42,7 @@ def evaluate(plan, obs):
             all(sorted(s["seq"] for s in slices if s["actor"]==i)==sorted(refs[str(i)]) for i in ids),
             "source: room-to-journal refs")
     expected_cost={str(i):sum(n for who,_,n in expected_slices if who==i) for i in ids}
+    expected_cost[str(r)]=None  # absent projection != measured zero; underlying journal above must have no debit.
     require(obs["room_minutes"]==expected_cost,"time: actor totals")
     return fail
 

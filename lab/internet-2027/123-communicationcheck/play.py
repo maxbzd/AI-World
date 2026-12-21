@@ -36,7 +36,7 @@ def execute(o,root):
     # Stock and all experiments OFF, identical creation and clock advance.
     off={}
     for key in exe:
-        file=root/(key+"-off.db");new(key,file);tick(key,file,90);rows=events(file)
+        file=root/(key+"-off.db");new(key,file);cmd(key,"run","--db",file,"--mind","mock","--pack",pack,"--parallel",0,"--days",1,as_json=False);rows=events(file)
         off[key]=[len(rows),hashlib.sha256(dump(rows).encode()).hexdigest()]
     require(len(set(tuple(v) for v in off.values()))==1,"disabled journal mismatch")
     # Real public group → fresh private chat → real calendar on one saved-world path.
@@ -64,9 +64,26 @@ def execute(o,root):
     joined=msg(joint,"enable");st=msg(joint,"status")
     probe=dict(world_id=st["world_id"],request_id="joint-enrol",expected_revision=st["revision"],actor=reader,service="whatsapp",op={"type":"enrol"})
     attempt=msg(joint,"act",body=probe,refuse=True)
+    shared_dm=None
+    if attempt["returncode"]==0:
+        serial_joint=0
+        def crossact(actor,typ,**kw):
+            nonlocal serial_joint
+            serial_joint+=1; v=msg(joint,"status")
+            return msg(joint,"act",body=dict(world_id=joined["world_id"],request_id=f"joint-{serial_joint}",expected_revision=v["revision"],actor=actor,service="whatsapp",op=dict(type=typ,**kw)))["event_id"]
+        crossact(host,"enrol");contact=crossact(host,"request_contact",to=reader)
+        consent=crossact(reader,"reply",invitation=contact,accept=True)
+        direct=crossact(host,"send",room={"direct":reader},body={"text":"Only the consenting reader"},ttl=None)
+        v=msg(joint,"view","--world",joined["world_id"],"--actor",reader,"--service","whatsapp")
+        visible_refs=[m["id"] for m in v["view"]["messages"]]
+        require(direct in visible_refs,"consenting public reader did not receive the private note")
+        chain=[(seq,kind) for seq,kind in sql(joint,"SELECT seq,kind FROM events WHERE seq IN(?,?,?,?,?) ORDER BY seq",(club,bulletin,contact,consent,direct))]
+        require(chain==[(club,"local121"),(bulletin,"local121"),(contact,"messenger117"),(consent,"messenger117"),(direct,"messenger117")],"shared journal lineage")
+        shared_dm=dict(reader=reader,writer=host,invitation_ref=contact,consent_ref=consent,private_ref=direct,visible_to_recipient=True,
+                       source_rows=chain,link_mode="operator selects the same resident; no durable bulletin-to-chat or chat-to-calendar source pointer")
     meeting_probe=cmd("calendar","calendar120","--db",joint,"--json",dump({"type":"view","actor":reader}),refuse=True)
     handoff={"club_ref":club,"bulletin_ref":bulletin,"viewer":reader,"host":host,"visible":True,
-             "chat_scope":joined["world_id"],"chat_enrol":attempt,"calendar_view":meeting_probe,
+             "chat_scope":joined["world_id"],"chat_enrol":attempt,"private_handoff":shared_dm,"calendar_view":meeting_probe,
              "warning":"Test of separate native readers against the same save, not an integrated executable."}
     # Independently exercise chat rights even if foreign replay fails.
     chat=root/"chat.db";new("stock",chat);cs=msg(chat,"enable")["world_id"];serial=0
@@ -78,16 +95,18 @@ def execute(o,root):
         m=msg(chat,"view","--world",cs,"--actor",actor,"--service","whatsapp")["view"]["messages"]
         return any(x["id"]==ref for x in m)
     h,a,d,l,r=(roles[k] for k in ROLES)
-    for n in (h,a,d,l,r):send(n,"enrol")
-    for n in (a,d,l,r):
+    decliner=6 if o.changed else d
+    for n in (h,a,decliner,l,r):send(n,"enrol")
+    if o.changed:send(d,"enrol")
+    for n in (a,decliner,l,r):
         inv=send(h,"request_contact",to=n);send(n,"reply",invitation=inv,accept=True)
-    circle=send(h,"create_group",name="Fictional April lab");invs={n:send(h,"invite",group=circle,to=n) for n in (a,d,l,r)}
-    replies=[send(n,"reply",invitation=invs[n],accept=n!=d) for n in (a,d,r)]
+    circle=send(h,"create_group",name="Fictional April lab");invs={n:send(h,"invite",group=circle,to=n) for n in (a,decliner,l,r)}
+    replies=[send(n,"reply",invitation=invs[n],accept=n!=decliner) for n in (a,decliner,r)]
     first=send(h,"send",room={"group":circle},body={"text":"Control early"},ttl=None)
     def snapshot(label,ref):obs["matrix"][label]={str(n):visible(n,ref) for n in roles.values()}
     snapshot("private_before",first)
     replies.append(send(l,"reply",invitation=invs[l],accept=True))
-    send(h,"remove",group=circle,member=r)
+    if not o.changed:send(h,"remove",group=circle,member=r)
     second=send(h,"send",room={"group":circle},body={"text":"Control later"},ttl=None)
     snapshot("private_after_old",first);snapshot("private_after_new",second)
     journal={seq:json.loads(row)["record"]["request"] for seq,row in sql(chat,"SELECT seq,payload FROM events WHERE kind='messenger117'")}
@@ -112,13 +131,14 @@ def execute(o,root):
         action(n,"reply",room=room,answer=reply,local_alternative=None)
     action(h,"revoke",room=room,person=r)
     for n in (h,a):action(n,"attend",room=room,delay=0)
-    tick("calendar",cal,start+delay);action(l,"reply",room=room,answer="accepted",local_alternative=None);action(l,"attend",room=room,delay=0)
-    tick("calendar",cal,duration-delay);action(h,"minutes",room=room,text="Private meeting transcript")
+    actual_delay=delay+int(o.changed)
+    tick("calendar",cal,start+actual_delay);action(l,"reply",room=room,answer="accepted",local_alternative=None);action(l,"attend",room=room,delay=0)
+    tick("calendar",cal,duration-actual_delay);action(h,"minutes",room=room,text="Private meeting transcript")
     def capture_cal():
         by_actor={n:next((m for m in view(n)["rooms"] if m["id"]==room),None) for n in roles.values()}
         obs["matrix"]["agenda_after"]={str(n):m is not None for n,m in by_actor.items()}
         obs["matrix"]["transcript_after"]={str(n):bool(m and "recording" in m) for n,m in by_actor.items()}
-        obs["room_minutes"]={str(n):m["attended_minutes"] if m else 0 for n,m in by_actor.items()}
+        obs["room_minutes"]={str(n):m["attended_minutes"] if m else None for n,m in by_actor.items()}
         obs["room_refs"]={str(n):m["event_refs"] if m else [] for n,m in by_actor.items()}
         debits=[]
         for seq,t,subject,payload in sql(cal,"SELECT seq,t,subject,payload FROM events WHERE kind='action_resolved' ORDER BY seq"):
@@ -130,17 +150,21 @@ def execute(o,root):
     capture_cal();first_obs=dump(obs);tick("calendar",cal,1);capture_cal()
     require(first_obs==dump(obs),"restart altered debit/rights")
     diagnostics=evaluate(plan,obs)
-    return dict(plan=plan,observations=obs,failures=diagnostics,mutations=mutations(plan,obs),
+    return dict(plan=plan,changed_native_inputs=o.changed,observations=obs,failures=diagnostics,mutations=mutations(plan,obs),
                 shared_save=handoff,off_controls=off,executables_sha256={k:sha_file(x) for k,x in exe.items()},
                 native_command_counts=dict(counts),month_accepted=False,
                 claim="Standalone component experiment, not an integrated user route.")
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for name in ("stock","group","chat","calendar","pack","out"):p.add_argument("--"+name,type=Path,required=True)
+    p.add_argument("--changed",action="store_true",help="in actual gameplay, redirect one invitation, arrive one minute later and retain one member")
     p.add_argument("--seed",type=int,default=12307);o=p.parse_args()
     with tempfile.TemporaryDirectory(prefix="april123-") as d:result=execute(o,Path(d))
     o.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
     print(dump({k:result[k] for k in ("failures","mutations","native_command_counts","month_accepted")}))
+    if o.changed:
+        kinds={line.split(":")[0] for line in result["failures"]}
+        return 0 if {"recipient","time","visibility"} <= kinds else 1
     if result["failures"] or any(not x for x in result["mutations"].values()):return 1
     return 0
 if __name__=="__main__":raise SystemExit(main())

@@ -1,0 +1,257 @@
+{
+  "plan": {
+    "roles": {
+      "host": 1,
+      "attendee": 2,
+      "declined": 3,
+      "late": 4,
+      "removed": 5
+    },
+    "start": 1200,
+    "delay": 7,
+    "duration": 30,
+    "seed": 12307
+  },
+  "changed_native_inputs": true,
+  "observations": {
+    "matrix": {
+      "private_before": {
+        "1": true,
+        "2": true,
+        "3": false,
+        "4": false,
+        "5": true
+      },
+      "private_after_old": {
+        "1": true,
+        "2": true,
+        "3": false,
+        "4": false,
+        "5": true
+      },
+      "private_after_new": {
+        "1": true,
+        "2": true,
+        "3": false,
+        "4": true,
+        "5": true
+      },
+      "agenda_after": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": false
+      },
+      "transcript_after": {
+        "1": true,
+        "2": false,
+        "3": false,
+        "4": false,
+        "5": false
+      }
+    },
+    "chat_replies": [
+      {
+        "actor": 2,
+        "accepted": true,
+        "recipient": 2,
+        "invitation_ref": 49,
+        "reply_ref": 53
+      },
+      {
+        "actor": 6,
+        "accepted": false,
+        "recipient": 6,
+        "invitation_ref": 50,
+        "reply_ref": 54
+      },
+      {
+        "actor": 5,
+        "accepted": true,
+        "recipient": 5,
+        "invitation_ref": 52,
+        "reply_ref": 55
+      },
+      {
+        "actor": 4,
+        "accepted": true,
+        "recipient": 4,
+        "invitation_ref": 51,
+        "reply_ref": 57
+      }
+    ],
+    "room_minutes": {
+      "1": 30,
+      "2": 30,
+      "3": 0,
+      "4": 22,
+      "5": null
+    },
+    "room_refs": {
+      "1": [
+        89
+      ],
+      "2": [
+        90
+      ],
+      "3": [],
+      "4": [
+        91
+      ],
+      "5": []
+    },
+    "debits": [
+      {
+        "seq": 89,
+        "at": 1200,
+        "actor": 1,
+        "minutes": 30
+      },
+      {
+        "seq": 90,
+        "at": 1200,
+        "actor": 2,
+        "minutes": 30
+      },
+      {
+        "seq": 91,
+        "at": 1208,
+        "actor": 4,
+        "minutes": 22
+      }
+    ]
+  },
+  "failures": [
+    "visibility: private_after_old",
+    "visibility: private_after_new",
+    "recipient: coverage",
+    "recipient: consent",
+    "time: world spans",
+    "time: actor totals"
+  ],
+  "mutations": {
+    "recipient": [
+      "visibility: private_after_old",
+      "visibility: private_after_new",
+      "recipient: coverage",
+      "recipient: consent",
+      "time: world spans",
+      "time: actor totals"
+    ],
+    "time": [
+      "visibility: private_after_old",
+      "visibility: private_after_new",
+      "recipient: coverage",
+      "recipient: consent",
+      "time: world spans",
+      "time: actor totals"
+    ],
+    "visibility": [
+      "visibility: private_after_old",
+      "visibility: private_after_new",
+      "recipient: coverage",
+      "recipient: consent",
+      "time: world spans",
+      "time: actor totals"
+    ],
+    "duplicate": [
+      "visibility: private_after_old",
+      "visibility: private_after_new",
+      "recipient: coverage",
+      "recipient: consent",
+      "time: world spans",
+      "source: repeated debit",
+      "source: room-to-journal refs",
+      "time: actor totals"
+    ],
+    "missing-role": [
+      "visibility: private_after_old",
+      "visibility: private_after_new",
+      "recipient: coverage",
+      "recipient: consent",
+      "time: world spans",
+      "time: actor totals"
+    ]
+  },
+  "shared_save": {
+    "club_ref": 34,
+    "bulletin_ref": 35,
+    "viewer": 12,
+    "host": 1,
+    "visible": true,
+    "chat_scope": "bf162a65344d8c1bea084f7c4922c273",
+    "chat_enrol": {
+      "returncode": 0,
+      "stderr": ""
+    },
+    "private_handoff": {
+      "reader": 12,
+      "writer": 1,
+      "invitation_ref": 38,
+      "consent_ref": 39,
+      "private_ref": 40,
+      "visible_to_recipient": true,
+      "source_rows": [
+        [
+          34,
+          "local121"
+        ],
+        [
+          35,
+          "local121"
+        ],
+        [
+          38,
+          "messenger117"
+        ],
+        [
+          39,
+          "messenger117"
+        ],
+        [
+          40,
+          "messenger117"
+        ]
+      ],
+      "link_mode": "operator selects the same resident; no durable bulletin-to-chat or chat-to-calendar source pointer"
+    },
+    "calendar_view": {
+      "returncode": 1,
+      "stderr": "Error: unknown variant `local121`, expected one of `world_created`, `born`, `reflected`, `action_resolved`, `payday`, `living_costs`, `effects`, `distress`, `case_decided`, `status_lost`, `business_monthly`, `business_closed`, `consumption`, `creator_income`, `died`, `bequest`, `reseeded`, `portrait`, `quotes`, `couple_month`, `bank_monthly`, `defaulted`, `study_monthly`, `child_costs`, `estate`, `health_monthly`, `work_monthly`, `group_monthly`, `god` at line 1 column 18"
+    },
+    "warning": "Test of separate native readers against the same save, not an integrated executable."
+  },
+  "off_controls": {
+    "stock": [
+      74,
+      "68b65fffa482e9f3a2fea468ad6da1a3100f8e8855b8d1cfbc590a128966bfda"
+    ],
+    "group": [
+      74,
+      "68b65fffa482e9f3a2fea468ad6da1a3100f8e8855b8d1cfbc590a128966bfda"
+    ],
+    "chat": [
+      74,
+      "68b65fffa482e9f3a2fea468ad6da1a3100f8e8855b8d1cfbc590a128966bfda"
+    ],
+    "calendar": [
+      74,
+      "68b65fffa482e9f3a2fea468ad6da1a3100f8e8855b8d1cfbc590a128966bfda"
+    ]
+  },
+  "executables_sha256": {
+    "stock": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+    "group": "fc29b757a65f3a6f38eb7eb7a4081b1634b461919d5d60b900e844a8a6c1eff2",
+    "chat": "57c5320fb3e329d9c39483483576500a3a9a2770c3501695c1f5679706b8d5d2",
+    "calendar": "840c07cf82c1741ebe673495c8dc725c71e2272630292bfc8e23fbf9b8e0638c"
+  },
+  "native_command_counts": {
+    "stock": 5,
+    "group": 41,
+    "chat": 80,
+    "calendar": 47
+  },
+  "month_accepted": false,
+  "claim": "Standalone component experiment, not an integrated user route."
+}

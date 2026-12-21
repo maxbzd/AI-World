@@ -5,6 +5,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 def run(*cmd, codes=(0,)):
     env = dict(os.environ, GIT_AUTHOR_NAME="April lab", GIT_AUTHOR_EMAIL="lab@example.invalid",
+               GIT_AUTHOR_DATE="2001-01-01T00:00:00+00:00", GIT_COMMITTER_DATE="2001-01-01T00:00:00+00:00",
                GIT_COMMITTER_NAME="April lab", GIT_COMMITTER_EMAIL="lab@example.invalid")
     r = subprocess.run(["git", *cmd], capture_output=True, text=True, env=env, timeout=240)
     if r.returncode not in codes:
