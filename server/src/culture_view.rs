@@ -11,18 +11,22 @@ fn practice(subject: &str) -> String {
 // engine-generated intent slot, not a player's post, name, note or biography. Use the
 // same label as an ordinary practice, not a second public synonym for "Adopt".
 fn history(line: &mut String) {
-    let Some((before, after)) = line.split_once(REASON) else { return };
-    let suffix = if before.ends_with(": I wanted to '") {
-        after.strip_prefix("' -> ")
-    } else if before.ends_with("Действие · ") {
-        after.strip_prefix(" · ")
-    } else { None };
-    if let Some(note) = suffix {
-        if let Some((key, _, _)) = SUBJECTS.iter().find(|(_, title, _)| {
-            note.starts_with(*title) && note[title.len()..].starts_with(" · ")
-        }) {
-            *line = format!("{before}{}{after}", practice(key));
-        }
+    // The biography can contain an unrelated occurrence in a resident's name.
+    // Only replace occurrences in generated slots; use descending offsets.
+    let replacements: Vec<_> = line.match_indices(REASON).filter_map(|(pos, _)| {
+        let (before, tail) = line.split_at(pos);
+        let after = &tail[REASON.len()..];
+        let note = if before.ends_with(": I wanted to '") {
+            after.strip_prefix("' -> ")?
+        } else if before.ends_with("Действие · ") {
+            after.strip_prefix(" · ")?
+        } else { return None };
+        let (key, _, _) = SUBJECTS.iter().find(|(_, title, _)|
+            note.strip_prefix(*title).is_some_and(|s| s.starts_with(" · ")))?;
+        Some((pos, practice(key)))
+    }).collect();
+    for (pos, label) in replacements.into_iter().rev() {
+        line.replace_range(pos..pos + REASON.len(), &label);
     }
 }
 
@@ -68,5 +72,8 @@ mod tests {
         }
         let mut own = format!("Свободный текст: {REASON}");
         let prior=own.clone(); history(&mut own); assert_eq!(own, prior);
+        let mut embedded = format!("{REASON}: I wanted to '{REASON}' -> Управление командой · ok");
+        history(&mut embedded);
+        assert_eq!(embedded, format!("{REASON}: I wanted to '{label}' -> Управление командой · ok"));
     }
 }

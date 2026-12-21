@@ -7,7 +7,7 @@ MARK='Местная традиция · практическое занятие
 def hasmark(x):return MARK in json.dumps(x,ensure_ascii=False)
 @contextlib.contextmanager
 def serve(binary,db):
-    env=dict(os.environ,AIWORLD_CULTURE='1')
+    env=dict(os.environ,AIWORLD_CULTURE='1',AIWORLD_MIND='mock',AIWORLD_PARALLEL='0',AIWORLD_SOCIAL='')
     c=subprocess.Popen([binary,'--db',str(db),'--port','0'],env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
     try:
         line=c.stdout.readline();port=int(re.search(r'127\.0\.0\.1:(\d+)',line).group(1));yield port
@@ -55,7 +55,7 @@ def probe(binary,original):
 async def ws_probe(binary,cli):
     import websockets
     with tempfile.TemporaryDirectory() as tmp:
-        db=pathlib.Path(tmp)/'before.db';e=dict(os.environ,AIWORLD_CULTURE='1')
+        db=pathlib.Path(tmp)/'before.db';e=dict(os.environ,AIWORLD_CULTURE='1',AIWORLD_MIND='mock',AIWORLD_PARALLEL='0',AIWORLD_SOCIAL='')
         subprocess.run([cli,'new','--seed','175303','--residents','24','--db',db],env=e,check=True,stdout=subprocess.DEVNULL)
         subprocess.run([cli,'run','--db',db,'--days','56','--mind','mock','--parallel','0'],env=e,check=True,stdout=subprocess.DEVNULL)
         with serve(binary,db) as port:
