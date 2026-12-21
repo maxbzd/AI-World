@@ -95,6 +95,9 @@ pub fn biography(world: &World, pack: &Pack, r: &Resident) -> String {
 fn timeline_entry(pack: &Pack, t: SimTime, ev: &Event, who: ResidentId) -> Option<Value> {
     let (icon, text) = match ev {
         Event::Born { .. } => ("🎂", "Появился в мире".to_string()),
+        Event::ActionResolved { actions, .. } if actions.iter().any(|a|
+            matches!(a.primitive, Primitive::Society{action: crate::society::Action::Charter{..}})) =>
+            ("🗳", "Внутреннее дело игрового клуба".to_owned()),
         Event::ActionResolved { intent, actions, .. } => {
             let ok = actions.iter().any(|a| a.ok);
             let notes: Vec<&str> = actions.iter().filter(|a| !a.note.is_empty()).map(|a| a.note.as_str()).collect();

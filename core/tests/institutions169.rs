@@ -439,3 +439,103 @@ fn withdrawal_alternative_transfer_and_stale_revision() {
     assert!(c.view(g, 3).is_none());
     assert!(c.view(fork, 3).is_some());
 }
+
+#[test]
+fn corrupted_receipt_is_not_a_valid_save() {
+    if !opt_in("corrupted_receipt_is_not_a_valid_save") {
+        return;
+    }
+    let mut c = Case::new("receipt");
+    let g = c.club("Архив", &[1, 2, 3]);
+    let p = c.draft(g, 2, Target::Set(Floor::Chair), 50);
+    c.cmd(g, 2, Move::Open { proposal: p }, true);
+    c.cmd(
+        g,
+        1,
+        Move::Cast {
+            proposal: p,
+            choice: Yes,
+        },
+        true,
+    );
+    let db = rusqlite::Connection::open(&c.path).unwrap();
+    let (seq, txt): (i64, String) = db
+        .query_row(
+            "SELECT seq,payload FROM events WHERE kind='action_resolved' ORDER BY seq DESC LIMIT 1",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap();
+    let mut v: serde_json::Value = serde_json::from_str(&txt).unwrap();
+    v["actions"][0]["minutes"] = 0.into();
+    db.execute(
+        "UPDATE events SET payload=? WHERE seq=?",
+        rusqlite::params![v.to_string(), seq],
+    )
+    .unwrap();
+    drop(db);
+    let result = Sim::open_saved(&c.path, pack(), brain());
+    assert!(result.is_err(), "corrupted receipt accepted");
+    println!("corrupt saved receipt correctly rejected at journal seq {seq}");
+}
+
+#[test]
+fn distinct_worlds_and_public_projection() {
+    if !opt_in("distinct_worlds_and_public_projection") {
+        return;
+    }
+    let mut a = Case::new("north");
+    let mut b = Case::new("south");
+    let ga = a.club("Чайная", &[1, 2, 3]);
+    let gb = b.club("Чайная", &[1, 2, 3]);
+    assert_eq!(ga, gb);
+    let secret = "Уникальное предложение: черничный пирог";
+    a.cmd(
+        ga,
+        2,
+        Move::Propose {
+            target: Target::Set(Floor::Chair),
+            reason: secret.into(),
+            quorum: 50,
+            days: 1,
+        },
+        true,
+    );
+    let p = a.view(ga, 2).unwrap().proposal.unwrap();
+    a.cmd(
+        ga,
+        1,
+        Move::Discuss {
+            proposal: p,
+            text: "Личные заметки про чернику".into(),
+        },
+        true,
+    );
+    a.cmd(ga, 2, Move::Open { proposal: p }, true);
+    a.cmd(
+        ga,
+        1,
+        Move::Cast {
+            proposal: p,
+            choice: No,
+        },
+        true,
+    );
+    a.reload();
+    b.reload();
+    assert!(b.view(gb, 2).unwrap().proposal.is_none());
+    let w = &a.sim.world;
+    let d = aiworld_core::dossier::dossier(
+        w,
+        &a.sim.pack,
+        2,
+        &a.sim.store.events_of(2, true, 120).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(d["club_charters"][0]["no"], 1);
+    assert!(d["society"].get("charters").is_none());
+    assert!(!d.to_string().contains("черник"));
+    assert!(!d.to_string().contains(secret));
+    let outsider = aiworld_core::dossier::dossier(w, &a.sim.pack, 8, &[]).unwrap();
+    assert_eq!(outsider["club_charters"], serde_json::json!([]));
+}

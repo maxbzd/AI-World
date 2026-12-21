@@ -183,6 +183,9 @@ pub struct View {
     pub comments: Vec<(Id, String)>,
 }
 impl Registry {
+    pub fn has_club(&self, group: u32) -> bool {
+        self.0.contains_key(&group)
+    }
     pub fn empty(&self) -> bool {
         self.0.is_empty()
     }
@@ -482,4 +485,78 @@ pub fn decide(
         });
     }
     None
+}
+
+/// Reject a damaged accepted receipt on reload, even if the experiment is disabled.
+/// A declined attempt never granted rights and cannot carry side effects.
+pub fn check_replay(
+    w: &World,
+    actor: Id,
+    t: SimTime,
+    actions: &[ResolvedAction],
+) -> anyhow::Result<()> {
+    use crate::model::Delta;
+    use anyhow::{Context, ensure};
+    let mut accepted = 0;
+    for a in actions {
+        let Primitive::Society {
+            action:
+                Action::Charter {
+                    group,
+                    serial,
+                    change,
+                },
+        } = &a.primitive
+        else {
+            continue;
+        };
+        if !a.ok {
+            ensure!(
+                a.effects.is_empty() && a.minutes == 0,
+                "Отказ по уставу содержит эффект"
+            );
+            continue;
+        }
+        accepted += 1;
+        let me = w
+            .residents
+            .get(&actor)
+            .filter(|r| r.alive && !r.real)
+            .context("Нет действующего игрового участника")?;
+        let expected = w
+            .society
+            .institutions
+            .check(w, actor, t, *group, *serial, change)
+            .map_err(anyhow::Error::msg)?;
+        match expected {
+            Change::Local(_) => ensure!(
+                a.minutes == 20 && a.effects.is_empty(),
+                "Искажён эффект решения по уставу"
+            ),
+            Change::Found(id, name) => ensure!(
+                a.minutes == 120
+                    && matches!(a.effects.as_slice(),[(owner,Delta::GroupCreate { id: new,name: label,topic })] if *owner==me.id && *new==id && *label==name && topic=="по приглашению"),
+                "Искажено создание альтернативного клуба"
+            ),
+            _ => anyhow::bail!("Недопустимый эффект устава"),
+        }
+    }
+    if accepted > 0 {
+        ensure!(
+            actions
+                .iter()
+                .filter(|a| a.ok
+                    && matches!(
+                        a.primitive,
+                        Primitive::Society { .. }
+                            | Primitive::CreateGroup { .. }
+                            | Primitive::JoinGroup { .. }
+                            | Primitive::LeaveGroup { .. }
+                    ))
+                .count()
+                == 1,
+            "Два изменения состава или устава в одном намерении"
+        );
+    }
+    Ok(())
 }

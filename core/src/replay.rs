@@ -67,6 +67,8 @@ impl SavedReplay {
                 "Повторный номер жителя в записи №{seq}"
             ),
             Event::ActionResolved { id, actions, .. } => {
+                crate::society::institutions::check_replay(world,*id,at,actions)
+                    .with_context(||format!("Ошибка устава в записи №{seq}"))?;
                 crate::social::reading::check(world, *id, at, actions)
                     .with_context(|| format!("Ошибка подписки в записи №{seq}"))?;
             }

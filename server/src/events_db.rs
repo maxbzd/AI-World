@@ -33,13 +33,22 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
-        let charter=payload["actions"].as_array().is_some_and(|actions|actions.iter().any(|a|a["primitive"]["op"]=="charter" && a["primitive"]["kind"]=="society"));
-        let subject=if charter { payload=json!({"kind":"action_resolved","summary":"Внутреннее дело игрового клуба"});None } else {subject};
+        let subject = public_subject(subject, &mut payload);
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
     }
     Ok((out, last))
+}
+
+// An observer sees no actor, group, ballot choice, member discussion or supplied intent.
+fn public_subject(subject: Option<i64>, payload: &mut Value) -> Option<i64> {
+    let charter = payload["actions"].as_array().is_some_and(|actions| actions.iter().any(|a|
+        a["primitive"]["op"] == "charter" && a["primitive"]["kind"] == "society"));
+    if charter {
+        *payload = json!({"type":"action_resolved","intent":"Внутреннее дело игрового клуба","actions":[]});
+        None
+    } else { subject }
 }
 
 // The SQLite log is trusted replay input. The public event feed can show
@@ -69,13 +78,20 @@ mod tests {
     use super::*;
 
     #[test]
+    fn club_ballot_hides_member_and_free_text_from_public_feed() {
+        let mut payload = json!({"id":42,"intent":"private1","actions":[{"primitive":{"kind":"society","op":"charter","group":17,"change":{"step":"cast","choice":"no"}},"note":"private2"}]});
+        assert_eq!(public_subject(Some(42),&mut payload),None);
+        assert!(payload["actions"].as_array().unwrap().is_empty());
+        for secret in ["private1","private2","42","17","cast"] { assert!(!payload.to_string().contains(secret)); }
+    }
+
+    #[test]
     fn replay_only_research_values_are_absent_from_public_events() {
         let mut payload = json!({"actions":[{"effects":[
             [1,{"type":"cash","amount":-2000}],
             [1,{"type":"discovery","event":{"change":{"registered":{"sound":true}}}}]
         ]}], "effects":[[2,{"type":"discovery","event":{"change":{"reviewed":{"result":"supports"}}}}]]});
-        let charter=payload["actions"].as_array().is_some_and(|actions|actions.iter().any(|a|a["primitive"]["op"]=="charter" && a["primitive"]["kind"]=="society"));
-        let subject=if charter { payload=json!({"kind":"action_resolved","summary":"Внутреннее дело игрового клуба"});None } else {subject};
+        let subject = public_subject(subject, &mut payload);
         public_effects(&mut payload);
         assert_eq!(payload["actions"][0]["effects"][0][1]["amount"],-2000);
         assert_eq!(payload["actions"][0]["effects"][1][1],json!({"type":"discovery"}));

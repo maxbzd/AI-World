@@ -467,7 +467,10 @@ impl Society {
             })
             .collect();
         Perspective {
-            charters: if institutions::enabled() { w.groups.values().filter_map(|g|self.institutions.view(g,id,t)).collect() } else {vec![]},
+            charters: if institutions::enabled() || !self.institutions.empty() {
+                let on=institutions::enabled();
+                w.groups.values().filter(|g|on || self.institutions.has_club(g.id)).filter_map(|g|self.institutions.view(g,id,t)).collect()
+            } else {vec![]},
             invitations: self.invites(id, t).cloned().collect(),
             needs: self.evenings.needs(&councils, id, t),
             evenings: self.evenings.history(&self.deals, id, t, archive),
