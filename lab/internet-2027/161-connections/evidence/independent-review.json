@@ -1,0 +1,39 @@
+{
+  "tested_production_source": "bc70a3899036eee8406307f14f7182fe89f46e94",
+  "head_observed_by_reviewer": "e802a128b543212283ac24d694ef454f4b85fd45",
+  "source_check": "Independent reviewer compared eight functional Git blobs and verified executable provenance.",
+  "checks": [
+    {
+      "seed": 161672,
+      "surface": "real local Desktop HTTP API",
+      "http_requests": 80,
+      "results": [
+        "unilateral signal hidden",
+        "leaving and rejoining required fresh consent",
+        "blocking survived both services and reactivation",
+        "no precise location exposed on cards",
+        "one native no-show, 145 minutes, fare 6000 minor units, no second debit on retry",
+        "scope did not transfer to copied world"
+      ]
+    },
+    {
+      "seed": 161673,
+      "surface": "native CLI",
+      "resident_ids": [
+        5,
+        7,
+        13
+      ],
+      "results": [
+        "native meeting lasted 120 minutes",
+        "both participants' subsequent attempts to accept a third resident's invitation were refused while busy",
+        "no extra journal action recorded"
+      ]
+    }
+  ],
+  "independent_scope_exclusions": [
+    "Chromium visual checks",
+    "Windows",
+    "combined #76/#94/#96 acceptance"
+  ]
+}

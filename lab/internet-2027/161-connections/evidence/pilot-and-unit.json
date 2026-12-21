@@ -1,0 +1,29 @@
+{
+  "source_tree": "4a178ef739384308f71680a42625c8932f8e7f68",
+  "source_commit": "5fa5d42f5d9628097e33a24c63c8c3269f802012",
+  "pilot": {
+    "seed": 161001,
+    "manual": {
+      "actor": 11,
+      "guest": 1,
+      "journal_delta": 1,
+      "minutes": 190,
+      "fare_minor": 6000,
+      "attended": true,
+      "race_rc": [
+        1,
+        0
+      ]
+    },
+    "policy": "Off friends allowed; damaged policy hides cards but allows withdrawal",
+    "autonomous": {
+      "enrolled": 5,
+      "days": 14,
+      "private_transitions": 3
+    },
+    "off_stock_identical_events": 167,
+    "off_digest": "69e0a7fdffc77998426a822e6e46bc76654d7840ac6ccc6219ac0b697d4dc591",
+    "elapsed_s": 136.67
+  },
+  "unit": "running 5 tests\ntest connections161::tests::calendar_age_ancestry_and_protected_residents ... ok\ntest connections161::tests::half_open_calendar_detects_a_future_native_action ... ok\ntest connections161::tests::old_world_has_no_private_state_or_marker_after_view ... ok\ntest connections161::tests::one_sided_is_byte_for_byte_indistinguishable ... ok\ntest connections161::tests::refuse_missing_or_inconsistent_sentinel_and_origin ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 113 filtered out; finished in 2.56s"
+}

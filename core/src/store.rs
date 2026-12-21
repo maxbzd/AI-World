@@ -295,3 +295,28 @@ impl Store {
         Ok(())
     }
 }
+
+impl Store {
+    pub(crate) fn begin_connections161(&self) -> Result<()> {
+        if self.in_tx.get() { bail!("Вложенная запись"); }
+        self.conn.execute_batch("BEGIN IMMEDIATE")?;
+        self.in_tx.set(true); Ok(())
+    }
+    pub(crate) fn connection161_origin(&self)->Result<u64>{
+        let payload:String=self.conn.query_row("SELECT payload FROM events WHERE seq=1",[],|r|r.get(0))?;
+        match serde_json::from_str(&payload)?{Event::WorldCreated{seed,..}=>Ok(seed),_=>bail!("Нет начала мира")}
+    }
+    pub(crate) fn connection161_head(&self)->Result<i64> {
+        Ok(self.conn.query_row("SELECT coalesce(max(seq),0) FROM events",[],|r|r.get(0))?)
+    }
+    pub(crate) fn connection161_occupied(&self,who:u32,t:SimTime,duration:i64)->Result<bool>{
+        let mut st=self.conn.prepare("SELECT t,payload FROM events WHERE subject=?1 AND kind='action_resolved' AND t<?2 ORDER BY seq DESC")?;
+        let mut rows=st.query(params![who,t.0.saturating_add(duration)])?;while let Some(row)=rows.next()?{
+            let start:i64=row.get(0)?;let data:String=row.get(1)?;
+            if let Event::ActionResolved{actions,..}=serde_json::from_str(&data)?{
+                let n:i64=actions.iter().filter(|a|a.ok).map(|a|a.minutes.max(0)).sum();
+                if n>0 && start.saturating_add(n)>t.0{return Ok(true)}
+            }
+        } Ok(false)
+    }
+}
