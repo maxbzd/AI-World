@@ -68,7 +68,7 @@ def run(opt, seed):
                     try:
                         for width in [390,768,1440]:
                             page=browser.new_page(viewport={'width':width,'height':820})
-                            page.goto(base+'/api/clubs/screen');page.get_by_role('button',name='Комната эха',exact=True).click()
+                            page.goto(base+'/#/social');page.get_by_role('link',name='Кружки города').click();page.get_by_role('button',name='Комната эха',exact=True).click()
                             page.get_by_text('Голос 2: Маркер '+str(seed),exact=True).wait_for()
                             must('keyboard '+str(width),page.get_by_role('button',name='Назад к кружкам').is_enabled());page.get_by_role('button',name='Назад к кружкам').focus()
                             page.keyboard.press('Enter');page.get_by_role('button',name='Комната эха',exact=True).wait_for()

@@ -13,7 +13,7 @@ const params=new URLSearchParams({q});if(room!==null)params.set('room',room);
 const res=await fetch('/api/clubs?'+params,{cache:'no-store'});if(!res.ok)throw Error('Не удалось открыть кружки');const d=await res.json();if(g!==generation)return;
 snapshot=d;statusBox.textContent=d.enabled?(d.hero?'Действия меняют мир за героя №'+d.hero:'Только наблюдение'):'Эксперимент выключен у владельца мира.';
 if(!d.enabled)return;
-if(d.story)btn(main,'Получить сюжетное письмо',()=>act({op:'story'}));
+if(d.story){const letter=group('Письмо от организатора');node('p','В городе готовят вечер чтений и живой музыки. Хотите получить программу и личные приглашения? Брать обещания пока не нужно.',letter);btn(letter,'Получить сюжетное письмо',()=>act({op:'story'}));}
 const search=group('Поиск публичных площадок'),form=node('form',null,search),input=field(form,'Название ',q);input.maxLength=60;node('button','Найти',form);form.onsubmit=e=>{e.preventDefault();q=input.value;go(null)};
 for(const v of d.search)btn(search,v.title,()=>go(v.room));if(!d.search.length)node('p','Ничего не найдено.',search);
 if(d.link!==null)btn(main,'Открыть страницу из письма',()=>go(d.link));
