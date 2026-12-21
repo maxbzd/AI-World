@@ -97,6 +97,7 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/worlds", get(list_worlds).post(create_world))
         .route("/compare/{left}/{right}", get(compare_worlds))
         .route("/worlds/{id}/experiment", post(experiment))
+        .route("/worlds/{id}/calendar120", post(calendar120).layer(axum::extract::DefaultBodyLimit::max(12 * 1024)))
         .route("/worlds/{id}/open", post(open_world))
         .route("/worlds/{id}/duplicate", post(duplicate_world))
         .route("/worlds/{id}/rename", post(rename_world))
@@ -327,6 +328,18 @@ async fn open_world(State(app): S, Path(id): Path<String>) -> R {
     Ok(Json(json!({"ok": true, "id": id})))
 }
 
+async fn calendar120(State(app): S, Path(id): Path<String>, Json(input): Json<aiworld_core::calendar120::Input>) -> R {
+    check_id(&id).map_err(bad)?;
+    let _switch = app.switch.lock().await;
+    if aiworld_core::calendar120::writable(&input) && (app.current.read().unwrap().as_ref().is_some_and(|w| w.id == id)
+        || app.job.lock().unwrap().as_ref().is_some_and(|j| !j.finished && j.world == id)) {
+        return Err(ApiErr(StatusCode::CONFLICT, "Для изменения календаря закройте мир и дождитесь окончания расчёта.".into()));
+    }
+    let db = app.world_db(&id);
+    let value = tokio::task::spawn_blocking(move || aiworld_core::calendar120::execute(&db,input)).await.map_err(fail)?.map_err(bad)?;
+    Ok(Json(value))
+}
+
 async fn duplicate_world(State(app): S, Path(id): Path<String>, Json(b): Json<Value>) -> R {
     let new = worlds::duplicate(&app, &id, b["name"].as_str().unwrap_or(""), b["reseed"].as_bool().unwrap_or(false)).await.map_err(bad)?;
     Ok(Json(json!({"id": new})))
@@ -374,7 +387,7 @@ async fn export_world(State(app): S, Json(b): Json<Value>) -> R {
         None => app.current_state().map(|c| c.0).ok_or_else(|| bad("не выбран мир"))?,
     };
     worlds_check(&id)?;
-    let opts = export::Opts { include_db: b["include_db"].as_bool().unwrap_or(true), full_calls: b["full_calls"].as_bool().unwrap_or(false) };
+    let opts = export::Opts { include_db: b["include_db"].as_bool().unwrap_or(false), full_calls: b["full_calls"].as_bool().unwrap_or(false) };
     let mut live = export::Live::default();
     if let Some((cid, _, st)) = app.current_state() {
         // While a run is going the simulation answers no questions; the log in the file is enough.

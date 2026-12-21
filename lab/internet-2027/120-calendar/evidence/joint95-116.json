@@ -1,0 +1,65 @@
+{
+  "actual": [
+    15,
+    15
+  ],
+  "calendar_receipts": [
+    [
+      39
+    ],
+    [
+      40
+    ]
+  ],
+  "mail_seq": 30,
+  "reserved": [
+    20,
+    15
+  ],
+  "slot_refs": [
+    36,
+    38
+  ],
+  "world": "synthetic",
+  "pinned": {
+    "calendar": "ca7c843358993abaab99aa6fe7ff94bfbbed36ff",
+    "attention": "b99ff5819f25509c6d4db66ca18753ff99857859",
+    "mail": "5cfaa9dc67000ed5b7734813d641e1c922b50a58"
+  },
+  "producer": "native temporary R6 with three real pinned modules and a test-only slot-admission adapter",
+  "initial_failure": "Error: unknown catalog city berlin",
+  "fix": "Restored migration.toml, start_cities.toml and taxonomy from the same calendar SHA; same binary rerun on new SQLite.",
+  "binary_sha256": "6229f851de1567516c4a7a59533502d35c7a351a5f4a89f2e59c452885ed20c9",
+  "events": [
+    {
+      "seq": 30,
+      "world_minute": 1200,
+      "kind": "god",
+      "subject": null
+    },
+    {
+      "seq": 36,
+      "world_minute": 1200,
+      "kind": "attention",
+      "subject": 1
+    },
+    {
+      "seq": 38,
+      "world_minute": 1200,
+      "kind": "attention",
+      "subject": 2
+    },
+    {
+      "seq": 39,
+      "world_minute": 1200,
+      "kind": "action_resolved",
+      "subject": 1
+    },
+    {
+      "seq": 40,
+      "world_minute": 1200,
+      "kind": "action_resolved",
+      "subject": 2
+    }
+  ]
+}

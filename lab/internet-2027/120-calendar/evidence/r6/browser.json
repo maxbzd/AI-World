@@ -1,0 +1,47 @@
+{
+  "seed": 120031,
+  "widths": [
+    390,
+    768,
+    1440
+  ],
+  "page_errors": [],
+  "external_requests": [],
+  "checks": [
+    "keyboard navigation",
+    "closed world opt-in",
+    "create from world menu",
+    "invite / accept / attendance intent / leave",
+    "uninvited sees no room",
+    "page reload retains actor",
+    "open-world write 409",
+    "readable export omits private data",
+    "full backup includes DB"
+  ],
+  "code_sha": "0bb25ec36c7f0ead0240697deabeb5d3c674d0ec",
+  "binary_sha256": "dcec6be1f2ed0ca464a52b9940224a4e1d460216f7e5e0149799aea993874c1d",
+  "inputs": "native R6 HTTP save created by real browser harness, no mocked replies",
+  "screenshots": {
+    "calendar-768.jpg": {
+      "pixels": [
+        768,
+        1663
+      ],
+      "sha256": "d65ede39e3bc1bff14f31666bc38e80390b91c833fb0dee92754a3413e52eee6"
+    },
+    "calendar-390.jpg": {
+      "pixels": [
+        390,
+        2065
+      ],
+      "sha256": "f5d9d63629ee2a53c92782030eef035a5907fbc49f9d19c73a03815ddad10edd"
+    },
+    "calendar-1440.jpg": {
+      "pixels": [
+        1440,
+        1653
+      ],
+      "sha256": "4bc6d79e9c1ed8e57bf85b377882e2af320700632cbf260a1dcb0088592dc8b8"
+    }
+  }
+}

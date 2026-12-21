@@ -1,0 +1,23 @@
+{
+  "seed": 120031,
+  "widths": [
+    390,
+    768,
+    1440
+  ],
+  "page_errors": [],
+  "external_requests": [],
+  "checks": [
+    "keyboard navigation",
+    "closed world opt-in",
+    "create from world menu",
+    "invite / accept / attendance intent / leave",
+    "uninvited sees no room",
+    "page reload retains actor",
+    "actual native run and 25 late minutes for each of two residents",
+    "recording grant then revoke in same real world",
+    "open-world write 409",
+    "readable export omits private data",
+    "full backup includes DB"
+  ]
+}

@@ -488,11 +488,13 @@ impl Sim {
     }
 
     fn run_inner(&mut self, until: SimTime) -> Result<()> {
+        let mut calendar = crate::calendar120::runtime(&self.store, &self.world)?;
         while let Some(Reverse(task)) = self.queue.peek().copied() {
             if task.at > until {
                 break;
             }
             self.queue.pop();
+            if let Some(c) = calendar.as_mut() { c.advance(&self.store,&mut self.world,task.at.0)?; }
             self.world.now = task.at;
             match task.kind {
                 TaskKind::MonthStart => {
@@ -522,6 +524,7 @@ impl Sim {
                 }
             }
         }
+        if let Some(c) = calendar.as_mut() { c.advance(&self.store,&mut self.world,until.0)?; c.save(&self.store)?; }
         self.world.now = until;
         Ok(())
     }

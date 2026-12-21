@@ -1,0 +1,142 @@
+{
+  "consumer_checkout": "ec2b79d645c0e5f6d53426c0edf3a42048838307",
+  "code_sha": "0bb25ec36c7f0ead0240697deabeb5d3c674d0ec",
+  "new_profile": true,
+  "scope": "clean source checkout and unmodified matching native artifact; not yet a clean rebuild",
+  "binary_sha256": "840c07cf82c1741ebe673495c8dc725c71e2272630292bfc8e23fbf9b8e0638c",
+  "repeat_matches_initial_calendar_rows_and_off_history": true,
+  "cases": [
+    {
+      "seed": 120001,
+      "control_rows": 87,
+      "off_sha256": "a6a45a7b9dc696488b7c49d2e1fdb6b9d6264f5e659f48bf3c48edefa6baabd3",
+      "assertions": [
+        "OFF native and stock 4-day event rows identical",
+        "observer does not migrate or write disabled legacy world",
+        "repeated enable exactly one native receipt",
+        "stale revision rejected",
+        "exact duplicate invite",
+        "fresh-key semantic duplicate invite",
+        "factory worker rejects intersecting shift",
+        "reschedule reasks consent; two zones resolve to same instant",
+        "invitee not automatically attending",
+        "organizer waiting alone not charged",
+        "late check-in uses real time",
+        "same person cannot book overlapping rooms",
+        "native clock bills exactly 23 late minutes, not 30",
+        "host incurs same time only while guest present",
+        "real action resolved spans",
+        "closed transcript omitted from attendee response",
+        "recording grant exposes measured native timeline",
+        "withdrawn recording grant drops body",
+        "revocation drops room and agenda after fresh process",
+        "roster peer cannot see other agenda",
+        "neutral public journal",
+        "Zoom no organizer: guest is waiting, no debit",
+        "unadmitted Zoom guest still waiting",
+        "voluntary withdrawal charges only seven minutes",
+        "concurrent CAS admits exactly one native update",
+        "same request id with different contents rejected",
+        "opt-in inhabitants decide during native run",
+        "corrupt private projection fails closed",
+        "damaged timestamp refused before projecting local clock",
+        "same-seed fork rejects past-world command",
+        "fork preserves prior actual evidence",
+        "night sleep wins over planned attendance",
+        "restart never charges twice",
+        "OFF hides private projection",
+        "disabled prevents changes"
+      ],
+      "native_debits": [
+        [
+          1207,
+          1,
+          23
+        ],
+        [
+          1207,
+          19,
+          23
+        ],
+        [
+          1268,
+          19,
+          7
+        ],
+        [
+          1268,
+          1,
+          7
+        ]
+      ],
+      "elapsed_s": 41.428,
+      "currency_debit": 0
+    },
+    {
+      "seed": 120031,
+      "control_rows": 97,
+      "off_sha256": "7393460479f2f88a1cb1ab72a9bf778a8b848cccc395b73a07b8fe217409a9ed",
+      "assertions": [
+        "OFF native and stock 4-day event rows identical",
+        "observer does not migrate or write disabled legacy world",
+        "repeated enable exactly one native receipt",
+        "stale revision rejected",
+        "exact duplicate invite",
+        "fresh-key semantic duplicate invite",
+        "factory worker rejects intersecting shift",
+        "reschedule reasks consent; two zones resolve to same instant",
+        "invitee not automatically attending",
+        "organizer waiting alone not charged",
+        "late check-in uses real time",
+        "same person cannot book overlapping rooms",
+        "native clock bills exactly 23 late minutes, not 30",
+        "host incurs same time only while guest present",
+        "real action resolved spans",
+        "closed transcript omitted from attendee response",
+        "recording grant exposes measured native timeline",
+        "withdrawn recording grant drops body",
+        "revocation drops room and agenda after fresh process",
+        "roster peer cannot see other agenda",
+        "neutral public journal",
+        "Zoom no organizer: guest is waiting, no debit",
+        "unadmitted Zoom guest still waiting",
+        "voluntary withdrawal charges only seven minutes",
+        "concurrent CAS admits exactly one native update",
+        "same request id with different contents rejected",
+        "opt-in inhabitants decide during native run",
+        "corrupt private projection fails closed",
+        "damaged timestamp refused before projecting local clock",
+        "same-seed fork rejects past-world command",
+        "fork preserves prior actual evidence",
+        "night sleep wins over planned attendance",
+        "restart never charges twice",
+        "OFF hides private projection",
+        "disabled prevents changes"
+      ],
+      "native_debits": [
+        [
+          1207,
+          1,
+          23
+        ],
+        [
+          1207,
+          19,
+          23
+        ],
+        [
+          1268,
+          19,
+          7
+        ],
+        [
+          1268,
+          1,
+          7
+        ]
+      ],
+      "elapsed_s": 29.654,
+      "currency_debit": 0
+    }
+  ]
+}
