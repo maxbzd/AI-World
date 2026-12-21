@@ -76,6 +76,35 @@ impl Sim {
         };
         Ok(Some(serde_json::from_str::<Receipt>(&raw)?.result))
     }
+    /// Trusted simulation adapter, never an HTTP endpoint accepting a viewer id. A future
+    /// local inbox can read the actual private body only as one of the two fictional participants.
+    /// The legacy public diary deliberately receives only a notification.
+    pub fn player_private_conversation(&self, viewer: u32, peer: u32) -> Result<Value> {
+        self.player_scope()?;
+        let link = self.player_link()?;
+        let hero = link.actor.context("Нет героя")?;
+        ensure!(
+            viewer != peer
+                && [viewer, peer].iter().all(|i| self
+                    .world
+                    .residents
+                    .get(i)
+                    .is_some_and(|r| !r.real)),
+            "Нет такого вымышленного диалога"
+        );
+        ensure!(
+            viewer == hero || peer == hero,
+            "Нет доступа к чужому диалогу"
+        );
+        let other = if viewer == hero { peer } else { viewer };
+        Ok(json!(
+            link.recent
+                .iter()
+                .filter(|m| m.to == other)
+                .map(|m| json!({"from":hero,"to":other,"at":m.at,"text":m.text}))
+                .collect::<Vec<_>>()
+        ))
+    }
     pub fn player_view(&self, private: bool) -> Result<Value> {
         self.player_scope()?;
         let link = self.player_link()?;

@@ -174,6 +174,28 @@ fn a_recipient_can_decline_and_private_body_never_enters_event_log() {
     );
     assert!(!s.player_view(false).unwrap().to_string().contains(private));
     assert_eq!(s.player_view(true).unwrap()["outbox"][0]["text"], private);
+    assert_eq!(
+        s.player_private_conversation(pid, id).unwrap()[0]["text"],
+        private
+    );
+    assert_eq!(
+        s.player_private_conversation(id, pid).unwrap()[0]["text"],
+        private
+    );
+    let outsider = s
+        .world
+        .residents
+        .keys()
+        .copied()
+        .find(|x| *x != id && *x != pid)
+        .unwrap();
+    assert!(s.player_private_conversation(outsider, pid).is_err());
+    assert!(
+        !s.player_private_conversation(outsider, id)
+            .unwrap()
+            .to_string()
+            .contains(private)
+    );
     assert_eq!(s.world.residents[&pid].life.messages_received, 1);
     drop(s);
     let mut s = Sim::open_saved(&db, pack(), brain()).unwrap();
