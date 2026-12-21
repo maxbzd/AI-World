@@ -81,7 +81,7 @@ fn one_world_no_permission_no_cultural_credit_and_private_practice_stays_private
     let r = s.publish_trend(&host, req)?;
     ensure!(r.accepted, "trend not accepted: {:?}", r.reason);
     let target = r.target.unwrap();
-    let _visible = s.trend_view(&host.view, &target)?;
+    let _visible = s.trend_view(&host.view, &target).map_err(|e| anyhow::anyhow!("visible record: {e:?}"))?;
     ensure!(
         s.trend_view(
             &Access {
