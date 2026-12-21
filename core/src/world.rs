@@ -994,6 +994,7 @@ impl World {
     }
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
+        if let Event::ActionResolved{id,actions,..}=ev{self.local121.native_action(*id,t.0,actions);}
         match ev {
             Event::Local121{record} => crate::local_groups::Ledger::apply(self,t.0,record),
             Event::WorldCreated { seed, start, home_city, .. } => {
