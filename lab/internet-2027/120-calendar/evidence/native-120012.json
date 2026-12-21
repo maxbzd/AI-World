@@ -1,0 +1,68 @@
+{
+  "seed": 120012,
+  "control_rows": 88,
+  "off_sha256": "49e1752409b8a9d6223a3142907d87bc9bacd99a4aba1e4fd5e6715f38b4d5a0",
+  "assertions": [
+    "OFF native and stock 4-day event rows identical",
+    "observer does not migrate or write disabled legacy world",
+    "repeated enable exactly one native receipt",
+    "stale revision rejected",
+    "exact duplicate invite",
+    "fresh-key semantic duplicate invite",
+    "factory worker rejects intersecting shift",
+    "reschedule reasks consent; two zones resolve to same instant",
+    "invitee not automatically attending",
+    "organizer waiting alone not charged",
+    "late check-in uses real time",
+    "same person cannot book overlapping rooms",
+    "native clock bills exactly 23 late minutes, not 30",
+    "host incurs same time only while guest present",
+    "real action resolved spans",
+    "closed transcript omitted from attendee response",
+    "recording grant exposes measured native timeline",
+    "withdrawn recording grant drops body",
+    "revocation drops room and agenda after fresh process",
+    "roster peer cannot see other agenda",
+    "neutral public journal",
+    "Zoom no organizer: guest is waiting, no debit",
+    "unadmitted Zoom guest still waiting",
+    "voluntary withdrawal charges only seven minutes",
+    "concurrent CAS admits exactly one native update",
+    "same request id with different contents rejected",
+    "opt-in inhabitants decide during native run",
+    "corrupt private projection fails closed",
+    "damaged timestamp refused before projecting local clock",
+    "same-seed fork rejects past-world command",
+    "fork preserves prior actual evidence",
+    "night sleep wins over planned attendance",
+    "restart never charges twice",
+    "OFF hides private projection",
+    "disabled prevents changes"
+  ],
+  "native_debits": [
+    [
+      1207,
+      1,
+      23
+    ],
+    [
+      1207,
+      19,
+      23
+    ],
+    [
+      1268,
+      19,
+      7
+    ],
+    [
+      1268,
+      1,
+      7
+    ]
+  ],
+  "elapsed_s": 36.339,
+  "currency_debit": 0,
+  "implementation_sha": "0bb25ec36c7f0ead0240697deabeb5d3c674d0ec",
+  "scope": "native CLI and SQLite world"
+}
