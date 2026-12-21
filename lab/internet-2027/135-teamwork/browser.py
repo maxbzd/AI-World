@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory(prefix="135-screen-") as d,sync_playwright() as
             with page.expect_response(lambda r:route in r.url and r.request.post_data_json.get("method")=="act") as res:
                 page.get_by_role("button",name=label,exact=True).click()
             assert res.value.ok,res.value.text()
-            expect(page.locator("#status")).to_contain_text("Сохранено")
+            expect(page.locator("#status")).to_have_text("Сохранено · №"+str(res.value.json()["seq"]))
         def summary(label):page.locator("summary").filter(has_text=label).first.click()
         page.goto(base+"/menu/#worlds")
         entry=page.get_by_role("button",name="Рабочая область",exact=True);entry.focus();page.keyboard.press("Enter")
