@@ -51,6 +51,15 @@ with tempfile.TemporaryDirectory(prefix="135-screen-") as d,sync_playwright() as
                 page.get_by_role("button",name=label,exact=True).click()
             assert res.value.ok,res.value.text()
             expect(page.locator("#status")).to_have_text("Сохранено · №"+str(res.value.json()["seq"]))
+        def choose(caption,submit,value):
+            # Verify the exact visible field caption, then find its select in the
+            # relevant form. get_by_label(exact=True) also sees embedded option text.
+            form=page.get_by_role("button",name=submit,exact=True).locator("xpath=ancestor::form")
+            field=form.locator("label").filter(has_text=caption)
+            assert field.count()==1 and field.locator("select").count()==1
+            assert field.evaluate("(e)=>e.firstChild.textContent.trim()")==caption
+            expect(field.locator("select")).to_be_visible()
+            field.locator("select").select_option(str(value))
         def summary(label):page.locator("summary").filter(has_text=label).first.click()
         page.goto(base+"/menu/#worlds")
         entry=page.locator("#wl .slot").filter(has_text="Синтетический мир №135").get_by_role("button",name="Рабочая область",exact=True);entry.focus();page.keyboard.press("Enter")
@@ -58,7 +67,7 @@ with tempfile.TemporaryDirectory(prefix="135-screen-") as d,sync_playwright() as
         act("Включить эксперимент")
         a,b,c=[r["id"] for r in req(route,{"method":"view","actor":0})["residents"][:3]]
         enter(a);page.get_by_label("Название",exact=True).fill("Студия карт");act("Создать")
-        summary("Участники и роли");page.get_by_label("Житель",exact=True).select_option(str(b));act("Пригласить")
+        summary("Участники и роли");choose("Житель","Пригласить",b);act("Пригласить")
         enter(b);act("Вступить");page.get_by_text("Студия карт",exact=True).wait_for()
         w=page.locator("article").filter(has=page.get_by_role("heading",name="Студия карт"))
         w.get_by_label("Название",exact=True).fill("Атлас маршрутов")
@@ -74,7 +83,7 @@ with tempfile.TemporaryDirectory(prefix="135-screen-") as d,sync_playwright() as
         expect(page.get_by_label("Новый текст")).to_have_value("Синтетическая закрытая правка")
         expect(page.locator("pre").filter(has_text="Промежуточная редакция коллеги")).to_be_visible()
         act("Сохранить новую редакцию")
-        summary("Предложить решение");page.get_by_label("Решение или задача").fill("Сверить маршрут");page.get_by_label("Исполнитель",exact=True).select_option(str(b));act("Предложить")
+        summary("Предложить решение");page.get_by_label("Решение или задача").fill("Сверить маршрут");choose("Исполнитель","Предложить",b);act("Предложить")
         act("Согласен");enter(b);act("Не согласен");enter(a);act("Зафиксировать решение")
         expect(page.get_by_text("не принято",exact=False)).to_be_visible()
         summary("Журнал вкладов")
@@ -97,6 +106,13 @@ with tempfile.TemporaryDirectory(prefix="135-screen-") as d,sync_playwright() as
             assert all("Синтетическая закрытая правка".encode() not in z.read(f) for f in z.namelist())
         assert not errors,errors
         print(json.dumps({"seed":cfg.seed,"widths":[390,768,1440],"keyboard_menu_and_back":True,"real_r6_loopback":True,"native_default_export_excludes_private_journal":True,"browser_errors":errors}))
+    except Exception:
+        if "page" in locals():
+            print("observed status:", page.locator("#status").all_text_contents())
+            print("visible forms:",page.locator("form:visible button").all_text_contents())
+            print("details:", page.locator("details[open] > summary").all_text_contents())
+            page.screenshot(path=out/"diagnostic.jpg",quality=65,type="jpeg")
+        raise
     finally:
         proc.terminate()
         try:proc.wait(6)
