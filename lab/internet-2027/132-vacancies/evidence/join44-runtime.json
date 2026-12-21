@@ -1,0 +1,63 @@
+{
+  "seconds_including_compile": 480.506,
+  "min_mem_available_bytes": 3451756544,
+  "sha256_cli": "62168ffe3bf4089b55eeb30c4887a03b53e16286007df75d89d92a40c7f8e43f",
+  "sha256_fixture": "32292a16ca194fcad92b93b5bc136369c54233459920519e72e7c3c4c25f79df",
+  "cargo": "build --locked --offline -j 1 -p aiworld-core --bin aiworld --example vacancy132_world",
+  "cases": {
+    "supported": {
+      "exit": 0,
+      "native": {
+        "seed": 132047,
+        "real_game_minutes": 135,
+        "simulated_residents": 24,
+        "candidate": 5,
+        "home_city": "tokyo",
+        "remote_firm_city": "lviv",
+        "source_employer": 1,
+        "selected_employer": 2,
+        "other_employer": 3,
+        "offers": [
+          44,
+          46
+        ],
+        "signature": 47,
+        "all_observed_balances_unchanged_on_signature": true,
+        "old_roster_removed": true,
+        "new_roster_wage": 1800000,
+        "remaining_offer": "lapsed",
+        "previous_salary_payment": "not measured in this short case",
+        "mode": "R6 mock provider; production CLI, Judge, real scheduler and fresh DB; no external accounts"
+      }
+    },
+    "control": {
+      "exit": 0,
+      "native": {
+        "seed": 132047,
+        "experiment": "unmodified consulting firms",
+        "actor": 5,
+        "home": "tokyo",
+        "remote_company": "lviv",
+        "revision_before_and_after": 40,
+        "old_employer": 1,
+        "new_employer": null,
+        "result": "cross-city application refused by vocation::eligible; no native state or revision change"
+      }
+    }
+  },
+  "tested_dependency_sha": "0fa13f31caf0718bbce20ee7916ca72a648cbe9b",
+  "candidate_rust_sha": "750222d915ed5ef9323457b912d368f2702ba4be",
+  "combined_source_manifest": "../join44/SHA256SUMS",
+  "source_files_checked": 20,
+  "scope": "isolated selected runtime patches, not a merge of upstream branches or a full suite of #44",
+  "warnings": {
+    "lib": 4,
+    "bin": 2,
+    "categories": [
+      "unused definitions or fields",
+      "unused imports"
+    ]
+  },
+  "joint_payroll_month_and_windows": "not tested",
+  "agent_94": "stopped, excluded"
+}
