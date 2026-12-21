@@ -170,6 +170,8 @@ pub struct View {
     pub phase: Option<Phase>,
     pub reason: Option<String>,
     pub target: Option<Target>,
+    #[serde(default)]
+    pub proposed_floor: Option<Floor>,
     pub quorum_percent: Option<u8>,
     pub days: Option<u8>,
     pub deadline: Option<SimTime>,
@@ -263,6 +265,7 @@ impl Registry {
             phase,
             reason: p.map(|p| p.reason.clone()),
             target: p.map(|p| p.target),
+            proposed_floor: p.map(|p| p.floor),
             quorum_percent: p.map(|p| p.quorum),
             days: p.map(|p| p.days),
             deadline: p.and_then(|p| p.due),
@@ -533,7 +536,7 @@ pub fn decide(
                 )
             }
             (Some(Phase::Voting), Some(p)) if c.may_vote => {
-                let restrict = matches!(c.target, Some(Target::Set(Floor::Chair)));
+                let restrict = c.proposed_floor == Some(Floor::Chair);
                 let prefers_chair = v.traits.conscientiousness - v.traits.openness > 0.15
                     || (v.id == c.chair && v.traits.agreeableness < 0.5);
                 let choice = if rng.chance(0.12) {

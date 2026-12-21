@@ -151,7 +151,7 @@ pub fn dossier(world: &World, pack: &Pack, id: ResidentId, events: &[(SimTime, E
     // member discussion belong to the non-public decision context.
     let charters:Vec<_>=std::mem::take(&mut society.charters).into_iter().filter(|x|x.serial>0).map(|v|json!({
         "group":v.group,"version":v.current.number,"floor":v.current.floor,"since":v.current.since.date_string(),
-        "phase":v.phase,"deadline":v.deadline.map(|d|d.to_string()),
+        "phase":v.phase,"proposed_floor":v.proposed_floor,"quorum_percent":v.quorum_percent,"deadline":v.deadline.map(|d|d.to_string()),
         "effective_if_passed":v.effective_if_passed.map(|d|d.to_string()),
         "yes":v.yes,"no":v.no,"abstained":v.abstained,"required":v.required
     })).collect();

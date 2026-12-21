@@ -1,7 +1,7 @@
-✔ old dossiers and unrelated clubs do not gain a charter panel (9.805576ms)
-✔ version, actual right, effective time, turnout and the accessible disclosure (0.811578ms)
-✔ different failed outcomes remain distinguishable (1.569034ms)
-✔ restricted fields are never rendered; displayed date and names are escaped (8.142411ms)
+✔ old dossiers and unrelated clubs do not gain a charter panel (2.815033ms)
+✔ version, actual right, effective time, turnout and the accessible disclosure (0.764378ms)
+✔ different failed outcomes remain distinguishable (0.354954ms)
+✔ restricted fields are never rendered; displayed date and names are escaped (0.893178ms)
 ℹ tests 4
 ℹ suites 0
 ℹ pass 4
@@ -9,4 +9,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1548.186652
+ℹ duration_ms 658.984756
