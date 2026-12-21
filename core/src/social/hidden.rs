@@ -24,7 +24,7 @@ struct Space { owner:u32, closed:bool, passes:BTreeMap<u32,i64>, members:BTreeMa
 #[derive(Clone,Debug,Default)]
 pub struct Hidden { rooms:BTreeMap<u8,Space>, last:BTreeMap<u32,(u64,Move)>, opened:BTreeSet<u32> }
 fn live(w:&World,id:u32)->bool { w.residents.get(&id).is_some_and(|r|r.alive && !r.real) }
-fn host(w:&World)->Option<u32>{ w.residents.keys().copied().find(|id|live(w,*id)) }
+fn host(w:&World,visitor:u32)->Option<u32>{ w.residents.keys().copied().find(|id|*id!=visitor && live(w,*id)) }
 fn mode(room:u8)->Mode { SPACES[room as usize].0 }
 impl Space {
     fn pass(&self, actor:u32,now:i64)->bool{!self.closed && self.passes.get(&actor).is_some_and(|d|now<*d)}
@@ -78,7 +78,7 @@ impl Hidden {
     }
 }
 pub fn replay(w:&mut World,at:SimTime,r:&Record)->Result<()>{
-    check(w,at,r)?;let owner=host(w).unwrap_or(r.actor);w.hidden.fold(at,r,owner);Ok(())
+    check(w,at,r)?;let owner=if matches!(r.action,Move::Story){host(w,r.actor).expect("validated two residents")}else{r.actor};w.hidden.fold(at,r,owner);Ok(())
 }
 pub fn submit(sim:&mut Sim,r:Record)->Result<bool>{
     if sim.world.hidden.last.get(&r.actor)==Some(&(r.step,r.action.clone())){return Ok(false)}

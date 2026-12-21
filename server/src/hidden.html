@@ -29,5 +29,12 @@ if(v.owner){if(v.restricted){const i=field(t,'Номер жителя ');i.type=
 async function act(action){if(busy||!snapshot)return;busy=true;let msg='';const d=snapshot;snapshot=null;main.replaceChildren();statusBox.textContent='Сохраняем…';try{
 const res=await fetch('/api/clubs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({scope:d.scope,step:d.step+1,action})});const body=await res.json();if(!res.ok||!body.accepted)throw Error(body.error||'Не подтверждено');
 }catch(e){msg=e.message}finally{busy=false;await load();if(msg)statusBox.textContent=msg;}}
+// Refresh changed permissions without stealing focus from an unchanged form.
+setInterval(async()=>{if(busy||document.hidden||!snapshot||!snapshot.enabled)return;
+const g=generation;const p=new URLSearchParams({q});if(room!==null)p.set('room',room);
+try{const r=await fetch('/api/clubs?'+p,{cache:'no-store'});if(!r.ok)throw Error();
+const fresh=await r.json();if(g!==generation||busy)return;
+const compare=v=>JSON.stringify(v,(k,x)=>k==='now'?undefined:x);
+if(compare(fresh)!==compare(snapshot))load();}catch{if(g===generation&&!busy)load()}},1500);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){++generation;snapshot=null;main.replaceChildren();}else if(!busy)load()});addEventListener('pageshow',()=>{if(!busy)load()});addEventListener('pagehide',()=>{++generation;snapshot=null;main.replaceChildren()});
 </script></html>
