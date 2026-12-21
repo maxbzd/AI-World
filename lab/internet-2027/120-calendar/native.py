@@ -1,5 +1,5 @@
 """No external accounts. A fresh SQLite R6 world is created by the CLI, not by this harness."""
-import argparse, hashlib, json, os, sqlite3, subprocess, tempfile, time
+import argparse, concurrent.futures, hashlib, json, os, sqlite3, subprocess, tempfile, time
 from pathlib import Path
 p=argparse.ArgumentParser();p.add_argument('--cli',type=Path,required=True);p.add_argument('--stock',type=Path,required=True);p.add_argument('--seed',type=int,default=120001);p.add_argument('--pack',type=Path,default=Path('data/world/kyiv-2019'));p.add_argument('--out',type=Path,required=True);arg=p.parse_args()
 cli,stock,pack=arg.cli.resolve(),arg.stock.resolve(),arg.pack.resolve()
@@ -61,6 +61,23 @@ with tempfile.TemporaryDirectory(prefix='calendar120-') as d:
  play(cli,db,35);check('Zoom no organizer: guest is waiting, no debit',getroom(db,emp,z)['waiting'] and not getroom(db,emp,z)['attended_minutes'])
  do(1,'attend',room=z,delay=0);play(cli,db,3);check('unadmitted Zoom guest still waiting',not getroom(db,emp,z)['attended_minutes']);do(1,'admit',room=z,person=emp);play(cli,db,7);do(emp,'leave',room=z);play(cli,db,15)
  check('voluntary withdrawal charges only seven minutes',getroom(db,1,z)['attended_minutes']==7 and z not in [r['id'] for r in view(db,emp)['rooms']])
+ # Competing requests at the very same revision and clock: exactly one wins; rejected writes and views are silent.
+ one=packet(db,1,{'kind':'zone','offset':45});two=dict(one,request_id='concurrent:two',op={'kind':'zone','offset':30})
+ def race(req):return subprocess.run([str(cli),'calendar120','--db',str(db),'--json',json.dumps(req)],capture_output=True).returncode
+ with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:codes=list(pool.map(race,[one,two]))
+ check('concurrent CAS admits exactly one native update',codes.count(0)==1)
+ ctl=packet(db,1,{'kind':'zone','offset':-15});request(db,ctl);check('same request id with different contents rejected','уже использован' in request(db,dict(ctl,op={'kind':'zone','offset':-30}),False))
+ do(1,'zone',offset=60)
+ # Voluntary policies on a separate future meeting; non-opted-in people remain uncommitted.
+ do(1,'create',service='meet',agenda='Будущий проект',local_start=2700,duration=20)
+ for actor in [4,5,6]:do(1,'invite',room=4,person=actor)
+ do(4,'auto',on=True);do(5,'auto',on=True);play(cli,db,1)
+ check('opt-in inhabitants decide during native run',all(getroom(db,i,4)['answer']!='invited' for i in [4,5]) and getroom(db,6,4)['answer']=='invited')
+ # Reseed or copy cannot cross-command worlds. A restored database with a deliberately deleted sidecar row must fail closed.
+ broken=d/'damaged.db'
+ with sqlite3.connect(db) as src, sqlite3.connect(broken) as dest:
+  src.backup(dest);dest.execute('delete from calendar120_state');dest.commit()
+ check('corrupt private projection fails closed','Утеряна' in request(broken,{'type':'view','actor':1},False))
  pr=packet(db,1,{'kind':'auto','on':True});run(cli,'fork','--db',db,'--out',fork,'--pack',pack)
  check('same-seed fork rejects past-world command','Другой мир' in request(fork,pr,False));check('fork preserves prior actual evidence',getroom(fork,1,rid)['event_refs']==getroom(db,1,rid)['event_refs'])
  play(cli,db,1440);check('restart never charges twice',len(debit(db,rid))==4)
