@@ -53,7 +53,7 @@ with tempfile.TemporaryDirectory(prefix="135-screen-") as d,sync_playwright() as
             expect(page.locator("#status")).to_have_text("Сохранено · №"+str(res.value.json()["seq"]))
         def summary(label):page.locator("summary").filter(has_text=label).first.click()
         page.goto(base+"/menu/#worlds")
-        entry=page.get_by_role("button",name="Рабочая область",exact=True);entry.focus();page.keyboard.press("Enter")
+        entry=page.locator("#wl .slot").filter(has_text="Синтетический мир №135").get_by_role("button",name="Рабочая область",exact=True);entry.focus();page.keyboard.press("Enter")
         page.wait_for_url("**/teamwork135.html?world=*");expect(page.locator("#status")).to_contain_text("Минута")
         act("Включить эксперимент")
         a,b,c=[r["id"] for r in req(route,{"method":"view","actor":0})["residents"][:3]]
