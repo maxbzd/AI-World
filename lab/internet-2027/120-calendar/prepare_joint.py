@@ -2,7 +2,7 @@
 Usage: python3 lab/internet-2027/120-calendar/prepare_joint.py CHECKED_CALENDAR_SHA EMPTY_DIR"""
 import json,re,subprocess,sys,tempfile
 from pathlib import Path
-BASE='5f3e190d7498f94ad6a0635a7e2181822f46b224';ATT='b99ff5819f25509c6d4db66ca18753ff99857859';MAIL='079c8175313a63d573720045157ba8caa78930a0'
+BASE='5f3e190d7498f94ad6a0635a7e2181822f46b224';ATT='b99ff5819f25509c6d4db66ca18753ff99857859';MAIL='5cfaa9dc67000ed5b7734813d641e1c922b50a58'
 sha,dst=sys.argv[1],Path(sys.argv[2]).resolve();root=Path(__file__).resolve().parents[3];here=Path(__file__).resolve().parent
 if not re.fullmatch('[0-9a-f]{40}',sha) or dst.exists():raise ValueError('Require exact SHA and new empty destination')
 def git(*cmd,check=True):return subprocess.run(['git','-C',root,*cmd],stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=check)
