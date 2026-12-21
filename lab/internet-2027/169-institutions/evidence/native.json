@@ -1,0 +1,51 @@
+{
+  "source_sha": "b71a80f260b02d20f37356441c9c34e26b1fda24",
+  "seed_tests": 169,
+  "owner_world_seed": 16937,
+  "mode": "native Rust, SQLite, local mock or controlled intentions",
+  "tests": 7,
+  "failures": 0,
+  "skipped": 0,
+  "test_names": [
+    "dated_rights_restore_and_saved_game",
+    "tie_quorum_electorate_and_isolation",
+    "withdrawal_alternative_transfer_and_stale_revision",
+    "corrupted_receipt_is_not_a_valid_save",
+    "distinct_worlds_and_public_projection",
+    "original_motion_only_publishes_text",
+    "quorum_excludes_members_who_cannot_cast"
+  ],
+  "rights_trace": "TRACE group=1 effective_minute=5760 versions=3 other_floor_unchanged=true",
+  "owner_route": {
+    "before": {
+      "abstained": 1,
+      "deadline": "2019-01-02 00:00",
+      "effective_if_passed": "2019-01-03 00:00",
+      "floor": "members",
+      "group": 1,
+      "no": 1,
+      "phase": "voting",
+      "proposed_floor": "chair",
+      "quorum_percent": 50,
+      "required": 2,
+      "since": "2019-01-01",
+      "version": 0,
+      "yes": 2
+    },
+    "after": {
+      "abstained": 1,
+      "deadline": "2019-01-02 00:00",
+      "effective_if_passed": "2019-01-03 00:00",
+      "floor": "chair",
+      "group": 1,
+      "no": 1,
+      "phase": "effective",
+      "proposed_floor": "chair",
+      "quorum_percent": 50,
+      "required": 2,
+      "since": "2019-01-03",
+      "version": 1,
+      "yes": 2
+    }
+  }
+}
