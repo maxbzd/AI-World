@@ -24,10 +24,14 @@ with tempfile.TemporaryDirectory() as tmp:
   else:counts['unchanged on refusal']+=1
   return r['event'] if r else None
  for exe,path in [(stock,base),(cli,db)]:
-  run(exe,['new','--db',path,'--seed',o.seed,'--residents',24]);run(exe,['run','--db',path,'--mind','mock','--days',7])
+  run(exe,['new','--db',path,'--seed',o.seed,'--residents',32]);run(exe,['run','--db',path,'--mind','mock','--days',7])
  assert rows(base)==rows(db);off=len(rows(db));command('on');v=view();groups=collections.defaultdict(list)
  for r in v['people']:groups[r['district']].append(r['id'])
- local=max(groups.values(),key=len);assert len(local)>=3,groups
+ exact=collections.defaultdict(list)
+ for district,subset in groups.items():
+  if len(subset)>=3:
+   for actor in subset:exact[(view(actor)['view']['city'],district)].append(actor)
+ local=max(exact.values(),key=len);assert len(local)>=3,exact
  a,b,c=local[:3];outside=next(r['id'] for r in v['people'] if r['id'] not in local)
  g=step(a,'found',surface='vk',name='Мастерская',topic='repair');fb=step(a,'found',surface='facebook',name='Мастерская',topic='neighbours')
  if o.catalog_projection:o.catalog_projection.write_text(json.dumps(view(a)))
@@ -58,7 +62,7 @@ with tempfile.TemporaryDirectory() as tmp:
  assert r1['event']==r2['event'] and sum([r1['replayed'],r2['replayed']])==1
  assert command('act',obj=req)['replayed'];command('act',obj=dict(req,action=dict(req['action'],name='Другая')),allowed=False)
  command('off');before_raw=rows(db);assert 'view' not in view(c);command('act',obj=req,allowed=False);assert before_raw==rows(db)
- result=dict(seed=o.seed,off_rows=off,accepted=counts['commits'],refusals=counts['expected errors'],no_write_refusals=counts['unchanged on refusal'],visitors=1,minutes=45,fee_minor=900,declined=1,revoked_after_rsvp=1,offline_visitor=c,closed_fork_arrivals=0,sim_command_replay=True,concurrent_single_commit=True)
+ result=dict(seed=o.seed,synthetic_residents=32,off_rows=off,accepted=counts['commits'],refusals=counts['expected errors'],no_write_refusals=counts['unchanged on refusal'],visitors=1,minutes=45,fee_minor=900,declined=1,revoked_after_rsvp=1,offline_visitor=c,closed_fork_arrivals=0,sim_command_replay=True,concurrent_single_commit=True)
  print(json.dumps(result)); 
  if o.out:o.out.write_text(json.dumps(result,indent=2)+'\n')
 
