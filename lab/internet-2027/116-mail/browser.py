@@ -1,5 +1,5 @@
 """Exercises real R6 pages on loopback with a new synthetic profile and fresh Chromium context."""
-import argparse,io,json,os,socket,subprocess,tempfile,time,urllib.request,urllib.error,zipfile,sqlite3
+import argparse,io,json,os,socket,subprocess,tempfile,time,urllib.request,urllib.error,urllib.parse,zipfile,sqlite3
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 p=argparse.ArgumentParser();p.add_argument('app',type=Path);p.add_argument('out',type=Path);p.add_argument('--seed',type=int,default=116041);o=p.parse_args();o.out.mkdir(parents=True,exist_ok=True);root=Path(__file__).resolve().parents[3]
@@ -15,6 +15,11 @@ with tempfile.TemporaryDirectory(prefix='mail116-browser-') as d,sync_playwright
    try:request('/app/api/worlds');break
    except OSError:time.sleep(.1)
   request('/app/api/settings',{'mode':'mock','check_updates':False});world=request('/app/api/worlds',{'name':'Редакция №116','seed':o.seed,'residents':12,'open':False})['id'];route='/app/api/worlds/'+world+'/mail116'
+  external=set()
+  def observe(req):
+   u=urllib.parse.urlsplit(req.url)
+   if u.scheme in ('http','https','ws','wss') and u.netloc!=urllib.parse.urlsplit(base).netloc:external.add(u.netloc)
+  page.on('request',observe)
   page.goto(base+'/menu/#worlds');entry=page.get_by_role('button',name='Почта мира');entry.wait_for();entry.focus();page.keyboard.press('Enter');page.wait_for_url('**/mail116.html?world=*');page.get_by_text('Почта выключена.',exact=False).wait_for();page.locator('#power').click();page.get_by_text('Почта актуальна.',exact=True).wait_for()
   def await_view(fn):
    with page.expect_response(lambda r:route in r.url and '"type":"view"' in (r.request.post_data or '')) as evt:fn()
@@ -49,8 +54,8 @@ with tempfile.TemporaryDirectory(prefix='mail116-browser-') as d,sync_playwright
   with export(True) as z:
    dest=Path(d)/'restored.db';dest.write_bytes(z.read('world/world.db'))
    with sqlite3.connect(dest) as db:assert db.execute('select count(*) from mail116_private').fetchone()[0]==4
-  assert not errors,errors
-  result={'seed':o.seed,'draft':draft,'sent':sent,'deferred':later,'answer':answer,'widths':[390,768,1440],'browser_errors':errors,'external_provider_requests':False,'checks':['menu click','edited draft sent once','actor revocation','deferred folder','consent and reload','no horizontal overflow','public feed omits bodies','locked active write rejected','readable export omits bodies and database','opted-in backup contains all four transactions']}
+  assert not errors,errors;assert not external,sorted(external)
+  result={'seed':o.seed,'draft':draft,'sent':sent,'deferred':later,'answer':answer,'widths':[390,768,1440],'browser_errors':errors,'external_request_hosts':sorted(external),'checks':['menu click','edited draft sent once','actor revocation','deferred folder','consent and reload','no horizontal overflow','public feed omits bodies','locked active write rejected','readable export omits bodies and database','opted-in backup contains all four transactions']}
   (o.out/'browser.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n');print(json.dumps(result))
  finally:
   browser.close();proc.terminate()
