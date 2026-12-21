@@ -1,0 +1,18 @@
+{
+  "engine": "Linux native R6, Chromium 158.0.8127.0; genuine local Desktop, no browser mocks",
+  "first_attempt": "No browser found at the system launcher; rerun used the installed Chromium executable.",
+  "seed": 161013,
+  "widths": [
+    390,
+    768,
+    1440
+  ],
+  "actual_ui": "menu / both private choices / invitation / block / reload / menu",
+  "native_receipt": {
+    "attended": true,
+    "minutes": 120
+  },
+  "active_write_status": 409,
+  "default_export_db": false,
+  "page_errors": []
+}
