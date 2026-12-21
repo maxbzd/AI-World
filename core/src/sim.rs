@@ -71,6 +71,7 @@ pub struct Sim {
     pub world: World,
     pub store: Store,
     pub pack: Pack,
+    pub(crate) connections161_live: bool,
     brain: Brain,
     queue: BinaryHeap<Reverse<Task>>,
     /// Message wake-ups already in the queue, so each is queued once.
@@ -107,7 +108,8 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
-        Sim { reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+        let connections161_live=store.meta_get("connections161.active").ok().flatten().as_deref()==Some("1");
+        Sim { connections161_live, reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -889,6 +891,7 @@ impl Sim {
                 return Ok(());
             }
         }
+        if weekly && player.is_none() && crate::connections161::weekly(self,id,t)? { return Ok(()) }
         let view = self.reflection_view(id, t, reason);
         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
         let background = self.over_limit() || self.world.residents[&id].attention == Some(0)
@@ -1098,6 +1101,12 @@ impl Sim {
     /// A resident does something now, as if they had decided it: judged by the same rules, recorded as an action.
     /// Used by tests and by tools that act for a person.
     pub fn act_now(&mut self, id: ResidentId, intent: &str, prims: Vec<Primitive>, t: SimTime) -> Result<Vec<crate::model::ResolvedAction>> {
+        self.act161_impl(id,intent,prims,t,true)
+    }
+    pub(crate) fn act_owned161(&mut self,id:ResidentId,intent:&str,prims:Vec<Primitive>,t:SimTime)->Result<Vec<crate::model::ResolvedAction>>{
+        self.act161_impl(id,intent,prims,t,false)
+    }
+    fn act161_impl(&mut self,id:ResidentId,intent:&str,prims:Vec<Primitive>,t:SimTime,own:bool)->Result<Vec<crate::model::ResolvedAction>>{
         self.world.price_level = self.pack.inflation_at(t);
         let view = self.full_view(id, t);
         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
@@ -1105,9 +1114,9 @@ impl Sim {
             let judge = Judge { pack: &self.pack, brain: &self.brain, store: &self.store };
             judge.resolve(&self.world, id, intent, &prims, t, &context)?
         };
-        self.store.begin()?;
+        if own {self.store.begin()?;}
         self.emit(t, Event::ActionResolved { id, intent: intent.to_string(), actions: actions.clone() })?;
-        self.store.commit()?;
+        if own {self.store.commit()?;}
         Ok(actions)
     }
 

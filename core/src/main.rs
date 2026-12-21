@@ -30,6 +30,8 @@ struct MindArgs {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Локальные знакомства вымышленных взрослых. Передайте JSON действия или обзора.
+    Connections { #[arg(long)] db:PathBuf, #[arg(long,default_value="data/world/kyiv-2019")] pack:PathBuf, #[arg(long)] input:String },
     /// Показать, какие модели доступны по ключу провайдера из providers.toml
     Models {
         /// Имя провайдера из providers.toml
@@ -173,6 +175,7 @@ fn print_usage(sim: &Sim) {
 
 fn main() -> Result<()> {
     match Cli::parse().cmd {
+        Cmd::Connections{db,pack,input}=>println!("{}",aiworld_core::connections161::handle(&db,&pack,serde_json::from_str(&input)?)?),
         Cmd::New { db, pack, seed, residents } => {
             let pack = Pack::load(&pack)?;
             let sim = Sim::create(&db, pack, seed, residents, brain())?;
