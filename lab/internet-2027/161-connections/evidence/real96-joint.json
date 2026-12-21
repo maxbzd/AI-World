@@ -1,0 +1,22 @@
+{
+  "actual_producer_76": "e8dfdfed41d5603c9e895a916d6870dba03bb29a",
+  "actual_donor_96": "cecf59ed282840a0f1580a3e5c0981c8fc394854",
+  "production_core_equivalent_to": "5fa5d42f5d9628097e33a24c63c8c3269f802012",
+  "path": "pinned #76 original -> native synthetic save -> temporary #161 + pinned #96 policy module and current private-projection adapter, without merging branches",
+  "example_sha256": "ad7542e01b7e1882f3e87f8d594d50d774fa9c7116edff6f6fd1836890eb4647",
+  "probe": "policy96.rs via joint.sh",
+  "exit_code": 0,
+  "actual_journal_rows_before": 17,
+  "actual_journal_rows_after": 17,
+  "checks": [
+    "actual #76 Off prevented dating enrollment; friendship remained available",
+    "policy96 find/open accepted an eligible private projection for the active resident",
+    "forward, observer, wrong resident and unknown version denied",
+    "old target no longer returned a hit or an opened record after the other participant blocked"
+  ],
+  "limits": [
+    "temporary pairing only, not a production #96 account integration",
+    "dependency #94 was not run; shared acceptance not claimed",
+    "interrupted #96 compile resumed from its own partially generated artifacts; #76 producer was not rerun"
+  ]
+}
