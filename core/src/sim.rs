@@ -29,6 +29,7 @@ const DISTRESS_COOLDOWN_DAYS: i64 = 60;
 enum TaskKind {
     MonthStart,
     Payday,
+    DistrictMeeting121,
     Meeting,
     Reflect(WakeReason),
 }
@@ -71,6 +72,8 @@ pub struct Sim {
     pub world: World,
     pub store: Store,
     pub pack: Pack,
+    local121_revision: i64,
+    local121_scope: Option<String>,
     brain: Brain,
     queue: BinaryHeap<Reverse<Task>>,
     /// Message wake-ups already in the queue, so each is queued once.
@@ -107,7 +110,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
-        Sim { reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+        Sim { local121_revision:0,local121_scope:None,reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -167,6 +170,9 @@ impl Sim {
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }
+            if let Event::Local121 { record } = &ev {
+                crate::local_groups::Ledger::check(&sim.world, t.0, seq, record)?;
+            }
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
@@ -179,6 +185,7 @@ impl Sim {
         } else if let Some(now) = sim.store.meta_get("now")?.and_then(|s| s.parse::<i64>().ok()) {
             sim.world.now = SimTime(now);
         }
+        sim.local121_revision=sim.store.revision()?;
         sim.rebuild_queue();
         Ok(sim)
     }
@@ -218,7 +225,7 @@ impl Sim {
     }
 
     fn emit(&mut self, t: SimTime, ev: Event) -> Result<()> {
-        self.store.append(t, &ev)?;
+        self.local121_revision=self.store.append(t, &ev)?;
         self.world.apply(t, &ev);
         if let Event::ActionResolved { id, actions, .. } = &ev {
             for a in actions.iter().filter(|a| a.ok) {
@@ -487,7 +494,23 @@ impl Sim {
         self.brain.usage()
     }
 
+    fn try_local121(&mut self,actor:u32,t:i64,action:crate::local_groups::Op)->Result<()>{
+        let Some(world)=self.local121_scope.clone() else{return Ok(())};let revision=self.local121_revision;
+        let request=crate::local_groups::Request{world,actor,revision,key:format!("sim:{actor}:{revision}"),action};
+        if let Ok(record)=crate::local_groups::Ledger::proposed(&self.world,t,revision+1,&request){
+            self.emit(SimTime(t),Event::Local121{record:Box::new(record)})?;
+        }Ok(())
+    }
     fn run_inner(&mut self, until: SimTime) -> Result<()> {
+        let scope=self.store.meta_get("local121.scope")?;
+        let on=crate::local_groups::enabled(self.store.meta_get("local121.on")?.as_deref(),scope.as_deref())?;
+        if scope.is_some() {
+            anyhow::ensure!(self.store.revision()?==self.local121_revision,"Мир изменился; откройте его заново");
+        }
+        self.local121_scope=if on {scope}else{None};
+        if self.local121_scope.is_some() {
+            for at in self.world.local121.times(self.world.now.0,until.0){self.queue.push(Reverse(Task{at:SimTime(at),kind:TaskKind::DistrictMeeting121,id:0}));}
+        }
         while let Some(Reverse(task)) = self.queue.peek().copied() {
             if task.at > until {
                 break;
@@ -495,6 +518,12 @@ impl Sim {
             self.queue.pop();
             self.world.now = task.at;
             match task.kind {
+                TaskKind::DistrictMeeting121 => {
+                    let t=task.at.0;
+                    for (_,meeting,a) in self.world.local121.due(t-1,t) {
+                        self.try_local121(a,t,crate::local_groups::Op::Arrive{meeting})?;
+                    }
+                }
                 TaskKind::MonthStart => {
                     self.month_start(task.at)?;
                     self.queue.push(Reverse(Task { at: task.at.next_monthly(1, 0), ..task }));
@@ -862,6 +891,10 @@ impl Sim {
         if !self.can_reflect(id, t) {
             if player.is_some(){ self.set_turn(id,None)?; }
             return Ok(());
+        }
+        if self.local121_scope.is_some(){
+            if self.world.local121.busy.get(&id).is_some_and(|v|*v>t.0){return Ok(())}
+            if weekly && let Some(op)=self.world.local121.answer(&self.world,id,t.0){self.try_local121(id,t.0,op)?;}
         }
         self.world.price_level = self.pack.inflation_at(t);
         if reason == WakeReason::Deadline {

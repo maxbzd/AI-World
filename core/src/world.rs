@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub local121: crate::local_groups::Ledger,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -993,7 +994,9 @@ impl World {
     }
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
+        if let Event::ActionResolved{id,actions,..}=ev{self.local121.native_action(*id,t.0,actions);}
         match ev {
+            Event::Local121{record} => crate::local_groups::Ledger::apply(self,t.0,record),
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;

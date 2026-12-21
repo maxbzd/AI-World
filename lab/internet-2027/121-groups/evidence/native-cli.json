@@ -1,0 +1,212 @@
+{
+  "runtime_git": "57196abe8d35a442395a0a0fd7b8bfc31e959876",
+  "driver_git": "0ad3e40eb09b89af77301f1333508ccb296fd7c3",
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "stock_binary_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+  "candidate_binary_sha256": "6401c82069902f5fdc744588d2b5d84ce435f2b5668d00f73895f18e5d3117fd",
+  "negative_control": {
+    "why": "The planned three-neighbour story is not applicable at size 24 on two prespecified seeds; keep seeds and rights strict, use a common 32-resident cohort for stock and candidate.",
+    "initial_size": 24,
+    "max_same_city_district_by_seed": {
+      "121001": 2,
+      "121011": 3,
+      "121012": 2,
+      "121031": 3
+    },
+    "replacement_size": 32,
+    "max_same_city_district_at_32": {
+      "121001": 4,
+      "121011": 3,
+      "121012": 3,
+      "121031": 4
+    }
+  },
+  "runs": [
+    {
+      "seed": 121001,
+      "synthetic_residents": 32,
+      "off_rows": 225,
+      "accepted": 25,
+      "refusals": 11,
+      "no_write_refusals": 8,
+      "visitors": 1,
+      "minutes": 45,
+      "fee_minor": 900,
+      "declined": 1,
+      "revoked_after_rsvp": 1,
+      "offline_visitor": 27,
+      "closed_fork_arrivals": 0,
+      "sim_command_replay": true,
+      "concurrent_single_commit": true,
+      "evidence": {
+        "world_id": "e41034b0f4d55847a08ebba7e66df7d2",
+        "club_seq": 226,
+        "meeting_seq": 239,
+        "off_events_sha256": "dc163fd47975117b0065b01896cdb065bb8620b6a264323ec812b61417b829d4",
+        "actual_earlier_cash_minor": 5923646,
+        "closed_fork_cash_same_clock": 5923646,
+        "final_cash_same_clock": 5922746,
+        "trace": [
+          {
+            "seq": 289,
+            "at_minute": 11520,
+            "actor": 27,
+            "meeting": 239,
+            "cost_minor": 900,
+            "cost_minutes": 45
+          }
+        ],
+        "rsvp_equals_attendance_prediction": 2,
+        "observed_arrival_count": 1,
+        "baseline_closed_club_prediction_if_rsvp_were_attendance": 2
+      }
+    },
+    {
+      "seed": 121011,
+      "synthetic_residents": 32,
+      "off_rows": 217,
+      "accepted": 25,
+      "refusals": 11,
+      "no_write_refusals": 8,
+      "visitors": 1,
+      "minutes": 45,
+      "fee_minor": 900,
+      "declined": 1,
+      "revoked_after_rsvp": 1,
+      "offline_visitor": 17,
+      "closed_fork_arrivals": 0,
+      "sim_command_replay": true,
+      "concurrent_single_commit": true,
+      "evidence": {
+        "world_id": "7b756a94f413411f7921b4ddb17693a5",
+        "club_seq": 218,
+        "meeting_seq": 231,
+        "off_events_sha256": "03df1053683a207935aeacc3ee769d6bcb303a8a30a88d6f2591bdf456a78c7f",
+        "actual_earlier_cash_minor": 1790620,
+        "closed_fork_cash_same_clock": 1790620,
+        "final_cash_same_clock": 1789720,
+        "trace": [
+          {
+            "seq": 287,
+            "at_minute": 11520,
+            "actor": 17,
+            "meeting": 231,
+            "cost_minor": 900,
+            "cost_minutes": 45
+          }
+        ],
+        "rsvp_equals_attendance_prediction": 2,
+        "observed_arrival_count": 1,
+        "baseline_closed_club_prediction_if_rsvp_were_attendance": 2
+      }
+    },
+    {
+      "seed": 121012,
+      "synthetic_residents": 32,
+      "off_rows": 248,
+      "accepted": 25,
+      "refusals": 11,
+      "no_write_refusals": 8,
+      "visitors": 1,
+      "minutes": 45,
+      "fee_minor": 900,
+      "declined": 1,
+      "revoked_after_rsvp": 1,
+      "offline_visitor": 28,
+      "closed_fork_arrivals": 0,
+      "sim_command_replay": true,
+      "concurrent_single_commit": true,
+      "evidence": {
+        "world_id": "27a42e6b63562ae942de7eb28bfc2a23",
+        "club_seq": 249,
+        "meeting_seq": 262,
+        "off_events_sha256": "68948fb9dc7106ce267d7f18f5e9d0169e34ec941db76a5f3e4207729e81d7bb",
+        "actual_earlier_cash_minor": 5436934,
+        "closed_fork_cash_same_clock": 5436934,
+        "final_cash_same_clock": 5436034,
+        "trace": [
+          {
+            "seq": 311,
+            "at_minute": 11520,
+            "actor": 28,
+            "meeting": 262,
+            "cost_minor": 900,
+            "cost_minutes": 45
+          }
+        ],
+        "rsvp_equals_attendance_prediction": 2,
+        "observed_arrival_count": 1,
+        "baseline_closed_club_prediction_if_rsvp_were_attendance": 2
+      }
+    },
+    {
+      "seed": 121031,
+      "synthetic_residents": 32,
+      "off_rows": 234,
+      "accepted": 25,
+      "refusals": 11,
+      "no_write_refusals": 8,
+      "visitors": 1,
+      "minutes": 45,
+      "fee_minor": 900,
+      "declined": 1,
+      "revoked_after_rsvp": 1,
+      "offline_visitor": 18,
+      "closed_fork_arrivals": 0,
+      "sim_command_replay": true,
+      "concurrent_single_commit": true,
+      "evidence": {
+        "world_id": "ab9199ecfacdf2dfef1ce743c1ab5262",
+        "club_seq": 235,
+        "meeting_seq": 248,
+        "off_events_sha256": "476737788488ee99e709a37d1cec5f1efe4a77b4389fa146fe97ed28c0aacf0a",
+        "actual_earlier_cash_minor": 3593916,
+        "closed_fork_cash_same_clock": 3593916,
+        "final_cash_same_clock": 3593016,
+        "trace": [
+          {
+            "seq": 303,
+            "at_minute": 11520,
+            "actor": 18,
+            "meeting": 248,
+            "cost_minor": 900,
+            "cost_minutes": 45
+          }
+        ],
+        "rsvp_equals_attendance_prediction": 2,
+        "observed_arrival_count": 1,
+        "baseline_closed_club_prediction_if_rsvp_were_attendance": 2
+      }
+    }
+  ],
+  "catalog84": {
+    "catalog_commit": "556107e7084f6d724e47879422b252af8f212c35",
+    "blob": "7617f7697e265adcb1fef4e77034e007c601c1f0",
+    "witness": [
+      {
+        "service_key": "facebook",
+        "club": 236,
+        "catalog_id": 101,
+        "status": "prototype",
+        "group_format": "short_text",
+        "fixture_quote": {
+          "prepare": 3,
+          "read": 1
+        }
+      },
+      {
+        "service_key": "vk",
+        "club": 235,
+        "catalog_id": 110,
+        "status": "prototype",
+        "group_format": "short_text",
+        "fixture_quote": {
+          "prepare": 2,
+          "read": 1
+        }
+      }
+    ],
+    "scope": "native club projection vs #84 catalog only, no #94 or joined feed"
+  },
+  "boundary": "scripts use generated residents and explicit operator invitations/RSVP. Not a natural-world outcome estimate, no real network services and no real identity integration."
+}

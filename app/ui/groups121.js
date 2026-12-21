@@ -1,0 +1,32 @@
+'use strict';
+const $=s=>document.getElementById(s),id=new URLSearchParams(location.search).get('id'),url='/app/api/worlds/'+encodeURIComponent(id)+'/groups121';
+let data,serial=0,busy=false,pending=null;
+const txt=(tag,text,parent)=>{let e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
+const btn=(p,text,fn)=>{let b=txt('button',text,p);b.onclick=fn;return b};
+const field=(p,label,initial,type='text')=>{let l=txt('label',label,p),e=document.createElement('input');e.type=type;e.value=initial;e.maxLength=100;l.append(e);return e};
+const select=(p,label,choices)=>{let l=txt('label',label,p),e=document.createElement('select');for(let [k,n] of choices)e.add(new Option(n,k));l.append(e);return e};
+const actor=()=>Number($('who').value),peer=()=>Number($('peer').value);
+const platform=k=>({facebook:'Facebook',vk:'VK'}[k]||k),venue=k=>({park:'Парк',library:'Библиотека',workshop:'Мастерская'}[k]||k),replyLabel=k=>({yes:'планирую прийти',no:'не приду',later:'отвечу позже'}[k]||'нет');
+const gameDate=new Intl.DateTimeFormat('ru-RU',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+const slotLabel=s=>gameDate.format(new Date(Date.UTC(2019,0,1)+s[0]*60000))+' · '+venue(s[1]);
+async function call(o){const r=await fetch(url,{method:'POST',headers:{'X-AIWorld':'1','Content-Type':'application/json'},body:JSON.stringify(o)});let j=await r.json();if(!r.ok)throw Error(j.error||r.statusText);return j}
+async function refresh(){let gen=++serial,a=actor();data=null;$('status').textContent='Загрузка…';for(const s of ['clubs','directory','meet','board','friends','info'])$(s).replaceChildren();$('controls').hidden=true;
+try{let j=await call({type:'view',actor:a});if(gen!==serial)return;let people=j.people;const fill=(e,preferred)=>{e.replaceChildren(...people.map(p=>new Option(p.name+' · '+p.district,p.id)));if(people.some(p=>p.id===preferred))e.value=preferred};fill($('who'),a);fill($('peer'),peer()||people.find(p=>p.id!==actor())?.id);if(!a&&actor()&&j.enabled)return refresh();data=j;draw();$('status').textContent=j.enabled?'Готово. Просмотр не меняет мир.':'Модуль выключен.'}catch(e){if(gen===serial)$('status').textContent=e.message}}
+async function cmd(o){if(busy)return;busy=true;try{await call(o);pending=null;await refresh()}catch(e){$('status').textContent=e.message+' · Обновите состояние перед новой командой.'}finally{busy=false}}
+function act(action){if(!data||!actor())return;const fingerprint=JSON.stringify([data.world,actor(),action]);if(!pending||pending.fingerprint!==fingerprint){pending={fingerprint,request:{world:data.world,revision:data.revision,actor:actor(),key:crypto.randomUUID(),action}}}return cmd({type:'act',request:pending.request})}
+function draw(){const d=data,v=d.view||{},enabled=d.enabled;$('mode').textContent=enabled?'Выключить':'Включить в этом мире';$('controls').hidden=!enabled;if(!enabled)return;
+txt('p','Игровая минута '+d.minute+' · район '+(v.district||'—')+' · кошелёк '+(v.cash_minor??'—')+' коп.',$('info'));
+for(let from of v.friend_requests||[])btn($('friends'),'Принять дружбу №'+from,()=>act({op:'confirm_friend',from}));
+for(let c of v.clubs||[]){let p=txt('article','',$('clubs'));txt('h3',c.name,p);txt('p',platform(c.surface)+' · '+c.district+' · администратор №'+c.admin,p);let club=c.id;
+if(!c.member){for(let accept of [true,false])btn(p,accept?'Принять приглашение':'Отказаться',()=>act({op:'member',club,accept}));continue}
+for(let [,s,t] of c.posts)txt('p',({announcement:'Объявление',discussion:'Обсуждение',volunteer:'Волонтёры'}[s])+': '+t,p);
+const text=field(p,'Текст',''),section=select(p,'Раздел',[['discussion','Обсуждение'],['announcement','Объявление'],['volunteer','Волонтёры']]);btn(p,'Опубликовать',()=>act({op:'post',club,section:section.value,text:text.value}));
+if(c.admin===actor()){const page=field(p,'Публичное объявление для района','');btn(p,'Обновить страницу района',()=>act({op:'bulletin',club,text:page.value}));for(let [label,op] of [['Пригласить выбранного жителя','invite'],['Передать управление','transfer'],['Отозвать доступ','remove']])btn(p,label,()=>act({op,club,[op==='remove'?'who':'to']:peer()}));btn(p,'Закрыть клуб',()=>{if(confirm('Закрыть клуб и отменить будущую явку?'))act({op:'close',club})})}else btn(p,'Покинуть клуб',()=>act({op:'remove',club,who:actor()}));
+const task=field(p,'Общая задача','Починить скамейку'),s1=field(p,'1. Библиотека · минута',d.minute+1440,'number'),s2=field(p,'2. Парк · минута',d.minute+2880,'number'),fee=field(p,'Копеек при явке',0,'number'),min=field(p,'Длительность, минут',45,'number'),board=select(p,'Кому показать',[['no','Только участникам'],['yes','Также на районной доске']]);btn(p,'Предложить встречу',()=>act({op:'plan',club,task:task.value,slots:[[+s1.value,'library'],[+s2.value,'park']],minutes:+min.value,fee:+fee.value,offline_board:board.value==='yes'}));}
+for(let m of v.meetings||[]){let p=txt('article','',$('meet'));txt('h3',m.task,p);txt('p',m.slots.map((s,i)=>((m.chosen===i?'✓ ':'')+slotLabel(s))).join(' / ')+' · '+m.minutes+' мин · '+m.fee+' коп.',p);const meeting=m.id;
+if(m.chosen===null){for(let slot of [0,1])btn(p,'Голос за '+(slot+1),()=>act({op:'vote',meeting,slot}));if(v.clubs.some(c=>c.id===m.club&&c.admin===actor()))btn(p,'Утвердить выбор',()=>act({op:'confirm',meeting}));}else{txt('p','Отклик: '+replyLabel(m.reply)+' · явка: '+(m.attended?'да':'нет')+' · пришли: '+m.attendance,p);if(d.minute<m.slots[m.chosen][0])for(let [reply,n] of [['yes','Планирую прийти'],['later','Отвечу позже'],['no','Не приду']])btn(p,n,()=>act({op:'respond',meeting,reply}));}}
+for(let org of v.directory||[]){let p=txt('article','',$('directory'));txt('h3',org.name,p);txt('p',platform(org.surface)+' · '+org.district,p);txt('p',org.text,p)}
+for(let m of v.board||[]){let p=txt('article',m.task+' · '+slotLabel(m.slot)+' ', $('board'));btn(p,'Прочитать офлайн',()=>act({op:'hear',meeting:m.id}));}
+for(let k of ['clubs','directory','meet','board'])if(!$(k).children.length)txt('p','Пока ничего нет.',$(k))}
+$('mode').onclick=()=>data&&cmd({type:data.enabled?'disable':'enable'});$('refresh').onclick=()=>{pending=null;refresh()};$('who').onchange=()=>{pending=null;refresh()};$('create').onclick=()=>act({op:'found',surface:$('surface').value,name:$('name').value,topic:$('topic').value});$('friend').onclick=()=>act({op:'befriend',to:peer()});document.addEventListener('keydown',e=>{if(e.key==='Escape')$('back').click()});refresh();
+

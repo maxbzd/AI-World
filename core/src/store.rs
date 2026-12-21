@@ -229,6 +229,8 @@ impl Store {
         Ok(out)
     }
 
+    pub(crate) fn revision(&self) -> Result<i64> { Ok(self.conn.query_row("SELECT coalesce(max(seq),0) FROM events",[],|r|r.get(0))?) }
+
     pub fn event_counts(&self) -> Result<Vec<(String, i64)>> {
         let mut st = self.conn.prepare("SELECT kind, COUNT(*) FROM events GROUP BY kind ORDER BY COUNT(*) DESC")?;
         let rows = st.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
@@ -292,6 +294,7 @@ impl Store {
         }
         self.commit()?;
         self.conn.execute("VACUUM INTO ?1", [out.to_string_lossy().as_ref()])?;
+        if self.meta_get("local121.scope")?.is_some(){ crate::local_groups::io::rotate(out)?; }
         Ok(())
     }
 }

@@ -1,0 +1,169 @@
+{
+  "runtime_git": "c6f1d9ae4b5a86a2e30d0dc95aca61ce44316b31",
+  "candidate_binary_sha256": "fc29b757a65f3a6f38eb7eb7a4081b1634b461919d5d60b900e844a8a6c1eff2",
+  "change": "Track started native activity even before first club creation.",
+  "native_rust_tests": {
+    "passed": 8,
+    "failed": 0,
+    "elapsed_seconds": 3.58,
+    "command": "cargo test --locked --offline -p aiworld-core --test local_groups121"
+  },
+  "runs": [
+    {
+      "seed": 121001,
+      "synthetic_residents": 32,
+      "off_rows": 225,
+      "accepted": 25,
+      "refusals": 11,
+      "no_write_refusals": 8,
+      "visitors": 1,
+      "minutes": 45,
+      "fee_minor": 900,
+      "declined": 1,
+      "revoked_after_rsvp": 1,
+      "offline_visitor": 27,
+      "closed_fork_arrivals": 0,
+      "sim_command_replay": true,
+      "concurrent_single_commit": true,
+      "evidence": {
+        "world_id": "dcf0abff23cafe8b4f503bded2f6d618",
+        "club_seq": 226,
+        "meeting_seq": 239,
+        "off_events_sha256": "dc163fd47975117b0065b01896cdb065bb8620b6a264323ec812b61417b829d4",
+        "actual_earlier_cash_minor": 5923646,
+        "closed_fork_cash_same_clock": 5923646,
+        "final_cash_same_clock": 5922746,
+        "trace": [
+          {
+            "seq": 289,
+            "at_minute": 11520,
+            "actor": 27,
+            "meeting": 239,
+            "cost_minor": 900,
+            "cost_minutes": 45
+          }
+        ],
+        "rsvp_equals_attendance_prediction": 2,
+        "observed_arrival_count": 1,
+        "baseline_closed_club_prediction_if_rsvp_were_attendance": 2
+      }
+    },
+    {
+      "seed": 121011,
+      "synthetic_residents": 32,
+      "off_rows": 217,
+      "accepted": 25,
+      "refusals": 11,
+      "no_write_refusals": 8,
+      "visitors": 1,
+      "minutes": 45,
+      "fee_minor": 900,
+      "declined": 1,
+      "revoked_after_rsvp": 1,
+      "offline_visitor": 17,
+      "closed_fork_arrivals": 0,
+      "sim_command_replay": true,
+      "concurrent_single_commit": true,
+      "evidence": {
+        "world_id": "27e18823184cf46c1237720b2f20639b",
+        "club_seq": 218,
+        "meeting_seq": 231,
+        "off_events_sha256": "03df1053683a207935aeacc3ee769d6bcb303a8a30a88d6f2591bdf456a78c7f",
+        "actual_earlier_cash_minor": 1790620,
+        "closed_fork_cash_same_clock": 1790620,
+        "final_cash_same_clock": 1789720,
+        "trace": [
+          {
+            "seq": 287,
+            "at_minute": 11520,
+            "actor": 17,
+            "meeting": 231,
+            "cost_minor": 900,
+            "cost_minutes": 45
+          }
+        ],
+        "rsvp_equals_attendance_prediction": 2,
+        "observed_arrival_count": 1,
+        "baseline_closed_club_prediction_if_rsvp_were_attendance": 2
+      }
+    },
+    {
+      "seed": 121012,
+      "synthetic_residents": 32,
+      "off_rows": 248,
+      "accepted": 25,
+      "refusals": 11,
+      "no_write_refusals": 8,
+      "visitors": 1,
+      "minutes": 45,
+      "fee_minor": 900,
+      "declined": 1,
+      "revoked_after_rsvp": 1,
+      "offline_visitor": 28,
+      "closed_fork_arrivals": 0,
+      "sim_command_replay": true,
+      "concurrent_single_commit": true,
+      "evidence": {
+        "world_id": "2ef2620f669c7a3565bad1fb54ec5d88",
+        "club_seq": 249,
+        "meeting_seq": 262,
+        "off_events_sha256": "68948fb9dc7106ce267d7f18f5e9d0169e34ec941db76a5f3e4207729e81d7bb",
+        "actual_earlier_cash_minor": 5436934,
+        "closed_fork_cash_same_clock": 5436934,
+        "final_cash_same_clock": 5436034,
+        "trace": [
+          {
+            "seq": 311,
+            "at_minute": 11520,
+            "actor": 28,
+            "meeting": 262,
+            "cost_minor": 900,
+            "cost_minutes": 45
+          }
+        ],
+        "rsvp_equals_attendance_prediction": 2,
+        "observed_arrival_count": 1,
+        "baseline_closed_club_prediction_if_rsvp_were_attendance": 2
+      }
+    },
+    {
+      "seed": 121031,
+      "synthetic_residents": 32,
+      "off_rows": 234,
+      "accepted": 25,
+      "refusals": 11,
+      "no_write_refusals": 8,
+      "visitors": 1,
+      "minutes": 45,
+      "fee_minor": 900,
+      "declined": 1,
+      "revoked_after_rsvp": 1,
+      "offline_visitor": 18,
+      "closed_fork_arrivals": 0,
+      "sim_command_replay": true,
+      "concurrent_single_commit": true,
+      "evidence": {
+        "world_id": "e720377202e59a0eb2184112c48fc54a",
+        "club_seq": 235,
+        "meeting_seq": 248,
+        "off_events_sha256": "476737788488ee99e709a37d1cec5f1efe4a77b4389fa146fe97ed28c0aacf0a",
+        "actual_earlier_cash_minor": 3593916,
+        "closed_fork_cash_same_clock": 3593916,
+        "final_cash_same_clock": 3593016,
+        "trace": [
+          {
+            "seq": 303,
+            "at_minute": 11520,
+            "actor": 18,
+            "meeting": 248,
+            "cost_minor": 900,
+            "cost_minutes": 45
+          }
+        ],
+        "rsvp_equals_attendance_prediction": 2,
+        "observed_arrival_count": 1,
+        "baseline_closed_club_prediction_if_rsvp_were_attendance": 2
+      }
+    }
+  ]
+}

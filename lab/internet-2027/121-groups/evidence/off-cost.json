@@ -1,0 +1,73 @@
+{
+  "pairs": [
+    {
+      "residents": 24,
+      "days": 14,
+      "pairs": [
+        {
+          "seed": 121061,
+          "seconds": {
+            "stock": 1.0543,
+            "candidate": 1.5185
+          },
+          "events": 311,
+          "journal_sha256": "200b9256c54c02d51c6516fcf90c60959125c20b064b715f66950a3013d92413"
+        },
+        {
+          "seed": 121062,
+          "seconds": {
+            "candidate": 0.9466,
+            "stock": 1.2526
+          },
+          "events": 312,
+          "journal_sha256": "f36980af4ed78ed1dff0285f18c77abc136c42b5a90c95f7e2f42a91211d4ecc"
+        },
+        {
+          "seed": 121063,
+          "seconds": {
+            "stock": 1.6391,
+            "candidate": 1.2297
+          },
+          "events": 314,
+          "journal_sha256": "94eb8e1302778a5c812c4ad049935148caf64daa6a3d68c933ed70a3bddb6db9"
+        }
+      ],
+      "median_candidate_to_stock": 0.756
+    },
+    {
+      "residents": 128,
+      "days": 14,
+      "pairs": [
+        {
+          "seed": 121061,
+          "seconds": {
+            "stock": 4.3888,
+            "candidate": 5.7925
+          },
+          "events": 1656,
+          "journal_sha256": "c53ec8abb3852384947436dca7f169d23cef2cd68b8f612c68f7ba2dfdb8639d"
+        },
+        {
+          "seed": 121062,
+          "seconds": {
+            "candidate": 3.4282,
+            "stock": 4.9508
+          },
+          "events": 1671,
+          "journal_sha256": "9645945898ae89525d37de3000d83e051102b69503e3c21babf425819d7b136e"
+        },
+        {
+          "seed": 121063,
+          "seconds": {
+            "stock": 6.8004,
+            "candidate": 3.3589
+          },
+          "events": 1626,
+          "journal_sha256": "664c7e0a6261d30b52ab3b046378c1c3d5815bd6846138ae4019cf0748c2ffda"
+        }
+      ],
+      "median_candidate_to_stock": 0.692
+    }
+  ],
+  "interpretation": "Shared Linux host; three paired offline trials per size, alternating order. Descriptive wall times only, not a large-world guarantee."
+}

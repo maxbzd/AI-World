@@ -1,0 +1,98 @@
+{
+  "seed": 121031,
+  "synthetic_residents": 24,
+  "proposals": 48,
+  "weekly_reply_counts": {
+    "yes": 22,
+    "no": 18,
+    "later": 16
+  },
+  "final_reply_counts": {
+    "yes": 22,
+    "no": 18,
+    "later": 8
+  },
+  "without_reply": 0,
+  "arrived": 5,
+  "missed_after_yes": 17,
+  "spent_minor": 200,
+  "minutes_spent": 225,
+  "double_booking": 0,
+  "elapsed_sim_s": 1.921,
+  "cli_view_replay_ms": [
+    425.94,
+    262.38,
+    100.54,
+    204.9,
+    174.76
+  ],
+  "sample": [
+    [
+      27,
+      [
+        {
+          "at": 6335,
+          "reply": "later"
+        },
+        {
+          "at": 16415,
+          "reply": "yes"
+        }
+      ]
+    ],
+    [
+      30,
+      [
+        {
+          "at": 26495,
+          "reply": "later"
+        }
+      ]
+    ],
+    [
+      34,
+      [
+        {
+          "at": 826,
+          "reply": "yes"
+        },
+        {
+          "at": 30240,
+          "arrived": true
+        }
+      ]
+    ],
+    [
+      37,
+      [
+        {
+          "at": 10906,
+          "reply": "yes"
+        }
+      ]
+    ],
+    [
+      41,
+      [
+        {
+          "at": 2182,
+          "reply": "later"
+        },
+        {
+          "at": 12262,
+          "reply": "no"
+        }
+      ]
+    ],
+    [
+      44,
+      [
+        {
+          "at": 22342,
+          "reply": "later"
+        }
+      ]
+    ]
+  ],
+  "interpretation": "Owner scheduled meetings. No owner RSVP, no real-person claims. Synthetic scheduled experiment, not an organic demand estimate."
+}

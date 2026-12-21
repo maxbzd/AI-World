@@ -56,6 +56,7 @@ impl SavedReplay {
             "Дата мира отстаёт от журнала в записи №{seq}"
         );
         match ev {
+            Event::Local121{record} => crate::local_groups::Ledger::check(world,at.0,seq,record)?,
             Event::WorldCreated {
                 residents, start, ..
             } => {

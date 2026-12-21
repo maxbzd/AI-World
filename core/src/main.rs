@@ -30,6 +30,8 @@ struct MindArgs {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Локальные вымышленные сообщества (игровой оператор); act читает JSON из stdin.
+    Groups { #[arg(long)] db:PathBuf, #[arg(long,default_value_t=0)] actor:u32, #[arg(value_parser=["on","off","view","act"])] command:String },
     /// Показать, какие модели доступны по ключу провайдера из providers.toml
     Models {
         /// Имя провайдера из providers.toml
@@ -173,6 +175,10 @@ fn print_usage(sim: &Sim) {
 
 fn main() -> Result<()> {
     match Cli::parse().cmd {
+        Cmd::Groups{db,actor,command}=>{use aiworld_core::local_groups::io; use std::io::Read; let x=match command.as_str(){
+            "on"=>io::switch(&db,true)?,"off"=>io::switch(&db,false)?,"view"=>io::view(&db,actor)?,
+            _=>{let mut b=vec![];std::io::stdin().take(8193).read_to_end(&mut b)?;anyhow::ensure!(b.len()<=8192,"Слишком длинная команда");io::act(&db,serde_json::from_slice(&b)?)?}};println!("{}",x);}
+
         Cmd::New { db, pack, seed, residents } => {
             let pack = Pack::load(&pack)?;
             let sim = Sim::create(&db, pack, seed, residents, brain())?;
