@@ -284,3 +284,6 @@ pub fn view(w: &World, actor: Option<u32>, direct: Option<u8>, query: &str) -> V
     json!({"hero":a,"step":a.map(|id|h.step(id)),"search":search,"invites":passes,"joined":joined,"open":opened,
         "story":a.is_some() && h.rooms.is_empty(),"link":a.filter(|id|h.opened.contains(id)).and_then(|_|h.rooms.get(&1)).filter(|s|!s.closed).map(|_|1)})
 }
+
+#[cfg(test)]
+mod tests;

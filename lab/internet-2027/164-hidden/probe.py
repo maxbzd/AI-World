@@ -1,5 +1,5 @@
 """Black-box R6 server; no network except the tested loopback listener."""
-import argparse, contextlib, json, os, socket, subprocess, sqlite3, tempfile, time
+import argparse, contextlib, json, os, socket, statistics, subprocess, sqlite3, tempfile, time
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import urlopen, Request
@@ -10,7 +10,7 @@ def free_port():
         return s.getsockname()[1]
 
 def run(opt, seed):
-    checks=[]
+    checks=[]; measures={}
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp); db=root/'world.db'; base=None
         subprocess.run([opt.stock,'new','--db',str(db),'--seed',str(seed),'--residents','8','--pack',opt.pack],check=True,stdout=subprocess.DEVNULL)
@@ -45,11 +45,18 @@ def run(opt, seed):
             code,v=request('/api/clubs',body(op,**kw));assert code==200 and v['applied'],(code,v)
         def must(label,value):assert value,label;checks.append(label)
         def clubs():return sqlite3.connect(db).execute("select count(*) from events where kind='club_move'").fetchone()[0]
+        def sample(label):
+            # 17 warm, serial loopback reads; not a performance comparison to a different endpoint.
+            read(); samples=[]
+            for _ in range(17):
+                start=time.perf_counter_ns();d=read();samples.append((time.perf_counter_ns()-start)/1e6)
+            samples.sort();measures[label]={'n':len(samples),'median_ms':round(statistics.median(samples),3),'max_ms':round(max(samples),3),'json_bytes':len(json.dumps(d,ensure_ascii=False,separators=(',',':')).encode())}
         with host(2,False):
+            sample('disabled_before')
             must('legacy profile feature off',read()=={'enabled':False} and clubs()==0)
         with host(2):
             before=request('/api/world')[1];must('old save empty',not read()['joined']);submit('story')
-            d=read();must('story two personal invitations',len(d['invites'])==2)
+            sample('enabled_after_story');d=read();must('story two personal invitations',len(d['invites'])==2)
             must('only public indexed',[v['room'] for v in d['search']]==[0])
             must('link preview not indexed',read(1)['open'] is not None)
             must('invite not preview',read(3)['open'] is None)
@@ -101,7 +108,7 @@ def run(opt, seed):
             d=read();must('observer cannot write',not d['invites'] and request('/api/clubs',{'scope':d['scope'],'step':1,'action':{'op':'story'}})[0]==403)
             must('observer sees no private preview',read(2)['open'] is None)
         with host(2,False):must('disable does not erase events',read()=={'enabled':False} and clubs()==10)
-        return {'seed':seed,'checks':checks,'count':len(checks),'club_events':clubs(),'sqlite_bytes':db.stat().st_size}
+        return {'seed':seed,'checks':checks,'count':len(checks),'club_events':clubs(),'sqlite_bytes':db.stat().st_size,'reads':measures}
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for k in ('stock','server','pack','viewer'):p.add_argument('--'+k,required=True)
