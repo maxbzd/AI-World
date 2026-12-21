@@ -1,5 +1,5 @@
 """Real CLI with synthetic staffing preconditions; does not edit or authenticate to any outside service."""
-import argparse, collections, concurrent.futures as cf, hashlib, json, os, pathlib, sqlite3, subprocess, tempfile, time
+import argparse, collections, statistics, math, concurrent.futures as cf, hashlib, json, os, pathlib, sqlite3, subprocess, tempfile, time
 P=pathlib.Path
 ap=argparse.ArgumentParser();ap.add_argument('--cli',required=True,type=P);ap.add_argument('--stock',required=True,type=P);ap.add_argument('--staff',required=True,type=P);ap.add_argument('--pack',required=True,type=P);ap.add_argument('--seed',required=True,type=int);ap.add_argument('--out',required=True,type=P);o=ap.parse_args()
 for k in ('cli','stock','staff','pack','out'):setattr(o,k,getattr(o,k).resolve())
@@ -13,7 +13,7 @@ def table(db):return sql(db,'select seq,t,kind,subject,payload from events order
 def digest(x):return hashlib.sha256(json.dumps(x,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
 with tempfile.TemporaryDirectory(prefix='mail116-') as t:
  root=P(t);db=root/'a.db';base=root/'base.db';bad=root/'broken.db';fork=root/'fork.db';backup=root/'backup.db'
- counts=collections.Counter(); observed={}
+ counts=collections.Counter(); observed={};durations=collections.defaultdict(list)
  def ok(v,tag):
   if not v:raise AssertionError(tag)
   counts['assertions']+=1
@@ -22,7 +22,8 @@ with tempfile.TemporaryDirectory(prefix='mail116-') as t:
   run(binary,'new','--pack',o.pack,'--db',fn,'--residents',12,'--seed',o.seed);move(binary,fn,3)
  initial=table(base);ok(initial==table(db),'baseline OFF'); observed['off_records']=len(initial);observed['off_sha256']=digest(initial)
  def call(payload,file=None,yes=True):
-  r=run(o.cli,'mail','--db',file or db,check=False,stdin=json.dumps(payload,ensure_ascii=False));counts['cli']+=1
+  st=time.perf_counter();r=run(o.cli,'mail','--db',file or db,check=False,stdin=json.dumps(payload,ensure_ascii=False));counts['cli']+=1
+  durations[payload['type']].append((time.perf_counter()-st)*1000)
   if yes:ok(r.returncode==0,(payload,r.stderr));return json.loads(r.stdout)
   ok(r.returncode!=0,('expected rejection',payload,r.stdout));counts['expected_rejections']+=1;return r.stderr
  def status(file=None):return call({'type':'status'},file)
@@ -47,6 +48,7 @@ with tempfile.TemporaryDirectory(prefix='mail116-') as t:
  def post_same(_):return call(r)
  with cf.ThreadPoolExecutor(2) as pool:twice=list(pool.map(post_same,[0,1]))
  sent=twice[0]['event'];ok(twice[1]['event']==sent and {x['status'] for x in twice}=={'replayed','committed'},'concurrent send')
+ retained_copy=msg(view(2),sent)['attachments'][0];ok(retained_copy['state']=='open','initial snapshot')
  for a in [1,2,3]:
   m=msg(view(a),sent);ok(m['attachments'][0]['text']==secret and m['answer'] is None and m['unread'],'initial recipients')
  ok(view(2)['unread']==1 and view(2)['unread']==1,'view not read');ok(msg(view(5),sent) is None,'unrelated recipient')
@@ -60,7 +62,10 @@ with tempfile.TemporaryDirectory(prefix='mail116-') as t:
  act(3,{'kind':'respond','message':sent,'accept':False});ok(msg(view(4),sent)['answer'] is False,'invitation explicitly refused');call(req(2,{'kind':'respond','message':sent,'accept':True}),yes=False)
  run(o.staff,db,'leave');ok(msg(view(2),sent) is None and msg(view(2),a1) is None and msg(view(2),fw)['forward']['state']=='closed','departed read revoked')
  call(req(2,{'kind':'reply','source':sent,'from':desk('people'),'text':'не доступно'}),yes=False)
- run(o.staff,db,'rehire');ok(msg(view(2),sent) is None,'rehire not regrant');act(1,{'kind':'delegate','company':116,'dept':'office','person':2,'allow':True});ok(msg(view(2),sent) is not None,'explicit regrant')
+ run(o.staff,db,'rehire');ok(msg(view(2),sent) is None,'rehire not regrant');
+ # Compare two deliberately weaker lab policies on precisely the same revoked document and rehired resident.
+ observed['policy_comparison']={'snapshot_doc_after_revocation':retained_copy['state'],'live_doc_after_revocation':msg(view(3),sent)['attachments'][0]['state'],'any_employee_after_rehire':True,'scoped_delegate_after_rehire':msg(view(2),sent) is not None}
+ act(1,{'kind':'delegate','company':116,'dept':'office','person':2,'allow':True});ok(msg(view(2),sent) is not None,'explicit regrant')
  before=status()['revision'];ok(not msg(view(4,'work','Одна'),sent)['unread'] and view(5,'personal')['matching']==2,'filter');ok(status()['revision']==before,'filters do not write')
  for a in (2,7):act(a,{'kind':'auto','on':True})
  inv=act(3,{'kind':'send','letter':payload(p(3),p(7),'Приглашение семени','Решение добровольно',[],True)})
@@ -77,5 +82,6 @@ with tempfile.TemporaryDirectory(prefix='mail116-') as t:
  call({'type':'view','actor':4,'world_id':scope},bad,yes=False)
  ok(len(table(db))==len(before),'origin undisturbed');call({'type':'switch','on':False});call({'type':'view','world_id':scope,'actor':4},yes=False);move(o.cli,db,7)
  ok(len(sql(db,'select seq from mail116_private'))==len(sql(backup,'select seq from mail116_private')),'disabled native turns make no mail')
+ observed['cli_wall_ms']={k:{'calls':len(v),'p50':round(statistics.median(v),2),'p95':round(sorted(v)[math.ceil(.95*len(v))-1],2)} for k,v in durations.items()}
  observed.update({'seed':o.seed,'source':sent,'two_departments':[a1,a2],'protected_document':doc,'concurrent_receipts':[x['status'] for x in twice],'events_at_restore':len(before),'restore_projection_equal':True,'counts':dict(counts)})
  o.out.parent.mkdir(exist_ok=True,parents=True);o.out.write_text(json.dumps(observed,ensure_ascii=False,indent=2)+'\n');print(json.dumps(observed,ensure_ascii=False))
