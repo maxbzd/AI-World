@@ -1,0 +1,21 @@
+{
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "seed": 132001,
+  "residents": 24,
+  "days": 14,
+  "mind": "mock",
+  "parallel": 0,
+  "raw_ordered_rows": 295,
+  "equal_complete_rows": true,
+  "ordered_rows_repr_sha256": "718e8209a40b9738711c6e6ad213a77f65dcf4ae189b4227d6883f87d35c75e8",
+  "event_kinds": {
+    "action_resolved": 135,
+    "bank_monthly": 3,
+    "born": 24,
+    "effects": 48,
+    "payday": 23,
+    "reflected": 61,
+    "world_created": 1
+  },
+  "stock_binary_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238"
+}
