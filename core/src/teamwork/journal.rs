@@ -88,7 +88,7 @@ fn replay(c: &Connection, rows: &[Row]) -> Result<(World, Board, i64)> {
         let t = SimTime(r.get(1)?);
         let ev: Event = serde_json::from_str(r.get_ref(2)?.as_str()?)?;
         native.apply(&mut w, rev, t, &ev)?;
-        b.reconcile(&w);
+        b.reconcile(&w, Some((rev, t.0)));
         while i < rows.len() && rows[i].world == rev {
             let x = &rows[i];
             ensure!(x.t >= time, "Неверные часы области");
