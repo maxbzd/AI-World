@@ -1,5 +1,5 @@
 """A real user path through R6 and Chromium; no intercepted calls or mock pages."""
-import argparse, io, json, os, socket, subprocess, tempfile, time, urllib.request, zipfile
+import argparse, io, json, os, socket, sqlite3, subprocess, tempfile, time, urllib.request, zipfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[3]
@@ -30,7 +30,13 @@ with tempfile.TemporaryDirectory(prefix='net161-ui-') as tmp,sync_playwright() a
         page.goto(base+'/menu/#worlds');page.locator('details.extras > summary').first.click();page.get_by_role('button',name='Круг знакомств',exact=True).focus();page.keyboard.press('Enter')
         page.wait_for_url('**/connections161.html?id=*');waiting();assert not page.locator('#desk').is_visible()
         click('Включить эксперимент')
-        actors=get(route,{'kind':'status'})['actors'];a,b=actors[:2]
+        actors=get(route,{'kind':'status'})['actors']
+        # Choose two people in the same synthetic city for a physical trip.
+        # This test fixture lookup is not part of the app or any public card.
+        db=next(Path(tmp).glob('**/'+world+'/world.db'))
+        with sqlite3.connect(db) as c:
+            people={r['id']:r.get('city') or 'kyiv' for (raw,) in c.execute("select payload from events where kind='born'") for r in [json.loads(raw)]}
+        a,b=next((a,b) for j,a in enumerate(actors) for b in actors[j+1:] if people[a['id']]==people[b['id']])
         for x in (a,b):choose(x['id']);click('Искать друзей')
         choose(a['id']);click('Отметить интерес',b['name']);choose(b['id'])
         assert page.get_by_text('Новая карточка',exact=True).is_visible()
@@ -40,6 +46,12 @@ with tempfile.TemporaryDirectory(prefix='net161-ui-') as tmp,sync_playwright() a
             page.set_viewport_size({'width':width,'height':900})
             assert page.evaluate("document.documentElement.scrollWidth<=window.innerWidth"),width
             page.screenshot(path=str(opt.out/('r6-'+str(width)+'.jpg')),quality=66,type='jpeg',full_page=True)
+        r=click('Принять приглашение и пойти',b['name']);m=r['meeting'];assert m['minutes'] in (75,120,145,190)
+        assert str(m['minutes']) in page.locator('#msg').inner_text()
+        page.screenshot(path=str(opt.out/'r6-native-receipt.jpg'),quality=66,type='jpeg',full_page=True)
+        with sqlite3.connect(db) as c:
+            real=json.loads(c.execute("select payload from events where kind='action_resolved' order by seq desc limit 1").fetchone()[0])
+            assert real['actions'][0]['primitive']['type']=='meet' and real['actions'][0]['minutes']==m['minutes']
         click('Заблокировать везде',b['name']);page.reload();waiting();choose(b['id'])
         assert not page.locator('article').count();assert not page.get_by_role('button',name='Принять приглашение и пойти').count()
         page.get_by_role('link',name='← Мои миры').click();page.wait_for_url('**/#worlds')
@@ -54,7 +66,7 @@ with tempfile.TemporaryDirectory(prefix='net161-ui-') as tmp,sync_playwright() a
                 if not n.endswith(('.json','.txt','.csv','.jsonl')):continue
                 data=z.read(n);assert b'connections161.v1' not in data and b'manual-' not in data,n
         assert not errors,errors
-        print(json.dumps({'seed':opt.seed,'widths':[390,768,1440],'actual_ui':'menu / both private choices / invitation / block / reload / menu','active_write_status':409,'default_export_db':False,'page_errors':errors},ensure_ascii=False))
+        print(json.dumps({'seed':opt.seed,'widths':[390,768,1440],'actual_ui':'menu / both private choices / invitation / block / reload / menu','native_receipt':m,'active_write_status':409,'default_export_db':False,'page_errors':errors},ensure_ascii=False))
         browser.close()
     finally:
         process.terminate()
