@@ -1,0 +1,9 @@
+{
+  "producer": "e8dfdfed41d5603c9e895a916d6870dba03bb29a",
+  "producer_example_sha256": "652261e15f4f2836f0142258d17390fa240cf5ae8fe4e58a98b5819117d99067",
+  "consumer": "unmodified #161 native CLI (without #96)",
+  "native_rows_before_and_after": 17,
+  "dating_disabled": true,
+  "friends_visible_after_explicit_enrollment": true,
+  "copied_real_fixture": true
+}
