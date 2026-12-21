@@ -260,7 +260,7 @@ async function worlds(host) {
     <div class="caption"><div class="row" style="gap:8px"><div class="when">${esc(w.name)}</div>${w.open ? '<span class="chip ok">в игре</span>' : ''}${w.parent ? `<span class="chip info">Ветка: ${esc(list.find(x=>x.id===w.parent)?.name||'Исходный мир удалён')}</span>` : ''}</div>
     <div class="slot-date">${esc(ruDate(w.date))}</div>
     <div class="muted small" style="margin-top:4px">${w.residents ?? '?'} ${plural(w.residents || 0, 'житель', 'жителя', 'жителей')}${w.alive != null && w.alive !== w.residents ? ` (живых ${w.alive})` : ''} · ${(w.events || 0).toLocaleString('ru')} ${plural(w.events || 0, 'событие', 'события', 'событий')} · ${w.size_mb} МБ · создан ${esc(w.created_text)} UTC${!w.parent && Number.isSafeInteger(w.seed) && w.seed >= 0 ? ` · Код состава: ${w.seed}` : ''}</div></div>
-    <div class="acts"><button class="primary sm" data-a="play">${IC.play} Играть</button><button class="sm" data-a="add-resident">Добавить жителя</button><button class="sm" data-a="export">Выгрузить</button><details class="extras"><summary>Ещё действия</summary><div><button class="sm" data-a="dup">Копия</button><button class="sm" data-a="fork" title="Те же люди и прошлое, другая случайность дальше">Ветка</button><button class="sm" data-a="cast" title="Каждому жителю модель пишет характер и биографию">Характеры</button><button class="sm" data-a="ren">Имя</button><button class="sm danger" data-a="del">Удалить</button></div></details></div></div>`).join('');
+    <div class="acts"><button class="primary sm" data-a="play">${IC.play} Играть</button><button class="sm" data-a="concert160">Афиша</button><button class="sm" data-a="add-resident">Добавить жителя</button><button class="sm" data-a="export">Выгрузить</button><details class="extras"><summary>Ещё действия</summary><div><button class="sm" data-a="dup">Копия</button><button class="sm" data-a="fork" title="Те же люди и прошлое, другая случайность дальше">Ветка</button><button class="sm" data-a="cast" title="Каждому жителю модель пишет характер и биографию">Характеры</button><button class="sm" data-a="ren">Имя</button><button class="sm danger" data-a="del">Удалить</button></div></details></div></div>`).join('');
   timelines(list,wl,api,ruDate);
   wl.onclick = async e => {
     const b = e.target.closest('button[data-a]'); if (!b) return;
@@ -272,6 +272,7 @@ async function worlds(host) {
       if (!w.open) await api(`/worlds/${id}/open`, 'POST', {});
       window.location.href = '/menu/studio.html?id=' + encodeURIComponent(id) + '&add=1&rules=1';
     });
+    if (a === 'concert160') { window.location.href='/menu/concert160.html?world='+encodeURIComponent(id); return; }
     if (a === 'export') { exportTarget = id; return go('export'); }
     if (a === 'dup' || a === 'fork') {
       const name = await dialog({ title: a === 'dup' ? 'Копия мира' : 'Ветка с другой случайностью', body: a === 'dup' ? 'Точная копия на сегодняшний день. Дальше копия живёт сама по себе.' : 'Те же люди и то же прошлое, но дальше случайность пойдёт иначе: удобно сравнивать, что получится.', ok: 'Создать', input: { value: w.name + (a === 'dup' ? ' (копия)' : ' (ветка)') } });

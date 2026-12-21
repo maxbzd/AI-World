@@ -96,6 +96,7 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/studio/{id}/preview", post(crate::studio::validate_scenario).layer(axum::extract::DefaultBodyLimit::max(40 * 1024 * 1024)))
         .route("/worlds", get(list_worlds).post(create_world))
         .route("/compare/{left}/{right}", get(compare_worlds))
+        .route("/worlds/{id}/concert160", post(concert160).layer(axum::extract::DefaultBodyLimit::max(8*1024)))
         .route("/worlds/{id}/experiment", post(experiment))
         .route("/worlds/{id}/open", post(open_world))
         .route("/worlds/{id}/duplicate", post(duplicate_world))
@@ -322,6 +323,17 @@ async fn create_world(State(app): S, Json(b): Json<Value>) -> R {
     Ok(Json(json!({"id": id, "opened": true})))
 }
 
+async fn concert160(State(app): S, Path(id): Path<String>, Json(input): Json<aiworld_core::concert160::Input>) -> R {
+    check_id(&id).map_err(bad)?;
+    let _switch = app.switch.lock().await;
+    if aiworld_core::concert160::writable(&input) && (app.current.read().unwrap().as_ref().is_some_and(|w| w.id == id)
+        || app.job.lock().unwrap().as_ref().is_some_and(|j| !j.finished && j.world == id)) {
+        return Err(ApiErr(StatusCode::CONFLICT, "Для изменения афиши закройте мир и дождитесь окончания расчёта.".into()));
+    }
+    let db = app.world_db(&id);
+    let value = tokio::task::spawn_blocking(move || aiworld_core::concert160::execute(&db,input)).await.map_err(fail)?.map_err(bad)?;
+    Ok(Json(value))
+}
 async fn open_world(State(app): S, Path(id): Path<String>) -> R {
     app.open_world(&id).await.map_err(bad)?;
     Ok(Json(json!({"ok": true, "id": id})))

@@ -25,6 +25,7 @@ pub struct Store {
 }
 
 impl Store {
+    pub(crate) fn concert_connection(&self) -> &Connection { &self.conn }
     pub fn create(path: &Path) -> Result<Store> {
         if path.exists() {
             bail!("{} already exists; choose another name or delete it", path.display());
