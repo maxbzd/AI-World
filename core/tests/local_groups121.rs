@@ -165,3 +165,23 @@ fn attendance_checks_entire_interval_budget_and_actual_presence() {
     assert!(arrives(w,begin).is_err());assert_eq!(w.residents[&1].cash_minor,90);
 }
 
+
+#[test]
+fn founding_does_not_clear_native_time_already_spent(){
+    use aiworld_core::{local_groups::{Ledger,Request},model::{Primitive,ResolvedAction}};
+    let (_d,_f,mut sim)=fresh(); let w=&mut sim.world; let t=w.now.0;
+    w.residents.get_mut(&1).unwrap().profession=None;
+    let mut native=ResolvedAction::new(Primitive::Say{to:2,text:"Давняя договорённость".into()});
+    native.ok=true; native.minutes=10; w.local121.native_action(1,t,&[native]);
+    let scope="0123456789abcdef0123456789abcdef";
+    for (seq,op) in [(20,json!({"op":"found","name":"Соседи","topic":"garden","surface":"vk"})),
+        (21,json!({"op":"plan","club":20,"task":"Уборка","slots":[[t+5,"park"],[t+20,"library"]],"minutes":15,"fee":0,"offline_board":false})),
+        (22,json!({"op":"vote","meeting":21,"slot":0})),(23,json!({"op":"confirm","meeting":21})),
+        (24,json!({"op":"respond","meeting":21,"reply":"yes"}))] {
+        let r=Request{actor:1,world:scope.into(),key:format!("q{seq}"),revision:seq-1,action:serde_json::from_value(op).unwrap()};
+        let v=Ledger::proposed(w,t+1,seq,&r).unwrap(); Ledger::apply(w,t+1,&v);
+    }
+    let r=Request{actor:1,world:scope.into(),key:"arrive".into(),revision:24,action:serde_json::from_value(json!({"op":"arrive","meeting":21})).unwrap()};
+    let msg=Ledger::proposed(w,t+5,25,&r).unwrap_err().to_string();
+    assert!(msg.contains("Уже занято действием"),"{msg}");
+}

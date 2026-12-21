@@ -595,9 +595,8 @@ impl Ledger {
 
 impl Ledger {
     pub fn native_action(&mut self, actor: u32, t: i64, actions: &[crate::model::ResolvedAction]) {
-        if self.clubs.is_empty() {
-            return;
-        }
+        // A native action can start before the first club exists and still occupy
+        // its first meeting slot. Keep the recent native intervals during replay.
         let n = actions
             .iter()
             .fold(0_i64, |n, a| n.saturating_add(a.minutes.max(0)));
