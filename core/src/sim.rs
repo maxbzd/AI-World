@@ -5,6 +5,8 @@
 //! The schedule is never stored: it is a pure function of the clock and each resident's id, so a
 //! world reopened from its file continues exactly where it stopped.
 
+pub mod player;
+
 use crate::business;
 use crate::events::Event;
 use crate::judge::Judge;

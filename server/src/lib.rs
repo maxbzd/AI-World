@@ -2,6 +2,7 @@
 
 pub mod adapter;
 mod events_db;
+mod player;
 mod overview;
 
 use adapter::{Paths, RunError, RunSpec};
@@ -43,6 +44,7 @@ enum Cmd {
 
 #[derive(Clone)]
 pub struct AppState {
+    player: player::Session,
     world_id: Option<String>,
     paths: Paths,
     tx: std::sync::mpsc::Sender<Cmd>,
@@ -104,7 +106,7 @@ impl AppState {
         })?;
         ready_rx.recv()?.map_err(|e| anyhow::anyhow!(e))?;
         let (bus, _) = broadcast::channel(16384);
-        Ok(AppState { world_id, paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
+        Ok(AppState { player: player::Session::new()?, world_id, paths, tx, running: Arc::new(AtomicBool::new(false)), bus })
     }
 
     pub async fn snapshot(&self) -> Result<Value, ApiError> {
@@ -552,6 +554,10 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .allow_methods([axum::http::Method::GET, axum::http::Method::POST, axum::http::Method::PUT, axum::http::Method::DELETE, axum::http::Method::OPTIONS])
         .allow_headers([header::CONTENT_TYPE]);
     let mut app = Router::new()
+        .route("/api/player", get(player::view))
+        .route("/api/player/site/{id}", get(player::site))
+        .route("/api/player/mode", post(player::mode))
+        .route("/api/player/act", post(player::act).layer(DefaultBodyLimit::max(4096)))
         .route("/api/world", get(api_world))
         .route("/api/events", get(api_events))
         .route("/api/run", post(api_run))
