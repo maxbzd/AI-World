@@ -1,0 +1,44 @@
+{
+  "base81": "34e80b0d2b83758c0cc26cd01c91ae3189a4a01c",
+  "bridge83": "ad62ae960c34c20e607cafd3993a06da5a374e14",
+  "bridge89": "a2cc4943e7a79b3207d872422760e954a6301959",
+  "native_product": "7af075e7a471f9230db112febea54d2b2f67a9ab",
+  "joint_cli_sha256": "415f937de00af5255a828cbaa53b81c17e1b409d40b08162c39df1438346d9f1",
+  "upstream_example_sha256": "2d4ea6cec9e18bf133d290223ee3a2a1283fedb01eb9f917d1bf651d388eb11b",
+  "runs": [
+    {
+      "seed": 117089,
+      "upstream_rows": {
+        "social_v7": 52,
+        "boundary_v7": 43,
+        "reaction_v7": 15
+      },
+      "upstream_reopens": 3,
+      "upstream_digest": "ead54e142182c453",
+      "upstream_revision": 127,
+      "native_invitation_seq": 131,
+      "native_message_seq": 133,
+      "mixed_fork_equal": true,
+      "unrelated_actor_sees_no_messages": true,
+      "shared_policy": false,
+      "dependency94": false
+    },
+    {
+      "seed": 8901,
+      "upstream_rows": {
+        "social_v7": 49,
+        "boundary_v7": 42,
+        "reaction_v7": 15
+      },
+      "upstream_reopens": 3,
+      "upstream_digest": "bf0a85e97c4765a5",
+      "upstream_revision": 123,
+      "native_invitation_seq": 127,
+      "native_message_seq": 129,
+      "mixed_fork_equal": true,
+      "unrelated_actor_sees_no_messages": true,
+      "shared_policy": false,
+      "dependency94": false
+    }
+  ]
+}
