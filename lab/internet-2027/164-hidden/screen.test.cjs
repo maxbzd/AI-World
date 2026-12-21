@@ -65,3 +65,11 @@ test('closing aborts an in-flight poll; old permission reply is ignored',async()
  const one=a.listeners.poll();a.listeners.pagehide();a.queue[1].reply(state({open:{title:'reopened',lines:[]}}));await one;
  assert.equal(a.queue.length,2);assert.ok(a.queue[1].opt.signal.aborted);assert.equal(a.main.children.length,0);
 });
+test('opening a room replaces the catalogue, including on a small viewport',async()=>{
+ const a=app(),f=a.run('room=3;load()');
+ a.queue[0].reply(state({search:[{title:'Афиша',room:0}],joined:[{room:3,title:'Клуб'}],open:{title:'Клуб',lines:[{by:'Голос',text:'Репетиция'}]}})); await f;
+ assert.match(a.main.children[0].text(),/Репетиция/);
+ assert.doesNotMatch(a.main.text(),/Поиск публичных площадок/);
+ const back=a.run('room=null;load()');a.queue[1].reply(state({search:[{room:0,title:'Афиша'}]}));await back;
+ assert.match(a.main.text(),/Поиск публичных площадок/);assert.doesNotMatch(a.main.text(),/Репетиция/);
+});

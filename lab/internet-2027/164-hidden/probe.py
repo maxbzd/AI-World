@@ -98,7 +98,8 @@ def run(opt, seed):
                             page.reload();page.get_by_role('heading',name='Малая сцена').wait_for()
                             page.get_by_role('button',name='Назад к кружкам').click()
                             page.get_by_role('button',name='Комната эха',exact=True).click()
-                            page.get_by_text('Голос 2: Маркер '+str(seed),exact=True).wait_for()
+                            line=page.get_by_text('Голос 2: Маркер '+str(seed),exact=True);line.wait_for()
+                            must('opened discussion immediately visible '+str(width),line.evaluate('e=>{const r=e.getBoundingClientRect();return r.top>=0 && r.bottom<=innerHeight}'))
                             if opt.shots:
                                 out=Path(opt.shots);out.mkdir(parents=True,exist_ok=True);page.screenshot(path=str(out/f'club-discuss-{seed}-{width}.png'))
                             must('keyboard '+str(width),page.get_by_role('button',name='Назад к кружкам').is_enabled());page.get_by_role('button',name='Назад к кружкам').focus()
