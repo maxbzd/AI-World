@@ -48,6 +48,7 @@ export default function mount(host) {
     const silent=rows.length && current && rows.every(p=>p.when||p.date) && !latest && h.state==='done';
     host.innerHTML=`<div class="page rd rd-social">
       ${pageHead('Соцсеть',count(posts.length,'пост','поста','постов')+' · '+count(total,'подписчик','подписчика','подписчиков')+' по счётчикам авторов',historyNotice())}
+      <a class="btn" href="/api/clubs/screen">Кружки города</a>
       <div class="rd-layout">
         <aside class="rd-rail" aria-label="Публикации и авторы">
           ${queryBox('sx-q',q,'Автор, текст или тема')}
