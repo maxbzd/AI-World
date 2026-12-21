@@ -106,11 +106,11 @@ fn replay(c: &Connection, rows: &[Row]) -> Result<(World, Board, i64)> {
     Ok((w, b, rev))
 }
 // A scope is a mix-up guard for trusted local owner tools, not an authentication secret.
-fn scope(file: &Path, w: &World) -> Result<String> {
+fn scope(file: &Path, native_header: &str) -> Result<String> {
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
     file.canonicalize()?.hash(&mut h);
-    w.start.0.hash(&mut h);
+    native_header.hash(&mut h);
     let metadata = file.metadata()?;
     #[cfg(unix)]
     {
@@ -142,7 +142,9 @@ pub fn call(file: &Path, req: Request) -> Result<Value> {
     })?;
     let rows = rows(&tx)?;
     let (w, mut board, wr) = replay(&tx, &rows)?;
-    let sc = scope(file, &w)?;
+    let header: String =
+        tx.query_row("SELECT payload FROM events WHERE seq=1", [], |r| r.get(0))?;
+    let sc = scope(file, &header)?;
     let rev = rows.len() as i64;
     let result = match req {
         Request::View { actor } => {
