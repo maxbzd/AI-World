@@ -23,6 +23,7 @@ pub enum Request {
         scope: String,
         request_id: String,
         expected_revision: i64,
+        expected_minute: i64,
         actor: Who,
         product: Id,
         op: Op,
@@ -31,10 +32,12 @@ pub enum Request {
     Turn {
         scope: String,
         expected_revision: i64,
+        expected_minute: i64,
     },
 }
 struct Previous {
     seq: Id,
+    minute: i64,
     actor: Who,
     product: Id,
     op: Op,
@@ -113,6 +116,7 @@ impl Session {
                             k,
                             Previous {
                                 seq,
+                                minute: t.0,
                                 actor: *id,
                                 product,
                                 op
@@ -145,6 +149,31 @@ impl Session {
                             "invite" | "join" | "leave" | "install" => 5,
                             _ => bail!("unsupported software action"),
                         };
+                        ensure!(
+                            kind == "effects"
+                                && subject == Some(*id)
+                                && ev
+                                    == Event::Effects {
+                                        id: *id,
+                                        cause: "software_137_v1".into(),
+                                        effects: vec![(
+                                            *id,
+                                            Delta::Stat {
+                                                stat: Stat::Energy,
+                                                d: -(min as f32) / 10.0
+                                            }
+                                        )]
+                                    },
+                            "invalid software receipt"
+                        );
+                        if name == "create" {
+                            ensure!(
+                                project == 0
+                                    && op["title"].as_str().is_some_and(|v| !v.is_empty())
+                                    && op["private"].is_boolean(),
+                                "invalid software origin"
+                            );
+                        }
                         s.ledger.reserve(t, *id, min);
                         if name == "create" && project == 0 {
                             s.ledger.origins.insert(seq, (*id, "software137"));
@@ -153,6 +182,10 @@ impl Session {
                     _ if kind == "product85" => {
                         // The combined binary must know this native event. No fallback parser for unknown gameplay.
                         let v: Value = serde_json::from_str(raw)?;
+                        ensure!(
+                            v["type"] == "product85" && subject.is_none(),
+                            "invalid product receipt"
+                        );
                         let rec = &v["record"];
                         let actor =
                             u32::try_from(rec["actor"].as_u64().context("missing product actor")?)?;
@@ -335,6 +368,7 @@ pub fn call(path: &Path, req: Request) -> Result<Value> {
             scope,
             request_id,
             expected_revision,
+            expected_minute,
             actor,
             product,
             op,
@@ -343,13 +377,20 @@ pub fn call(path: &Path, req: Request) -> Result<Value> {
                 scope == guard && !request_id.starts_with("policy150:"),
                 "wrong save or reserved key"
             );
+            let minute = s
+                .seen
+                .get(&request_id)
+                .map_or(s.world.now.0, |old| old.minute);
+            ensure!(expected_minute == minute, "stale clock");
             s.act(&tx, &request_id, expected_revision, actor, product, op)?
         }
         Request::Turn {
             scope,
             expected_revision,
+            expected_minute,
         } => {
             ensure!(scope == guard, "wrong save");
+            ensure!(s.world.now.0 == expected_minute, "stale clock");
             s.turn(&tx, expected_revision)?
         }
     };

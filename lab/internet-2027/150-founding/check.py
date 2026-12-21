@@ -30,7 +30,7 @@ class Player:
         return json.loads(s) if good else s
     def view(self,a):return self.send(dict(method="view",actor=a))
     def req(self,a,p,kind,**kw):
-        v=self.view(a);return dict(method="act",scope=v["scope"],expected_revision=v["revision"],actor=a,product=p,op=dict(kind=kind,**kw),request_id=f"test:{v['revision']}:{a}:{kind}")
+        v=self.view(a);return dict(method="act",scope=v["scope"],expected_revision=v["revision"],expected_minute=v["now_minute"],actor=a,product=p,op=dict(kind=kind,**kw),request_id=f"test:{v['revision']}:{a}:{kind}")
     def act(self,a,p,kind,**kw):return self.send(self.req(a,p,kind,**kw))
     def refuse(self,q,why):
         old=snap(self.db);err=self.send(q,False);assert why in err and snap(self.db)==old,(why,err)
@@ -58,6 +58,7 @@ def controlled(game,stock,seed):
         player.refuse(dict(q,op=dict(q["op"],title="Другое имя")),"request conflict")
         player.refuse(dict(q,expected_revision=started["seq"]),"request conflict")
         player.refuse(dict(q,request_id="new-stale"),"stale")
+        player.refuse(dict(q,expected_minute=q["expected_minute"]+1,request_id="changed-clock"),"stale clock")
         copy=root/"copy.db";run(game,"fork","--db",db,"--out",copy);other=Player(game,copy)
         other.refuse(q,"wrong save");assert other.view(lead)["agreements"]==player.view(lead)["agreements"]
         assert player.view(outsider)["agreements"]==[] and player.view(outsider)["catalog"]==[]
