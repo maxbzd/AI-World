@@ -1,0 +1,28 @@
+{
+  "source": "3d4e715c60b6854f6ae6e71a0746550252d0c221",
+  "production_and_acceptance_equal_to": "5fa5d42f5d9628097e33a24c63c8c3269f802012",
+  "verification": "fresh source and synthetic worlds; existing verified CLI, not a fresh compiler invocation",
+  "exe_sha256": "ea556810bf806117970e28d4e8108a6328b0610a3886dce16946fa2ddedb86fe",
+  "seed": 161013,
+  "manual": {
+    "actor": 3,
+    "guest": 1,
+    "journal_delta": 1,
+    "minutes": 75,
+    "fare_minor": 0,
+    "attended": false,
+    "race_rc": [
+      1,
+      0
+    ]
+  },
+  "policy": "Off friends allowed; damaged policy hides cards but allows withdrawal",
+  "autonomous": {
+    "enrolled": 5,
+    "days": 14,
+    "private_transitions": 4
+  },
+  "off_stock_identical_events": 189,
+  "off_digest": "0dfcd39ed70da5856be2e3a8c179a4ada61f27505cefa266dd6c08870cc41582",
+  "elapsed_s": 312.88
+}
