@@ -63,14 +63,39 @@ fn load(c: &Connection) -> Result<Option<Calendar>> {
         latest == Some(state.seq),
         "Закрытое состояние отстаёт от журнала"
     );
+    let limit = SimTime::from_ymd(9999, 12, 31).0;
+    ensure!(
+        state.rooms.len() <= 4096
+            && state
+                .zones
+                .values()
+                .all(|z| (-720..=840).contains(z) && z % 15 == 0),
+        "Испорчены параметры календаря"
+    );
     for (&id, m) in &state.rooms {
         ensure!(
-            id == m.id && m.members.contains_key(&m.host) && (5..=240).contains(&m.duration),
+            id > 0
+                && id == m.id
+                && id <= state.next
+                && m.version > 0
+                && m.host > 0
+                && m.members.contains_key(&m.host)
+                && m.members.len() <= 32
+                && (5..=240).contains(&m.duration)
+                && (0..=limit - m.duration).contains(&m.start)
+                && model::clean(&m.agenda, 500),
             "Испорчена карточка встречи"
         );
         for (&rid, p) in &m.members {
             ensure!(
-                p.charged <= p.spans.len() && p.charged == p.event_refs.len(),
+                rid != 0
+                    && p.spans.len() <= m.duration as usize
+                    && p.charged <= p.spans.len()
+                    && p.charged == p.event_refs.len()
+                    && p.arrival
+                        .is_none_or(|v| (m.start..m.start + m.duration).contains(&v))
+                    && p.proposal
+                        .is_none_or(|v| (0..=limit - m.duration).contains(&v)),
                 "Испорчен учёт посещения"
             );
             let mut prev = m.start;

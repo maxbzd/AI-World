@@ -78,6 +78,10 @@ with tempfile.TemporaryDirectory(prefix='calendar120-') as d:
  with sqlite3.connect(db) as src, sqlite3.connect(broken) as dest:
   src.backup(dest);dest.execute('delete from calendar120_state');dest.commit()
  check('corrupt private projection fails closed','Утеряна' in request(broken,{'type':'view','actor':1},False))
+ invalid=d/'invalid-start.db'
+ with sqlite3.connect(db) as src, sqlite3.connect(invalid) as dest:
+  src.backup(dest);state=json.loads(dest.execute("select data from calendar120_state where id=1").fetchone()[0]);state['rooms']['1']['start']=2**63-1;dest.execute("update calendar120_state set data=?",(json.dumps(state),));dest.commit()
+ check('damaged timestamp refused before projecting local clock','Испорчена карточка' in request(invalid,{'type':'view','actor':1},False))
  pr=packet(db,1,{'kind':'auto','on':True});run(cli,'fork','--db',db,'--out',fork,'--pack',pack)
  check('same-seed fork rejects past-world command','Другой мир' in request(fork,pr,False));check('fork preserves prior actual evidence',getroom(fork,1,rid)['event_refs']==getroom(db,1,rid)['event_refs'])
  play(cli,db,1440);check('restart never charges twice',len(debit(db,rid))==4)
