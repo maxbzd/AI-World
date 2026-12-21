@@ -568,6 +568,9 @@ fn distinct_worlds_and_public_projection() {
     assert_eq!(d["club_charters"][0]["no"], 1);
     assert!(d["society"].get("charters").is_none());
     assert!(!d.to_string().contains("черник"));
+    for hidden in ["PRIVATE-INTENT-169", "Учтён один голос", "Внутреннее дело игрового клуба"] {
+        assert!(!d.to_string().contains(hidden), "private receipt appeared in named dossier: {hidden}");
+    }
     assert!(!d.to_string().contains(secret));
     let outsider = aiworld_core::dossier::dossier(w, &a.sim.pack, 8, &[]).unwrap();
     assert_eq!(outsider["club_charters"], serde_json::json!([]));

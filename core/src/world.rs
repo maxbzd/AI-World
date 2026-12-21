@@ -1110,7 +1110,7 @@ impl World {
                     let _ = by;
                 }
             }
-            Event::Reflected { id, reason, thought, .. } => {
+            Event::Reflected { id, reason, thought, internal_club, .. } => {
                 if let Some(r) = self.residents.get_mut(id) {
                     if *reason == WakeReason::Message {
                         let day = t.0.div_euclid(MIN_PER_DAY);
@@ -1126,7 +1126,9 @@ impl World {
                     let first_future = r.inbox.iter().filter(|m| m.at > t).map(|m| m.at).min();
                     r.wake_at = first_future.map(|f| r.wake_at.filter(|w| *w > t).unwrap_or_else(|| message_wake_time(f, *id)));
                 }
-                self.push_diary(*id, format!("{}: I thought: {}", t.date_string(), thought));
+                if *internal_club != Some(true) {
+                    self.push_diary(*id, format!("{}: I thought: {}", t.date_string(), thought));
+                }
             }
             Event::ActionResolved { id, intent, actions } => {
                 // Raw projections can be built without SavedReplay. A repeated or
@@ -1140,6 +1142,7 @@ impl World {
                     if a.ok && let Primitive::Society { action:crate::society::Action::Charter{group,change:crate::society::institutions::Move::Transfer{to},..} }=&a.primitive
                         && let Some(g)=self.groups.get_mut(group) {g.organizer=Some(*to);}
                 }
+                let public_receipt = !crate::society::institutions::internal_receipt(actions);
                 for a in actions {
                     if let Some(project) = self.projects.record(*id, t, a) {
                         if let Primitive::Contribute { entry, .. } = &a.primitive {
@@ -1148,7 +1151,7 @@ impl World {
                             self.agendas.entry(peer).or_default().remember(t, update, Some(*id), 4);
                         }
                     }
-                    self.agendas.entry(*id).or_default().record(t, intent, a);
+                    self.agendas.entry(*id).or_default().record_receipt(t, intent, a, public_receipt);
                     if a.ok && matches!(a.primitive, Primitive::Plan { .. } | Primitive::Review { .. }) {
                         for (_, delta) in &a.effects {
                             if let Delta::Message { to, .. } = delta {
@@ -1178,9 +1181,7 @@ impl World {
                         }
                     })
                     .collect();
-                if actions.iter().any(|a|matches!(a.primitive,Primitive::Society{action:crate::society::Action::Charter{..}})) {
-                    self.push_diary(*id,format!("{}: Внутреннее дело игрового клуба",t.date_string()));
-                } else {
+                if public_receipt {
                     self.push_diary(*id, format!("{}: I wanted to '{}' -> {}", t.date_string(), intent, summary.join("; ")));
                 }
             }

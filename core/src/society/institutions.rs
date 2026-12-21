@@ -622,6 +622,15 @@ pub fn decide(
     None
 }
 
+/// A resolution shares one free-form intent across its primitives. One internal
+/// operation makes its narrative private, including refusals and mixed resolutions.
+pub fn internal_receipt(actions: &[ResolvedAction]) -> bool {
+    actions.iter().any(|a| internal_primitive(&a.primitive))
+}
+pub fn internal_primitive(p: &Primitive) -> bool {
+    matches!(p, Primitive::Society { action: Action::Charter { .. } })
+}
+
 /// Reject a damaged accepted receipt on reload, even if the experiment is disabled.
 /// A declined attempt never granted rights and cannot carry side effects.
 pub fn check_replay(

@@ -41,8 +41,16 @@ fn brain() -> Brain {
     Brain::new(Box::new(MockMind), CacheMode::Record)
 }
 fn act(s: &mut Sim, id: u32, p: Primitive) -> Result<()> {
+    // The public control deliberately mentions voting. Privacy must depend on the
+    // actual primitive, never these phrases or a substring in an ordinary intent.
+    let intent = match &p {
+        Primitive::JoinGroup { .. } if id == 2 => "Открытый читательский совет о голосовании: PUBLIC-169",
+        Primitive::Society { action: Action::Charter { change:Move::Cast { .. }, .. } } if id == 2 =>
+            "Закрытая запись наблюдательного сценария: PRIVATE-169-CAST",
+        _ => "Контрольное заседание клуба",
+    };
     let a = s
-        .act_now(id, "Контрольное заседание клуба", vec![p], s.world.now)?
+        .act_now(id, intent, vec![p], s.world.now)?
         .remove(0);
     ensure!(a.ok, "отказ: {}", a.note);
     Ok(())

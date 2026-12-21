@@ -951,6 +951,7 @@ impl Sim {
                 recalled,
                 lookup,
                 source: Some(source),
+                internal_club: plans.iter().flatten().any(crate::society::institutions::internal_primitive).then_some(true),
                 intents: intents.clone(),
             },
         )?;

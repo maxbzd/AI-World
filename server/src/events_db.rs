@@ -45,6 +45,10 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
 fn public_subject(subject: Option<i64>, payload: &mut Value) -> Option<i64> {
     let charter = payload["actions"].as_array().is_some_and(|actions| actions.iter().any(|a|
         a["primitive"]["op"] == "charter" && a["primitive"]["kind"] == "society"));
+    if payload["type"] == "reflected" && payload["internal_club"] == true {
+        *payload = json!({"type":"reflected"});
+        return None;
+    }
     if charter {
         *payload = json!({"type":"action_resolved","intent":"Внутреннее дело игрового клуба","actions":[]});
         None
@@ -83,6 +87,16 @@ mod tests {
         assert_eq!(public_subject(Some(42),&mut payload),None);
         assert!(payload["actions"].as_array().unwrap().is_empty());
         for secret in ["private1","private2","42","17","cast"] { assert!(!payload.to_string().contains(secret)); }
+    }
+
+    #[test]
+    fn only_structurally_private_reflections_hide_the_identity_and_thought() {
+        let mut private=json!({"type":"reflected","id":2,"thought":"same words","internal_club":true});
+        assert_eq!(public_subject(Some(2),&mut private),None);
+        assert_eq!(private,json!({"type":"reflected"}));
+        let mut ordinary=json!({"type":"reflected","id":2,"thought":"same words"});
+        assert_eq!(public_subject(Some(2),&mut ordinary),Some(2));
+        assert_eq!(ordinary["thought"],"same words");
     }
 
     #[test]

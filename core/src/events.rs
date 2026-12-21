@@ -62,6 +62,10 @@ pub enum Event {
         reason: WakeReason,
         thought: String,
         intents: Vec<String>,
+        /// Present only when typed actions place this reflection under club confidentiality.
+        /// Ordinary and legacy saves retain their original serialized representation.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        internal_club: Option<bool>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         recalled: Vec<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]

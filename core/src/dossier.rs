@@ -95,9 +95,8 @@ pub fn biography(world: &World, pack: &Pack, r: &Resident) -> String {
 fn timeline_entry(pack: &Pack, t: SimTime, ev: &Event, who: ResidentId) -> Option<Value> {
     let (icon, text) = match ev {
         Event::Born { .. } => ("🎂", "Появился в мире".to_string()),
-        Event::ActionResolved { actions, .. } if actions.iter().any(|a|
-            matches!(a.primitive, Primitive::Society{action: crate::society::Action::Charter{..}})) =>
-            ("🗳", "Внутреннее дело игрового клуба".to_owned()),
+        // A placeholder in a named resident's timeline would still identify a participant.
+        Event::ActionResolved { actions, .. } if crate::society::institutions::internal_receipt(actions) => return None,
         Event::ActionResolved { intent, actions, .. } => {
             let ok = actions.iter().any(|a| a.ok);
             let notes: Vec<&str> = actions.iter().filter(|a| !a.note.is_empty()).map(|a| a.note.as_str()).collect();
@@ -113,6 +112,7 @@ fn timeline_entry(pack: &Pack, t: SimTime, ev: &Event, who: ResidentId) -> Optio
         Event::CreatorIncome { amount_minor, followers, .. } => ("💸", format!("Спонсоры заплатили {:.0} грн ({followers} подписчиков)", *amount_minor as f64 / 100.0)),
         Event::Died { cause, .. } => ("✝", format!("Умер: {cause}")),
         Event::God { ops, note, targets, .. } if targets.contains(&who) => ("⚡", format!("Вмешательство Бога: {}{}", ops.iter().map(|o| o.describe()).collect::<Vec<_>>().join(", "), if note.is_empty() { String::new() } else { format!(" ({note})") })),
+        Event::Reflected { internal_club:Some(true), .. } => return None,
         Event::Reflected { thought, .. } => ("💭", thought.clone()),
         _ => return None,
     };
@@ -177,7 +177,7 @@ pub fn dossier(world: &World, pack: &Pack, id: ResidentId, events: &[(SimTime, E
         "stipend":r.stipend,"observed":r.observed, "attention":r.attention,
         "mail": r.inbox.iter().rev().filter(|m|m.at<=now).take(12).map(|m|json!({"sender":name(m.from),"text":m.text,"date":m.at.date_string()})).collect::<Vec<_>>(),
         "reflection": events.iter().rev().find_map(|(t,e)|match e{
-            Event::Reflected{id:who,thought,intents,reason,recalled,source,lookup} if *who==id=>Some(json!({"date":t.date_string(),"reason":reason,"lookup":lookup,"recalled":recalled,"source":source,"thought":thought,"intents":intents})),
+            Event::Reflected{id:who,thought,intents,reason,recalled,source,lookup,internal_club} if *who==id && *internal_club!=Some(true)=>Some(json!({"date":t.date_string(),"reason":reason,"lookup":lookup,"recalled":recalled,"source":source,"thought":thought,"intents":intents})),
             _=>None
         }),
         "local_market": local_market,
