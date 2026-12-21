@@ -309,13 +309,13 @@ impl Store {
     pub(crate) fn connection161_head(&self)->Result<i64> {
         Ok(self.conn.query_row("SELECT coalesce(max(seq),0) FROM events",[],|r|r.get(0))?)
     }
-    pub(crate) fn connection161_occupied(&self,who:u32,t:SimTime)->Result<bool>{
-        let mut st=self.conn.prepare("SELECT t,payload FROM events WHERE subject=?1 AND kind='action_resolved' AND t<=?2 ORDER BY seq DESC")?;
-        let mut rows=st.query(params![who,t.0])?;while let Some(row)=rows.next()?{
+    pub(crate) fn connection161_occupied(&self,who:u32,t:SimTime,duration:i64)->Result<bool>{
+        let mut st=self.conn.prepare("SELECT t,payload FROM events WHERE subject=?1 AND kind='action_resolved' AND t<?2 ORDER BY seq DESC")?;
+        let mut rows=st.query(params![who,t.0.saturating_add(duration)])?;while let Some(row)=rows.next()?{
             let start:i64=row.get(0)?;let data:String=row.get(1)?;
             if let Event::ActionResolved{actions,..}=serde_json::from_str(&data)?{
                 let n:i64=actions.iter().filter(|a|a.ok).map(|a|a.minutes.max(0)).sum();
-                if start.saturating_add(n)>t.0{return Ok(true)}
+                if n>0 && start.saturating_add(n)>t.0{return Ok(true)}
             }
         } Ok(false)
     }

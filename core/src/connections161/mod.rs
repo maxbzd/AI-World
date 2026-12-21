@@ -107,7 +107,16 @@ fn pair(s: Service, a: u32, b: u32) -> String {
 }
 fn state(sim: &Sim) -> Result<State> {
     match sim.store.meta_get(KEY)? {
-        Some(s) => Ok(serde_json::from_str(&s).context("Повреждены правила знакомств")?),
+        Some(s) => {
+            let st: State = serde_json::from_str(&s).context("Повреждены правила знакомств")?;
+            ensure!(
+                st.origin == sim.store.connection161_origin()?
+                    && sim.store.meta_get("connections161.active")?.as_deref()
+                        == Some(if st.on { "1" } else { "0" }),
+                "Правила знакомств не соответствуют миру"
+            );
+            Ok(st)
+        }
         None => {
             ensure!(
                 sim.store.meta_get("connections161.active")?.is_none(),
@@ -184,15 +193,30 @@ fn policy(sim: &Sim) -> Result<Policy> {
     })
 }
 fn adult(r: &Resident, t: SimTime) -> bool {
-    r.alive && !r.real && r.age(t) >= 18
+    let (y, m, d) = r.born.ymd();
+    r.alive && !r.real && r.age(t) >= 18 && t.ymd() >= (y + 18, m, d)
 }
-fn kin(a: &Resident, b: &Resident) -> bool {
-    a.children.contains(&b.id)
-        || b.children.contains(&a.id)
-        || [a.mother, a.father]
-            .into_iter()
-            .flatten()
-            .any(|x| Some(x) == b.mother || Some(x) == b.father)
+fn ancestry(w: &crate::world::World, id: u32) -> Option<BTreeSet<u32>> {
+    let mut seen = BTreeSet::new();
+    let mut stack = vec![id];
+    while let Some(i) = stack.pop() {
+        if !seen.insert(i) {
+            continue;
+        }
+        let r = w.residents.get(&i)?;
+        for p in [r.mother, r.father].into_iter().flatten() {
+            if w.residents.get(&p)?.born >= r.born {
+                return None;
+            }
+            stack.push(p);
+        }
+    }
+    Some(seen)
+}
+fn kin(w: &crate::world::World, a: u32, b: u32) -> bool {
+    ancestry(w, a)
+        .zip(ancestry(w, b))
+        .is_none_or(|(x, y)| !x.is_disjoint(&y))
 }
 fn likes(seed: u64, a: u32, sex: Sex) -> bool {
     match Rng::keyed(seed, &[0x48_6964, a as u64]).range(0, 8) {
@@ -217,7 +241,7 @@ fn permitted(sim: &Sim, st: &State, s: Service, a: u32, b: u32, t: SimTime, p: P
         || !st.on
         || !adult(x, t)
         || !adult(y, t)
-        || kin(x, y)
+        || kin(&sim.world, a, b)
         || u.mode != v.mode
         || st.blocks.contains(&duo(a, b))
         || st.pairs.get(&pair(s, a, b)).is_some_and(|q| q.closed)
@@ -227,6 +251,8 @@ fn permitted(sim: &Sim, st: &State, s: Service, a: u32, b: u32, t: SimTime, p: P
     u.mode == Mode::Friends
         || (p.freq != Freq::Off
             && (!p.diff || x.sex != y.sex)
+            && !x.marital.paired()
+            && !y.marital.paired()
             && x.partner.is_none()
             && y.partner.is_none()
             && likes(st.origin, a, y.sex)
@@ -251,7 +277,7 @@ fn side(st: &State, s: Service, a: u32, b: u32, t: SimTime) -> Value {
         let pending = q.invited.filter(|(_, until)| *until >= t.0);
         json!({"interested":q.yes.contains(&a),"mutual":q.yes.len()==2,"can_invite":q.yes.len()==2&&(s==Service::Tinder||q.starter==Some(a))&&pending.is_none(),"asked":pending.map(|x|x.0==a),"last":q.last})
     } else {
-        json!({"interested":false,"mutual":false})
+        json!({"interested":false,"mutual":false,"can_invite":false,"asked":null,"last":null})
     }
 }
 fn visible(sim: &Sim, st: &State, s: Service, a: u32, t: SimTime, p: Policy) -> Value {
@@ -343,7 +369,13 @@ fn apply(
             blockpair(st, a, peer);
         }
         Action::Decline { peer } | Action::End { peer } => {
-            ensure!(permitted(sim, st, s, a, peer, t, p), "Недоступный контакт");
+            ensure!(
+                a != peer
+                    && sim.world.residents.contains_key(&peer)
+                    && (st.pairs.contains_key(&pair(s, a, peer))
+                        || permitted(sim, st, s, a, peer, t, p)),
+                "Недоступный контакт"
+            );
             blockpair(st, a, peer);
         }
         Action::Interest { peer } | Action::Invite { peer } | Action::Attend { peer } => {
@@ -357,6 +389,22 @@ fn apply(
                     }
                 }
                 Action::Invite { .. } => {
+                    if st
+                        .profiles
+                        .get(&profile(s, a))
+                        .is_some_and(|v| v.mode == Mode::Dating)
+                        && p.freq == Freq::Occasional
+                    {
+                        ensure!(
+                            Rng::keyed(
+                                st.origin,
+                                &[0x76_6964, a as u64, t.0.div_euclid(1440) as u64]
+                            )
+                            .range(0, 3)
+                                == 0,
+                            "Сегодня житель не хочет приглашать"
+                        );
+                    }
                     ensure!(
                         q.yes.len() == 2 && (s == Service::Tinder || q.starter == Some(a)),
                         "Сначала нужен взаимный интерес и право первого приглашения"
@@ -387,7 +435,12 @@ fn apply(
                     for who in [a, peer] {
                         ensure!(
                             st.busy.get(&who).copied().unwrap_or(i64::MIN) <= t.0
-                                && !sim.store.connection161_occupied(who, t)?,
+                                && !occupied(
+                                    sim,
+                                    who,
+                                    t,
+                                    if x.district == y.district { 120 } else { 190 }
+                                )?,
                             "Время занято"
                         )
                     }
@@ -405,9 +458,19 @@ fn apply(
                     let met = m.effects.iter().any(|(id, d)| {
                         *id == peer && matches!(d,Delta::Relation{with,..} if *with==a)
                     });
-                    st.busy.insert(a, t.0 + m.minutes);
+                    let end = t.0 + m.minutes;
+                    sim.connections161_until = sim.connections161_until.max(end);
+                    sim.store.meta_set(
+                        "connections161.until",
+                        &sim.connections161_until.to_string(),
+                    )?;
+                    sim.store
+                        .meta_set(&format!("connections161.busy.{a}"), &end.to_string())?;
+                    st.busy.insert(a, end);
                     if met {
-                        st.busy.insert(peer, t.0 + m.minutes);
+                        sim.store
+                            .meta_set(&format!("connections161.busy.{peer}"), &end.to_string())?;
+                        st.busy.insert(peer, end);
                     }
                     q.invited = None;
                     q.last = Some(if met { "met" } else { "no_show" }.into());
@@ -463,7 +526,16 @@ pub fn handle(db: &Path, pack: &Path, input: Input) -> Result<Value> {
                     "Недоступный житель"
                 );
                 let mut v = header(&st, &scope, h, t);
-                v["view"] = visible(&sim, &st, service, actor, t, policy(&sim)?);
+                match policy(&sim) {
+                    Ok(p) => v["view"] = visible(&sim, &st, service, actor, t, p),
+                    Err(_) => {
+                        v["warning"] = json!(
+                            "Настройки отношений повреждены. Поиск недоступен; можно уйти с площадки."
+                        );
+                        v["view"] =
+                            json!({"profile":st.profiles.get(&profile(service,actor)),"cards":[]})
+                    }
+                }
                 Ok(v)
             }
             Input::Apply { request: r } => {
@@ -483,7 +555,17 @@ pub fn handle(db: &Path, pack: &Path, input: Input) -> Result<Value> {
                     r.rev == st.rev && r.head == h && r.minute == t.0,
                     "Мир изменился; откройте снова"
                 );
-                let p = policy(&sim)?;
+                let p = match r.act {
+                    Action::Leave
+                    | Action::Block { .. }
+                    | Action::End { .. }
+                    | Action::Decline { .. }
+                    | Action::Switch { on: false } => policy(&sim).unwrap_or(Policy {
+                        freq: Freq::Off,
+                        diff: true,
+                    }),
+                    _ => policy(&sim)?,
+                };
                 let v = apply(&mut sim, &mut st, r.actor, r.service, &r.act, t, p)?;
                 st.rev = st.rev.checked_add(1).context("Слишком много записей")?;
                 st.receipts.insert(r.id.clone(), (r, json!({})));
@@ -502,6 +584,30 @@ pub fn handle(db: &Path, pack: &Path, input: Input) -> Result<Value> {
             Err(e)
         }
     }
+}
+
+fn occupied(sim: &Sim, who: u32, t: SimTime, duration: i64) -> Result<bool> {
+    if sim
+        .world
+        .paths
+        .get(&who)
+        .and_then(|p| p.booking.as_ref())
+        .is_some_and(|b| b.when.0 < t.0 + duration && b.when.0.saturating_add(190) > t.0)
+    {
+        return Ok(true);
+    }
+    sim.store.connection161_occupied(who, t, duration)
+}
+pub(crate) fn in_meeting(sim: &Sim, who: u32, t: SimTime) -> Result<bool> {
+    if t.0 >= sim.connections161_until {
+        return Ok(false);
+    }
+    Ok(sim
+        .store
+        .meta_get(&format!("connections161.busy.{who}"))?
+        .map(|s| s.parse::<i64>())
+        .transpose()?
+        .is_some_and(|end| end > t.0))
 }
 
 // A resident may delegate ordinary weekly choices, separately for each service.
@@ -576,6 +682,12 @@ pub(crate) fn weekly(sim: &mut Sim, a: u32, t: SimTime) -> Result<bool> {
             {
                 continue;
             }
+            if pr.mode == Mode::Dating
+                && p.freq == Freq::Occasional
+                && Rng::keyed(st.origin, &[0x76_6964, a as u64, day as u64]).range(0, 3) != 0
+            {
+                continue;
+            }
             Action::Invite { peer: b }
         } else if !q.yes.contains(&a) {
             if rng.range(0, 6) == 0 {
@@ -604,7 +716,8 @@ pub(crate) fn weekly(sim: &mut Sim, a: u32, t: SimTime) -> Result<bool> {
             {
                 continue;
             }
-            if sim.store.connection161_occupied(a, t)? || sim.store.connection161_occupied(b, t)? {
+            let dur = if x.district == y.district { 120 } else { 190 };
+            if occupied(sim, a, t, dur)? || occupied(sim, b, t, dur)? {
                 continue;
             }
             if x.district != y.district

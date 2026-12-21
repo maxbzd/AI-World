@@ -72,6 +72,7 @@ pub struct Sim {
     pub store: Store,
     pub pack: Pack,
     pub(crate) connections161_live: bool,
+    pub(crate) connections161_until: i64,
     brain: Brain,
     queue: BinaryHeap<Reverse<Task>>,
     /// Message wake-ups already in the queue, so each is queued once.
@@ -109,7 +110,8 @@ impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
         let connections161_live=store.meta_get("connections161.active").ok().flatten().as_deref()==Some("1");
-        Sim { connections161_live, reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+        let connections161_until=store.meta_get("connections161.until").ok().flatten().and_then(|s|s.parse().ok()).unwrap_or(0);
+        Sim { connections161_live, connections161_until, reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -891,6 +893,7 @@ impl Sim {
                 return Ok(());
             }
         }
+        if crate::connections161::in_meeting(self,id,t)? { return Ok(()) }
         if weekly && player.is_none() && crate::connections161::weekly(self,id,t)? { return Ok(()) }
         let view = self.reflection_view(id, t, reason);
         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
