@@ -767,3 +767,6 @@ pub(crate) fn weekly(sim: &mut Sim, a: u32, t: SimTime) -> Result<bool> {
     }
     Ok(false)
 }
+
+#[cfg(test)]
+mod tests;
