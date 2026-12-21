@@ -2,7 +2,7 @@
 //! Never copy licence or debit logic. Public reports contain no private page or identified users.
 use super::{Intent, Product, Request, act, read, scope};
 use crate::{
-    growth::{self, Context, DAY, Mode, Offer},
+    growth::{self, Context, DAY, Mode, Offer, Opening},
     pack::Pack,
 };
 use anyhow::{Context as _, Result, ensure};
@@ -39,11 +39,12 @@ pub fn plan(path: &Path, p: &Pack, actor: u32, cap: i64, m: Mode) -> Result<Valu
         .receipts
         .values()
         .filter(|v| v.request.actor == actor && visit(&v.request.intent) && v.request.now <= now)
-        .map(|v| {
-            (
-                v.request.now,
-                (v.request.product.owner, v.request.product.work),
-            )
+        .map(|v| Opening {
+            minute: v.request.now,
+            // #149 verifies request.revision == event seq - 1 in SavedReplay and
+            // in the native write transaction. No ordering by request/map key.
+            receipt_seq: v.request.revision + 1,
+            product: (v.request.product.owner, v.request.product.work),
         })
         .collect();
     let mut offers = vec![];

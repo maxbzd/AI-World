@@ -4,6 +4,13 @@ use std::collections::BTreeMap;
 
 pub const DAY: i64 = 1440;
 pub type Key = (u32, u32); // resident publisher, published work
+/// One validated open. Journal order disambiguates any number of opens in one minute.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Opening {
+    pub minute: i64,
+    pub receipt_seq: i64,
+    pub product: Key,
+}
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
     Audience,
@@ -49,17 +56,17 @@ fn draw(seed: u64, keys: &[u64]) -> u64 {
 }
 // All quantities on the right are visible to the actor or their own actions.
 // No private colleague usage, normalizing against competitors, or brand-name bonus.
-pub fn factors(c: Context, o: &Offer, history: &[(i64, Key)], m: Mode) -> Factors {
+pub fn factors(c: Context, o: &Offer, history: &[Opening], m: Mode) -> Factors {
     let day = c.now.div_euclid(DAY) as u64;
     let recent = |n| {
         history
             .iter()
-            .filter(move |(t, _)| c.now.saturating_sub(n * DAY) < *t && *t <= c.now)
+            .filter(move |v| c.now.saturating_sub(n * DAY) < v.minute && v.minute <= c.now)
     };
-    let habit = recent(14).filter(|(_, k)| *k == o.key).count().min(3) as i32 * 4;
+    let habit = recent(14).filter(|v| v.product == o.key).count().min(3) as i32 * 4;
     let switch = recent(14)
-        .max_by_key(|(t, k)| (*t, *k))
-        .filter(|(_, k)| *k != o.key)
+        .max_by_key(|v| v.receipt_seq)
+        .filter(|v| v.product != o.key)
         .map_or(0, |_| 3 + (100 - c.openness.min(100) as i32) / 15);
     let aud = (o.audience.min(255) + 1).ilog2() as i32;
     // Stable key per resident/day/product. Menu order does not change the draw.
@@ -103,14 +110,14 @@ pub fn factors(c: Context, o: &Offer, history: &[(i64, Key)], m: Mode) -> Factor
 pub fn choose(
     c: Context,
     offers: &[Offer],
-    history: &[(i64, Key)],
+    history: &[Opening],
     m: Mode,
 ) -> Option<(Key, Factors, i32)> {
     if c.now < 0
         || c.cap < 0
         || history
             .iter()
-            .any(|(t, _)| *t <= c.now && t.div_euclid(DAY) == c.now.div_euclid(DAY))
+            .any(|v| v.minute <= c.now && v.minute.div_euclid(DAY) == c.now.div_euclid(DAY))
     {
         return None;
     }
@@ -170,11 +177,14 @@ mod tests {
             local: false,
         }
     }
+    fn open(minute: i64, receipt_seq: i64, product: Key) -> Opening {
+        Opening { minute, receipt_seq, product }
+    }
     #[test]
     fn independent_terms() {
         let c = c();
         let base = offer((1, 1));
-        let f = |o: &Offer, h: &[(i64, Key)]| factors(c, o, h, Mode::Balanced);
+        let f = |o: &Offer, h: &[Opening]| factors(c, o, h, Mode::Balanced);
         let init = f(&base, &[]);
         let mut q = base.clone();
         q.quality = 80;
@@ -201,12 +211,12 @@ mod tests {
             }
         );
         assert_eq!(
-            f(&base, &[(c.now - DAY, base.key)]),
+            f(&base, &[open(c.now - DAY, 21, base.key)]),
             Factors { habit: 4, ..init }
         );
-        assert!(f(&base, &[(c.now - DAY, (3, 9))]).switching > 0);
+        assert!(f(&base, &[open(c.now - DAY, 21, (3, 9))]).switching > 0);
         assert_eq!(
-            f(&base, &[(c.now - 14 * DAY, (3, 9)), (c.now + 1, base.key)]),
+            f(&base, &[open(c.now - 14 * DAY, 20, (3, 9)), open(c.now + 1, 30, base.key)]),
             init
         );
     }
@@ -214,7 +224,7 @@ mod tests {
     fn no_future_or_double_open_and_no_own_purchase() {
         let c = c();
         let o = offer((1, 1));
-        assert!(choose(c, &[o.clone()], &[(c.now, o.key)], Mode::Balanced).is_none());
+        assert!(choose(c, &[o.clone()], &[open(c.now, 21, o.key)], Mode::Balanced).is_none());
         assert!(
             choose(
                 c,
@@ -241,8 +251,34 @@ mod tests {
         );
         assert_eq!(
             choose(c, &[o.clone()], &[], Mode::Balanced),
-            choose(c, &[o.clone()], &[(c.now + 1, o.key)], Mode::Balanced)
+            choose(c, &[o.clone()], &[open(c.now + 1, 21, o.key)], Mode::Balanced)
         );
+    }
+    #[test]
+    fn latest_is_saved_receipt_even_when_minutes_match() {
+        let c = c();
+        let a = offer((1, 151));
+        let b = offer((3, 151));
+        let minute = c.now - DAY;
+        for (first, last) in [(&a, &b), (&b, &a)] {
+            let mut saved = [
+                open(minute, 125, first.key),
+                open(minute, 126, last.key),
+                // Higher sequence alone does not turn a future or expired open into history.
+                open(c.now + 1, 132, first.key),
+                open(c.now - 14 * DAY, 133, first.key),
+            ];
+            for _ in 0..2 {
+                let old = factors(c, first, &saved, Mode::Balanced);
+                let current = factors(c, last, &saved, Mode::Balanced);
+                assert_eq!((old.switching, current.switching), (6, 0));
+                assert_eq!((old.habit, current.habit), (4, 4));
+                assert!(choose(c, &[a.clone(), b.clone()], &[
+                    open(c.now, 135, last.key),
+                ], Mode::Balanced).is_none());
+                saved.reverse();
+            }
+        }
     }
     #[test]
     fn order_independent_nonexclusive_and_outside() {
@@ -256,13 +292,13 @@ mod tests {
             let p = choose(c, &[a.clone(), b.clone()], &h, Mode::Balanced);
             assert_eq!(p, choose(c, &[b.clone(), a.clone()], &h, Mode::Balanced));
             if let Some((k, ..)) = p {
-                h.push((c.now, k))
+                h.push(open(c.now, h.len() as i64 + 1, k))
             } else {
                 outside += 1
             }
         }
         assert!(
-            outside > 0 && h.iter().any(|(_, k)| *k == a.key) && h.iter().any(|(_, k)| *k == b.key)
+            outside > 0 && h.iter().any(|v| v.product == a.key) && h.iter().any(|v| v.product == b.key)
         );
     }
 }
