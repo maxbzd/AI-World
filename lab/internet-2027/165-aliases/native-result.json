@@ -57,5 +57,73 @@
     ],
     "fork_backup_kind_regression_seed": 16553
   },
-  "interpretation": "Scripted native scenarios via separate CLI processes; not natural frequency. Elapsed time includes many separate process starts, not an operation latency."
+  "interpretation": "Scripted native scenarios via separate CLI processes; not natural frequency. Elapsed time includes many separate process starts, not an operation latency.",
+  "clean": {
+    "tests_passed": 3,
+    "failed": 0,
+    "elapsed_s": 28.21,
+    "fresh_databases": true,
+    "shared_cargo_target": true,
+    "scenarios": [
+      {
+        "seed": 16531,
+        "initial_seq": 15,
+        "final_seq": 26,
+        "active_roles": 4,
+        "accepted": 9,
+        "elapsed_ms": 5220,
+        "db_bytes": 49152
+      },
+      {
+        "seed": 16547,
+        "initial_seq": 15,
+        "final_seq": 26,
+        "active_roles": 4,
+        "accepted": 9,
+        "elapsed_ms": 4555,
+        "db_bytes": 49152
+      },
+      {
+        "seed": 16501,
+        "initial_seq": 15,
+        "final_seq": 26,
+        "active_roles": 4,
+        "accepted": 9,
+        "elapsed_ms": 6347,
+        "db_bytes": 49152
+      },
+      {
+        "seed": 16501,
+        "initial_seq": 15,
+        "final_seq": 26,
+        "active_roles": 4,
+        "accepted": 9,
+        "elapsed_ms": 3427,
+        "db_bytes": 49152
+      },
+      {
+        "seed": 16509,
+        "initial_seq": 15,
+        "final_seq": 26,
+        "active_roles": 4,
+        "accepted": 9,
+        "elapsed_ms": 2863,
+        "db_bytes": 49152
+      }
+    ],
+    "server_library_tests_passed": 5,
+    "server_library_tests_failed": 0,
+    "server_library_elapsed_s": 1.2,
+    "server_private_alias_filter_passed": true,
+    "server_private_alias_filter_is_included_in_5": true,
+    "core_and_server_compiled_from_clean_checkout_for_server_test": true,
+    "cold_new_player": {
+      "seed": 16563,
+      "base_events": 6,
+      "final_events": 6,
+      "initialized": true,
+      "model_view": [],
+      "absent_club_action": "refused"
+    }
+  }
 }
