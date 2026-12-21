@@ -1,0 +1,54 @@
+running 7 tests
+test corrupted_receipt_is_not_a_valid_save ... 
+running 1 test
+test corrupted_receipt_is_not_a_valid_save ... corrupt saved receipt correctly rejected at journal seq 16
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 1.46s
+
+ok
+test dated_rights_restore_and_saved_game ... 
+running 1 test
+test dated_rights_restore_and_saved_game ... TRACE group=1 effective_minute=5760 versions=3 other_floor_unchanged=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.98s
+
+ok
+test distinct_worlds_and_public_projection ... 
+running 1 test
+test distinct_worlds_and_public_projection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 2.35s
+
+ok
+test original_motion_only_publishes_text ... 
+running 1 test
+test original_motion_only_publishes_text ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 1.62s
+
+ok
+test quorum_excludes_members_who_cannot_cast ... 
+running 1 test
+test quorum_excludes_members_who_cannot_cast ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.97s
+
+ok
+test tie_quorum_electorate_and_isolation ... 
+running 1 test
+test tie_quorum_electorate_and_isolation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.84s
+
+ok
+test withdrawal_alternative_transfer_and_stale_revision ... 
+running 1 test
+test withdrawal_alternative_transfer_and_stale_revision ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 1.93s
+
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.32s
