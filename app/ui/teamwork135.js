@@ -40,7 +40,7 @@ function render(){const v=state,who=Number(actor.value);if(!v.enabled){txt(body,
  for(const [ms,m] of Object.entries(s.motions)){const motion=Number(ms),el=group(p,'Решение №'+ms+': '+m.text,true);txt(el,'p','Редакция '+m.version+' · исполнитель №'+m.assignee+' · '+(m.decision===null?'обсуждается':m.decision?'принято':'не принято')+' · '+m.task);
  if(m.decision===null){btn(el,'Согласен',()=>send('vote',{motion,agree:true}));btn(el,'Не согласен',()=>send('vote',{motion,agree:false}));if(who===s.owner)btn(el,'Зафиксировать решение',()=>send('decide',{motion}))}
  if(m.assignee===who){for(const [old,step,label] of [['offered','accept','Взять задачу'],['offered','decline','Отклонить задачу'],['accepted','finish','Отметить выполненной']])if(m.task===old)btn(el,label,()=>send('task',{motion,action:step}))}}
- const audit=group(p,'Журнал вкладов');for(const x of s.audit)txt(audit,'p','#'+x.seq+' · №'+x.actor+' · '+x.kind+' · минута '+x.minute);
+ const audit=group(p,'Журнал вкладов');for(const x of s.audit)txt(audit,'p',(x.source==='native'?'Мир #':'Область #')+x.seq+' · №'+x.actor+' · '+x.kind+' · минута '+x.minute);
  if(s.native_entries?.length){const path=group(p,'Реальные вклады исходного проекта');for(const e of s.native_entries)txt(path,'p',e.date+' · №'+e.author+' · '+e.minutes+' мин: '+e.text)}
  }}
 load();
