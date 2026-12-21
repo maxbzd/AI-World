@@ -173,6 +173,7 @@ struct Link {
 }
 #[derive(Debug, Serialize)]
 struct Change {
+    source: &'static str,
     seq: Id,
     actor: u32,
     minute: i64,
@@ -218,9 +219,21 @@ struct Board {
 impl Board {
     // Run after every native event: a dismissal/rehire cannot silently regain a
     // workspace. Project closure and the death of an issuer also revoke old links.
-    fn reconcile(&mut self, w: &World) {
+    fn reconcile(&mut self, w: &World, native: Option<(Id, i64)>) {
         for s in self.spaces.values_mut() {
-            s.members.retain(|id| eligible(w, *id, s.firm, s.project));
+            s.members.retain(|id| {
+                let keep = eligible(w, *id, s.firm, s.project);
+                if !keep && let Some((seq, minute)) = native {
+                    s.audit.push(Change {
+                        source: "native",
+                        seq,
+                        minute,
+                        actor: *id,
+                        kind: "native_access_ended",
+                    });
+                }
+                keep
+            });
             s.invites.retain(|id| eligible(w, *id, s.firm, s.project));
             for l in s.links.values_mut() {
                 if !s.members.contains(&l.issuer) {
@@ -251,6 +264,13 @@ impl Board {
                 "Режим уже задан или нет прав владельца мира"
             );
             self.on = matches!(op, Enable);
+            if !self.on {
+                for room in self.spaces.values_mut() {
+                    for l in room.links.values_mut() {
+                        l.open = false;
+                    }
+                }
+            }
             return Ok(());
         }
         ensure!(
@@ -281,6 +301,7 @@ impl Board {
                     motions: Default::default(),
                     links: Default::default(),
                     audit: vec![Change {
+                        source: "teamwork",
                         seq: n,
                         actor: who,
                         minute: t,
@@ -304,6 +325,7 @@ impl Board {
                 s.members.insert(who);
             }
             s.audit.push(Change {
+                source: "teamwork",
                 seq: n,
                 actor: who,
                 minute: t,
@@ -487,12 +509,13 @@ impl Board {
             _ => unreachable!(),
         };
         s.audit.push(Change {
+            source: "teamwork",
             seq: n,
             actor: who,
             minute: t,
             kind,
         });
-        self.reconcile(w);
+        self.reconcile(w, None);
         Ok(())
     }
     fn view(&self, w: &World, who: u32) -> Value {
