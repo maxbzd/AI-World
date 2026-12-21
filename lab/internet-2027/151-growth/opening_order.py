@@ -66,30 +66,35 @@ def main():
             for actor in order:
                 assert grow(old, args.growth, actor, "balanced", "plan")["ticket"] is None
             assert sig(old) == on_day
-            # Save as ordinary #149, continue via its engine and interrogate twice in new processes.
-            run(args.game, "run", "--db", old, "--days", 1, "--mind", "mock", "--parallel", 0)
-            loaded = root / f"reopened-{first}.db"
-            reloaded_sig = sig(old)
-            cp(old, loaded)
+            # Natural choices differ by day. Never edit prices/rights or scores to force
+            # a particular product; continue until both staying and switching are exercised.
             comparisons = []
-            for actor, seqs in order.items():
-                x = grow(old, args.growth, actor, "balanced", "plan")
-                y = grow(loaded, args.growth, actor, "balanced", "plan")
-                for field in ("ticket", "world_id"):
-                    assert (x.get(field) is None) == (y.get(field) is None)
-                if x["ticket"] is None:
-                    continue
-                assert x["ticket"]["world_id"] != y["ticket"]["world_id"]
-                assert {k:v for k,v in x["ticket"].items() if k!="world_id"} == {
-                    k:v for k,v in y["ticket"].items() if k!="world_id"}
-                assert x["factors"] == y["factors"]
-                offered = x["ticket"]["product"]["owner"]
-                penalty = x["factors"]["switching_penalty"]
-                assert (penalty == 0) == (offered == last), (first, last, actor, seqs, offered, penalty)
-                comparisons.append(dict(actor=actor, receipt_seq=seqs, offered=offered,
-                                        switching_penalty=penalty))
-            assert {x["switching_penalty"] == 0 for x in comparisons} == {True, False}, comparisons
-            assert sig(old) == sig(loaded) == reloaded_sig
+            for day in range(1, 8):
+                run(args.game, "run", "--db", old, "--days", 1, "--mind", "mock", "--parallel", 0)
+                loaded = root / f"reopened-{first}-{day}.db"
+                reloaded_sig = sig(old)
+                cp(old, loaded)
+                for actor, seqs in order.items():
+                    x = grow(old, args.growth, actor, "balanced", "plan")
+                    y = grow(loaded, args.growth, actor, "balanced", "plan")
+                    for field in ("ticket", "world_id"):
+                        assert (x.get(field) is None) == (y.get(field) is None)
+                    if x["ticket"] is None:
+                        continue
+                    assert x["ticket"]["world_id"] != y["ticket"]["world_id"]
+                    assert {k:v for k,v in x["ticket"].items() if k!="world_id"} == {
+                        k:v for k,v in y["ticket"].items() if k!="world_id"}
+                    assert x["factors"] == y["factors"]
+                    offered = x["ticket"]["product"]["owner"]
+                    penalty = x["factors"]["switching_penalty"]
+                    assert (penalty == 0) == (offered == last), (first, last, actor, seqs, offered, penalty)
+                    comparisons.append(dict(day=day, actor=actor, receipt_seq=seqs, offered=offered,
+                                            switching_penalty=penalty))
+                assert sig(old) == sig(loaded) == reloaded_sig
+                if {x["switching_penalty"] == 0 for x in comparisons} == {True, False}:
+                    break
+            else:
+                raise AssertionError(f"Expected both stay and switch for {first}->{last}: {comparisons}")
             evidence.append(dict(opened=[first,last], checked=comparisons,
                                  reloaded_unchanged=True, same_day_refused_no_write=len(order)))
         print(json.dumps(dict(seed=151090, old_unmanaged_save_replayed_unchanged=True,

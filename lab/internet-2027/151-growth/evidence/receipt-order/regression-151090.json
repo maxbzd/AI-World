@@ -1,0 +1,205 @@
+{
+  "game_commit": "3ea58ffca04d37994eedd86578543dc7e05741ea",
+  "donor": "cfba6949b104835ec9c3340c4cbfc974f41fdc2c",
+  "binaries_sha256": {
+    "aiworld": "e7bdb004f6e795a76526719667228aec8447d62b7fda744435ae4eaecb9387bd",
+    "aiworld-appstores": "196628a4d8e73f3253bdeef1db077d222f67904eb9e77b0e3baf06d2d2115646",
+    "aiworld-growth": "91c64d350bd4357374a1c8042e33128f4821b70be0506834d8dabbe083b059a0",
+    "stock": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238"
+  },
+  "seed": 151090,
+  "old_unmanaged_save_replayed_unchanged": true,
+  "read_only": true,
+  "cases": [
+    {
+      "opened": [
+        3,
+        1
+      ],
+      "checked": [
+        {
+          "day": 1,
+          "actor": 6,
+          "receipt_seq": [
+            120,
+            121
+          ],
+          "offered": 1,
+          "switching_penalty": 0
+        },
+        {
+          "day": 1,
+          "actor": 8,
+          "receipt_seq": [
+            122,
+            123
+          ],
+          "offered": 1,
+          "switching_penalty": 0
+        },
+        {
+          "day": 1,
+          "actor": 9,
+          "receipt_seq": [
+            124,
+            125
+          ],
+          "offered": 1,
+          "switching_penalty": 0
+        },
+        {
+          "day": 1,
+          "actor": 11,
+          "receipt_seq": [
+            126,
+            127
+          ],
+          "offered": 1,
+          "switching_penalty": 0
+        },
+        {
+          "day": 1,
+          "actor": 12,
+          "receipt_seq": [
+            128,
+            129
+          ],
+          "offered": 1,
+          "switching_penalty": 0
+        },
+        {
+          "day": 1,
+          "actor": 13,
+          "receipt_seq": [
+            130,
+            131
+          ],
+          "offered": 1,
+          "switching_penalty": 0
+        },
+        {
+          "day": 2,
+          "actor": 6,
+          "receipt_seq": [
+            120,
+            121
+          ],
+          "offered": 1,
+          "switching_penalty": 0
+        },
+        {
+          "day": 2,
+          "actor": 9,
+          "receipt_seq": [
+            124,
+            125
+          ],
+          "offered": 3,
+          "switching_penalty": 6
+        },
+        {
+          "day": 2,
+          "actor": 11,
+          "receipt_seq": [
+            126,
+            127
+          ],
+          "offered": 1,
+          "switching_penalty": 0
+        },
+        {
+          "day": 2,
+          "actor": 12,
+          "receipt_seq": [
+            128,
+            129
+          ],
+          "offered": 1,
+          "switching_penalty": 0
+        },
+        {
+          "day": 2,
+          "actor": 13,
+          "receipt_seq": [
+            130,
+            131
+          ],
+          "offered": 1,
+          "switching_penalty": 0
+        }
+      ],
+      "reloaded_unchanged": true,
+      "same_day_refused_no_write": 6
+    },
+    {
+      "opened": [
+        1,
+        3
+      ],
+      "checked": [
+        {
+          "day": 1,
+          "actor": 6,
+          "receipt_seq": [
+            120,
+            121
+          ],
+          "offered": 3,
+          "switching_penalty": 0
+        },
+        {
+          "day": 1,
+          "actor": 8,
+          "receipt_seq": [
+            122,
+            123
+          ],
+          "offered": 1,
+          "switching_penalty": 5
+        },
+        {
+          "day": 1,
+          "actor": 9,
+          "receipt_seq": [
+            124,
+            125
+          ],
+          "offered": 1,
+          "switching_penalty": 6
+        },
+        {
+          "day": 1,
+          "actor": 11,
+          "receipt_seq": [
+            126,
+            127
+          ],
+          "offered": 1,
+          "switching_penalty": 6
+        },
+        {
+          "day": 1,
+          "actor": 12,
+          "receipt_seq": [
+            128,
+            129
+          ],
+          "offered": 1,
+          "switching_penalty": 7
+        },
+        {
+          "day": 1,
+          "actor": 13,
+          "receipt_seq": [
+            130,
+            131
+          ],
+          "offered": 1,
+          "switching_penalty": 6
+        }
+      ],
+      "reloaded_unchanged": true,
+      "same_day_refused_no_write": 6
+    }
+  ]
+}
