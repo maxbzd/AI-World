@@ -1,6 +1,6 @@
 //! Standalone local operator entry point for opt-in testing on a CLOSED copy.
 //! No sockets or external accounts. Do not expose role selection to remote clients.
-use aiworld_core::social::aliases::local::{self,Read};
+use aiworld_core::aliases::local::{self,Read};
 use anyhow::{Result,ensure};
 use clap::{Parser,Subcommand};
 use std::{io::{self,Read as _},path::PathBuf};

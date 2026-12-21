@@ -14,14 +14,14 @@ fn open(db: &Path) -> rusqlite::Result<Connection> {
 
 pub fn last_seq(db: &Path) -> Result<i64, String> {
     let c = open(db).map_err(|e| e.to_string())?;
-    c.query_row("SELECT COALESCE(MAX(seq), 0) FROM events", [], |r| r.get(0)).map_err(|e| e.to_string())
+    c.query_row("SELECT COALESCE(MAX(seq), 0) FROM events WHERE kind <> 'private_alias'", [], |r| r.get(0)).map_err(|e| e.to_string())
 }
 
 /// Events with seq > `after`, oldest first, at most `limit`. Returns (events, last_seq of the page or `after`).
 pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i64), String> {
     let c = open(db).map_err(|e| e.to_string())?;
     let mut st = c
-        .prepare("SELECT seq, t, kind, subject, payload FROM events WHERE seq > ?1 ORDER BY seq LIMIT ?2")
+        .prepare("SELECT seq, t, kind, subject, payload FROM events WHERE seq > ?1 AND kind <> 'private_alias' ORDER BY seq LIMIT ?2")
         .map_err(|e| e.to_string())?;
     let rows = st
         .query_map(params![after, limit], |r| {

@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub aliases: crate::aliases::Aliases,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -403,6 +404,7 @@ pub struct World {
 
 impl World {
     fn leave_group(&mut self, group: u32, id: ResidentId) {
+        self.aliases.depart(id, group);
         if let Some(g) = self.groups.get_mut(&group) {
             g.members.remove(&id);
             self.society.leave(group, id, g.members.is_empty());
@@ -994,6 +996,9 @@ impl World {
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
         match ev {
+            Event::PrivateAlias { fact } => {
+                if self.aliases.check(self, fact).is_ok() { self.aliases.apply(fact); }
+            }
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;

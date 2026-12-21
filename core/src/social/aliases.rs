@@ -6,6 +6,7 @@ use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+#[path = "aliases/local.rs"]
 pub mod local;
 type Person = u32;
 type Club = u32;
