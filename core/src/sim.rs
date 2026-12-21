@@ -154,7 +154,9 @@ impl Sim {
         if saved { store.begin()?; }
         let mut sim = Sim::new(store, pack, brain);
         let mut check = saved.then(|| sim.store.saved_replay()).transpose()?;
+        let mut saw_founding=false;
         sim.store.visit_events(|seq, t, ev| {
+            saw_founding |= matches!(&ev, Event::Effects{cause,..} if cause==crate::founding::CAUSE);
             if let Event::WorldCreated { pack_hash, pack, .. } = &ev {
                 if *pack_hash != sim.pack.hash {
                     bail!(
@@ -173,6 +175,7 @@ impl Sim {
             sim.world.apply(t, &ev);
             Ok(())
         })?;
+        sim.store.validate_founding(saw_founding)?;
         if let Some(check) = check {
             check.finish(&mut sim.world)?;
             sim.store.commit()?;

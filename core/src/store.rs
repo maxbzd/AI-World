@@ -66,6 +66,8 @@ impl Store {
         Ok(Store { conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
     }
 
+    pub(crate) fn validate_founding(&self,seen:bool)->Result<()> { crate::founding::validate_if_used(&self.conn,seen) }
+
     pub(crate) fn founding_turn(&self)->Result<Option<Event>> {
         anyhow::ensure!(self.in_tx.get(),"founding requires the simulation transaction");
         crate::founding::scheduled_turn(&self.conn)

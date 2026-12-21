@@ -107,6 +107,7 @@ def controlled(game,stock,seed):
         broken=root/"broken.db";run(game,"fork","--db",db,"--out",broken)
         with sqlite3.connect(broken) as cx:cx.execute("DELETE FROM founding_150_data WHERE seq=?",(p,))
         assert "missing founding receipt" in Player(game,broken).send(dict(method="view",actor=lead),False)
+        assert "missing founding receipt" in run(game,"report","--db",broken,ok=False)
         # Unmodified stock still reopens the paid native effects and can run on a copy.
         run(stock,"report","--db",db);act_copy=root/"stockcanrun.db";run(stock,"fork","--db",db,"--out",act_copy)
         run(stock,"run","--db",act_copy,"--days",1,"--parallel",0);after_stock=Player(game,act_copy).view(mate)

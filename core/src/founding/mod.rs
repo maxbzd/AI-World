@@ -11,13 +11,13 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap as Map, BTreeSet as Set};
 mod journal;
-pub(crate) use journal::scheduled_turn;
 pub use journal::{Request, call};
+pub(crate) use journal::{scheduled_turn, validate_if_used};
 
 type Id = i64;
 type Who = u32;
 const WHOLE: u16 = 10_000;
-const CAUSE: &str = "founding_agreement_150_v1";
+pub(crate) const CAUSE: &str = "founding_agreement_150_v1";
 const PROTOTYPE_MIN: i64 = 90;
 const LABOR_COST: i64 = 75;
 

@@ -411,3 +411,19 @@ pub(crate) fn scheduled_turn(tx: &Connection) -> Result<Option<Event>> {
     })?;
     Ok(Some(serde_json::from_str(&payload)?))
 }
+
+/// The ordinary save opener must also reject missing, conflicting or orphaned
+/// receipts. Unmodified saves do not pay for a second replay.
+pub(crate) fn validate_if_used(c: &Connection, seen: bool) -> Result<()> {
+    if !seen && !has(c, "founding_150_data")? {
+        return Ok(());
+    }
+    if c.is_autocommit() {
+        let tx = c.unchecked_transaction()?;
+        Session::load(&tx)?;
+        tx.commit()?;
+    } else {
+        Session::load(c)?;
+    }
+    Ok(())
+}
