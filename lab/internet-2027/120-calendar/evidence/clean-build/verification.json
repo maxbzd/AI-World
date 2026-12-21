@@ -1,0 +1,241 @@
+{
+  "checked_source": "ca7c843358993abaab99aa6fe7ff94bfbbed36ff",
+  "runtime_tree_same_as": "0bb25ec36c7f0ead0240697deabeb5d3c674d0ec",
+  "finished_utc": "2026-12-21T20:57:21Z",
+  "native_binary_sha256": {
+    "aiworld": "217623ee2ef82df97fa6d66b991513acc551daa59f02470fe046342234bbbda3",
+    "AIWorld": "dcec6be1f2ed0ca464a52b9940224a4e1d460216f7e5e0149799aea993874c1d"
+  },
+  "build": "cargo build --locked --offline -p aiworld-core --bin aiworld -p aiworld-app --bin AIWorld; own warm dependency cache, fresh detached Git worktree",
+  "before_and_after": "git status --porcelain is empty",
+  "native": {
+    "seed": 120031,
+    "control_rows": 97,
+    "off_sha256": "7393460479f2f88a1cb1ab72a9bf778a8b848cccc395b73a07b8fe217409a9ed",
+    "assertions": [
+      "OFF native and stock 4-day event rows identical",
+      "observer does not migrate or write disabled legacy world",
+      "repeated enable exactly one native receipt",
+      "stale revision rejected",
+      "exact duplicate invite",
+      "fresh-key semantic duplicate invite",
+      "factory worker rejects intersecting shift",
+      "reschedule reasks consent; two zones resolve to same instant",
+      "invitee not automatically attending",
+      "organizer waiting alone not charged",
+      "late check-in uses real time",
+      "same person cannot book overlapping rooms",
+      "native clock bills exactly 23 late minutes, not 30",
+      "host incurs same time only while guest present",
+      "real action resolved spans",
+      "closed transcript omitted from attendee response",
+      "recording grant exposes measured native timeline",
+      "withdrawn recording grant drops body",
+      "revocation drops room and agenda after fresh process",
+      "roster peer cannot see other agenda",
+      "neutral public journal",
+      "Zoom no organizer: guest is waiting, no debit",
+      "unadmitted Zoom guest still waiting",
+      "voluntary withdrawal charges only seven minutes",
+      "concurrent CAS admits exactly one native update",
+      "same request id with different contents rejected",
+      "opt-in inhabitants decide during native run",
+      "corrupt private projection fails closed",
+      "damaged timestamp refused before projecting local clock",
+      "same-seed fork rejects past-world command",
+      "fork preserves prior actual evidence",
+      "night sleep wins over planned attendance",
+      "restart never charges twice",
+      "OFF hides private projection",
+      "disabled prevents changes"
+    ],
+    "native_debits": [
+      [
+        1207,
+        1,
+        23
+      ],
+      [
+        1207,
+        19,
+        23
+      ],
+      [
+        1268,
+        19,
+        7
+      ],
+      [
+        1268,
+        1,
+        7
+      ]
+    ],
+    "elapsed_s": 38.196,
+    "currency_debit": 0
+  },
+  "linux_r6": {
+    "seed": 120041,
+    "scenario": "after-study",
+    "widths": [
+      390,
+      768,
+      1440
+    ],
+    "page_errors": [],
+    "external_requests": [],
+    "checks": [
+      "keyboard navigation",
+      "closed world opt-in",
+      "create from world menu",
+      "invite / accept / attendance intent / leave",
+      "uninvited sees no room",
+      "page reload retains actor",
+      "actual native run and 25 late minutes for each of two residents",
+      "recording grant then revoke in same real world",
+      "open-world write 409",
+      "readable export omits private data",
+      "full backup includes DB"
+    ]
+  },
+  "negative_study_control": {
+    "seed": 120041,
+    "scenario": "study-conflict",
+    "widths": [
+      390,
+      768,
+      1440
+    ],
+    "page_errors": [],
+    "external_requests": [],
+    "checks": [
+      "keyboard navigation",
+      "closed world opt-in",
+      "create from world menu",
+      "invite / accept / attendance intent / leave",
+      "uninvited sees no room",
+      "page reload retains actor",
+      "native study overlaps both calendars: zero participation",
+      "no protected transcript on complete nonattendance",
+      "open-world write 409",
+      "readable export omits private data",
+      "full backup includes DB"
+    ]
+  },
+  "observed_native_conflict": {
+    "now": 1440,
+    "room": {
+      "admitted": true,
+      "agenda": "Собеседование мастера",
+      "answer": "accepted",
+      "arrival": 1205,
+      "attended_minutes": 0,
+      "duration": 30,
+      "event_refs": [],
+      "finished": true,
+      "host": 1,
+      "id": 1,
+      "local_start": 1200,
+      "participants": [
+        {
+          "admitted": true,
+          "answer": "accepted",
+          "id": 1,
+          "minutes": 0,
+          "proposal": null,
+          "recording": false,
+          "withdrawn": false
+        },
+        {
+          "admitted": false,
+          "answer": "accepted",
+          "id": 2,
+          "minutes": 0,
+          "proposal": null,
+          "recording": false,
+          "withdrawn": false
+        }
+      ],
+      "proposal": null,
+      "service": "meet",
+      "start": 1200,
+      "version": 1,
+      "waiting": false,
+      "work_conflict": false
+    },
+    "from_native_actions": [
+      {
+        "from": 1186,
+        "until": 1261,
+        "actor": 2,
+        "intent": "study something new"
+      }
+    ]
+  },
+  "observed_after_study": {
+    "now": 1440,
+    "room": {
+      "admitted": true,
+      "agenda": "Собеседование мастера",
+      "answer": "accepted",
+      "arrival": 1280,
+      "attended_minutes": 25,
+      "duration": 30,
+      "event_refs": [
+        38
+      ],
+      "finished": true,
+      "host": 1,
+      "id": 1,
+      "local_start": 1275,
+      "participants": [
+        {
+          "admitted": true,
+          "answer": "accepted",
+          "id": 1,
+          "minutes": 25,
+          "proposal": null,
+          "recording": false,
+          "withdrawn": false
+        },
+        {
+          "admitted": false,
+          "answer": "accepted",
+          "id": 2,
+          "minutes": 25,
+          "proposal": null,
+          "recording": false,
+          "withdrawn": false
+        }
+      ],
+      "proposal": null,
+      "service": "meet",
+      "start": 1275,
+      "version": 1,
+      "waiting": false,
+      "work_conflict": false
+    },
+    "from_native_actions": [
+      {
+        "from": 1280,
+        "until": 1305,
+        "actor": 1,
+        "intent": "Личное время"
+      },
+      {
+        "from": 1280,
+        "until": 1305,
+        "actor": 2,
+        "intent": "Личное время"
+      }
+    ]
+  },
+  "verification_harness_sha": "752916c4a72e0460ee1d774a5166a09b7e7784e7",
+  "actual_transcript": {
+    "width_height": [
+      1440,
+      1565
+    ],
+    "sha256": "01e1bef7a7135ce19e9817ed7c09b6463afa09282504e6a504ebcc05201eebb8"
+  }
+}
