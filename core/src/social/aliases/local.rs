@@ -87,7 +87,7 @@ pub fn change(path:&Path,actor:Person,cmd:Command)->Result<Receipt>{
     let new_role=if matches!(cmd.change,Change::Adopt{..}) {
         let mut pick=None;
         for _ in 0..8 {
-            let n:Role=tx.query_row("SELECT random() & 9007199254740991",[],|r|r.get(0))?;
+            let n=Role::try_from(tx.query_row("SELECT random() & 9007199254740991",[],|r|r.get::<_,i64>(0))?)?;
             if n>0 && !w.aliases.ever_allocated(n) {pick=Some(n);break}
         }
         if pick.is_none(){bail!("role allocation failed");} pick
