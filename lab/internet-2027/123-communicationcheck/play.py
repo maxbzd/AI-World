@@ -39,6 +39,17 @@ def execute(o,root):
         file=root/(key+"-off.db");new(key,file);cmd(key,"run","--db",file,"--mind","mock","--pack",pack,"--parallel",0,"--days",1,as_json=False);rows=events(file)
         off[key]=[len(rows),hashlib.sha256(dump(rows).encode()).hexdigest()]
     require(len(set(tuple(v) for v in off.values()))==1,"disabled journal mismatch")
+    # Independent counterfactual: read occupation from stock/OFF, before enabling any experiment.
+    # Calendar meeting receipts are never an input to the expected world clock or budget.
+    busy=[]
+    for seq,at,actor,payload in sql(root/"stock-off.db","SELECT seq,t,subject,payload FROM events WHERE kind='action_resolved' AND t<? ORDER BY seq",(start+duration,)):
+        if actor not in roles.values():continue
+        j=json.loads(payload)
+        minutes=sum(max(0,a["minutes"]) for a in j["actions"])
+        if minutes>0 and at+minutes>start:
+            busy.append(dict(seq=seq,at=at,actor=actor,minutes=minutes,intent=j["intent"],
+                             payload_sha256=hashlib.sha256(payload.encode()).hexdigest()))
+    plan["busy_control"]={"stock_journal_sha256":off["stock"][1],"intervals":busy}
     # Real public group → fresh private chat → real calendar on one saved-world path.
     joint=root/"joint.db";new("stock",joint)
     def group(command,actor=0,body=None):

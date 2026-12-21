@@ -1,5 +1,5 @@
 """Independent expectations. Input is a captured experiment, never a source of game events."""
-from collections import Counter
+from itertools import groupby
 
 ROLES = ("host", "attendee", "declined", "late", "removed")
 def evaluate(plan, obs):
@@ -31,7 +31,21 @@ def evaluate(plan, obs):
             all(q["actor"]==q["recipient"] for q in entries),"recipient: consent")
     require(len({q["invitation_ref"] for q in entries})==4 and
             all(q["reply_ref"]>q["invitation_ref"]>0 for q in entries),"source: reply lineage")
-    expected_slices=sorted([(h,begin,length),(a,begin,length),(l,begin+delay,length-delay)])
+    control=plan["busy_control"]["intervals"]
+    if any(type(x[k]) is not int for x in control for k in ("actor","at","seq","minutes")) or any(x["minutes"]<=0 or x["seq"]<=0 for x in control):
+        raise ValueError("invalid stock interval")
+    def free(who,t):
+        return not any(x["actor"]==who and x["at"]<=t<x["at"]+x["minutes"] for x in control)
+    intervals={h:[],a:[],l:[]}
+    for t in range(begin,begin+length):
+        guests=[i for i,arrival in [(a,begin),(l,begin+delay)] if t>=arrival and free(i,t)]
+        if free(h,t) and guests:
+            for i in [h,*guests]:intervals[i].append(t)
+    expected_slices=[]
+    for who,minutes in intervals.items():
+        for _,group in groupby(enumerate(minutes),key=lambda v:v[1]-v[0]):
+            chunk=[t for _,t in group];expected_slices.append((who,chunk[0],len(chunk)))
+    expected_slices.sort()
     slices=obs["debits"]
     require(all(type(s[k]) is int for s in slices for k in ("actor","at","minutes","seq"))
             and sorted((s["actor"],s["at"],s["minutes"]) for s in slices)==expected_slices,

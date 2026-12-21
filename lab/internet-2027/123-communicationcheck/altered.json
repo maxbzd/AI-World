@@ -10,7 +10,11 @@
     "start": 1200,
     "delay": 7,
     "duration": 30,
-    "seed": 12307
+    "seed": 12307,
+    "busy_control": {
+      "stock_journal_sha256": "68b65fffa482e9f3a2fea468ad6da1a3100f8e8855b8d1cfbc590a128966bfda",
+      "intervals": []
+    }
   },
   "changed_native_inputs": true,
   "observations": {
@@ -180,7 +184,7 @@
     "viewer": 12,
     "host": 1,
     "visible": true,
-    "chat_scope": "bf162a65344d8c1bea084f7c4922c273",
+    "chat_scope": "903528d50076b2393bca41afe9ab1db6",
     "chat_enrol": {
       "returncode": 0,
       "stderr": ""

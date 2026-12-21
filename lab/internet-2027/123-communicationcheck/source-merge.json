@@ -1,4 +1,98 @@
 {
+  "inspection_only": {
+    "all_eight": [
+      {
+        "task": 115,
+        "tree": "312017abf416c1c6c8e9ecbe7745d455c8c1ec4f",
+        "conflicts_added_or_revisited": []
+      },
+      {
+        "task": 116,
+        "tree": "6ee99074c8945b0a59952967ff1cb919e4d4d606",
+        "conflicts_added_or_revisited": []
+      },
+      {
+        "task": 117,
+        "tree": "1cedd43c2dbf9a6790f55b71a212ff484a5581ea",
+        "conflicts_added_or_revisited": [
+          "app/src/api.rs",
+          "app/src/worlds.rs",
+          "app/ui/menu.js",
+          "core/src/main.rs",
+          "core/src/store.rs"
+        ]
+      },
+      {
+        "task": 118,
+        "tree": "a729ba72d62ffdcac35d2fcd79a4c089cfcef459",
+        "conflicts_added_or_revisited": [
+          "app/src/worlds.rs",
+          "core/src/events.rs",
+          "core/src/main.rs",
+          "core/src/sim.rs",
+          "core/src/store.rs",
+          "core/src/world.rs",
+          "server/src/events_db.rs"
+        ]
+      },
+      {
+        "task": 119,
+        "tree": "7f32e0f9ee01802754a16457ee33f7861f11b8d1",
+        "conflicts_added_or_revisited": [
+          "core/src/events.rs",
+          "core/src/world.rs",
+          "server/src/events_db.rs"
+        ]
+      },
+      {
+        "task": 120,
+        "tree": "8567c70ca0a05ec8f8181899454567510e7775ff",
+        "conflicts_added_or_revisited": [
+          "app/src/api.rs",
+          "app/ui/menu.js",
+          "core/src/main.rs",
+          "core/src/sim.rs",
+          "core/src/store.rs"
+        ]
+      },
+      {
+        "task": 121,
+        "tree": "d722cdb3ebb196e565eda1e39e9bed7b64f3c59f",
+        "conflicts_added_or_revisited": [
+          "app/src/api.rs",
+          "app/src/worlds.rs",
+          "app/ui/menu.js",
+          "core/src/events.rs",
+          "core/src/lib.rs",
+          "core/src/main.rs",
+          "core/src/replay.rs",
+          "core/src/sim.rs",
+          "core/src/store.rs",
+          "core/src/world.rs",
+          "server/src/events_db.rs"
+        ]
+      },
+      {
+        "task": 122,
+        "tree": "ca4c503f539e51e62bde9db2376fcf5bd077332c",
+        "conflicts_added_or_revisited": []
+      }
+    ],
+    "detached_commit": "e73937f3cb3152db265a5d63067efe5b190b30b2",
+    "unresolved_paths": [
+      "app/src/api.rs",
+      "app/src/worlds.rs",
+      "app/ui/menu.js",
+      "core/src/events.rs",
+      "core/src/lib.rs",
+      "core/src/main.rs",
+      "core/src/replay.rs",
+      "core/src/sim.rs",
+      "core/src/store.rs",
+      "core/src/world.rs",
+      "server/src/events_db.rs"
+    ]
+  },
   "baseline": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
   "cumulative": [
     {

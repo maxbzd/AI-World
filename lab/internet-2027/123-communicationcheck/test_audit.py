@@ -24,6 +24,13 @@ class Audit(unittest.TestCase):
     def test_wrong_source_preserving_cost(self):
         case=self.case();refs=case["observations"]["room_refs"];refs["1"],refs["2"]=refs["2"],refs["1"]
         self.assertIn("source: room-to-journal refs",evaluate(case["plan"],case["observations"]))
+    def test_stock_sleep_not_attendance(self):
+        case=self.case()
+        case["plan"]["busy_control"]["intervals"].append(dict(actor=2,seq=63,at=886,minutes=480,intent="sleep",payload_sha256="independent-test"))
+        self.assertIn("time: world spans",evaluate(case["plan"],case["observations"]))
+    def test_busy_evidence_is_bound_to_control(self):
+        case=self.case();case["plan"]["busy_control"]["stock_journal_sha256"]="unrelated"
+        with self.assertRaises(ValueError):verify(case)
     def test_missing_control(self):
         case=self.case();case["off_controls"].pop("stock")
         with self.assertRaises(ValueError):verify(case)

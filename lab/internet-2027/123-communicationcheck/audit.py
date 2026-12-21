@@ -15,6 +15,8 @@ def verify(row, *, compare_binary_hashes=True):
     controls=row["off_controls"]
     if set(controls)!={"stock","group","chat","calendar"} or any(v!=controls["stock"] for v in controls.values()) or controls["stock"][0]<=0:
         raise ValueError("missing or non-identical stock/OFF control")
+    if row["plan"]["busy_control"]["stock_journal_sha256"]!=controls["stock"][1]:
+        raise ValueError("availability evidence belongs to a different control")
     tools=json.loads((HERE/"tools.json").read_text())
     if compare_binary_hashes and row["executables_sha256"]!={k:tools[k]["hash"] for k in controls}:raise ValueError("executable mismatch")
     if row["month_accepted"] is not False:raise ValueError("separate worlds cannot certify the month")
