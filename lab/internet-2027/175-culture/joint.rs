@@ -81,6 +81,7 @@ fn one_world_no_permission_no_cultural_credit_and_private_practice_stays_private
     let r = s.publish_trend(&host, req)?;
     ensure!(r.accepted, "trend not accepted: {:?}", r.reason);
     let target = r.target.unwrap();
+    let _visible = s.trend_view(&host.view, &target)?;
     ensure!(
         s.trend_view(
             &Access {
@@ -100,8 +101,11 @@ fn one_world_no_permission_no_cultural_credit_and_private_practice_stays_private
     drop(s);
     let key = game::enable(&db, &p)?.0;
     let act = |id, rq, op| {
-        let (_, rev, t) = game::status(&db)?;
-        game::execute(&db, &p, &key, rev, t, id, rq, op)
+        // Like the real №173 client, get the ticket, revision and minute in one status call.
+        // The original activation token is a view handle, not the next mutation ticket.
+        let (ticket, rev, t) = game::status(&db)?;
+        let ticket = ticket.ok_or_else(|| anyhow::anyhow!("learning not active"))?;
+        game::execute(&db, &p, &ticket, rev, t, id, rq, op)
     };
     let origin = act(
         3,
@@ -135,6 +139,8 @@ fn one_world_no_permission_no_cultural_credit_and_private_practice_stays_private
             seen: None,
         },
     )?;
+    ensure!(q.minutes == 90 && q.attempt.is_some(), "no real private practice");
+    let before_repeat = game::status(&db)?;
     let repeat = act(
         2,
         "private-drill",
@@ -145,6 +151,7 @@ fn one_world_no_permission_no_cultural_credit_and_private_practice_stays_private
         },
     )?;
     ensure!(q.seq == repeat.seq);
+    ensure!(before_repeat == game::status(&db)?, "duplicate advanced the journal");
     ensure!(game::view(&db, &p, &key, 4)?.is_empty());
     let s = Sim::open_saved(&db, Pack::load(&p)?, brain())?;
     ensure!(
