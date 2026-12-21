@@ -31,6 +31,16 @@ with tempfile.TemporaryDirectory(prefix='R6-calendar120-') as d,sync_playwright(
   for width in [390,768,1440]:
    page.set_viewport_size({'width':width,'height':900});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1');page.screenshot(path=str(arg.out/f'calendar-{width}.jpg'),type='jpeg',quality=73,full_page=True)
   page.reload();page.get_by_text('Явка выбрана на',exact=False).wait_for();assert page.locator('#actor').input_value()=='2'
+  # Continue in this *same* saved world through the live simulator, not by editing its clock.
+  update(lambda:page.locator('#actor').select_option('1'));page.get_by_label('Опоздание, мин').fill('5')
+  update(lambda:page.get_by_role('button',name='Выбрать явку').click());api(f'/app/api/worlds/{wid}/open',{});api('/api/run',{'days':1});api('/app/api/world/close',{})
+  update(lambda:page.get_by_role('button',name='Обновить').click());page.get_by_text('участие: 25 мин',exact=False).wait_for()
+  memo='Протокол синтетической встречи';page.get_by_label('Текст протокола').fill(memo);update(lambda:page.get_by_role('button',name='Сохранить протокол').click())
+  page.get_by_text('Ответы и доступ участников',exact=True).click();update(lambda:page.get_by_role('button',name='Открыть запись',exact=True).click());update(lambda:page.locator('#actor').select_option('2'))
+  page.get_by_text('Закрытая запись · протокол: '+memo,exact=True).wait_for();page.get_by_text('участие: 25 мин',exact=False).wait_for()
+  page.screenshot(path=str(arg.out/'calendar-actual-transcript.jpg'),type='jpeg',quality=73,full_page=True)
+  update(lambda:page.locator('#actor').select_option('1'));page.get_by_text('Ответы и доступ участников',exact=True).click();update(lambda:page.get_by_role('button',name='Закрыть запись',exact=True).click());update(lambda:page.locator('#actor').select_option('2'))
+  assert memo not in page.locator('main').inner_text()
   update(lambda:page.get_by_role('button',name='Прекратить участие').click());page.get_by_text('Нет доступных встреч.',exact=True).wait_for()
   page.get_by_role('link',name='Мои миры',exact=False).click();entry.wait_for()
   api(f'/app/api/worlds/{wid}/open',{});v=api(path,{'type':'view','actor':1})
@@ -46,7 +56,7 @@ with tempfile.TemporaryDirectory(prefix='R6-calendar120-') as d,sync_playwright(
     assert ('world/world.db' in z.namelist())==full
     if not full:assert all('Собеседование мастера'.encode() not in z.read(n) for n in z.namelist())
   assert not errors,errors;assert not external,external
-  report={'seed':arg.seed,'widths':[390,768,1440],'page_errors':errors,'external_requests':sorted(external),'checks':['keyboard navigation','closed world opt-in','create from world menu','invite / accept / attendance intent / leave','uninvited sees no room','page reload retains actor','open-world write 409','readable export omits private data','full backup includes DB']}
+  report={'seed':arg.seed,'widths':[390,768,1440],'page_errors':errors,'external_requests':sorted(external),'checks':['keyboard navigation','closed world opt-in','create from world menu','invite / accept / attendance intent / leave','uninvited sees no room','page reload retains actor','actual native run and 25 late minutes for each of two residents','recording grant then revoke in same real world','open-world write 409','readable export omits private data','full backup includes DB']}
   (arg.out/'browser.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n');print(json.dumps(report))
  finally:
   browser.close();process.terminate()
