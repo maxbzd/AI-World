@@ -88,7 +88,7 @@ fn main() -> Result<()> {
         offers += 1;
         let _ = s.act_now(
             owner,
-            "Добровольное предложение работы",
+            &format!("Добровольное предложение работы жителю №{id}"),
             vec![Primitive::Hire {
                 business: firm,
                 person: *id,
