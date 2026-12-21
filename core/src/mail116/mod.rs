@@ -37,7 +37,7 @@ fn state(c:&Connection,now:i64)->Result<(World,Mail)>{
  ensure!(kind==e.kind()&&subject==e.subject().map(i64::from),"Неверный индекс события №{s}");
  if let Event::God{targets,ops,note}=&e{if let Some(mark)=note.strip_prefix(MARK).filter(|v|targets.is_empty()&&ops.is_empty()&&v.len()==32&&v.bytes().all(|b|b.is_ascii_digit()||matches!(b,b'a'..=b'f'))){let (saved,body)=privs.remove(&s).context("Отсутствует закрытая часть квитанции")?;ensure!(saved==mark&&saved.len()==32,"Неверный маркер");
  let r:Request=serde_json::from_str(&body)?;m.apply(&w,s,at,&r)?;}}
- replay.apply(&mut w,s,SimTime(at),&e)?;if matches!(e,Event::Effects{..}|Event::God{..}|Event::Died{..}){m.retire_roles(&w)}}
+ replay.apply(&mut w,s,SimTime(at),&e)?;m.retire_roles(&w);}
  ensure!(privs.is_empty(),"Лишние закрытые записи");replay.finish(&mut w)?;Ok((w,m))}
 fn save(c:&Connection,w:&World,m:&mut Mail,at:i64,r:&Request)->Result<Value>{
  let scope=get(c,SCOPE)?.context("Режим не включён")?;ensure!(enabled(c)?&&r.world_id==scope,"Мир или режим изменился");
