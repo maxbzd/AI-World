@@ -487,3 +487,30 @@ impl Calendar {
         }
     }
 }
+
+#[cfg(test)]
+mod boundary_tests {
+    use super::*;
+    #[test]
+    fn fixed_offset_and_half_open_edges() {
+        assert_eq!(local_time(345, 90).unwrap(), -255);
+        assert!(local_time(840, i64::MIN).is_err());
+        assert!(!overlap(60, 75, 75, 76));
+        assert!(overlap(60, 75, 74, 76));
+        assert!(window(20, 20, 5).is_ok());
+        assert!(window(20, 19, 5).is_err());
+        assert!(window(0, i64::MAX, 240).is_err());
+        assert!(window(0, 10, 241).is_err());
+    }
+    #[test]
+    fn reject_unrecognized_claims_at_command_boundary() {
+        // A caller cannot supply fabricated duration, balance, arrival or an address in place of a resident id.
+        for input in [
+            r#"{"kind":"attend","room":1,"delay":1,"charged":60}"#,
+            r#"{"kind":"invite","room":1,"person":"1"}"#,
+            r#"{"kind":"create","service":"external","agenda":"a","local_start":90,"duration":30}"#,
+        ] {
+            assert!(serde_json::from_str::<Op>(input).is_err());
+        }
+    }
+}
