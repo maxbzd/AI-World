@@ -289,7 +289,20 @@ fn visible(sim: &Sim, st: &State, s: Service, a: u32, t: SimTime, p: Policy) -> 
     }
     json!({"profile":st.profiles.get(&profile(s,a)),"cards":cards})
 }
+fn names(act: &Action, b: u32) -> bool {
+    match act {
+        Action::Interest { peer }
+        | Action::Invite { peer }
+        | Action::Attend { peer }
+        | Action::Decline { peer }
+        | Action::End { peer }
+        | Action::Block { peer } => *peer == b,
+        _ => false,
+    }
+}
 fn forget(st: &mut State, s: Service, a: u32) {
+    st.receipts
+        .retain(|_, (r, _)| r.service != s || (r.actor != a && !names(&r.act, a)));
     st.profiles.remove(&profile(s, a));
     let pre = format!("{}:", s.code());
     for (k, q) in st.pairs.iter_mut() {
@@ -302,6 +315,9 @@ fn forget(st: &mut State, s: Service, a: u32) {
     }
 }
 fn blockpair(st: &mut State, a: u32, b: u32) {
+    st.receipts.retain(|_, (r, _)| {
+        !((r.actor == a && names(&r.act, b)) || (r.actor == b && names(&r.act, a)))
+    });
     st.blocks.insert(duo(a, b));
     for svc in [Service::Tinder, Service::Bumble] {
         st.pairs.insert(
@@ -327,6 +343,7 @@ fn apply(
         ensure!(a == 0, "Только владелец меняет режим");
         if !on {
             st.profiles.clear();
+            st.receipts.clear();
             for q in st.pairs.values_mut() {
                 q.yes.clear();
                 q.starter = None;
@@ -507,6 +524,10 @@ pub fn handle(db: &Path, pack: &Path, input: Input) -> Result<Value> {
         let scope = stamp(db, &sim)?;
         let t = sim.world.now;
         let mut st = state(&sim)?;
+        ensure!(
+            sim.store.meta_get("studio")?.as_deref() != Some("pending"),
+            "Сначала завершите создание мира"
+        );
         match input {
             Input::Status => {
                 let mut v = header(&st, &scope, h, t);
@@ -569,6 +590,16 @@ pub fn handle(db: &Path, pack: &Path, input: Input) -> Result<Value> {
                 let v = apply(&mut sim, &mut st, r.actor, r.service, &r.act, t, p)?;
                 st.rev = st.rev.checked_add(1).context("Слишком много записей")?;
                 st.receipts.insert(r.id.clone(), (r, json!({})));
+                if st.receipts.len() > 256 {
+                    if let Some(id) = st
+                        .receipts
+                        .iter()
+                        .min_by_key(|(_, v)| v.0.rev)
+                        .map(|(k, _)| k.clone())
+                    {
+                        st.receipts.remove(&id);
+                    }
+                }
                 save(&sim, &st)?;
                 Ok(v)
             }
@@ -620,7 +651,10 @@ pub(crate) fn weekly(sim: &mut Sim, a: u32, t: SimTime) -> Result<bool> {
     if !st.on || !sim.world.residents.get(&a).is_some_and(|r| adult(r, t)) {
         return Ok(false);
     }
-    let p = policy(sim)?;
+    let p = match policy(sim) {
+        Ok(p) => p,
+        Err(_) => return Ok(false),
+    }; // Fail closed for new choices, not for the rest of the city.
     let day = t.0.div_euclid(1440);
     for s in [Service::Tinder, Service::Bumble] {
         let Some(pr) = st.profiles.get(&profile(s, a)).filter(|x| x.autonomous) else {
