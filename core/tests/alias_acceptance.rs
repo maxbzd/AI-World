@@ -103,3 +103,33 @@ fn case(seed:u64){
 }
 #[test] fn primary_and_repeat(){case(16501);case(16501);case(16509);}
 #[test] fn independent_holdouts(){case(16531);case(16547);}
+
+
+#[test]
+fn fork_is_distinct_while_backup_at_original_location_can_resume() {
+    let dir=tmp("fork");let d=dir.0.join("world.db");prepare(&d,16553);
+    cli(&d,&["init"],None,true).unwrap();let a=role(&d,"1",1,"Начало");
+    let child=dir.0.join("branch.db");{let sim=Sim::open_saved(&d,pack(),brain()).unwrap();sim.fork(&child,None).unwrap();}
+    // Same seed, different actions, equal revisions.
+    send(&d,"1","original",json!({"kind":"rename","role":a,"nick":"Исходник"}));
+    send(&child,"1","branch",json!({"kind":"rename","role":a,"nick":"Ветка"}));
+    let old=env(&d,"later",json!({"kind":"rename","role":a,"nick":"Следующий"}));
+    assert_eq!(old["expected_revision"],status(&child)["revision"]);
+    let backup=dir.0.join("backup.db");
+    {let c=rusqlite::Connection::open(&d).unwrap();c.execute("VACUUM INTO ?1",[backup.to_str().unwrap()]).unwrap();}
+    std::fs::rename(&d,dir.0.join("retained.db")).unwrap();std::fs::rename(&child,&d).unwrap();
+    let moved=status(&d);assert_ne!(moved["world_id"],old["world_id"]);assert_eq!(moved["revision"],old["expected_revision"]);
+    assert!(act(&d,"1",&old).unwrap_err().contains("world mismatch"));assert_eq!(card(&read(&d,"2","1").unwrap(),a)["nick"],"Ветка");
+    std::fs::rename(&d,&child).unwrap();std::fs::rename(&backup,&d).unwrap();
+    assert_eq!(status(&d)["world_id"],old["world_id"]);assert!(act(&d,"1",&old).is_ok());
+    // Metadata mismatches touching the new private type are rejected by all reload paths.
+    for (id,from,to) in [("public-as-private","born","private_alias"),("private-as-public","private_alias","reflected")] {
+        let bad=dir.0.join(format!("{id}.db"));
+        {let c=rusqlite::Connection::open(&d).unwrap();c.execute("VACUUM INTO ?1",[bad.to_str().unwrap()]).unwrap();}
+        {let cx=rusqlite::Connection::open(&bad).unwrap();assert_eq!(cx.execute("UPDATE events SET kind=?1 WHERE seq=(SELECT min(seq) FROM events WHERE kind=?2)",[to,from]).unwrap(),1);}
+        assert!(cli(&bad,&["status"],None,true).is_err());assert!(Sim::open(&bad,pack(),brain()).is_err());assert!(Sim::open_saved(&bad,pack(),brain()).is_err());
+    }
+    // Leave legacy non-alias kind handling exactly as on the original base.
+    {let cx=rusqlite::Connection::open(&d).unwrap();cx.execute("UPDATE events SET kind='legacy_non_alias_label' WHERE seq=2",[]).unwrap();}
+    assert!(Sim::open_saved(&d,pack(),brain()).is_ok());assert!(cli(&d,&["status"],None,true).is_ok());
+}

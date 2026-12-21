@@ -33,6 +33,16 @@ pub fn init(path:&Path)->Result<()>{
     }
     tx.commit()?;Ok(())
 }
+/// Called only on a newly created child, never on export/backup. Old worlds without
+/// an experiment marker remain byte-semantically uninitialized (no hidden opt-in).
+pub fn rotate_fork(path:&Path)->Result<()> {
+    let mut c=Connection::open_with_flags(path,OpenFlags::SQLITE_OPEN_READ_WRITE)?;
+    let tx=c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    if scope(&tx,path)?.is_some(){
+        tx.execute("UPDATE meta SET value=lower(hex(randomblob(16))) WHERE key=?1",[INSTANCE])?;
+    }
+    tx.commit()?;Ok(())
+}
 fn open(path:&Path,write:bool)->Result<Connection>{
     ensure!(std::env::var_os("AIWORLD_LOCAL_ALIASES").as_deref()==Some(std::ffi::OsStr::new("1")), "experiment disabled");
     let c=Connection::open_with_flags(path, if write {OpenFlags::SQLITE_OPEN_READ_WRITE} else {OpenFlags::SQLITE_OPEN_READ_ONLY})?;
@@ -49,7 +59,7 @@ fn replay(c:&Connection)->Result<(World,i64)> {
     while let Some(row)=rows.next()? {
         let seq=row.get(0)?; let t=SimTime(row.get(1)?);
         let ev:Event=serde_json::from_str(row.get_ref(3)?.as_str()?).with_context(||format!("invalid event {seq}"))?;
-        ensure!(row.get_ref(2)?.as_str()?==ev.kind(),"event kind mismatch");
+        ev.check_alias_row(row.get_ref(2)?.as_str()?)?;
         check.apply(&mut w,seq,t,&ev)?; head=seq;
     }
     check.finish(&mut w)?;

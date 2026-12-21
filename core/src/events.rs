@@ -137,6 +137,13 @@ pub enum Event {
 }
 
 impl Event {
+    /// Keep existing non-alias formats untouched; either side claiming a private
+    /// alias must agree. Never include the private payload in the error text.
+    pub fn check_alias_row(&self, stored: &str) -> anyhow::Result<()> {
+        anyhow::ensure!(matches!(self, Event::PrivateAlias { .. }) == (stored == "private_alias"), "inconsistent private event type");
+        Ok(())
+    }
+
     pub fn kind(&self) -> &'static str {
         match self {
             Event::PrivateAlias { .. } => "private_alias",
