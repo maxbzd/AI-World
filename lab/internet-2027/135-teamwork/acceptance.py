@@ -130,6 +130,7 @@ with tempfile.TemporaryDirectory(prefix="135-fiction-") as tmp:
     stale=req(b,dict(type="comment",space=s,doc=doc,version=doc,text="Устаревшее право"))
     driver("dismiss",db,b)
     run(db,stale,False); assert s not in [x["id"] for x in view(b)["spaces"]]
+    audit=owner_space(a,s)["audit"];assert any(x["source"]=="native" and x["actor"]==b and x["seq"]>base["world_rev"] for x in audit)
     refuse(a,"invite",space=s,who=b);refuse(b,"comment",space=s,doc=doc,version=doc,text="Нет доступа")
     assert run(db,dup)=={"seq":rr[0]["seq"],"replayed":True}  # no archived text attached
     peer=Path(tmp)/"fork.db";copy_save(db,peer)
@@ -140,8 +141,9 @@ with tempfile.TemporaryDirectory(prefix="135-fiction-") as tmp:
     run(db,{**lk,"id":pl},False)
     assert run(db,lk)["version"]==doc
     act(a,"unshare",space=s,link=pinned);run(db,lk,False)
+    unlisted=act(a,"share",space=s,doc=doc,version=doc)
     act(0,"disable");assert not view(a)["spaces"];run(db,lk,False)
-    act(0,"enable");assert view(a)["spaces"];run(db,lk,False)
+    act(0,"enable");assert view(a)["spaces"];run(db,lk,False);run(db,{**lk,"id":unlisted},False)
     copy_save(db,Path(tmp)/"cut.db")
     with sqlite3.connect(Path(tmp)/"cut.db") as c:c.execute("delete from teamwork_135 where seq=(select max(seq) from teamwork_135)")
     run(Path(tmp)/"cut.db",{"method":"view","actor":a},False)
