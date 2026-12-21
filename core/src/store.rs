@@ -66,6 +66,11 @@ impl Store {
         Ok(Store { conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
     }
 
+    pub(crate) fn founding_turn(&self)->Result<Option<Event>> {
+        anyhow::ensure!(self.in_tx.get(),"founding requires the simulation transaction");
+        crate::founding::scheduled_turn(&self.conn)
+    }
+
     pub fn begin(&self) -> Result<()> {
         if !self.in_tx.get() {
             self.conn.execute_batch("BEGIN")?;

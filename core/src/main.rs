@@ -111,6 +111,8 @@ enum Cmd {
         db: PathBuf,
         #[arg(long, default_value = "data/world/kyiv-2019")]
         pack: PathBuf,
+        /// Добровольные решения об игровых продуктах, один раз в день
+        #[arg(long)] founding: bool,
         /// Дата вида ГГГГ-ММ-ДД
         #[arg(long)]
         until: Option<String>,
@@ -136,6 +138,8 @@ enum Cmd {
         #[arg(long)]
         reseed: Option<u64>,
     },
+    /// Соглашения разработчиков вымышленных продуктов (локальный режим игрока)
+    Founding { #[arg(long)] db: PathBuf, #[arg(long)] json: String },
     /// Показать состояние мира
     Report {
         #[arg(long)]
@@ -239,7 +243,11 @@ fn main() -> Result<()> {
             print_usage(&sim);
             println!("Описано жителей: {}", n?);
         }
-        Cmd::Run { db, pack, until, months, days, parallel, m } => {
+        Cmd::Founding { db, json } => {
+            let req=serde_json::from_str(&json)?;
+            println!("{}",aiworld_core::founding::call(&db,req)?);
+        }
+        Cmd::Run { db, pack, until, months, days, parallel, m, founding } => {
             let pack = Pack::load(&pack)?;
             let minds = build_minds(&m, &pack)?;
             let mut sim = Sim::open(&db, pack, Brain::mixed(minds, CacheMode::Record))?;
@@ -260,7 +268,7 @@ fn main() -> Result<()> {
             if target <= from {
                 bail!("мир уже на дате {}, целевая дата {} не позже", from.date_string(), target.date_string());
             }
-            let run = sim.run_until(target);
+            let run = if founding { sim.run_founding_until(target) } else { sim.run_until(target) };
             print_usage(&sim);
             let (made, used) = sim.prefetch_stats();
             if made > 0 {
