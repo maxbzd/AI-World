@@ -30,6 +30,8 @@ struct MindArgs {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Локальный календарь: JSON-команда или представление одного жителя
+    Calendar120 { #[arg(long)] db:PathBuf, #[arg(long)] json:String },
     /// Показать, какие модели доступны по ключу провайдера из providers.toml
     Models {
         /// Имя провайдера из providers.toml
@@ -173,6 +175,7 @@ fn print_usage(sim: &Sim) {
 
 fn main() -> Result<()> {
     match Cli::parse().cmd {
+        Cmd::Calendar120{db,json} => { println!("{}", aiworld_core::calendar120::execute(&db,serde_json::from_str(&json)?)?); }
         Cmd::New { db, pack, seed, residents } => {
             let pack = Pack::load(&pack)?;
             let sim = Sim::create(&db, pack, seed, residents, brain())?;
