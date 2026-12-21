@@ -2,7 +2,7 @@
 import collections,json,pathlib,statistics,sys
 P=pathlib.Path(sys.argv[1])
 worlds=[json.loads(line) for line in (P/"cohort.jsonl").read_text().splitlines()]
-stories=[json.loads(line) for line in (P/"held.jsonl").read_text().splitlines()]
+stories=[json.loads(line) for line in (P/("held.jsonl" if (P/"held.jsonl").exists() else "families.jsonl")).read_text().splitlines()]
 def report(selected):
  out={}
  for k in ["stock","repeat","off","on","resume"]:
