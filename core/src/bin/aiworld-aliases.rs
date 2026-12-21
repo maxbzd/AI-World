@@ -9,6 +9,8 @@ use std::{io::{self,Read as _},path::PathBuf};
 struct Cli { #[arg(long)] db:PathBuf, #[command(subcommand)] op:Op }
 #[derive(Subcommand)]
 enum Op {
+    /// Explicit opt-in for a closed local copy before the first modification.
+    Init,
     /// Observer metadata only. Its world_id and revision bind local requests.
     Status,
     /// Model projection of the selected fictional resident (trusted local operator).
@@ -20,6 +22,7 @@ enum Op {
 }
 fn main()->Result<()> {
     let c=Cli::parse(); let v=match c.op {
+        Op::Init => {local::init(&c.db)?;local::read(&c.db,Read::Operator)?},
         Op::Status => local::read(&c.db,Read::Operator)?,
         Op::Own{actor}=>local::read(&c.db,Read::Model(actor))?,
         Op::Club{viewer,club}=>local::read(&c.db,Read::Club{viewer,club})?,

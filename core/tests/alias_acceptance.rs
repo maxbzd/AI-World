@@ -39,7 +39,9 @@ fn link(a:u64,b:u64,on:bool)->Value{json!({"kind":"disclose","left":a,"right":b,
 fn case(seed:u64){
     let timer=Instant::now();let root=tmp(&seed.to_string());let db=root.0.join("world.db");let d=db.as_path();prepare(d,seed);
     assert!(cli(d,&["status"],None,false).unwrap_err().contains("disabled"));
-    let base=status(d);assert_eq!(base["roles"],0);assert_eq!(read(d,"3","1").unwrap(),json!([]));
+    assert!(status(d)["world_id"].is_null());
+    let base=cli(d,&["init"],None,true).unwrap();assert_eq!(base,status(d));
+    assert_eq!(cli(d,&["init"],None,true).unwrap(),base);assert_eq!(base["roles"],0);assert_eq!(read(d,"3","1").unwrap(),json!([]));
     let nick="Одинаковый ник";let a=role(d,"1",1,nick); let b=role(d,"1",2,nick);let c=role(d,"1",3,nick);let peer=role(d,"2",1,nick);
     assert_eq!([a,b,c,peer].into_iter().collect::<std::collections::BTreeSet<_>>().len(),4);
     let v=read(d,"2","1").unwrap();assert_eq!(v.as_array().unwrap().len(),2);
@@ -62,14 +64,19 @@ fn case(seed:u64){
     assert!(card(&read(d,"3","1").unwrap(),a).get("linked_roles").is_none());
     let own=cli(d,&["own","--actor","1"],None,true).unwrap();assert_eq!(own.as_array().unwrap().len(),3);
     send(d,"1","revoke",link(a,b,false));assert!(card(&read(d,"2","1").unwrap(),a).get("linked_roles").is_none());
-    let stable=read(d,"2","1").unwrap();let other=root.0.join("other.db");prepare(&other,seed);
+    let stable=read(d,"2","1").unwrap();let other=root.0.join("other.db");prepare(&other,seed);cli(&other,&["init"],None,true).unwrap();
     assert!(act(&other,"2",&good).unwrap_err().contains("world mismatch"));assert_eq!(status(&other)["roles"],0);
     let mut s=Sim::open_saved(d,pack(),brain()).unwrap();assert_eq!(s.world.aliases.counts(),(4,8));
     assert_eq!(serde_json::to_value(s.world.aliases.audience(&s.world,2,1).unwrap()).unwrap(),stable);
     native(&mut s,1,Primitive::LeaveGroup{group:2});native(&mut s,1,Primitive::JoinGroup{group:2});drop(s);
     assert_eq!(read(d,"2","2").unwrap(),json!([]));assert!(card(&read(d,"2","3").unwrap(),c).get("linked_roles").is_none());
     let replacement=send(d,"1","adopt-again",json!({"kind":"adopt","club":2,"nick":nick}))["new_role"].as_u64().unwrap();assert_ne!(replacement,b);
-    let last=status(d);println!("seed={seed} initial_seq={} final_seq={} active_roles={} accepted={} elapsed_ms={} db_bytes={}",base["revision"],last["revision"],last["roles"],last["changes"],timer.elapsed().as_millis(),std::fs::metadata(d).unwrap().len());
+    let last=status(d);
+    // A new independent world in the same file path cannot accept a queued command from its predecessor.
+    std::fs::rename(d,root.0.join("original.db")).unwrap();prepare(d,seed);let replacement_world=cli(d,&["init"],None,true).unwrap();
+    let mut queued=good.clone();queued["expected_revision"]=replacement_world["revision"].clone();
+    assert_ne!(replacement_world["world_id"],base["world_id"]);assert!(act(d,"2",&queued).unwrap_err().contains("world mismatch"));
+    println!("seed={seed} initial_seq={} final_seq={} active_roles={} accepted={} elapsed_ms={} db_bytes={}",base["revision"],last["revision"],last["roles"],last["changes"],timer.elapsed().as_millis(),std::fs::metadata(root.0.join("original.db")).unwrap().len());
 }
 #[test] fn primary_and_repeat(){case(16501);case(16501);case(16509);}
 #[test] fn independent_holdouts(){case(16531);case(16547);}

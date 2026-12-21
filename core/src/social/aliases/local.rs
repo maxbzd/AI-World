@@ -3,7 +3,7 @@
 use super::*;
 use crate::{events::Event,replay::SavedReplay,time::SimTime};
 use anyhow::{Context, bail};
-use rusqlite::{Connection,OpenFlags,TransactionBehavior,params};
+use rusqlite::{Connection,OpenFlags,TransactionBehavior,OptionalExtension,params};
 use std::path::Path;
 
 #[derive(Debug, Deserialize)]
@@ -14,10 +14,24 @@ pub struct Command {
 #[derive(Debug, Serialize)]
 pub struct Receipt { pub replayed:bool, pub revision:i64, pub new_role:Option<Role> }
 pub enum Read { Operator, Model(Person), Club{viewer:Person,club:Club} }
-fn scope(path:&Path)->Result<String>{
-    // Until #93 is wired in, the *trusted local DB location*, not a user nickname
-    // or seed, identifies a save. Relocation requires a new operator status lookup.
-    path.canonicalize()?.to_str().map(str::to_owned).context("invalid world location")
+const INSTANCE: &str = "aliases165_instance_v1";
+fn scope(c:&Connection, path:&Path)->Result<Option<String>>{
+    // Distinguish copies at different locations AND different worlds restored at one location.
+    // Identical byte-for-byte restoration of the original is intentionally the same save.
+    let token:Option<String>=c.query_row("SELECT value FROM meta WHERE key=?1",[INSTANCE],|r|r.get(0)).optional()?;
+    let Some(token)=token else {return Ok(None)};
+    ensure!(token.len()==32 && token.bytes().all(|b|b.is_ascii_hexdigit()),"damaged alias instance");
+    let path=path.canonicalize()?;let location=path.to_str().context("invalid world location")?;
+    Ok(Some(format!("{token}:{location}")))
+}
+/// Explicit opt-in binds this closed save; reading a legacy save never migrates it.
+pub fn init(path:&Path)->Result<()>{
+    let mut c=open(path,true)?; let tx=c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    replay(&tx)?;
+    if scope(&tx,path)?.is_none(){
+        tx.execute("INSERT INTO meta(key,value) VALUES(?1,lower(hex(randomblob(16))))",[INSTANCE])?;
+    }
+    tx.commit()?;Ok(())
 }
 fn open(path:&Path,write:bool)->Result<Connection>{
     ensure!(std::env::var_os("AIWORLD_LOCAL_ALIASES").as_deref()==Some(std::ffi::OsStr::new("1")), "experiment disabled");
@@ -45,15 +59,15 @@ pub fn read(path:&Path,view:Read)->Result<serde_json::Value> {
     let mut c=open(path,false)?; let tx=c.transaction()?;
     let(w,head)=replay(&tx)?;
     let out=match view {
-        Read::Operator=>{let(roles,changes)=w.aliases.counts();serde_json::json!({"world_id":scope(path)?,"revision":head,"roles":roles,"changes":changes})}
+        Read::Operator=>{let(roles,changes)=w.aliases.counts();serde_json::json!({"world_id":scope(&tx,path)?,"revision":head,"roles":roles,"changes":changes})}
         Read::Model(actor)=>serde_json::to_value(w.aliases.own(&w,actor)?)?,
         Read::Club{viewer,club}=>serde_json::to_value(w.aliases.audience(&w,viewer,club)?)?,
     };
     tx.commit()?; Ok(out)
 }
 pub fn change(path:&Path,actor:Person,cmd:Command)->Result<Receipt>{
-    ensure!(cmd.world_id==scope(path)?,"world mismatch");
     let mut c=open(path,true)?; let tx=c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    ensure!(scope(&tx,path)?.as_ref()==Some(&cmd.world_id),"world mismatch or save not initialized");
     let (w,head)=replay(&tx)?;
     ensure!(w.residents.get(&actor).is_some_and(|r|r.alive && !r.real),"unavailable");
     if let Some(role)=w.aliases.repeated(actor,&cmd.request_id,&cmd.change)? {

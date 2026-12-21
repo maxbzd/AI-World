@@ -15,16 +15,17 @@
 
     export AIWORLD_LOCAL_ALIASES=1
     BIN=target/debug/aiworld-aliases
+    "$BIN" --db "$DB" init    # только явное включение на закрытой копии
     "$BIN" --db "$DB" status
     "$BIN" --db "$DB" club --viewer 2 --club 1
     "$BIN" --db "$DB" own --actor 1
 
-Для вмешательства (не действие игрока-наблюдателя): введите через stdin JSON с действительными world_id и revision из status, своим request_id, и числовым ID клуба. Не публикуйте world_id: в этом автономном адаптере это канонический путь локальной копии.
+Для вмешательства (не действие игрока-наблюдателя): введите через stdin JSON с действительными world_id и revision из status, своим request_id, и числовым ID клуба. Не публикуйте world_id: в этом автономном адаптере это отдельная метка экземпляра вместе с каноническим путём локальной копии.
 
     "$BIN" --db "$DB" act --actor 1
     {"world_id":"<из status>","expected_revision":123,"request_id":"nick-1","change":{"kind":"adopt","club":1,"nick":"Эхо"}}
 
-Конец ввода — EOF. Используйте returned new_role. Поддержаны rename {role,nick}, endorse {from,to,on}, disclose {left,right,on}; для отзыва on=false. Перед новым изменением перечитайте revision. Повтор с прежним request_id и тем же действием не записывает второе событие. Та же метка с другим содержимым отклоняется. Вывод status не заменяет аккаунт; actor и viewer выбирает доверенный локальный оператор. **Не выставлять этот интерфейс в интернет.**
+Конец ввода — EOF. Используйте поле new_role. Поддержаны rename {role,nick}, endorse {from,to,on}, disclose {left,right,on}; для отзыва on=false. Перед новым изменением перечитайте revision. Повтор с прежним request_id и тем же действием не записывает второе событие. Та же метка с другим содержимым отклоняется. Вывод status не заменяет аккаунт; actor и viewer выбирает доверенный локальный оператор. **Не выставлять этот интерфейс в интернет.**
 
 ## Проверки, откат и передача №171
 
