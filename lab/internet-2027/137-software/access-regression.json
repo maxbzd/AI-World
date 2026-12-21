@@ -1,0 +1,14 @@
+{
+  "before": {
+    "source": "c0c05e6615b4d525637cab0c28c27c4d0805dcdb",
+    "uninstalled_results_equal": false,
+    "native_clock_advanced_minutes": null,
+    "labor_scope": null
+  },
+  "after": {
+    "source": "b505636ff6d8cae2c7eaa86e7c75e9bc95cc9b22",
+    "uninstalled_results_equal": true,
+    "native_clock_advanced_minutes": 0,
+    "labor_scope": "software_daily_budget"
+  }
+}
