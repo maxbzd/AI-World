@@ -67,13 +67,13 @@ with tempfile.TemporaryDirectory(prefix='local-vacancy132-ui-') as temp, sync_pl
             if width in (390,1440):
                 page.locator('#apps').scroll_into_view_if_needed()
                 page.screenshot(path=str(args.out/f'offer-{width}.jpg'),type='jpeg',quality=61)
-        signed=action(page.get_by_role('button',name='Подписать договор'));page.get_by_text('Подписан',exact=False).last.wait_for()
+        signed=action(page.get_by_role('button',name='Подписать договор'));page.locator('#apps .row').filter(has_text=' · Подписан · ').last.wait_for()
         who=next(r for r in native('snapshot',db)['residents'] if r['id']==person)
         company=next(c for c in setup['companies'] if c['owner']==owner)
         assert who['employer']==company['id'] and who['wage']==2500000 and who['city']!=company['city']
         page.reload();page.locator('#desk').wait_for();actor(person)
         if page.locator('#site').input_value()!='indeed':page.locator('#site').select_option('indeed')
-        page.get_by_text('Подписан',exact=False).last.wait_for()
+        page.locator('#apps .row').filter(has_text=' · Подписан · ').last.wait_for()
         actor(owner);assert cv not in page.locator('body').inner_text() and not page.locator('#cv').input_value()
         page.get_by_role('link',name='← Мои миры').focus();page.keyboard.press('Enter');page.get_by_role('button',name='Биржа вакансий').wait_for()
         page.locator('[data-id="'+world+'"] [data-a=export]').click();page.locator('#ex-db').wait_for()

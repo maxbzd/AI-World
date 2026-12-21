@@ -1,0 +1,57 @@
+{
+  "wall_seconds": 26.548,
+  "peak_child_RSS_KiB_Linux": 26580,
+  "seed": 132011,
+  "checks": 35,
+  "cli_calls": 98,
+  "rejected": 11,
+  "baseline_events": 32,
+  "signature": 782,
+  "replayed": 2,
+  "old_company": 1,
+  "new_company": 2,
+  "resident": 3,
+  "city": "kyiv",
+  "remote_company_city": "lviv",
+  "archived_wages": [
+    [
+      690,
+      44640,
+      "business_monthly",
+      1,
+      2423409
+    ]
+  ],
+  "all_native_wages": [
+    [
+      690,
+      44640,
+      "business_monthly",
+      1,
+      2423409
+    ],
+    [
+      1320,
+      84960,
+      "business_monthly",
+      2,
+      2876689
+    ]
+  ],
+  "old_wallet": 2022028,
+  "new_wallet": 2022028,
+  "view_private": true,
+  "restore": true,
+  "interview_no_hire": true,
+  "withdrawal_no_hire": true,
+  "two_offers": true,
+  "compared_policies": {
+    "method": "offline replay of exactly the same observed decisions; not a separate world or payroll forecast",
+    "checkpoints": 11,
+    "incorrect_job_checkpoints": {
+      "apply": 10,
+      "offer": 5,
+      "sign": 0
+    }
+  }
+}
