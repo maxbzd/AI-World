@@ -1,0 +1,35 @@
+{
+  "tested_source_sha": "7af075e7a471f9230db112febea54d2b2f67a9ab",
+  "platform": "Linux x86_64, real R6, Chromium 158, offline mock provider, synthetic world",
+  "fresh_checkout": true,
+  "fresh_target": true,
+  "build": "cargo build --locked --offline -p aiworld-app --bin AIWorld",
+  "sha256": "c0892b01e4670175b53249f9de3bb2a5b301ed3466345c8dd22b699b1b3d5f14",
+  "original_binary_bytewise_comparison": "cmp exit 0",
+  "browser": {
+    "real_app": true,
+    "seed": 117055,
+    "input_fixture": "desktop create world; all messenger actions from product menus",
+    "invitation_seq": 16,
+    "message_seq": 18,
+    "widths": [
+      390,
+      768,
+      1440
+    ],
+    "reload": true,
+    "status": "delivered then explicit read",
+    "voice_play_click": true,
+    "stale_view_cleared": true,
+    "keyboard_return": true,
+    "desktop_fork_scope": true,
+    "private_cursor": 18,
+    "filtered_export": true,
+    "page_errors": []
+  },
+  "limits": [
+    "not a Windows run",
+    "no listening test",
+    "not #94 or April integration"
+  ]
+}
