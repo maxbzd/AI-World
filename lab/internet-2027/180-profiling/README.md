@@ -24,7 +24,7 @@ export CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 RUST_TEST_THREADS=1
 L=lab/internet-2027/180-profiling
 cargo build --locked -p aiworld-core --bin aiworld --example profiling180
 cargo test --locked -p aiworld-core --lib --test profiling180
-(cd "$L" && python -m unittest -v test_campaign)
+(cd "$L" && python -m unittest -v test_campaign test_summary)
 CAND="$CARGO_TARGET_DIR/debug/aiworld"; BENCH="$CARGO_TARGET_DIR/debug/examples/profiling180"
 for spec in 150:180152 500:180502 1000:181002; do
   n=${spec%:*}; s=${spec#*:}
@@ -66,3 +66,16 @@ python "$L/joint.py" check "$SCRATCH/joint180" "$STOCK" "$SCRATCH/joint-target/d
 ```
 Берётся лишь B-отбор ближайших №72 и настоящий читатель SQLite №99; это не
 совместная приёмка всего Desktop, не принятие января и не №191.
+
+## Проверка полноты отчётов
+
+`summarize.py` принимает календарный месяц только с тремя оригинальными
+плечами stock/OFF/ON и конечной минутой 44 640. В режиме `daily` требуются
+ровно 31 измеренный игровой день в том же процессе; номер, минута и границы
+этапа проверяются по каждой строке. Короткий диагностический запуск не
+является полным daily holdout. Для режимов восстановления проверяются также
+их собственные начальные минуты и согласованность повторного открытия.
+Позитивный тест и десять отрицательных сценариев читают опубликованный
+`evidence/scale-150-500.json`: убирают stock, подставляют псевдомесяц из
+одного дня с исходным хешем, переставляют шаги, смещают часы и искажают
+p95. Ни один тест не изменяет первичные экспериментальные данные.
