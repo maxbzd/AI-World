@@ -56,6 +56,7 @@ def controlled(game,stock,seed):
         q=player.req(lead,0,"start",**terms);started=player.send(q);p=started["product"]
         state=snap(db);assert player.send(q)["charged_now_minutes"]==0 and snap(db)==state
         player.refuse(dict(q,op=dict(q["op"],title="Другое имя")),"request conflict")
+        player.refuse(dict(q,expected_revision=started["seq"]),"request conflict")
         player.refuse(dict(q,request_id="new-stale"),"stale")
         copy=root/"copy.db";run(game,"fork","--db",db,"--out",copy);other=Player(game,copy)
         other.refuse(q,"wrong save");assert other.view(lead)["agreements"]==player.view(lead)["agreements"]
@@ -70,6 +71,10 @@ def controlled(game,stock,seed):
         player.act(lead,p,"invite",resident=mate,bps=3333,duty="build")
         player.refuse(player.req(lead,p,"invite",resident=outsider,bps=7000,duty="check"),"insufficient unpromised")
         player.act(mate,p,"accept")
+        # A database write failure AFTER the native event insert must roll back both changes.
+        with sqlite3.connect(db) as cx:cx.execute("CREATE TRIGGER simulated_interrupt BEFORE INSERT ON founding_150_data BEGIN SELECT RAISE(ABORT,'test interruption'); END")
+        player.refuse(player.req(lead,p,"work"),"test interruption")
+        with sqlite3.connect(db) as cx:cx.execute("DROP TRIGGER simulated_interrupt")
         player.act(lead,p,"work");player.act(lead,p,"work")
         player.refuse(player.req(lead,p,"ready"),"needs actual contributions")
         player.act(mate,p,"work");player.act(lead,p,"ready")

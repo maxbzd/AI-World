@@ -289,7 +289,14 @@ impl Ledger {
             );
         } else {
             let p = self.products.get_mut(&id).context("product unavailable")?;
-            ensure!(!p.closed && r.city == p.city, "product unavailable");
+            let administrative = matches!(
+                op,
+                Op::Leave | Op::Nominate { .. } | Op::TakeLead | Op::Close | Op::Decline
+            );
+            ensure!(
+                !p.closed && (r.city == p.city || administrative),
+                "product unavailable"
+            );
             let owner = p.lead == actor;
             let member = p.members.contains_key(&actor);
             if !member {
@@ -453,7 +460,7 @@ impl Ledger {
             }
             if let Some(t) = p.offers.get(&actor) {
                 offers.push(
-                    json!({"id":id,"title":p.title,"terms":t,"returns_to_lead_on_exit":true}),
+                    json!({"id":id,"title":p.title,"terms":t,"form":p.form,"price_minor":p.price_minor,"returns_to_lead_on_exit":true,"prototype_minutes":PROTOTYPE_MIN,"minimum_personal_work_minutes":30,"materials_per_30_minutes_minor":LABOR_COST,"steward_can_close":true,"rounding_remainder":"current_steward"}),
                 );
             }
             if p.ready
@@ -486,3 +493,6 @@ impl Ledger {
         Ok(json!({"result":p.service.use_it(data),"service":p.service}))
     }
 }
+
+#[cfg(test)]
+mod tests;
