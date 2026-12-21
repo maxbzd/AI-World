@@ -517,7 +517,7 @@ impl Sim {
                     self.reflect(task.at, task.id, reason)?;
                     let alive = self.world.residents.get(&task.id).map(|r| r.alive).unwrap_or(false);
                     if reason == WakeReason::Weekly && alive {
-                        if mail_on { crate::mail116::weekly(self.store.mail116_conn(), task.id, task.at.0)?; }
+                        if mail_on { if let Some(event)=crate::mail116::weekly(self.store.mail116_conn(), task.id, task.at.0)? { self.world.apply(task.at,&event); } }
                         let at = task.at.next_periodic(weekly_phase(task.id), MIN_PER_WEEK);
                         self.queue.push(Reverse(Task { at, ..task }));
                     }

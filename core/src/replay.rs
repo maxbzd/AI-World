@@ -41,6 +41,15 @@ impl SavedReplay {
         })
     }
 
+    /// A native scheduled operation inside the currently uncommitted simulation chunk.
+    /// The persisted clock is still the previous boundary; only the scheduler supplies this minute.
+    pub(crate) fn read_for_mail_turn(c: &Connection, now: SimTime) -> Result<Self> {
+        let mut replay = Self::read(c)?;
+        ensure!(now >= replay.now && now <= SimTime::from_ymd(9999, 12, 31), "Неверная дата почтового хода");
+        replay.now = now;
+        Ok(replay)
+    }
+
     pub fn apply(&mut self, world: &mut World, seq: i64, at: SimTime, ev: &Event) -> Result<()> {
         ensure!(seq == self.seen + 1, "Разрыв журнала перед записью №{seq}");
         ensure!(
