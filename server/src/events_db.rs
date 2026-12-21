@@ -33,6 +33,8 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        let charter=payload["actions"].as_array().is_some_and(|actions|actions.iter().any(|a|a["primitive"]["op"]=="charter" && a["primitive"]["kind"]=="society"));
+        let subject=if charter { payload=json!({"kind":"action_resolved","summary":"Внутреннее дело игрового клуба"});None } else {subject};
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
@@ -72,6 +74,8 @@ mod tests {
             [1,{"type":"cash","amount":-2000}],
             [1,{"type":"discovery","event":{"change":{"registered":{"sound":true}}}}]
         ]}], "effects":[[2,{"type":"discovery","event":{"change":{"reviewed":{"result":"supports"}}}}]]});
+        let charter=payload["actions"].as_array().is_some_and(|actions|actions.iter().any(|a|a["primitive"]["op"]=="charter" && a["primitive"]["kind"]=="society"));
+        let subject=if charter { payload=json!({"kind":"action_resolved","summary":"Внутреннее дело игрового клуба"});None } else {subject};
         public_effects(&mut payload);
         assert_eq!(payload["actions"][0]["effects"][0][1]["amount"],-2000);
         assert_eq!(payload["actions"][0]["effects"][1][1],json!({"type":"discovery"}));

@@ -86,12 +86,24 @@ function evening(p) {
   </article>`;
 }
 
-function council(c, need) {
+function charter(a) {
+  if (!a) return '';
+  const states = { discussion:'Обсуждение',voting:'Идёт голосование',no_quorum:'Нет кворума',tie:'Ничья',rejected:'Отклонено',scheduled:'Решение принято; ещё не действует',effective:'Вступило в силу' };
+  return `<details data-keep="charter-${Number(a.group)}"><summary>Устав · версия ${Number(a.version)}</summary>
+    <p>Обычные предложения вносит ${a.floor === 'chair' ? 'только организатор' : 'любой участник'}. Действует с ${esc(a.since)}.</p>
+    ${a.phase ? `<p>${esc(states[a.phase] || 'Неизвестный итог')}${a.deadline ? ' · до '+esc(a.deadline) : ''}</p>` : ''}
+    ${a.required != null ? `<small>За: ${Number(a.yes)} · против: ${Number(a.no)} · воздержались: ${Number(a.abstained)} · кворум: ${Number(a.required)}</small>` : ''}
+    ${a.phase === 'scheduled' ? `<small>Новые права с ${esc(a.effective_if_passed)}</small>` : ''}
+  </details>`;
+}
+
+function council(c, need, rules) {
   const labels = {voting:'Голосование', approved:'Одобрено', rejected:'Отклонено', expired:'Срок истёк', published:'Опубликовано'};
   return `<article>
     ${heading(esc(c.name), labels[c.outcome] || (c.mission ? 'По приглашению' : 'Открытый клуб'), c.outcome === 'published')}
     ${c.mission ? `<p class="rp">${esc(c.mission)}</p>` : ''}
     ${need ? `<small>Заявки на вечерние занятия · ${need.count}${need.mine ? " · моя учтена" : ""}</small>` : ''}
+    ${charter(rules)}
     <small>Руководитель · ${name(c.chair)}</small>
     <details data-keep="team-${c.group}"><summary>${count(c.members,'участник','участника','участников')}</summary>
       <div class="soc-team">${c.team.map(id => link(id)).join('')}</div>
@@ -125,7 +137,7 @@ export function society(d, selected) {
     ['has_councils','Сообщества',s.councils.length + s.invitations.length + plans.length,() =>
       plans.map(evening).join('') +
       s.invitations.map(i => `<article>${heading(esc(i.name),'Приглашение')}<small>От ${link(i.from)} · до ${shortDate(i.deadline)}</small><p class="rp">${esc(i.mission)}</p></article>`).join('') +
-      s.councils.map(c => council(c, s.needs?.find(n => n.group === c.group))).join('')],
+      s.councils.map(c => council(c, s.needs?.find(n => n.group === c.group), d.club_charters?.find(a => a.group === c.group))).join('')],
     ['has_reports','Знакомые',s.reports.length,() => {
       const more = s.reports.slice(3);
       return s.reports.slice(0,3).map(report).join('') + (more.length ? `<details data-keep="reports"><summary>Ещё сведений · ${more.length}</summary>${more.map(report).join('')}</details>` : '');

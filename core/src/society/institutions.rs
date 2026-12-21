@@ -8,150 +8,453 @@ pub fn enabled() -> bool {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all="snake_case")]
-pub enum Floor { #[default] Members, Chair }
+#[serde(rename_all = "snake_case")]
+pub enum Floor {
+    #[default]
+    Members,
+    Chair,
+}
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all="snake_case")]
-pub enum Choice { Yes, No, Abstain }
+#[serde(rename_all = "snake_case")]
+pub enum Choice {
+    Yes,
+    No,
+    Abstain,
+}
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all="snake_case")]
-pub enum Phase { Discussion, Voting, NoQuorum, Tie, Rejected, Scheduled, Effective }
+#[serde(rename_all = "snake_case")]
+pub enum Phase {
+    Discussion,
+    Voting,
+    NoQuorum,
+    Tie,
+    Rejected,
+    Scheduled,
+    Effective,
+}
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all="snake_case")]
-pub enum Target { Set(Floor), Restore(u32) }
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(tag="step", rename_all="snake_case", deny_unknown_fields)]
-pub enum Move {
-    Propose { target: Target, reason: String, quorum: u8, days: u8 },
-    Discuss { proposal: u32, text: String },
-    Amend { proposal: u32, quorum: u8, days: u8 },
-    Open { proposal: u32 },
-    Cast { proposal: u32, choice: Choice },
-    Withdraw { proposal: u32 },
-    Transfer { to: Id },
-    Alternative { name: String, mission: String },
+#[serde(rename_all = "snake_case")]
+pub enum Target {
+    Set(Floor),
+    Restore(u32),
 }
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct Version { pub number:u32, pub floor:Floor, pub since:SimTime, pub proposal:u32 }
+#[serde(tag = "step", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Move {
+    Propose {
+        target: Target,
+        reason: String,
+        quorum: u8,
+        days: u8,
+    },
+    Discuss {
+        proposal: u32,
+        text: String,
+    },
+    Amend {
+        proposal: u32,
+        quorum: u8,
+        days: u8,
+    },
+    Open {
+        proposal: u32,
+    },
+    Cast {
+        proposal: u32,
+        choice: Choice,
+    },
+    Withdraw {
+        proposal: u32,
+    },
+    Transfer {
+        to: Id,
+    },
+    Alternative {
+        name: String,
+        mission: String,
+    },
+}
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Version {
+    pub number: u32,
+    pub floor: Floor,
+    pub since: SimTime,
+    pub proposal: u32,
+}
 #[derive(Debug, Clone, Serialize)]
 struct Proposal {
-    id:u32, author:Id, target:Target, floor:Floor, reason:String, quorum:u8, days:u8, initiated:SimTime,
-    due:Option<SimTime>, eligible:BTreeSet<Id>, votes:BTreeMap<Id,Choice>, comments:Vec<(Id,String)>,
+    id: u32,
+    author: Id,
+    target: Target,
+    floor: Floor,
+    reason: String,
+    quorum: u8,
+    days: u8,
+    initiated: SimTime,
+    due: Option<SimTime>,
+    eligible: BTreeSet<Id>,
+    votes: BTreeMap<Id, Choice>,
+    comments: Vec<(Id, String)>,
 }
 impl Proposal {
-    fn counts(&self)->(usize,usize,usize) {
-        self.votes.values().fold((0,0,0),|(y,n,a),c|match c { Choice::Yes=>(y+1,n,a), Choice::No=>(y,n+1,a), Choice::Abstain=>(y,n,a+1) })
+    fn counts(&self) -> (usize, usize, usize) {
+        self.votes.values().fold((0, 0, 0), |(y, n, a), c| match c {
+            Choice::Yes => (y + 1, n, a),
+            Choice::No => (y, n + 1, a),
+            Choice::Abstain => (y, n, a + 1),
+        })
     }
-    fn required(&self)->usize { (self.eligible.len()*usize::from(self.quorum)).div_ceil(100) }
-    fn phase(&self,t:SimTime)->Phase {
-        let Some(due)=self.due else{return Phase::Discussion};
-        if t<due {return Phase::Voting}
-        let(y,n,a)=self.counts();
-        if y+n+a<self.required(){Phase::NoQuorum}else if y==n {Phase::Tie}else if y<n {Phase::Rejected}
-        else if t<due.plus_days(1){Phase::Scheduled}else{Phase::Effective}
+    fn required(&self) -> usize {
+        (self.eligible.len() * usize::from(self.quorum)).div_ceil(100)
     }
-}
-#[derive(Debug, Clone, Default, Serialize)]
-struct Book { chair:Option<Id>, serial:u32, history:Vec<Version>, current:Option<Proposal> }
-impl Book {
-    fn latest(&self,t:SimTime,origin:SimTime)->Version {
-        let prev=self.history.last().cloned().unwrap_or(Version{number:0,floor:Floor::Members,since:origin,proposal:0});
-        if let Some(p)=&self.current && p.phase(t)==Phase::Effective {
-            Version{number:prev.number+1, floor:p.floor,since:p.due.expect("effective vote has deadline").plus_days(1),proposal:p.id}
-        } else {prev}
-    }
-}
-#[derive(Debug, Clone, Default, Serialize)]
-pub struct Registry(BTreeMap<u32,Book>);
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct View {
-    pub group:u32, pub chair:Id, pub current:Version, pub versions:Vec<Version>, pub serial:u32,
-    pub proposal:Option<u32>, pub author:Option<Id>, pub phase:Option<Phase>, pub reason:Option<String>,
-    pub target:Option<Target>, pub quorum_percent:Option<u8>, pub days:Option<u8>, pub deadline:Option<SimTime>, pub effective_if_passed:Option<SimTime>,
-    pub required:Option<usize>, pub yes:usize, pub no:usize, pub abstained:usize, pub may_vote:bool,
-    pub comments:Vec<(Id,String)>,
-}
-impl Registry {
-    pub fn empty(&self)->bool{self.0.is_empty()}
-    pub(super) fn remove_member(&mut self,g:u32,id:Id,empty:bool){
-        if empty {self.0.remove(&g);return}
-        if let Some(b)=self.0.get_mut(&g) {
-            if b.chair==Some(id){b.chair=None}
-            if b.current.as_ref().is_some_and(|p|p.author==id && p.due.is_none()){b.current=None}
+    fn phase(&self, t: SimTime) -> Phase {
+        let Some(due) = self.due else {
+            return Phase::Discussion;
+        };
+        if t < due {
+            return Phase::Voting;
+        }
+        let (y, n, a) = self.counts();
+        if y + n + a < self.required() {
+            Phase::NoQuorum
+        } else if y == n {
+            Phase::Tie
+        } else if y < n {
+            Phase::Rejected
+        } else if t < due.plus_days(1) {
+            Phase::Scheduled
+        } else {
+            Phase::Effective
         }
     }
-    pub(super) fn chair(&self,g:&Group)->Option<Id> {
-        self.0.get(&g.id).and_then(|b|b.chair).filter(|id|g.members.contains(id)).or_else(||g.chair())
+}
+#[derive(Debug, Clone, Default, Serialize)]
+struct Book {
+    chair: Option<Id>,
+    serial: u32,
+    history: Vec<Version>,
+    current: Option<Proposal>,
+}
+impl Book {
+    fn latest(&self, t: SimTime, origin: SimTime) -> Version {
+        let prev = self.history.last().cloned().unwrap_or(Version {
+            number: 0,
+            floor: Floor::Members,
+            since: origin,
+            proposal: 0,
+        });
+        if let Some(p) = &self.current
+            && p.phase(t) == Phase::Effective
+        {
+            Version {
+                number: prev.number + 1,
+                floor: p.floor,
+                since: p.due.expect("effective vote has deadline").plus_days(1),
+                proposal: p.id,
+            }
+        } else {
+            prev
+        }
     }
-    pub(super) fn floor(&self,g:&Group,t:SimTime)->Floor {
-        self.0.get(&g.id).map(|b|b.latest(t,g.founded).floor).unwrap_or_default()
+}
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct Registry(BTreeMap<u32, Book>);
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct View {
+    pub group: u32,
+    pub chair: Id,
+    pub current: Version,
+    pub versions: Vec<Version>,
+    pub serial: u32,
+    pub proposal: Option<u32>,
+    pub author: Option<Id>,
+    pub phase: Option<Phase>,
+    pub reason: Option<String>,
+    pub target: Option<Target>,
+    pub quorum_percent: Option<u8>,
+    pub days: Option<u8>,
+    pub deadline: Option<SimTime>,
+    pub effective_if_passed: Option<SimTime>,
+    pub required: Option<usize>,
+    pub yes: usize,
+    pub no: usize,
+    pub abstained: usize,
+    pub may_vote: bool,
+    pub comments: Vec<(Id, String)>,
+}
+impl Registry {
+    pub fn empty(&self) -> bool {
+        self.0.is_empty()
     }
-    pub fn view(&self,g:&Group,id:Id,t:SimTime)->Option<View>{
-        if !g.members.contains(&id){return None}
-        let b=self.0.get(&g.id); let p=b.and_then(|b|b.current.as_ref());
-        let phase=p.map(|p|p.phase(t)); let(y,n,a)=p.map(|p|p.counts()).unwrap_or_default();
-        let current=b.map(|b|b.latest(t,g.founded)).unwrap_or(Version{number:0,floor:Floor::Members,since:g.founded,proposal:0});
-        let mut versions=vec![Version{number:0,floor:Floor::Members,since:g.founded,proposal:0}];
-        if let Some(b)=b{versions.extend(b.history.iter().cloned());}
-        if versions.last()!=Some(&current){versions.push(current.clone())}
-        Some(View{group:g.id,chair:self.chair(g)?,current,versions,serial:b.map_or(0,|b|b.serial),proposal:p.map(|p|p.id),author:p.map(|p|p.author),phase,reason:p.map(|p|p.reason.clone()),target:p.map(|p|p.target),quorum_percent:p.map(|p|p.quorum),days:p.map(|p|p.days),deadline:p.and_then(|p|p.due),effective_if_passed:p.and_then(|p|p.due).map(|d|d.plus_days(1)),required:p.filter(|p|p.due.is_some()).map(|p|p.required()),yes:y,no:n,abstained:a,may_vote:phase==Some(Phase::Voting)&&p.is_some_and(|p|p.eligible.contains(&id)&&!p.votes.contains_key(&id)),comments:p.map(|p|p.comments.clone()).unwrap_or_default()})
+    pub(super) fn remove_member(&mut self, g: u32, id: Id, empty: bool) {
+        if empty {
+            self.0.remove(&g);
+            return;
+        }
+        if let Some(b) = self.0.get_mut(&g) {
+            if b.chair == Some(id) {
+                b.chair = None
+            }
+            if b.current
+                .as_ref()
+                .is_some_and(|p| p.author == id && p.due.is_none())
+            {
+                b.current = None
+            }
+        }
     }
-    pub(super) fn check(&self,w:&World,id:Id,t:SimTime,group:u32,serial:u32,op:&Move)->Result<Change,&'static str>{
-        let g=w.groups.get(&group).filter(|g|g.members.contains(&id)).ok_or("Только действующие участники клуба")?;
-        let v=self.view(g,id,t).ok_or("Клуб недоступен")?;
-        if v.serial!=serial {return Err("Обновите карточку: версия предложения изменилась")}
-        let p=self.0.get(&group).and_then(|b|b.current.as_ref());
-        let terms=|q:u8,d:u8| (1..=100).contains(&q)&&(1..=30).contains(&d);
-        let draft=|i:u32|p.is_some_and(|p|p.id==i && p.due.is_none());
-        let desc=match op {
-            Move::Propose{target,reason,quorum,days} => {
-                if matches!(v.phase,Some(Phase::Discussion|Phase::Voting|Phase::Scheduled)) || !valid(reason,180)||!terms(*quorum,*days)||g.members.len()<2 {return Err("Нужно свободное обсуждение, обоснование, кворум 1–100%, срок 1–30 дней и два участника")}
-                let floor=match target{Target::Set(f)=>*f,Target::Restore(index)=>v.versions.iter().find(|x|x.number==*index).ok_or("Версии нет в истории этого клуба")?.floor};
-                if floor==v.current.floor{return Err("Предложение не меняет право")}
+    pub(super) fn chair(&self, g: &Group) -> Option<Id> {
+        self.0
+            .get(&g.id)
+            .and_then(|b| b.chair)
+            .filter(|id| g.members.contains(id))
+            .or_else(|| g.chair())
+    }
+    pub(super) fn floor(&self, g: &Group, t: SimTime) -> Floor {
+        self.0
+            .get(&g.id)
+            .map(|b| b.latest(t, g.founded).floor)
+            .unwrap_or_default()
+    }
+    pub fn view(&self, g: &Group, id: Id, t: SimTime) -> Option<View> {
+        if !g.members.contains(&id) {
+            return None;
+        }
+        let b = self.0.get(&g.id);
+        let p = b.and_then(|b| b.current.as_ref());
+        let phase = p.map(|p| p.phase(t));
+        let (y, n, a) = p.map(|p| p.counts()).unwrap_or_default();
+        let current = b.map(|b| b.latest(t, g.founded)).unwrap_or(Version {
+            number: 0,
+            floor: Floor::Members,
+            since: g.founded,
+            proposal: 0,
+        });
+        let mut versions = vec![Version {
+            number: 0,
+            floor: Floor::Members,
+            since: g.founded,
+            proposal: 0,
+        }];
+        if let Some(b) = b {
+            versions.extend(b.history.iter().cloned());
+        }
+        if versions.last() != Some(&current) {
+            versions.push(current.clone())
+        }
+        Some(View {
+            group: g.id,
+            chair: self.chair(g)?,
+            current,
+            versions,
+            serial: b.map_or(0, |b| b.serial),
+            proposal: p.map(|p| p.id),
+            author: p.map(|p| p.author),
+            phase,
+            reason: p.map(|p| p.reason.clone()),
+            target: p.map(|p| p.target),
+            quorum_percent: p.map(|p| p.quorum),
+            days: p.map(|p| p.days),
+            deadline: p.and_then(|p| p.due),
+            effective_if_passed: p.and_then(|p| p.due).map(|d| d.plus_days(1)),
+            required: p.filter(|p| p.due.is_some()).map(|p| p.required()),
+            yes: y,
+            no: n,
+            abstained: a,
+            may_vote: phase == Some(Phase::Voting)
+                && p.is_some_and(|p| p.eligible.contains(&id) && !p.votes.contains_key(&id)),
+            comments: p.map(|p| p.comments.clone()).unwrap_or_default(),
+        })
+    }
+    pub(super) fn check(
+        &self,
+        w: &World,
+        id: Id,
+        t: SimTime,
+        group: u32,
+        serial: u32,
+        op: &Move,
+    ) -> Result<Change, &'static str> {
+        let g = w
+            .groups
+            .get(&group)
+            .filter(|g| g.members.contains(&id))
+            .ok_or("Только действующие участники клуба")?;
+        let v = self.view(g, id, t).ok_or("Клуб недоступен")?;
+        if v.serial != serial {
+            return Err("Обновите карточку: версия предложения изменилась");
+        }
+        let p = self.0.get(&group).and_then(|b| b.current.as_ref());
+        let terms = |q: u8, d: u8| (1..=100).contains(&q) && (1..=30).contains(&d);
+        let draft = |i: u32| p.is_some_and(|p| p.id == i && p.due.is_none());
+        let desc = match op {
+            Move::Propose {
+                target,
+                reason,
+                quorum,
+                days,
+            } => {
+                if matches!(
+                    v.phase,
+                    Some(Phase::Discussion | Phase::Voting | Phase::Scheduled)
+                ) || !valid(reason, 180)
+                    || !terms(*quorum, *days)
+                    || g.members.len() < 2
+                {
+                    return Err(
+                        "Нужно свободное обсуждение, обоснование, кворум 1–100%, срок 1–30 дней и два участника",
+                    );
+                }
+                let floor = match target {
+                    Target::Set(f) => *f,
+                    Target::Restore(index) => {
+                        v.versions
+                            .iter()
+                            .find(|x| x.number == *index)
+                            .ok_or("Версии нет в истории этого клуба")?
+                            .floor
+                    }
+                };
+                if floor == v.current.floor {
+                    return Err("Предложение не меняет право");
+                }
                 "Поставлен вопрос об уставе; автор ещё не голосовал"
             }
-            Move::Discuss{proposal,text} if draft(*proposal)&&valid(text,180)&&p.is_some_and(|p|p.comments.len()<32) => "Участник обсудил условия",
-            Move::Amend{proposal,quorum,days} if draft(*proposal)&&v.author==Some(id)&&terms(*quorum,*days)&&p.is_some_and(|p|(p.quorum,p.days)!=(*quorum,*days)) => "До открытия уточнены кворум и срок",
-            Move::Open{proposal} if draft(*proposal)&&v.author==Some(id)&&g.members.len()>=2 => "Состав избирателей, кворум и срок зафиксированы",
-            Move::Cast{proposal,..} if v.proposal==Some(*proposal)&&v.may_vote => "Учтён один голос",
-            Move::Withdraw{proposal} if draft(*proposal)&&v.author==Some(id) => "Обсуждение отозвано до начала голосования",
-            Move::Transfer{to} if self.chair(g)==Some(id)&&*to!=id&&g.members.contains(to)&&w.residents.get(to).is_some_and(|r|r.alive&&!r.real) => "Полномочия организатора переданы участнику",
-            Move::Alternative{name,mission} => return w.society.validate(w,id,t,0,&Action::Found{name:name.clone(),mission:mission.clone()}),
-            _=>return Err("Шаг не разрешён: проверьте срок, версию, состав и предыдущий голос"),
+            Move::Discuss { proposal, text }
+                if draft(*proposal)
+                    && valid(text, 180)
+                    && p.is_some_and(|p| p.comments.len() < 32) =>
+            {
+                "Участник обсудил условия"
+            }
+            Move::Amend {
+                proposal,
+                quorum,
+                days,
+            } if draft(*proposal)
+                && v.author == Some(id)
+                && terms(*quorum, *days)
+                && p.is_some_and(|p| (p.quorum, p.days) != (*quorum, *days)) =>
+            {
+                "До открытия уточнены кворум и срок"
+            }
+            Move::Open { proposal }
+                if draft(*proposal) && v.author == Some(id) && g.members.len() >= 2 =>
+            {
+                "Состав избирателей, кворум и срок зафиксированы"
+            }
+            Move::Cast { proposal, .. } if v.proposal == Some(*proposal) && v.may_vote => {
+                "Учтён один голос"
+            }
+            Move::Withdraw { proposal } if draft(*proposal) && v.author == Some(id) => {
+                "Обсуждение отозвано до начала голосования"
+            }
+            Move::Transfer { to }
+                if self.chair(g) == Some(id)
+                    && *to != id
+                    && g.members.contains(to)
+                    && w.residents.get(to).is_some_and(|r| r.alive && !r.real) =>
+            {
+                "Полномочия организатора переданы участнику"
+            }
+            Move::Alternative { name, mission } => {
+                return w.society.validate(
+                    w,
+                    id,
+                    t,
+                    0,
+                    &Action::Found {
+                        name: name.clone(),
+                        mission: mission.clone(),
+                    },
+                );
+            }
+            _ => return Err("Шаг не разрешён: проверьте срок, версию, состав и предыдущий голос"),
         };
         Ok(Change::Local(desc.into()))
     }
-    pub(super) fn record(&mut self,g:&Group,id:Id,t:SimTime,op:&Move){
-        let b=self.0.entry(g.id).or_default();
+    pub(super) fn record(&mut self, g: &Group, id: Id, t: SimTime, op: &Move) {
+        let b = self.0.entry(g.id).or_default();
         b.serial += 1;
         match op {
-            Move::Propose{target,reason,quorum,days}=>{
-                let prev=b.latest(t,g.founded);
-                if prev.number>0&&b.history.last().is_none_or(|v|v.number<prev.number){b.history.push(prev)}
-                let floor=match target{Target::Set(f)=>*f,Target::Restore(0)=>Floor::Members,Target::Restore(n)=>b.history.iter().find(|v|v.number==*n).map_or(Floor::Members,|v|v.floor)};
-                b.current=Some(Proposal{id:b.serial,author:id,target:*target,floor,reason:reason.trim().into(),quorum:*quorum,days:*days,initiated:t,due:None,eligible:BTreeSet::new(),votes:BTreeMap::new(),comments:vec![]})
+            Move::Propose {
+                target,
+                reason,
+                quorum,
+                days,
+            } => {
+                let prev = b.latest(t, g.founded);
+                if prev.number > 0 && b.history.last().is_none_or(|v| v.number < prev.number) {
+                    b.history.push(prev)
+                }
+                let floor = match target {
+                    Target::Set(f) => *f,
+                    Target::Restore(0) => Floor::Members,
+                    Target::Restore(n) => b
+                        .history
+                        .iter()
+                        .find(|v| v.number == *n)
+                        .map_or(Floor::Members, |v| v.floor),
+                };
+                b.current = Some(Proposal {
+                    id: b.serial,
+                    author: id,
+                    target: *target,
+                    floor,
+                    reason: reason.trim().into(),
+                    quorum: *quorum,
+                    days: *days,
+                    initiated: t,
+                    due: None,
+                    eligible: BTreeSet::new(),
+                    votes: BTreeMap::new(),
+                    comments: vec![],
+                })
             }
-            Move::Transfer{to}=>b.chair=Some(*to),
-            Move::Withdraw{..}=>b.current=None,
-            Move::Alternative{..}=>{}
-            other=>if let Some(p)=&mut b.current {match other{
-                Move::Discuss{text,..}=>p.comments.push((id,text.trim().into())),
-                Move::Amend{quorum,days,..}=>{p.quorum=*quorum;p.days=*days},
-                Move::Open{..}=>{p.eligible=g.members.clone();p.due=Some(t.plus_days(i64::from(p.days)))},
-                Move::Cast{choice,..}=>{p.votes.entry(id).or_insert(*choice);},
-                _=>{}
-            }}
+            Move::Transfer { to } => b.chair = Some(*to),
+            Move::Withdraw { .. } => b.current = None,
+            Move::Alternative { .. } => {}
+            other => {
+                if let Some(p) = &mut b.current {
+                    match other {
+                        Move::Discuss { text, .. } => p.comments.push((id, text.trim().into())),
+                        Move::Amend { quorum, days, .. } => {
+                            p.quorum = *quorum;
+                            p.days = *days
+                        }
+                        Move::Open { .. } => {
+                            p.eligible = g.members.clone();
+                            p.due = Some(t.plus_days(i64::from(p.days)))
+                        }
+                        Move::Cast { choice, .. } => {
+                            p.votes.entry(id).or_insert(*choice);
+                        }
+                        _ => {}
+                    }
+                }
+            }
         }
     }
 }
 
 /// A resident may simply pursue a different intention. Only ordinary reflection slots are used.
-pub fn decide(v:&crate::mind::ResidentView, reason:crate::model::WakeReason, mut rng:crate::rng::Rng)->Option<crate::mind::ReflectResponse>{
+pub fn decide(
+    v: &crate::mind::ResidentView,
+    reason: crate::model::WakeReason,
+    mut rng: crate::rng::Rng,
+) -> Option<crate::mind::ReflectResponse> {
     use crate::model::WakeReason;
-    if !matches!(reason,WakeReason::Weekly|WakeReason::Message)||v.energy<25.||!rng.chance(0.33){return None}
+    if !matches!(reason, WakeReason::Weekly | WakeReason::Message)
+        || v.energy < 25.
+        || !rng.chance(0.33)
+    {
+        return None;
+    }
     for c in &v.society.charters {
-        let council=v.society.councils.iter().find(|x|x.group==c.group)?;
-        if council.members<2{continue}
+        let council = v.society.councils.iter().find(|x| x.group == c.group)?;
+        if council.members < 2 {
+            continue;
+        }
         let (wish,change)=match (c.phase,c.proposal){
             (Some(Phase::Discussion),Some(p)) if c.author==Some(v.id)=>("Хочу закрепить срок и открыть голосование.", Move::Open{proposal:p}),
             (Some(Phase::Discussion),Some(p)) if !c.comments.iter().any(|(a,_)|*a==v.id)=>("Обсудим условия до первого голоса.",Move::Discuss{proposal:p,text:if c.quorum_percent.unwrap_or(0)>50{"Не у всех найдётся свободный вечер. Предлагаю кворум в половину участников."}else{"Оставим время тем, кто заходит не каждый день."}.into()}),
@@ -165,7 +468,18 @@ pub fn decide(v:&crate::mind::ResidentView, reason:crate::model::WakeReason, mut
             }
             _=>continue,
         };
-        return Some(crate::mind::ReflectResponse{lookup:None,thought:wish.into(),intents:vec![wish.into()],actions:vec![vec![Primitive::Society{action:Action::Charter{group:c.group,serial:c.serial,change}}]]})
+        return Some(crate::mind::ReflectResponse {
+            lookup: None,
+            thought: wish.into(),
+            intents: vec![wish.into()],
+            actions: vec![vec![Primitive::Society {
+                action: Action::Charter {
+                    group: c.group,
+                    serial: c.serial,
+                    change,
+                },
+            }]],
+        });
     }
     None
 }

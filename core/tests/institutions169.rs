@@ -1,0 +1,441 @@
+//! Real Sim, Judge, SQLite and saved replay. The scenario supplies intentions, not outcomes.
+use aiworld_core::{
+    mind::{Brain, CacheMode, Mind, ReflectRequest, ReflectResponse},
+    model::{GodOp, Primitive},
+    pack::Pack,
+    sim::Sim,
+    society::{
+        Action,
+        institutions::{Choice::*, Floor, Move, Phase, Target, View},
+    },
+    time::SimTime,
+};
+use std::{
+    path::{Path, PathBuf},
+    process::Command,
+};
+struct Quiet;
+impl Mind for Quiet {
+    fn decompose(
+        &self,
+        _: &aiworld_core::mind::DecomposeRequest,
+    ) -> anyhow::Result<Vec<Primitive>> {
+        Ok(vec![])
+    }
+    fn social(&self, _: &aiworld_core::mind::SocialRequest) -> anyhow::Result<f64> {
+        Ok(0.8)
+    }
+    fn name(&self) -> &str {
+        "offline-scenario-169"
+    }
+    fn reflect(&self, _: &ReflectRequest) -> anyhow::Result<ReflectResponse> {
+        Ok(ReflectResponse {
+            lookup: None,
+            thought: "Тихий день".into(),
+            intents: vec![],
+            actions: vec![],
+        })
+    }
+}
+fn brain() -> Brain {
+    Brain::new(Box::new(Quiet), CacheMode::Record)
+}
+fn pack() -> Pack {
+    Pack::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019")).unwrap()
+}
+struct Case {
+    sim: Sim,
+    path: PathBuf,
+    root: PathBuf,
+}
+impl Drop for Case {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.root);
+    }
+}
+impl Case {
+    fn new(name: &str) -> Self {
+        let root = std::env::temp_dir().join(format!("aiworld169-{}-{name}", std::process::id()));
+        std::fs::create_dir(&root).unwrap();
+        let path = root.join("world.db");
+        let seed = std::env::var("AIWORLD_169_TEST_SEED")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(169);
+        let mut sim = Sim::create(&path, pack(), seed, 8, brain()).unwrap();
+        sim.god(
+            (1..=8).collect(),
+            vec![GodOp::SetAge { years: 30 }],
+            "Контрольный состав",
+        )
+        .unwrap();
+        Self { sim, path, root }
+    }
+    fn reload(&mut self) {
+        self.sim = Sim::open_saved(&self.path, pack(), brain()).unwrap();
+    }
+    fn act(&mut self, id: u32, p: Primitive, ok: bool) {
+        assert_eq!(
+            aiworld_core::llm::parse_action(&serde_json::to_value(&p).unwrap()),
+            p
+        );
+        let a = self
+            .sim
+            .act_now(id, "Проверка намерения", vec![p], self.sim.world.now)
+            .unwrap()
+            .remove(0);
+        assert_eq!(a.ok, ok, "{a:?}");
+        if !ok {
+            assert!(a.effects.is_empty());
+            assert_eq!(a.minutes, 0);
+        }
+    }
+    fn club(&mut self, name: &str, ids: &[u32]) -> u32 {
+        let owner = ids[0];
+        self.act(
+            owner,
+            Primitive::CreateGroup {
+                name: name.into(),
+                topic: "досуг".into(),
+            },
+            true,
+        );
+        let g = self.sim.world.last_group;
+        for &i in &ids[1..] {
+            self.act(i, Primitive::JoinGroup { group: g }, true);
+        }
+        g
+    }
+    fn view(&self, g: u32, id: u32) -> Option<View> {
+        let w = &self.sim.world;
+        w.society.institutions.view(&w.groups[&g], id, w.now)
+    }
+    fn run(&mut self, t: SimTime) {
+        self.sim.run_until(t).unwrap();
+        assert_eq!(self.sim.world.now, t)
+    }
+    fn cmd(&mut self, g: u32, id: u32, change: Move, ok: bool) {
+        let serial = self.view(g, id).map_or(0, |v| v.serial);
+        self.act(
+            id,
+            Primitive::Society {
+                action: Action::Charter {
+                    group: g,
+                    serial,
+                    change,
+                },
+            },
+            ok,
+        );
+    }
+    fn draft(&mut self, g: u32, id: u32, target: Target, quorum: u8) -> u32 {
+        self.cmd(
+            g,
+            id,
+            Move::Propose {
+                target,
+                reason: "Изменить право вносить предложения".into(),
+                quorum,
+                days: 1,
+            },
+            true,
+        );
+        self.view(g, id).unwrap().proposal.unwrap()
+    }
+    fn floor(&self, g: u32, id: u32) -> bool {
+        let w = &self.sim.world;
+        w.society
+            .validate(
+                w,
+                id,
+                w.now,
+                w.residents[&id].cash_minor,
+                &Action::Motion {
+                    group: g,
+                    text: "Проведём воскресную встречу".into(),
+                },
+            )
+            .is_ok()
+    }
+}
+// Keep the environment switch scoped to a separate process, never mutate global state in parallel tests.
+fn opt_in(test: &str) -> bool {
+    if std::env::var("AIWORLD_169_CASE").as_deref() == Ok(test) {
+        return true;
+    }
+    let s = Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", test, "--nocapture"])
+        .env("AIWORLD_169_CASE", test)
+        .env("AIWORLD_INSTITUTIONS", "open")
+        .status()
+        .unwrap();
+    assert!(s.success());
+    false
+}
+#[test]
+fn dated_rights_restore_and_saved_game() {
+    if !opt_in("dated_rights_restore_and_saved_game") {
+        return;
+    }
+    let mut c = Case::new("date");
+    let g = c.club("Литературный клуб", &[1, 2, 3, 4]);
+    let other = c.club("Второй клуб", &[2, 4, 5]);
+    let start = c.sim.world.now;
+    let p = c.draft(g, 2, Target::Set(Floor::Chair), 100);
+    c.cmd(
+        g,
+        3,
+        Move::Discuss {
+            proposal: p,
+            text: "Разные смены: предлагаю 50%.".into(),
+        },
+        true,
+    );
+    c.cmd(
+        g,
+        2,
+        Move::Amend {
+            proposal: p,
+            quorum: 50,
+            days: 1,
+        },
+        true,
+    );
+    c.cmd(g, 2, Move::Open { proposal: p }, true);
+    c.cmd(
+        g,
+        2,
+        Move::Amend {
+            proposal: p,
+            quorum: 1,
+            days: 1,
+        },
+        false,
+    );
+    assert_eq!(c.view(g, 2).unwrap().yes, 0);
+    c.cmd(
+        g,
+        1,
+        Move::Cast {
+            proposal: p,
+            choice: Yes,
+        },
+        true,
+    );
+    c.cmd(
+        g,
+        2,
+        Move::Cast {
+            proposal: p,
+            choice: Yes,
+        },
+        true,
+    );
+    c.cmd(
+        g,
+        3,
+        Move::Cast {
+            proposal: p,
+            choice: No,
+        },
+        true,
+    );
+    c.cmd(
+        g,
+        4,
+        Move::Cast {
+            proposal: p,
+            choice: Abstain,
+        },
+        true,
+    );
+    c.cmd(
+        g,
+        4,
+        Move::Cast {
+            proposal: p,
+            choice: Yes,
+        },
+        false,
+    );
+    c.run(start.plus_days(1));
+    let v = c.view(g, 2).unwrap();
+    assert_eq!(
+        (v.phase, v.yes, v.no, v.abstained),
+        (Some(Phase::Scheduled), 2, 1, 1)
+    );
+    assert!(c.floor(g, 2));
+    c.cmd(
+        g,
+        2,
+        Move::Cast {
+            proposal: p,
+            choice: Yes,
+        },
+        false,
+    );
+    c.reload();
+    assert_eq!(c.view(g, 2).unwrap(), v);
+    c.run(start.plus_days(2));
+    assert!(!c.floor(g, 2));
+    assert!(c.floor(g, 1));
+    assert!(c.floor(other, 4));
+    c.act(
+        2,
+        Primitive::Society {
+            action: Action::Motion {
+                group: g,
+                text: "Обычное предложение".into(),
+            },
+        },
+        false,
+    );
+    c.cmd(g, 1, Move::Transfer { to: 3 }, true);
+    assert!(c.floor(g, 3));
+    assert!(!c.floor(g, 1));
+    assert_eq!(c.sim.world.groups[&g].founder, 1);
+    let restore = c.draft(g, 2, Target::Restore(0), 50);
+    c.cmd(g, 2, Move::Open { proposal: restore }, true);
+    for i in [2, 3] {
+        c.cmd(
+            g,
+            i,
+            Move::Cast {
+                proposal: restore,
+                choice: Yes,
+            },
+            true,
+        );
+    }
+    c.run(start.plus_days(4));
+    c.reload();
+    let v = c.view(g, 2).unwrap();
+    assert_eq!((v.current.number, v.current.floor), (2, Floor::Members));
+    assert_eq!(v.versions.len(), 3);
+    assert!(c.floor(g, 2));
+    println!(
+        "TRACE group={g} effective_minute={} versions={} other_floor_unchanged=true",
+        v.current.since.0,
+        v.versions.len()
+    );
+}
+#[test]
+fn tie_quorum_electorate_and_isolation() {
+    if !opt_in("tie_quorum_electorate_and_isolation") {
+        return;
+    }
+    let mut c = Case::new("tie");
+    let a = c.club("Соседи", &[1, 2, 3]);
+    let b = c.club("Вечерний клуб", &[2, 3, 4]);
+    let now = c.sim.world.now;
+    let pa = c.draft(a, 1, Target::Set(Floor::Chair), 50);
+    let pb = c.draft(b, 2, Target::Set(Floor::Chair), 100);
+    c.cmd(a, 1, Move::Open { proposal: pa }, true);
+    c.cmd(b, 2, Move::Open { proposal: pb }, true);
+    c.cmd(
+        a,
+        1,
+        Move::Cast {
+            proposal: pa,
+            choice: Yes,
+        },
+        true,
+    );
+    c.cmd(
+        a,
+        2,
+        Move::Cast {
+            proposal: pa,
+            choice: No,
+        },
+        true,
+    );
+    c.cmd(
+        b,
+        3,
+        Move::Cast {
+            proposal: pb,
+            choice: Yes,
+        },
+        true,
+    );
+    assert!(c.view(a, 4).is_none());
+    c.act(4, Primitive::JoinGroup { group: a }, true);
+    c.cmd(
+        a,
+        4,
+        Move::Cast {
+            proposal: pa,
+            choice: Yes,
+        },
+        false,
+    );
+    c.act(2, Primitive::LeaveGroup { group: a }, true);
+    assert!(c.view(a, 2).is_none());
+    c.act(2, Primitive::JoinGroup { group: a }, true);
+    c.cmd(
+        a,
+        2,
+        Move::Cast {
+            proposal: pa,
+            choice: Yes,
+        },
+        false,
+    );
+    c.run(now.plus_days(1));
+    c.reload();
+    assert_eq!(c.view(a, 1).unwrap().phase, Some(Phase::Tie));
+    assert_eq!(c.view(b, 3).unwrap().phase, Some(Phase::NoQuorum));
+    assert_eq!(c.view(b, 3).unwrap().current.number, 0);
+    assert!(c.floor(a, 3));
+}
+#[test]
+fn withdrawal_alternative_transfer_and_stale_revision() {
+    if !opt_in("withdrawal_alternative_transfer_and_stale_revision") {
+        return;
+    }
+    let mut c = Case::new("fork");
+    let g = c.club("Озеленение", &[1, 2, 3]);
+    let p = c.draft(g, 2, Target::Set(Floor::Chair), 60);
+    let stale = Primitive::Society {
+        action: Action::Charter {
+            group: g,
+            serial: 0,
+            change: Move::Withdraw { proposal: p },
+        },
+    };
+    c.act(2, stale, false);
+    c.cmd(g, 3, Move::Withdraw { proposal: p }, false);
+    c.cmd(g, 2, Move::Withdraw { proposal: p }, true);
+    let p = c.draft(g, 2, Target::Set(Floor::Chair), 50);
+    c.act(2, Primitive::LeaveGroup { group: g }, true);
+    assert_eq!(c.view(g, 1).unwrap().proposal, None);
+    c.cmd(g, 1, Move::Open { proposal: p }, false);
+    c.cmd(g, 3, Move::Transfer { to: 1 }, false);
+    c.cmd(g, 1, Move::Transfer { to: 8 }, false);
+    c.cmd(
+        g,
+        3,
+        Move::Alternative {
+            name: "Независимые садоводы".into(),
+            mission: "Выбирать другой порядок обсуждения".into(),
+        },
+        true,
+    );
+    let fork = c.sim.world.last_group;
+    assert!(fork != g);
+    assert_eq!(
+        c.sim.world.groups[&fork]
+            .members
+            .iter()
+            .copied()
+            .collect::<Vec<_>>(),
+        vec![3]
+    );
+    assert!(c.sim.world.groups[&g].members.contains(&3));
+    assert!(c.view(fork, 1).is_none());
+    c.act(3, Primitive::LeaveGroup { group: g }, true);
+    c.reload();
+    assert!(c.view(g, 3).is_none());
+    assert!(c.view(fork, 3).is_some());
+}

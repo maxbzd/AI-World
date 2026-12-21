@@ -143,12 +143,21 @@ pub fn dossier(world: &World, pack: &Pack, id: ResidentId, events: &[(SimTime, E
     let timeline: Vec<Value> = events.iter().rev().filter_map(|(t, e)| timeline_entry(pack, *t, e, id)).take(80).collect();
     let languages: Vec<Value> = r.languages.iter().map(|(c, v)| json!({"code": c, "name": lang_name(c), "level": v})).collect();
     let country = pack.country(&r.citizenship).map(|c| c.name.clone()).unwrap_or_else(|| r.citizenship.clone());
+    let mut society = world.society.view(world,id,now,true);
+    // Spectator dossiers contain aggregate outcomes only. Individual ballots and the
+    // member discussion belong to the non-public decision context.
+    let charters:Vec<_>=std::mem::take(&mut society.charters).into_iter().filter(|x|x.serial>0).map(|v|json!({
+        "group":v.group,"version":v.current.number,"floor":v.current.floor,"since":v.current.since.date_string(),
+        "phase":v.phase,"deadline":v.deadline.map(|d|d.to_string()),
+        "effective_if_passed":v.effective_if_passed.map(|d|d.to_string()),
+        "yes":v.yes,"no":v.no,"abstained":v.abstained,"required":v.required
+    })).collect();
     Some(json!({
         "id": r.id, "name": r.name, "sex": r.sex, "age": r.age(now), "born": r.born.date_string(), "alive": r.alive, "died": r.died.map(|d| d.date_string()),
         "biography": r.portrait.as_ref().map(|p| p.biography.clone()).filter(|b| !b.is_empty()).unwrap_or_else(|| biography(world, pack, r)),
         "facts": biography(world, pack, r),
         "portrait": r.portrait,
-        "society":world.society.view(world,id,now,true),
+        "society":society, "club_charters":charters,
         "initiatives":world.initiatives.personal(id).filter(|i|i.card.updated<=now).take(24).collect::<Vec<_>>(),
         "initiative_details":crate::initiative_runtime::details(world,id,now),
         "initiative_sources":world.initiatives.source_ids(id,now),

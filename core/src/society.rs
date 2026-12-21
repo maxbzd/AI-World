@@ -1,6 +1,7 @@
 //! Subjective knowledge, personal goals, negotiated work and club decisions.
 //! Only accepted actions change the projection. Cash and posts use normal deltas.
 mod evenings;
+pub mod institutions;
 pub use evenings::{Evening, Funding, Need, evening_step};
 
 pub fn evenings_enabled() -> bool {
@@ -18,6 +19,7 @@ use std::collections::BTreeMap;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum Action {
+    Charter { group: u32, serial: u32, change: institutions::Move },
     Found {
         name: String,
         mission: String,
@@ -312,6 +314,8 @@ pub struct Council {
 
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct Society {
+    #[serde(skip_serializing_if="institutions::Registry::empty")]
+    pub institutions: institutions::Registry,
     goals: BTreeMap<Id, Goal>,
     reports: BTreeMap<Id, Vec<Report>>,
     deals: BTreeMap<u32, Deal>,
@@ -325,6 +329,8 @@ pub struct Society {
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Perspective {
+    #[serde(default,skip_serializing_if="Vec::is_empty")]
+    pub charters:Vec<institutions::View>,
     pub strategy: Option<Progress>,
     pub reports: Vec<Report>,
     pub orders: Vec<Order>,
@@ -366,6 +372,7 @@ impl Society {
             .filter(move |i| i.expires > t)
     }
     pub fn leave(&mut self, group: u32, id: Id, empty: bool) {
+        self.institutions.remove_member(group,id,empty);
         self.evenings.leave(group, id, empty, &mut self.deals);
         if empty {
             self.missions.remove(&group);
@@ -442,7 +449,7 @@ impl Society {
                 let outcome = b.map(|x| x.outcome(t));
                 Council {
                     mission: self.missions.get(&g.id).cloned(),
-                    chair: g.chair().unwrap(),
+                    chair: self.institutions.chair(g).unwrap(),
                     team: g.members.iter().copied().collect(),
                     group: g.id,
                     name: g.name.clone(),
@@ -460,6 +467,7 @@ impl Society {
             })
             .collect();
         Perspective {
+            charters: if institutions::enabled() { w.groups.values().filter_map(|g|self.institutions.view(g,id,t)).collect() } else {vec![]},
             invitations: self.invites(id, t).cloned().collect(),
             needs: self.evenings.needs(&councils, id, t),
             evenings: self.evenings.history(&self.deals, id, t, archive),
@@ -489,6 +497,10 @@ impl Society {
                 && (me.relations.contains_key(to) || me.threads.contains_key(to))
         };
         match op {
+            Charter {group,serial,change} => {
+                if !institutions::enabled() || me.real {return Err("Игровой модуль уставов выключен или житель недоступен")}
+                self.institutions.check(w,id,t,*group,*serial,change)
+            }
             EveningNeed { .. }
             | EveningMotion { .. }
             | Commission { .. }
@@ -517,7 +529,7 @@ impl Society {
                     .groups
                     .get(group)
                     .filter(|g| {
-                        g.chair() == Some(id) && !g.members.contains(to) && g.members.len() < 40
+                        self.institutions.chair(g) == Some(id) && !g.members.contains(to) && g.members.len() < 40
                     })
                     .ok_or("Проверьте состав организации")?;
                 let mission = self
@@ -734,7 +746,8 @@ impl Society {
                 let status = b.map(|b| b.outcome(t));
                 match op {
                     Motion { text, .. }
-                        if valid(text, 320)
+                        if (self.institutions.floor(g,t) == institutions::Floor::Members || self.institutions.chair(g) == Some(id))
+                            && valid(text, 320)
                             && g.members.len() >= 2
                             && !matches!(status, Some(Outcome::Voting | Outcome::Approved)) =>
                     {
@@ -818,6 +831,10 @@ impl Society {
         // deal projections as a plain motion or private order.
         let normalized = evenings::normalize(op);
         match normalized.as_ref().unwrap_or(op) {
+            Charter {group,change,..} => {
+                if let Some(g)=groups.get(group) {self.institutions.record(g,id,t,change)}
+                if let institutions::Move::Alternative{mission,..}=change && let Some((_,crate::model::Delta::GroupCreate{id:new_id,..}))=a.effects.first(){self.missions.insert(*new_id,mission.trim().into());}
+            }
             EveningNeed { .. } | EveningSession { .. } => {}
             EveningMotion { .. } | Commission { .. } => unreachable!("normalized above"),
             Found { mission, .. } => {
