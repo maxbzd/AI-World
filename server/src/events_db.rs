@@ -33,6 +33,12 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        if kind == "licensing170" || payload.get("type").and_then(Value::as_str) == Some("licensing170") {
+            // Keep the cursor advancing; never forward an owner-only receipt, even if its SQL header is inconsistent.
+            out.push(json!({"seq":seq,"t":t,"date":format_time(t),"kind":"private_record","subject":null,"payload":{"type":"private_record"}}));
+            last = seq;
+            continue;
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
@@ -76,5 +82,28 @@ mod tests {
         assert_eq!(payload["actions"][0]["effects"][0][1]["amount"],-2000);
         assert_eq!(payload["actions"][0]["effects"][1][1],json!({"type":"discovery"}));
         assert_eq!(payload["effects"][0][1],json!({"type":"discovery"}));
+    }
+}
+
+#[cfg(test)]
+mod licensing_privacy {
+    use super::*;
+    #[test]
+    fn private_terms_are_absent_even_with_mismatched_header_and_cursor_advances() {
+        let filename=format!("r6-private-170-{}-{}.db",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos());
+        let path=std::env::temp_dir().join(filename);
+        let db=Connection::open(&path).unwrap();
+        db.execute_batch("create table events(seq integer primary key,t integer,kind text,subject integer,payload text)").unwrap();
+        for (seq,k,ty) in [(1,"licensing170","licensing170"),(2,"licensing170","effects"),(3,"effects","licensing170")]{
+            db.execute("insert into events values(?1,0,?2,99,?3)",params![seq,k,json!({"type":ty,"key":"PRIVATE170","share":12345}).to_string()]).unwrap();
+        }
+        drop(db);
+        for n in 0..3{
+            let (page,cursor)=events_after(&path,n,1).unwrap();assert_eq!(cursor,n+1);assert_eq!(page.len(),1);
+            assert_eq!(page[0]["payload"],json!({"type":"private_record"}));assert_eq!(page[0]["subject"],Value::Null);
+            assert!(!page[0].to_string().contains("PRIVATE170"));
+        }
+        let (empty,cursor)=events_after(&path,3,10).unwrap();assert!(empty.is_empty());assert_eq!(cursor,3);
+        std::fs::remove_file(path).unwrap();
     }
 }

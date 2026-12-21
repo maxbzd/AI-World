@@ -26,6 +26,7 @@ pub mod initiative_runtime;
 pub mod intent_planner;
 pub mod judge;
 pub mod law;
+pub mod licensing170;
 pub mod lab;
 pub mod legal;
 pub mod life;
