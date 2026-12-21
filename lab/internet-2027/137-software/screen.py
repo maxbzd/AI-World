@@ -32,7 +32,7 @@ def main():
                 page.set_viewport_size({"width":width,"height":900})
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),width
                 page.screenshot(path=out/f"workshop-{width}.png")
-            page.locator("#actor").fill("2");expect(page.locator("#content")).to_be_empty()
+            page.locator("#actor").fill("2");expect(page.locator("#content")).to_be_empty();expect(page.locator("#field-title")).to_have_value("")
             page.locator("#refresh").click();expect(page.locator("#content")).to_contain_text("Пока нет проектов")
             assert "Тестовая мастерская" not in page.locator("#content").inner_text()
             page.locator("#actor").fill("4294967295");page.locator("#refresh").click()
