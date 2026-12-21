@@ -893,8 +893,17 @@ impl Sim {
                 return Ok(());
             }
         }
-        if crate::connections161::in_meeting(self,id,t)? { return Ok(()) }
-        if weekly && player.is_none() && crate::connections161::weekly(self,id,t)? { return Ok(()) }
+        // Busy time replaces choices, not the existing weekly retrospective.
+        let occupied=crate::connections161::in_meeting(self,id,t)?;
+        let attended=!occupied && weekly && player.is_none() && crate::connections161::weekly(self,id,t)?;
+        if occupied || attended {
+            if weekly {
+                let effects=crate::life::week(&self.world,&self.world.residents[&id],t);
+                self.emit(t,Event::Effects{id,cause:"Ритм недели".into(),effects})?;
+            }
+            if attended { self.stats.actions_ok+=1; }
+            return Ok(());
+        }
         let view = self.reflection_view(id, t, reason);
         let context = DecisionContext { inbox: view.inbox.clone(), destinations: view.destinations.clone(), move_plan: view.move_plan.clone(), finance: view.finance.clone() };
         let background = self.over_limit() || self.world.residents[&id].attention == Some(0)
