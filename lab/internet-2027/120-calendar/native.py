@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory(prefix='calendar120-') as d:
  game(stock,a);game(cli,b);play(stock,a,4,'days');play(cli,b,4,'days')
  check('OFF native and stock 4-day event rows identical',digest(a)==digest(b));baseline=digest(a)
  count=rows(b,'select count(*) from events')[0][0];view(b,1);check('observer does not migrate or write disabled legacy world',not rows(b,"select name from sqlite_master where name like 'calendar120_%'") and rows(b,'select count(*) from events')[0][0]==count)
- game(stock,db);run(stock,'add-person','--db',db,'--name','Контроль Смены','--profession','factory_worker','--age',28,'--invented','--pack',pack,'--mind','mock');emp=rows(db,"select max(subject) from events where kind='born'")[0][0]
+ game(stock,db);run(stock,'add-person','--db',db,'--name','Контроль Смены','--sex','female','--profession','factory_worker','--age',28,'--invented','--pack',pack,'--mind','mock');emp=rows(db,"select max(subject) from events where kind='born'")[0][0]
  do=act_for(db);initial=packet(db,0,{'kind':'switch','on':True});r=request(db,initial);check('repeated enable exactly one native receipt',request(db,initial)['repeated'] and r['revision']==view(db,1)['revision'])
  old=packet(db,1,{'kind':'zone','offset':15});do(1,'zone',offset=60);check('stale revision rejected','изменилось' in request(db,old,False))
  do(1,'create',service='meet',agenda='Закрытое собеседование',local_start=660,duration=30);rid=1
@@ -82,9 +82,10 @@ with tempfile.TemporaryDirectory(prefix='calendar120-') as d:
  with sqlite3.connect(db) as src, sqlite3.connect(invalid) as dest:
   src.backup(dest);state=json.loads(dest.execute("select data from calendar120_state where id=1").fetchone()[0]);state['rooms']['1']['start']=2**63-1;dest.execute("update calendar120_state set data=?",(json.dumps(state),));dest.commit()
  check('damaged timestamp refused before projecting local clock','Испорчена карточка' in request(invalid,{'type':'view','actor':1},False))
+ do(1,'create',service='meet',agenda='Ночной контроль',local_start=1680,duration=20);do(1,'invite',room=5,person=emp);do(emp,'reply',room=5,answer='accepted',local_alternative=None);do(emp,'attend',room=5,delay=0);do(1,'attend',room=5,delay=0)
  pr=packet(db,1,{'kind':'auto','on':True});run(cli,'fork','--db',db,'--out',fork,'--pack',pack)
  check('same-seed fork rejects past-world command','Другой мир' in request(fork,pr,False));check('fork preserves prior actual evidence',getroom(fork,1,rid)['event_refs']==getroom(db,1,rid)['event_refs'])
- play(cli,db,1440);check('restart never charges twice',len(debit(db,rid))==4)
+ play(cli,db,1440);check('night sleep wins over planned attendance',getroom(db,1,5)['attended_minutes']==0 and getroom(db,emp,5)['attended_minutes']==0);check('restart never charges twice',len(debit(db,rid))==4)
  do(0,'switch',on=False);check('OFF hides private projection',not view(db,1)['rooms']);check('disabled prevents changes','выключен' in do(1,'zone',offset=0,ok=False))
  result={'seed':arg.seed,'control_rows':count,'off_sha256':baseline,'assertions':checks,'native_debits':[list(x) for x in debit(db,rid)],'elapsed_s':round(time.monotonic()-started,3),'currency_debit':0}
  arg.out.parent.mkdir(parents=True,exist_ok=True);arg.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n');print(json.dumps(result,ensure_ascii=False))
