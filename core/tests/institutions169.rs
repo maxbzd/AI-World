@@ -531,6 +531,32 @@ fn distinct_worlds_and_public_projection() {
     a.reload();
     b.reload();
     assert!(b.view(gb, 2).unwrap().proposal.is_none());
+    let serial = a.view(ga, 2).unwrap().serial;
+    let receipt = a
+        .sim
+        .act_now(
+            2,
+            "PRIVATE-INTENT-169",
+            vec![Primitive::Society {
+                action: Action::Charter {
+                    group: ga,
+                    serial,
+                    change: Move::Cast {
+                        proposal: p,
+                        choice: Yes,
+                    },
+                },
+            }],
+            a.sim.world.now,
+        )
+        .unwrap();
+    assert!(receipt[0].ok);
+    assert!(
+        !a.sim.world.residents[&2]
+            .diary
+            .iter()
+            .any(|line| line.contains("PRIVATE-INTENT-169"))
+    );
     let w = &a.sim.world;
     let d = aiworld_core::dossier::dossier(
         w,

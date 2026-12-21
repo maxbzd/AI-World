@@ -1178,7 +1178,11 @@ impl World {
                         }
                     })
                     .collect();
-                self.push_diary(*id, format!("{}: I wanted to '{}' -> {}", t.date_string(), intent, summary.join("; ")));
+                if actions.iter().any(|a|matches!(a.primitive,Primitive::Society{action:crate::society::Action::Charter{..}})) {
+                    self.push_diary(*id,format!("{}: Внутреннее дело игрового клуба",t.date_string()));
+                } else {
+                    self.push_diary(*id, format!("{}: I wanted to '{}' -> {}", t.date_string(), intent, summary.join("; ")));
+                }
             }
             Event::Payday { id, amount_minor } => {
                 self.apply_delta(t, *id, &Delta::Cash { amount: *amount_minor });
