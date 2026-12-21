@@ -93,7 +93,7 @@ fn transactional_failures_leave_neither_orphan_nor_receipt() {
     assert_eq!(s.world.residents.len(), 12);
     assert_eq!(s.player_view(false).unwrap(), original);
     drop(s);
-    let mut s = Sim::open_saved(&db, pack(), brain()).unwrap();
+    let s = Sim::open_saved(&db, pack(), brain()).unwrap();
     assert_eq!(s.player_view(false).unwrap(), original);
     drop(s);
     c.execute_batch("DROP TRIGGER refuse_receipt").unwrap();

@@ -253,12 +253,13 @@ impl Sim {
             ensure!(event.is_some(), "Не удалось создать вымышленного взрослого");
         } else {
             let id = link.actor.context("Сначала явно создайте героя")?;
-            let me = self
-                .world
-                .residents
-                .get(&id)
-                .filter(|r| !r.real && r.alive)
-                .context("Герой недоступен")?;
+            ensure!(
+                self.world
+                    .residents
+                    .get(&id)
+                    .is_some_and(|r| !r.real && r.alive),
+                "Герой недоступен"
+            );
             ensure!(
                 now.0 >= link.busy_until,
                 "Герой ещё занят предыдущим действием"

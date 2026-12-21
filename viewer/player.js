@@ -1,4 +1,16 @@
 const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'UAH'}).format(n/100);
+const shop={books_purchase:'Книги',groceries_week:'Продукты на неделю',flowers_bouquet:'Букет цветов',food_delivery:'Доставка еды',clothing_outfit:'Одежда',shoes:'Обувь',hobby_supplies:'Материалы для хобби',headphones:'Наушники',smartphone:'Смартфон',laptop:'Ноутбук',concert_ticket:'Билет на концерт',cinema_ticket:'Билет в кино',sports_equipment:'Спортивный инвентарь'};
+const success={enroll:'Герой создан',post:'Запись опубликована',message:'Сообщение доставлено. Ответ не гарантирован',order:'Заказ оплачен',publish_site:'Личная страница опубликована'};
+function receiptText(v,req){
+ if(v.accepted)return success[req.action.kind]||'Действие выполнено';
+ const s=v.reason||'Действие отклонено';
+ if(/afford|not enough money/.test(s))return 'Не хватает средств';
+ if(/enough today|too many/.test(s))return 'Достигнут дневной лимит';
+ if(/in prison|serving in the army/.test(s))return 'Житель сейчас недоступен';
+ if(/waiting for a reply|almost the same/.test(s))return 'Подождите ответа или измените сообщение';
+ return s;
+}
 const modes={observer:'Наблюдатель',player:'Герой',god:'Режим Бога · действия за героя недоступны'};
 let mode='observer',token='',state=null,epoch=0,busy=false,pending=null;
 // Persist only a random request reference, never a message, name, session token or world path.
@@ -13,8 +25,8 @@ function hidePrivate(){state=null;$('panel').hidden=true;$('mail').replaceChildr
 function options(id,vals){const old=$(id).value;$(id).replaceChildren(...vals.map(([k,v])=>new Option(v,k)));if(vals.some(([k])=>String(k)===old))$(id).value=old}
 function fields(){const k=$('kind').value;$('recipient').hidden=k!=='message';$('choice').hidden=k!=='order';$('content').hidden=k==='order';$('text').required=k!=='order';$('text').maxLength=k==='message'?400:500}
 function render(s){state=s;const isPlayer=mode==='player' && s.mode==='player';$('panel').hidden=false;$('enroll').hidden=!!s.profile||!isPlayer;$('work').hidden=!s.profile?.alive||!isPlayer;
- const p=s.profile;$('profile').textContent=p?(p.name+' · №'+p.id+(p.alive?'':' · не жив')+(isPlayer?' · '+(s.wallet_minor/100).toFixed(2)+' ₴'+(s.busy_until>s.minute?' · занят ещё '+(s.busy_until-s.minute)+' мин.':''):'')):'Герой ещё не создан. Один вход в режим его не создаёт.';
- options('to',(s.contacts||[]).map(x=>[x.id,x.name]));options('category',(s.catalog||[]).map(x=>[x,x]));
+ const p=s.profile;$('profile').textContent=p?(p.name+' · №'+p.id+(p.alive?'':' · не жив')+(isPlayer?' · '+money(s.wallet_minor)+(s.busy_until>s.minute?' · занят ещё '+(s.busy_until-s.minute)+' мин.':''):'')):'Герой ещё не создан. Один вход в режим его не создаёт.';
+ options('to',(s.contacts||[]).map(x=>[x.id,x.name]));options('category',[...Object.keys(shop).filter(x=>(s.catalog||[]).includes(x)),...(s.catalog||[]).filter(x=>!Object.hasOwn(shop,x))].map(x=>[x,shop[x]||x.replaceAll('_',' ')]));
  lines('mail',[...(s.inbox||[]).map(x=>({...x,dir:'От №',peer:x.from})),...(s.outbox||[]).map(x=>({...x,dir:'Для №',peer:x.to}))].sort((a,b)=>b.at-a.at),'Нет сообщений.',(li,m)=>li.textContent=m.dir+m.peer+': '+m.text);
  lines('feed',s.publications,'Пока нет публикаций.',(li,p)=>{li.textContent='№'+p.author+' · '+p.text;if(p.site){const b=document.createElement('button');b.textContent='Открыть страницу';b.onclick=()=>openSite(p.id);li.append(' ',b)}});
  fields();controls()}
@@ -33,7 +45,7 @@ async function switchTo(next){if(busy)return;busy=true;controls();const prior=to
 async function execute(action,retry=false){if(busy||mode!=='player'||!state)return;
  if(!retry&&pending){status('Есть действие без подтверждённого ответа. Сначала повторите тот же запрос.');return}
  busy=true;controls();const req=retry?pending:{world_id:state.world_id,request_id:crypto.randomUUID(),expected_revision:state.revision,minute:state.minute,action};pending=req;remember(req.request_id);
- try{const v=await api('/act',req);pending=null;remember('');$('text').value='';await refresh((v.accepted?'Выполнено':'Отказ')+' · '+(v.reason||'Герой создан')+(v.cost_minutes?' · '+v.cost_minutes+' мин.':'')+(v.delta_minor?' · '+(v.delta_minor/100).toFixed(2)+' ₴':''))}
+ try{const v=await api('/act',req);pending=null;remember('');$('text').value='';await refresh((v.accepted?'Выполнено':'Отказ')+' · '+receiptText(v,req)+(v.cost_minutes?' · '+v.cost_minutes+' мин.':'')+(v.delta_minor?' · '+money(v.delta_minor):''))}
  catch(e){if(e.status && e.status<500){pending=null;remember('');await refresh(e.message)}else status('Ответ не получен. Повторите тот же запрос, чтобы проверить результат.')}finally{busy=false;controls()}}
 for(const k of Object.keys(modes))$(k).onclick=()=>switchTo(k);
 $('refresh').onclick=()=>refresh();$('enroll').onclick=()=>execute({kind:'enroll'});$('retry').onclick=()=>execute(null,true);
