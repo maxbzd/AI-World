@@ -10,6 +10,7 @@ use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap as Map, BTreeSet as Set};
+mod allocation;
 mod journal;
 pub use journal::{Request, call};
 pub(crate) use journal::{scheduled_turn, validate_if_used};
@@ -152,20 +153,8 @@ fn checked_cash(w: &World, who: Who, delta: i64, fx: &mut Vec<(Who, Delta)>) -> 
 /// Integer-only conservation. A tiny remainder goes to the current steward under
 /// the agreement; it does not vanish or go to a former partner.
 fn payout(m: &Map<Who, Terms>, lead: Who, price: i64) -> Result<Map<Who, i64>> {
-    ensure!(
-        m.contains_key(&lead)
-            && m.values().map(|r| u32::from(r.bps)).sum::<u32>() == u32::from(WHOLE),
-        "invalid shares"
-    );
-    let mut out = Map::new();
-    let mut left = price;
-    for (&who, t) in m {
-        let part = price * i64::from(t.bps) / i64::from(WHOLE);
-        out.insert(who, part);
-        left -= part;
-    }
-    *out.get_mut(&lead).unwrap() += left;
-    Ok(out)
+    allocation::distribute(m.iter().map(|(&id, t)| (id, t.bps)), lead, price)
+        .context("invalid shares")
 }
 impl Ledger {
     fn reserve(&mut self, at: SimTime, actor: Who, n: i64) {
