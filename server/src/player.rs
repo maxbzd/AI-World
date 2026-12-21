@@ -59,3 +59,10 @@ pub(super) async fn site(State(s):State<AppState>,UrlPath(id):UrlPath<u32>,Query
     if q.world_id!=s.player.world{return Err(ApiError(StatusCode::CONFLICT,"Мир сменился".into()))}
     Ok(no_store(s.query(Box::new(move|sim|sim.player_site(id).map_err(|_|(StatusCode::INTERNAL_SERVER_ERROR,"Не удалось прочитать страницу".into()))?.ok_or_else(||(StatusCode::NOT_FOUND,"Страница не найдена".into())))).await?))
 }
+
+pub(super) async fn receipt(State(s):State<AppState>,UrlPath(id):UrlPath<String>,Query(q):Query<SiteQuery>,h:HeaderMap)->Result<Response,ApiError>{
+    origin(&h)?; let g=s.player.active.lock().await;
+    if g.is_none() || g.as_deref()!=token(&h){return Err(ApiError(StatusCode::FORBIDDEN,"Нужен явный режим героя".into()))}
+    if q.world_id!=s.player.world{return Err(ApiError(StatusCode::CONFLICT,"Мир сменился".into()))}
+    Ok(no_store(s.query(Box::new(move|sim|sim.player_receipt(&id).map(|v|json!({"receipt":v})).map_err(|_|(StatusCode::BAD_REQUEST,"Некорректная квитанция".into())))).await?))
+}

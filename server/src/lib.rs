@@ -556,6 +556,7 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
     let mut app = Router::new()
         .route("/api/player", get(player::view))
         .route("/api/player/site/{id}", get(player::site))
+        .route("/api/player/receipt/{id}", get(player::receipt))
         .route("/api/player/mode", post(player::mode))
         .route("/api/player/act", post(player::act).layer(DefaultBodyLimit::max(4096)))
         .route("/api/world", get(api_world))

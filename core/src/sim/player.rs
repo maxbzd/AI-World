@@ -26,6 +26,12 @@ impl Sim {
     fn player_link(&self)->Result<Link> {
         self.store.meta_get(LINK)?.map(|s|serde_json::from_str(&s)).transpose().context("Повреждён профиль игрока").map(Option::unwrap_or_default)
     }
+    /// The client may recover a lost reply after restart without replaying the original private text.
+    pub fn player_receipt(&self,request:&str)->Result<Option<Value>>{
+        ensure!((12..=80).contains(&request.len()) && request.bytes().all(|b|b.is_ascii_alphanumeric()||b==b'-'),"Некорректный request_id");
+        let Some(raw)=self.store.meta_get(&format!("player178:req:{request}"))? else{return Ok(None)};
+        Ok(Some(serde_json::from_str::<Receipt>(&raw)?.result))
+    }
     pub fn player_view(&self,private:bool)->Result<Value>{
         let link=self.player_link()?;
         let hero=link.actor.and_then(|id|self.world.residents.get(&id));
