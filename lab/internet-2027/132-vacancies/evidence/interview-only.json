@@ -1,0 +1,22 @@
+{
+  "seed": 132071,
+  "firm": 1,
+  "recruiter": 1,
+  "candidate": 6,
+  "candidate_city": "london",
+  "company_city": "kyiv",
+  "invalid_onsite_rejected": true,
+  "actual_protocol": "Judge-founded firm, native Rust CLI, 45-minute reserved interview followed by explicit employer rejection before simulation advances",
+  "events": {
+    "resume": 33,
+    "opening": 35,
+    "apply": 36,
+    "interview": 37,
+    "rejected": 38
+  },
+  "no_hire": true,
+  "entire_native_roster_wage_cash_unchanged": true,
+  "applicant_can_read_own_history": true,
+  "terminal_CV_hidden_from_recruiter": true,
+  "opening_remains_available_for_others": true
+}

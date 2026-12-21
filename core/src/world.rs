@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub vacancies: crate::vacancies::model::Board,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -993,7 +994,17 @@ impl World {
     }
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
+        // Observe native wage receipts, not all income (dividends and stipends are separate).
         match ev {
+            Event::Payday{id,amount_minor} => self.vacancies.note_pay(*id,*amount_minor,t),
+            Event::BusinessMonthly{wages,..} => for (id,sum) in wages { self.vacancies.note_pay(*id,*sum,t); },
+            _ => {}
+        }
+        match ev {
+            Event::Vacancy132 { record } => {
+                self.vacancies.apply(record.req.revision.saturating_add(1),t,record);
+                if let Some(h)=&record.hire { self.apply_delta(t,h.candidate,&Delta::Employ{business:h.company,wage_minor:h.wage_minor}); }
+            },
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;

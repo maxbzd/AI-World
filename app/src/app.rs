@@ -166,7 +166,7 @@ impl App {
                     "created_text": stamp(meta.created),
                     "seed": meta.seed,
                     "residents": info.residents.unwrap_or(meta.residents),
-                    "alive": info.alive,
+                    "alive": info.alive, "private_vacancies": info.private_vacancies,
                     "date": info.date,
                     "events": info.events,
                     "size_mb": (size as f64 / 1_048_576.0 * 10.0).round() / 10.0,
@@ -267,6 +267,7 @@ pub fn file_size_with_wal(db: &Path) -> u64 {
 
 #[derive(Default)]
 pub struct Peek {
+    pub private_vacancies: bool,
     pub date: String,
     pub events: i64,
     pub residents: Option<u32>,
@@ -276,13 +277,14 @@ pub struct Peek {
 /// A quick look into a world file without replaying it: the date, how much has happened, who lives.
 pub fn peek_world(db: &Path) -> Peek {
     use rusqlite::{Connection, OpenFlags};
-    let Ok(c) = Connection::open_with_flags(db, OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX) else { return Peek::default() };
+    let Ok(c) = Connection::open_with_flags(db, OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX) else { return Peek { private_vacancies: true, ..Peek::default() } };
     let _ = c.busy_timeout(std::time::Duration::from_secs(2));
     let now: Option<i64> = c.query_row("SELECT value FROM meta WHERE key='now'", [], |r| r.get::<_, String>(0)).ok().and_then(|s| s.parse().ok());
     let events: i64 = c.query_row("SELECT COALESCE(MAX(seq),0) FROM events", [], |r| r.get(0)).unwrap_or(0);
     let born: Option<u32> = c.query_row("SELECT COUNT(*) FROM events WHERE kind='born'", [], |r| r.get(0)).ok();
     let died: u32 = c.query_row("SELECT COUNT(*) FROM events WHERE kind='died'", [], |r| r.get(0)).unwrap_or(0);
-    Peek { date: now.map(|t| aiworld_core::time::SimTime(t).date_string()).unwrap_or_default(), events, residents: born, alive: born.map(|b| b.saturating_sub(died)) }
+    let private_vacancies=c.query_row("SELECT EXISTS(SELECT 1 FROM meta WHERE key='vacancies132.world') OR EXISTS(SELECT 1 FROM events WHERE kind='vacancy132')",[],|r|r.get(0)).unwrap_or(true);
+    Peek { private_vacancies,date: now.map(|t| aiworld_core::time::SimTime(t).date_string()).unwrap_or_default(), events, residents: born, alive: born.map(|b| b.saturating_sub(died)) }
 }
 
 pub fn copy_dir(from: &Path, to: &Path) -> Result<()> {

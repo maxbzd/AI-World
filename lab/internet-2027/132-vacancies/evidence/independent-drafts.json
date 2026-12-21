@@ -1,0 +1,127 @@
+{
+  "functional_sha": "aac97a40277652907e41524f22b9255efec333c0",
+  "rust_sha": "750222d915ed5ef9323457b912d368f2702ba4be",
+  "sha256_app": "fc0aa6b7dc0de744cb1988db439ebc8b24af9aa6706fbdabe0857b241c46671f",
+  "sha256_fixture": "d4530c2788f3ae3e23427b88070d152e16ccc1a8b1823127406f0ae0eab53a9d",
+  "chromium": "158.0.8127.0",
+  "fixture_seed": 132764,
+  "owner_A": 2,
+  "owner_B": 3,
+  "served_git_blobs": {
+    "/menu/menu.js": "4c33eaa5382ba6b3952e6228cb40aec4aa7e0145",
+    "/menu/vacancies.html": "313b1b766277cdfe0610d3d1fba0eec7ba633292",
+    "/menu/vacancies.js": "aecb560f127be28a02d8b85227826415ca177940",
+    "/menu/vacancies.css": "883b00730a6aa0145f9f310bfe64a2eac1cd156b"
+  },
+  "flow": "real R6 menu -> synthetic world -> vacancy desk",
+  "draft_fields": [
+    "title",
+    "duties",
+    "mode",
+    "wage"
+  ],
+  "two_owner_company_forms_enabled": true,
+  "owner_B_blank_publish_http": 400,
+  "no_draft_injection_or_unintended_publication": true,
+  "selected_owners_and_sites_keep_separate_drafts": true,
+  "HTTP_counts": [
+    {
+      "field": "actor",
+      "actor": 2,
+      "site": "linked_in",
+      "HTTP_requests": 1,
+      "vacancies_intents": [
+        "view"
+      ],
+      "draft_markers_in_HTTP": false
+    },
+    {
+      "field": "actor",
+      "actor": 3,
+      "site": "linked_in",
+      "HTTP_requests": 1,
+      "vacancies_intents": [
+        "view"
+      ],
+      "draft_markers_in_HTTP": false
+    },
+    {
+      "field": "actor",
+      "actor": 2,
+      "site": "linked_in",
+      "HTTP_requests": 1,
+      "vacancies_intents": [
+        "view"
+      ],
+      "draft_markers_in_HTTP": false
+    },
+    {
+      "field": "site",
+      "actor": 2,
+      "site": "indeed",
+      "HTTP_requests": 1,
+      "vacancies_intents": [
+        "view"
+      ],
+      "draft_markers_in_HTTP": false
+    },
+    {
+      "field": "site",
+      "actor": 2,
+      "site": "linked_in",
+      "HTTP_requests": 1,
+      "vacancies_intents": [
+        "view"
+      ],
+      "draft_markers_in_HTTP": false
+    },
+    {
+      "field": "site",
+      "actor": 2,
+      "site": "indeed",
+      "HTTP_requests": 1,
+      "vacancies_intents": [
+        "view"
+      ],
+      "draft_markers_in_HTTP": false
+    },
+    {
+      "field": "actor",
+      "actor": 3,
+      "site": "indeed",
+      "HTTP_requests": 1,
+      "vacancies_intents": [
+        "view"
+      ],
+      "draft_markers_in_HTTP": false
+    },
+    {
+      "field": "actor",
+      "actor": 2,
+      "site": "indeed",
+      "HTTP_requests": 1,
+      "vacancies_intents": [
+        "view"
+      ],
+      "draft_markers_in_HTTP": false
+    },
+    {
+      "field": "site",
+      "actor": 2,
+      "site": "linked_in",
+      "HTTP_requests": 1,
+      "vacancies_intents": [
+        "view"
+      ],
+      "draft_markers_in_HTTP": false
+    }
+  ],
+  "no_draft_marker_in_any_HTTP_request": true,
+  "SQLite_events_unchanged": true,
+  "revision": 32,
+  "JS_errors": [],
+  "limits": [
+    "single Linux headless Chromium tab; synthetic closed world",
+    "Windows, export and payroll not rerun"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "old_world_events": 295,
+  "accepted_new_receipts": 1,
+  "receipt": 296,
+  "invalid_requests_preserved_event_and_meta_digests": [
+    "malformed_json",
+    "over_byte_limit",
+    "invalid_actor",
+    "reserved_autonomy_key",
+    "hidden_control_character",
+    "wrong_world",
+    "unrecognized_money_field",
+    "same_key_changed_content",
+    "old_revision_new_key",
+    "disabled_read"
+  ],
+  "replay_idempotent": true,
+  "own_multiline_resume_restored": true,
+  "other_actor_cannot_read_cv": true,
+  "touches_real_accounts": false
+}

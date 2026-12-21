@@ -49,3 +49,4 @@ pub mod store;
 pub mod studio;
 pub mod time;
 pub mod world;
+pub mod vacancies;

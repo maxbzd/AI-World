@@ -1,0 +1,26 @@
+{
+  "source_commit": "750222d915ed5ef9323457b912d368f2702ba4be",
+  "command": "cargo test --locked --offline --workspace --lib",
+  "core": {
+    "pass": 115,
+    "failed": 0,
+    "ignored": 2,
+    "seconds": 111.37
+  },
+  "server": {
+    "pass": 4,
+    "failed": 0,
+    "ignored": 0,
+    "seconds": 0.26
+  },
+  "ignored": [
+    "business::tests::print_economics",
+    "identity::trials::paired_worlds"
+  ],
+  "new_module_tests": [
+    "vacancies::model::tests::absent_resident_cannot_commit_to_work_but_can_decline",
+    "vacancies::model::tests::rejects_invalid_payloads_without_silently_reinterpreting_them",
+    "vacancies::model::tests::signing_closes_both_conflicts_but_leaves_an_unrelated_offer_open",
+    "vacancies::model::tests::switch_after_native_primary_receipt_does_not_pay_or_debit_sooner_than_next_month"
+  ]
+}

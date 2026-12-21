@@ -1,0 +1,41 @@
+{
+  "upstream_pr": 40,
+  "upstream_head": "0fa13f31caf0718bbce20ee7916ca72a648cbe9b",
+  "candidate_r6_base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "candidate_rust_shared_files_at": "6ae0ce4ff2b8179402f11dc7ba34577048fd6950",
+  "check": "Per-file git apply --check --whitespace=nowarn, restricted to Rust source patches; no merge or combined runtime acceptance",
+  "clean_files": [
+    "app/src/worlds.rs",
+    "core/src/casting.rs",
+    "core/src/dossier.rs",
+    "core/src/judge.rs",
+    "core/src/lib.rs",
+    "core/src/life.rs",
+    "core/src/mind.rs",
+    "core/src/mock.rs",
+    "core/src/model.rs",
+    "core/src/studio.rs",
+    "core/src/vocation.rs",
+    "core/src/vocation/tests.rs"
+  ],
+  "manual_hunks": [
+    {
+      "path": "core/src/business.rs",
+      "diagnostic": "error: patch failed: core/src/business.rs:85\nerror: core/src/business.rs: patch does not apply"
+    },
+    {
+      "path": "core/src/sim.rs",
+      "diagnostic": "error: patch failed: core/src/sim.rs:558\nerror: core/src/sim.rs: patch does not apply"
+    },
+    {
+      "path": "core/src/world.rs",
+      "diagnostic": "error: patch failed: core/src/world.rs:378\nerror: core/src/world.rs: patch does not apply"
+    }
+  ],
+  "handoff": [
+    "Use the authoritative last native primary payroll receipt from #44; avoid a second salary or duplicate cost during month of change.",
+    "Keep the explicit advertised remote term and reconcile it with #44 sector/role-specific remote eligibility, instead of losing either rule.",
+    "Cap stages by native availability (deployment, jail); preserve withdrawal and decline in unavailable state.",
+    "#94 account/permission integration unavailable; do not treat this private local owner console as user authentication."
+  ]
+}

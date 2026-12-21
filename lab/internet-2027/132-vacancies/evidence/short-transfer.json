@@ -1,0 +1,22 @@
+{
+  "seed": 132047,
+  "real_game_minutes": 135,
+  "simulated_residents": 24,
+  "candidate": 4,
+  "home_city": "warsaw",
+  "remote_firm_city": "lviv",
+  "source_employer": 1,
+  "selected_employer": 2,
+  "other_employer": 3,
+  "offers": [
+    44,
+    46
+  ],
+  "signature": 47,
+  "all_observed_balances_unchanged_on_signature": true,
+  "old_roster_removed": true,
+  "new_roster_wage": 1800000,
+  "remaining_offer": "lapsed",
+  "previous_salary_payment": "not measured in this short case",
+  "mode": "R6 mock provider; production CLI, Judge, real scheduler and fresh DB; no external accounts"
+}

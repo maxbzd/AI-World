@@ -1,0 +1,77 @@
+--- a/core/src/business.rs
++++ b/core/src/business.rs
+@@ -85,13 +85,14 @@
+     // Direct cost follows the units sold, valued at the going price.
+     let cogs = revenue / price_ratio * arch.cogs_ratio;
+     let fixed = arch.fixed_costs_uah * 100.0 * infl * didx * scale;
+-    let gross_wages: f64 = b.employees.iter().filter(|(id,_)|!world.vacancies.already_paid(**id,t)).map(|(_,w)| *w as f64 * infl).sum();
++    let due = b.employees.iter().filter(|(id, _)| !crate::vocation::paid(world, **id, t));
++    let gross_wages: f64 = due.clone().map(|(_,w)| *w as f64 * infl).sum();
+     let tax = revenue * pack.social.business_tax_rate;
+     let costs = cogs + fixed + gross_wages + tax;
+     let profit = revenue - costs;
+ 
+     let net = pack.world.demographics.net_wage_ratio;
+-    let wages: Vec<(ResidentId, i64)> = b.employees.iter().filter(|(r,_)|!world.vacancies.already_paid(**r,t)).map(|(r, w)| (*r, (*w as f64 * infl * net).round() as i64)).collect();
++    let wages: Vec<(ResidentId, i64)> = due.map(|(r, w)| (*r, (*w as f64 * infl * net).round() as i64)).collect();
+ 
+     // Profit is paid out only when the business keeps a cushion of two months' fixed costs and wages.
+     let mut dividends = Vec::new();
+--- a/core/src/sim.rs
++++ b/core/src/sim.rs
+@@ -580,7 +580,7 @@
+             }
+             let r=&self.world.residents[&id];
+             // Employees of a business are paid by it, in the business's monthly step.
+-            if r.employer.is_some() || self.world.vacancies.already_paid(id,t) {
++            if r.employer.is_some() || crate::vocation::paid(&self.world,id,t) {
+                 continue;
+             }
+             let wage = r.wage_minor;
+@@ -1014,6 +1014,14 @@
+         }
+         if allow_routine && clock < t.plus_days(1) {
+             let me = &self.world.residents[&id];
++            if offline && crate::identity::mode(&self.store)? == crate::identity::Mode::Off {
++                let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
++                if let Some((intent, action)) = crate::vocation::routine(&self.world, me, t, clock, &judge, &context)? {
++                    if action.ok { self.stats.actions_ok += 1; } else { self.stats.actions_refused += 1; }
++                    self.emit(clock, Event::ActionResolved { id, intent, actions: vec![action] })?;
++                    return Ok(());
++                }
++            }
+             if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
+                 let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
+                 let minutes = action.minutes;
+--- a/core/src/world.rs
++++ b/core/src/world.rs
+@@ -378,6 +378,8 @@
+ 
+ #[derive(Clone, Debug, Default)]
+ pub struct World {
++    pub last_pay: BTreeMap<ResidentId, crate::vocation::Payment>,
++    pub(crate) trades: BTreeMap<ResidentId, (String, String)>,
+     pub vacancies: crate::vacancies::model::Board,
+     pub pilots: crate::business::pilot::Ledger,
+     pub paths: BTreeMap<ResidentId, crate::life::Path>,
+--- a/core/src/vacancies/model.rs
++++ b/core/src/vacancies/model.rs
+@@ -204,6 +204,7 @@
+             .get(&candidate)
+             .filter(|c| !c.real && c.age(t) >= 18 && crate::life::available(c, t))
+             .context("кандидат недоступен")?;
++        ensure!(crate::vocation::eligible(w,c,x,t), "Недоступно по правилам профессии №44");
+         ensure!(
+             candidate != x.owner && c.employer != Some(x.id),
+             "уже работает в этой компании"
+--- a/core/examples/vacancy132_world.rs
++++ b/core/examples/vacancy132_world.rs
+@@ -54,7 +54,7 @@
+                 "Открыть мастерскую",
+                 vec![Primitive::StartBusiness {
+                     name: format!("Workshop {}", i + 1),
+-                    archetype: "consulting".into(),
++                    archetype: if std::env::var("AIWORLD_44_CASE").as_deref()==Ok("supported"){ "software_startup" }else{"consulting"}.into(),
+                     pitch: "Услуги для вымышленных жителей".into(),
+                     capital_uah: 250000.0,
+                 }],

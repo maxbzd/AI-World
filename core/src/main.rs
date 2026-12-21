@@ -1,3 +1,4 @@
+mod vacancy_cli;
 use aiworld_core::llm::{list_models, load_providers};
 use aiworld_core::mind::{Brain, CacheMode, InboxView, Mind, NearbyView, ReflectRequest, ResidentView};
 use aiworld_core::mock::MockMind;
@@ -30,6 +31,8 @@ struct MindArgs {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Локальные вымышленные вакансии: одна JSON-команда владельца через stdin.
+    Vacancies { #[arg(long)] db: PathBuf },
     /// Показать, какие модели доступны по ключу провайдера из providers.toml
     Models {
         /// Имя провайдера из providers.toml
@@ -173,6 +176,7 @@ fn print_usage(sim: &Sim) {
 
 fn main() -> Result<()> {
     match Cli::parse().cmd {
+        Cmd::Vacancies{db}=>vacancy_cli::run(&db)?,
         Cmd::New { db, pack, seed, residents } => {
             let pack = Pack::load(&pack)?;
             let sim = Sim::create(&db, pack, seed, residents, brain())?;

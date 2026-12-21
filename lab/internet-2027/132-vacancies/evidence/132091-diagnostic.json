@@ -1,0 +1,56 @@
+{
+  "seed": 132091,
+  "original_full_acceptance": "failed_not_counted",
+  "last_error": "'Error: нет открытой компании этого владельца\\n')",
+  "now_minute": 46125,
+  "native_companies": [
+    {
+      "cash": 25172680,
+      "city": "london",
+      "id": 1,
+      "open": true,
+      "owner": 1,
+      "staff": {
+        "4": 3000000
+      }
+    },
+    {
+      "cash": 0,
+      "city": "lviv",
+      "id": 2,
+      "open": false,
+      "owner": 2,
+      "staff": {}
+    },
+    {
+      "cash": 25164261,
+      "city": "berlin",
+      "id": 3,
+      "open": true,
+      "owner": 3,
+      "staff": {}
+    },
+    {
+      "cash": 23405702,
+      "city": "new_york",
+      "id": 4,
+      "open": true,
+      "owner": 7,
+      "staff": {}
+    }
+  ],
+  "native_closures": [
+    {
+      "seq": 688,
+      "minute": 44640,
+      "entry": {
+        "type": "business_closed",
+        "id": 2,
+        "reason": "the owner gave up under market pressure"
+      }
+    }
+  ],
+  "did_not_replace_employer_or_seed": true,
+  "closed_employer_rejected_without_mutation": true,
+  "at_revision": 760
+}

@@ -1,0 +1,28 @@
+{
+  "seed": 132051,
+  "real_R6_menu": true,
+  "provider": "local mock for simulated world; real UI, HTTP, SQL and renderer",
+  "journey_receipts": {
+    "post": 33,
+    "resume": 35,
+    "apply": 36,
+    "interview": 37,
+    "offer": 38,
+    "sign": 39
+  },
+  "cross_city_remote": true,
+  "widths": [
+    390,
+    768,
+    1440
+  ],
+  "closed_CV_denied_recruiter": true,
+  "redacted_spectator": true,
+  "private_export_opt_in": true,
+  "unsent_job_draft_scoped_by_actor_and_site": true,
+  "stale_submit_rejected": true,
+  "active_world_mutation_rejected": true,
+  "keyboard_return": true,
+  "reload": true,
+  "page_errors": []
+}

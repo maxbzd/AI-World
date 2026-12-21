@@ -1,0 +1,8 @@
+{
+  "binary_sha256": "fc0aa6b7dc0de744cb1988db439ebc8b24af9aa6706fbdabe0857b241c46671f",
+  "HTTP_status": true,
+  "default_export_no_DB_or_markers": true,
+  "explicit_export": "not tested",
+  "public_private_rows": 16,
+  "resident_view_enforced": true
+}

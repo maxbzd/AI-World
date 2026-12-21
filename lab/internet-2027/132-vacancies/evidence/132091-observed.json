@@ -1,0 +1,8 @@
+{
+  "seed": 132091,
+  "full_acceptance": "did_not_complete",
+  "stage": "post next remote job after 32 days and initial native/payroll checks",
+  "native_error": "нет открытой компании этого владельца",
+  "did_not_substitute_seed": true,
+  "diagnosis": "the original run did not retain its DB; explicit native closure/ownership evidence requires a separately labelled same-seed rerun"
+}

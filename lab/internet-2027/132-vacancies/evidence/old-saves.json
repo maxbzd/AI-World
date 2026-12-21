@@ -1,0 +1,21 @@
+{
+  "code_sha": "750222d915ed5ef9323457b912d368f2702ba4be",
+  "stock_ordinary_saves": [
+    {
+      "enabled": false,
+      "scope": null,
+      "now": 20160,
+      "revision": 295,
+      "adults": 24
+    },
+    {
+      "enabled": false,
+      "scope": null,
+      "now": 20160,
+      "revision": 295,
+      "adults": 24
+    }
+  ],
+  "CLI_SHA256": "2d4aa599debcd08510e62d07487e60a3daeb5b38573972816284f873a3808dd8",
+  "both_DB_file_digests_unchanged": true
+}
