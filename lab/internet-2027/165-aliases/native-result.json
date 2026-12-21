@@ -1,0 +1,61 @@
+{
+  "code_sha": "733818834267216efa280309439190d8fe536ced",
+  "tree": "38babdc82d1d2937d5233e22c0fa44c5cf7a125d",
+  "os": "Linux x86_64",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cli_sha256": "c7750be823855d8279baeaebfeac48b9422bfc532aa8524955fc162220be2da3",
+  "primary": {
+    "passed": 3,
+    "failed": 0,
+    "elapsed_s": 33.49,
+    "scenarios": [
+      {
+        "seed": 16531,
+        "initial_seq": 15,
+        "final_seq": 26,
+        "active_roles": 4,
+        "accepted": 9,
+        "elapsed_ms": 5668,
+        "db_bytes": 49152
+      },
+      {
+        "seed": 16547,
+        "initial_seq": 15,
+        "final_seq": 26,
+        "active_roles": 4,
+        "accepted": 9,
+        "elapsed_ms": 6944,
+        "db_bytes": 49152
+      },
+      {
+        "seed": 16501,
+        "initial_seq": 15,
+        "final_seq": 26,
+        "active_roles": 4,
+        "accepted": 9,
+        "elapsed_ms": 7388,
+        "db_bytes": 49152
+      },
+      {
+        "seed": 16501,
+        "initial_seq": 15,
+        "final_seq": 26,
+        "active_roles": 4,
+        "accepted": 9,
+        "elapsed_ms": 4246,
+        "db_bytes": 49152
+      },
+      {
+        "seed": 16509,
+        "initial_seq": 15,
+        "final_seq": 26,
+        "active_roles": 4,
+        "accepted": 9,
+        "elapsed_ms": 3927,
+        "db_bytes": 49152
+      }
+    ],
+    "fork_backup_kind_regression_seed": 16553
+  },
+  "interpretation": "Scripted native scenarios via separate CLI processes; not natural frequency. Elapsed time includes many separate process starts, not an operation latency."
+}
