@@ -97,6 +97,7 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/worlds", get(list_worlds).post(create_world))
         .route("/compare/{left}/{right}", get(compare_worlds))
         .route("/worlds/{id}/experiment", post(experiment))
+        .route("/worlds/{id}/teamwork", post(teamwork).layer(axum::extract::DefaultBodyLimit::max(65536)))
         .route("/worlds/{id}/open", post(open_world))
         .route("/worlds/{id}/duplicate", post(duplicate_world))
         .route("/worlds/{id}/rename", post(rename_world))
@@ -322,6 +323,21 @@ async fn create_world(State(app): S, Json(b): Json<Value>) -> R {
     Ok(Json(json!({"id": id, "opened": true})))
 }
 
+// The owner chooses an observer/intervention persona on this loopback-only surface.
+// The ordinary public viewer has no route for private document bodies.
+async fn teamwork(State(app): S, Path(id): Path<String>, Json(req): Json<aiworld_core::teamwork::Request>) -> R {
+    worlds_check(&id)?;
+    let db = app.world_db(&id);
+    if matches!(&req, aiworld_core::teamwork::Request::Act { .. })
+        && app.current_state().is_some_and(|(cid, _, state)| cid == id && state.is_running()) {
+        return Err(bad("Дождитесь окончания хода"));
+    }
+    app.touch();
+    let value = tokio::task::spawn_blocking(move || aiworld_core::teamwork::call(&db, req))
+        .await.map_err(fail)?.map_err(bad)?;
+    Ok(Json(value))
+}
+
 async fn open_world(State(app): S, Path(id): Path<String>) -> R {
     app.open_world(&id).await.map_err(bad)?;
     Ok(Json(json!({"ok": true, "id": id})))
@@ -374,7 +390,7 @@ async fn export_world(State(app): S, Json(b): Json<Value>) -> R {
         None => app.current_state().map(|c| c.0).ok_or_else(|| bad("не выбран мир"))?,
     };
     worlds_check(&id)?;
-    let opts = export::Opts { include_db: b["include_db"].as_bool().unwrap_or(true), full_calls: b["full_calls"].as_bool().unwrap_or(false) };
+    let opts = export::Opts { include_db: b["include_db"].as_bool().unwrap_or(false), full_calls: b["full_calls"].as_bool().unwrap_or(false) };
     let mut live = export::Live::default();
     if let Some((cid, _, st)) = app.current_state() {
         // While a run is going the simulation answers no questions; the log in the file is enough.

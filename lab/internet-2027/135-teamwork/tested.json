@@ -1,0 +1,145 @@
+{
+  "product_sha": "6504aba67ad161c1801c7990b761b886961bbf02",
+  "baseline": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "controlled_native": [
+    {
+      "seed": 135011,
+      "native_controlled_hire_offers": 1,
+      "sample_size": 159,
+      "cli_ms_median": 23.25,
+      "cli_ms_p95": 95.77,
+      "native_events_before": 31,
+      "native_events_after": 33,
+      "receipts": 39,
+      "initial_native_digest_unaffected_by_workspace": true,
+      "competing_edits": [
+        1,
+        1
+      ],
+      "identical_concurrent_calls": [
+        1,
+        1
+      ],
+      "dismissal_denied": true,
+      "closed_native_project_revoked_link": true,
+      "restored_off_on_and_reopen": true,
+      "truncated_log_denied": true,
+      "failed_transaction_retry_exactly_once": true
+    },
+    {
+      "seed": 135012,
+      "native_controlled_hire_offers": 1,
+      "sample_size": 159,
+      "cli_ms_median": 59.62,
+      "cli_ms_p95": 253.64,
+      "native_events_before": 31,
+      "native_events_after": 33,
+      "receipts": 39,
+      "initial_native_digest_unaffected_by_workspace": true,
+      "competing_edits": [
+        1,
+        1
+      ],
+      "identical_concurrent_calls": [
+        1,
+        1
+      ],
+      "dismissal_denied": true,
+      "closed_native_project_revoked_link": true,
+      "restored_off_on_and_reopen": true,
+      "truncated_log_denied": true,
+      "failed_transaction_retry_exactly_once": true
+    }
+  ],
+  "stock_compat": {
+    "seed": 135001,
+    "baseline_events": 152,
+    "baseline_digest": "865e5bae50af0b8db51806ff10b26ebed66fa68d0174a44fee1a68a20aea3a97",
+    "day_8_events": 166,
+    "day_8_digest": "ec667aa84216df0b70b15b76d2b290197ad2f0adcb0b6f8c2e4d01473467e5d8",
+    "paired_results_identical": true,
+    "old_binary_opens_and_advances_modified_world": true,
+    "reopened_private_receipts": 3
+  },
+  "chromium_version": "158.0.8127.0",
+  "browser": [
+    {
+      "seed": 135012,
+      "widths": [
+        390,
+        768,
+        1440
+      ],
+      "keyboard_menu_and_back": true,
+      "real_r6_loopback": true,
+      "native_default_export_excludes_private_journal": true,
+      "browser_errors": []
+    },
+    {
+      "seed": 135013,
+      "widths": [
+        390,
+        768,
+        1440
+      ],
+      "keyboard_menu_and_back": true,
+      "real_r6_loopback": true,
+      "native_default_export_excludes_private_journal": true,
+      "browser_errors": []
+    }
+  ],
+  "independent": {
+    "head": "6504aba67ad161c1801c7990b761b886961bbf02",
+    "seed": 135628,
+    "fixture": {
+      "employee": 5,
+      "firm": 1,
+      "offers": 4,
+      "owner": 1,
+      "project": 1
+    },
+    "checks": [
+      "invite not access",
+      "invite not access",
+      "one winner on stale base",
+      "resubmitted edit writes exactly once",
+      "both authored versions accounted for",
+      "shared object only exact prior version",
+      "outsider has no private words",
+      "project link open before close",
+      "project link closes",
+      "fired member has no firm",
+      "native revocation logged without private data",
+      "member cannot add comment after dismissal",
+      "open pinned version intact",
+      "unshared link closed",
+      "default ZIP excludes db and private text",
+      "fork same private projection new scope",
+      "fork preserves dismissal",
+      "reopened owner state intact",
+      "reopened link stays closed",
+      "exact old retry returns sequence only, no extra row",
+      "CLI and HTTP agree"
+    ]
+  },
+  "screens": {
+    "teamwork-1440.jpg": "7094a12bb0f6505301855f9458485e6a4ef32aa34d3a29405b6862fe604fc685",
+    "teamwork-768.jpg": "f06597974ab3dc61c2f520bc54acb32afe4298785678ecf4991ec5d5cf3a7613",
+    "teamwork-390.jpg": "ff704530c759e627ea5a74d195224bdca4f8ea7b7d1421422afdc3dc3f1337d0"
+  },
+  "joint105": {
+    "sha": "bf4ae7232d5b95d4fd15c5825f887fa0f31043e6",
+    "fixture_seed": 135105,
+    "name": "real_library_and_teamwork_keep_disjoint_rights",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "test_time_seconds": 0.71,
+    "scope": "two real modules, common local world, private documents, publication/withdrawal and reopen; not June acceptance"
+  },
+  "second_run_screenshot_sha256": {
+    "teamwork-1440.jpg": "d6b7eb94980fcc9a4f3f4d1f5b44938787f2ca6ec2336f27905c420c9e361386",
+    "teamwork-768.jpg": "71691428d4bba42123087cf7c9f5144f10cfac9a4be9b1c22a50e6cee221da12",
+    "teamwork-390.jpg": "91a17676ad11c526c29a5cef7118259e122e2e73573d3158eb5690c0cc905ae3"
+  }
+}
