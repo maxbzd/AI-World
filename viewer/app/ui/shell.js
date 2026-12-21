@@ -11,6 +11,7 @@ import { openGod } from './god.js';
 export const NAV = [
   { group: 'Главное' },
   { id: 'overview', label: 'Сцена', icon: 'overview' },
+  { id: 'player', label: 'Мой герой', icon: 'people', url: '/player.html' },
   { id: 'planet', label: 'Планета', icon: 'world' },
   { id: 'world', label: 'Город 3D', icon: 'pin' },
   { group: 'Данные' },
@@ -20,7 +21,6 @@ export const NAV = [
   { id: 'exchange', label: 'Биржа', icon: 'exchange' },
   { group: 'Лента' },
   { id: 'news', label: 'Новости', icon: 'news', badge: () => newsBadge() },
-  { id: 'player', label: 'Мой герой', icon: 'people', url: '/player.html' },
   { id: 'social', label: 'Соцсеть', icon: 'social' },
   { id: 'chats', label: 'Переписки', icon: 'chats' },
   { id: 'stats', label: 'Статистика', icon: 'stats' },

@@ -2,7 +2,6 @@
 
 pub mod adapter;
 mod events_db;
-mod player;
 mod overview;
 
 use adapter::{Paths, RunError, RunSpec};
@@ -22,6 +21,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use tokio::sync::{broadcast, mpsc, oneshot};
 use tower_http::cors::{AllowOrigin, CorsLayer};
 use tower_http::services::ServeDir;
+
+mod player;
 
 const WS_CHUNK: i64 = 500;
 /// Largest photo accepted (the viewer shrinks pictures before sending; this is a safety limit).
@@ -554,11 +555,6 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .allow_methods([axum::http::Method::GET, axum::http::Method::POST, axum::http::Method::PUT, axum::http::Method::DELETE, axum::http::Method::OPTIONS])
         .allow_headers([header::CONTENT_TYPE]);
     let mut app = Router::new()
-        .route("/api/player", get(player::view))
-        .route("/api/player/site/{id}", get(player::site))
-        .route("/api/player/receipt/{id}", get(player::receipt))
-        .route("/api/player/mode", post(player::mode))
-        .route("/api/player/act", post(player::act).layer(DefaultBodyLimit::max(4096)))
         .route("/api/world", get(api_world))
         .route("/api/events", get(api_events))
         .route("/api/run", post(api_run))
@@ -571,6 +567,11 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .route("/api/people", post(api_add_person))
         .route("/api/news", get(api_news))
         .route("/api/exchange", get(api_exchange))
+        .route("/api/player", get(player::view))
+        .route("/api/player/site/{id}", get(player::site))
+        .route("/api/player/receipt/{id}", get(player::receipt))
+        .route("/api/player/mode", post(player::mode))
+        .route("/api/player/act", post(player::act).layer(DefaultBodyLimit::max(4096)))
         .route("/api/usage", get(api_usage).post(decision_limit))
         .route("/api/company/{id}", get(api_company))
         .route("/api/company/{id}/pilot", post(api_company_pilot))

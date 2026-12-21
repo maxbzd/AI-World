@@ -229,10 +229,6 @@ impl Store {
         Ok(out)
     }
 
-    pub(crate) fn player_head(&self) -> Result<i64> {
-        Ok(self.conn.query_row("SELECT COALESCE(MAX(seq), 0) FROM events", [], |row| row.get(0))?)
-    }
-
     pub fn event_counts(&self) -> Result<Vec<(String, i64)>> {
         let mut st = self.conn.prepare("SELECT kind, COUNT(*) FROM events GROUP BY kind ORDER BY COUNT(*) DESC")?;
         let rows = st.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
@@ -241,6 +237,21 @@ impl Store {
 
     pub fn meta_get(&self, key: &str) -> Result<Option<String>> {
         Ok(self.conn.query_row("SELECT value FROM meta WHERE key=?1", [key], |r| r.get(0)).optional()?)
+    }
+
+    pub(crate) fn player_head(&self) -> Result<i64> {
+        Ok(self.conn.query_row("SELECT COALESCE(MAX(seq), 0) FROM events", [], |row| row.get(0))?)
+    }
+
+    /// This player projects native R6 events only. A social-V7 or studio draft must
+    /// supply its own policy adapter before exposing a profile or resolving a private receipt.
+    pub(crate) fn player_scope_ready(&self, now: i64) -> Result<bool> {
+        let answer = self.conn.query_row(
+            "SELECT (SELECT value FROM meta WHERE key='now')=?1
+                AND NOT EXISTS(SELECT 1 FROM meta WHERE key='studio' AND value='pending')
+                AND NOT EXISTS(SELECT 1 FROM events WHERE kind IN ('social_v7','reaction_v7','boundary_v7'))",
+            [now.to_string()], |r| r.get(0))?;
+        Ok(answer)
     }
 
     pub fn meta_set(&self, key: &str, value: &str) -> Result<()> {
