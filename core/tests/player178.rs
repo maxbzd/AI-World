@@ -83,17 +83,21 @@ fn observation_enrollment_reopen_and_repeat_do_not_mint_people() {
 }
 #[test]
 fn transactional_failures_leave_neither_orphan_nor_receipt() {
-    let (_d, db, mut s) = world(17817, "rollback");
+    let (_d, db, s) = world(17817, "rollback");
     let original = s.player_view(false).unwrap();
     let c = rusqlite::Connection::open(&db).unwrap();
     c.execute_batch("CREATE TRIGGER refuse_receipt BEFORE INSERT ON meta WHEN NEW.key LIKE 'player178:req:%' BEGIN SELECT RAISE(ABORT,'fixture disk failure'); END;").unwrap();
+    drop(s);
+    let mut s = Sim::open_saved(&db, pack(), brain()).unwrap();
     assert!(submit(&mut s, "will-rollback-01", Action::Enroll).is_err());
     assert_eq!(s.world.residents.len(), 12);
     assert_eq!(s.player_view(false).unwrap(), original);
     drop(s);
     let mut s = Sim::open_saved(&db, pack(), brain()).unwrap();
     assert_eq!(s.player_view(false).unwrap(), original);
+    drop(s);
     c.execute_batch("DROP TRIGGER refuse_receipt").unwrap();
+    let mut s = Sim::open_saved(&db, pack(), brain()).unwrap();
     assert_eq!(
         submit(&mut s, "will-rollback-01", Action::Enroll).unwrap()["accepted"],
         true
@@ -288,4 +292,28 @@ fn unsupported_social_save_does_not_expose_profile_contact_wallet_or_site() {
         )
         .is_err()
     );
+}
+
+#[test]
+fn second_open_writer_requires_reload_instead_of_using_a_new_head_with_stale_people() {
+    let (_d, db, mut first) = world(17903, "two-opens");
+    let mut second = Sim::open_saved(&db, pack(), brain()).unwrap();
+    let old = second.player_view(false).unwrap();
+    let id = enter(&mut first);
+    assert!(second.player_view(true).is_err());
+    assert!(
+        second
+            .player_apply(
+                "different-enroll",
+                old["revision"].as_i64().unwrap(),
+                old["minute"].as_i64().unwrap(),
+                Action::Enroll
+            )
+            .is_err()
+    );
+    drop(first);
+    drop(second);
+    let recovered = Sim::open_saved(&db, pack(), brain()).unwrap();
+    assert_eq!(recovered.player_view(true).unwrap()["profile"]["id"], id);
+    assert_eq!(recovered.world.residents.len(), 13);
 }

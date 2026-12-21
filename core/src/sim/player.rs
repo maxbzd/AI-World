@@ -48,6 +48,11 @@ fn content(text: &str, max: usize) -> Result<()> {
 impl Sim {
     fn player_scope(&self) -> Result<()> {
         ensure!(
+            self.player_open_version == Some(self.store.player_data_version()?),
+            "Сохранение изменено другим процессом: откройте мир заново"
+        );
+
+        ensure!(
             self.store.player_scope_ready(self.world.now.0)?,
             "Для этого мира нет разрешённого адаптера героя"
         );
@@ -165,6 +170,7 @@ impl Sim {
                     .collect::<BTreeSet<_>>()
             );
         }
+        self.player_scope()?;
         Ok(v)
     }
     /// Chunk-independent local page. Route IDs refer to actual public R6 posts; no URL is followed.
@@ -373,6 +379,13 @@ impl Sim {
         // Persist before exposing any change to the live world; crashes cannot split a receipt and its charge.
         self.store.begin()?;
         let disk = (|| -> Result<Value> {
+            // Pin a read snapshot inside BEGIN. A competing writer either changed the
+            // scope/head already or SQLite refuses this snapshot's upgrade to a writer.
+            self.player_scope()?;
+            ensure!(
+                expected == self.store.player_head()? && self.store.meta_get(&key)?.is_none(),
+                "Состояние изменилось до фиксации: обновите данные"
+            );
             let seq = event
                 .as_ref()
                 .map(|e| self.store.append(now, e))
