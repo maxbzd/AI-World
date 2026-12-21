@@ -201,9 +201,13 @@ fn eligible(w: &World, id: u32, firm: Option<u32>, project: Option<u32>) -> bool
             })
         })
         && project.is_none_or(|p| {
-            w.projects
-                .for_member(id)
-                .any(|q| q.id == p && q.status == Status::Active)
+            w.projects.for_member(id).any(|q| {
+                q.id == p
+                    && q.status == Status::Active
+                    && q.team
+                        .iter()
+                        .all(|id| w.residents.get(id).is_some_and(|r| !r.real))
+            })
         })
 }
 #[derive(Default)]
