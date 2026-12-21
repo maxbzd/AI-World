@@ -1,0 +1,53 @@
+{
+  "executed_from_clean_code_sha": "b2ddf3e8b2e305251e3d78194333b804b0edb261",
+  "component_only": true,
+  "month_accepted": false,
+  "native_cli_calls_four_published_runs": 692,
+  "attempts_not_counted_in_total": "exploratory failed stock --minutes, initial holdout discrepancy and earlier development runs",
+  "per_case": {
+    "pilot": {
+      "seed": 12307,
+      "calls": 173,
+      "native_mismatch_classes": [],
+      "private_transfers_in_joint_save": 1,
+      "joint_calendar_exit": 1,
+      "stock_event_count": 74,
+      "calendar_measured_person_minutes": 83
+    },
+    "altered": {
+      "seed": 12307,
+      "calls": 173,
+      "native_mismatch_classes": [
+        "recipient",
+        "time",
+        "visibility"
+      ],
+      "private_transfers_in_joint_save": 1,
+      "joint_calendar_exit": 1,
+      "stock_event_count": 74,
+      "calendar_measured_person_minutes": 82
+    },
+    "holdout": {
+      "seed": 83003,
+      "calls": 173,
+      "native_mismatch_classes": [],
+      "private_transfers_in_joint_save": 1,
+      "joint_calendar_exit": 1,
+      "stock_event_count": 75,
+      "calendar_measured_person_minutes": 46
+    },
+    "repeat": {
+      "seed": 12307,
+      "calls": 173,
+      "native_mismatch_classes": [],
+      "private_transfers_in_joint_save": 1,
+      "joint_calendar_exit": 1,
+      "stock_event_count": 74,
+      "calendar_measured_person_minutes": 83
+    }
+  },
+  "normalized_repeat": "All observations, command counts, family of native errors, stock and component OFF journal digests, rights and cost matched. New game generated a different opaque messenger scope ID as expected.",
+  "worktree_after_clean_reruns": "git status --porcelain empty",
+  "regression_tests_passed": 10,
+  "source_composition": "all eight pins materialized in a disposable, conflicted sparse worktree. Clean repeat of compose.py was byte-identical. No tests run against unresolved conflict markers."
+}
