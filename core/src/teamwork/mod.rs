@@ -221,6 +221,7 @@ impl Board {
     // workspace. Project closure and the death of an issuer also revoke old links.
     fn reconcile(&mut self, w: &World, native: Option<(Id, i64)>) {
         for s in self.spaces.values_mut() {
+            let member_count = s.members.len();
             s.members.retain(|id| {
                 let keep = eligible(w, *id, s.firm, s.project);
                 if !keep && let Some((seq, minute)) = native {
@@ -235,6 +236,12 @@ impl Board {
                 keep
             });
             s.invites.retain(|id| eligible(w, *id, s.firm, s.project));
+            // No membership loss: this native event cannot invalidate a vote, assignment,
+            // owner or issuer. In particular, do not scan every historical motion per tick.
+            if native.is_some() && s.members.len() == member_count {
+                continue;
+            }
+
             for l in s.links.values_mut() {
                 if !s.members.contains(&l.issuer) {
                     l.open = false
@@ -515,7 +522,9 @@ impl Board {
             minute: t,
             kind,
         });
-        self.reconcile(w, None);
+        if matches!(op, Leave { .. } | Remove { .. }) {
+            self.reconcile(w, None);
+        }
         Ok(())
     }
     fn view(&self, w: &World, who: u32) -> Value {
