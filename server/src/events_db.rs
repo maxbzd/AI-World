@@ -54,6 +54,7 @@ fn public_effects(payload: &mut Value) {
             }
         }
     }
+    crate::culture_view::feed(payload);
     redact(payload);
     if let Some(actions) = payload.get_mut("actions").and_then(Value::as_array_mut) {
         for action in actions {
