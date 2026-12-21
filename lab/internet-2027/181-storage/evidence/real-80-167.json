@@ -1,0 +1,73 @@
+{
+  "scope": "Generated SQLite worlds and native Linux donor binaries; no desktop/Windows or single merged executable claim.",
+  "commands": "../VERSIONS.md",
+  "functional_storage_revision": "5df9e282f37f0d24479bd2bf0e64e26a9dc08938",
+  "social80": {
+    "producer_revision": "b04196908765215c8391114090dabdac032dd2ef",
+    "mode": "AIWORLD_SOCIAL=C",
+    "seed": 181080,
+    "initial_residents": 32,
+    "sim_days": 42,
+    "social_trace_observations": 192,
+    "original_and_restored_native_report_byte_equal": true,
+    "cli_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+    "driver_sha256": "fcd21566b1830320e8a0e92bca233c8abae9cd180de83a8346797f5d09ee8366",
+    "archive_bytes": 196905,
+    "clock": 60480,
+    "events": 1240,
+    "legacy_report_sha256": "ac3909f07db6e0f24d41160c060f360a1873706c21d90687ab9dc127b4ab046a",
+    "wallet_total": "289506138",
+    "world_bytes": 1044480,
+    "world_digest": "81235f4e31da373a"
+  },
+  "consent167": {
+    "producer_revision": "ab05e8ee95c6d2c02c36817fbe5a4a7e317ca353",
+    "native_server_sha256": "4e7678c5d6e053808346a026797a651ba059ed10315eda8aba9c16d7181e2193",
+    "native_checker_sha256": "930927aac9ad02e431b83c7201eaf98066a57fa1077a80f3b1ed7cfb1bd8ab46",
+    "archive_create": {
+      "archive_bytes": 9142,
+      "archive_sha256": "f206b1c7982b36a47099be1ee9159e3fbff9d2ab5f237756bde73e7c786b292e",
+      "replay": {
+        "calls": 0,
+        "clock": 1440,
+        "events": 36,
+        "history": null,
+        "residents": 16,
+        "seed": 181167,
+        "wallet_total": "273561031",
+        "world_digest": "4e60a7fbaceaf79b"
+      },
+      "world_bytes": 65536
+    },
+    "archive_restore": {
+      "archive_sha256": "f206b1c7982b36a47099be1ee9159e3fbff9d2ab5f237756bde73e7c786b292e",
+      "replay": {
+        "calls": 0,
+        "clock": 1440,
+        "events": 36,
+        "history": null,
+        "residents": 16,
+        "seed": 181167,
+        "wallet_total": "273561031",
+        "world_digest": "4e60a7fbaceaf79b"
+      },
+      "restored_sha256": "c29fd5c6cec03ce1e9b093da8cd03673b45cab72e19c39c2c3486bee00cc91b1"
+    },
+    "source_campaign": {
+      "routes": 7,
+      "static_copy_stale": 7,
+      "id_only_wrong_version": 7,
+      "strict_wrong_version": 0,
+      "protected_events": 5,
+      "origin_still_in_replay": true,
+      "expired_at": 1440,
+      "race_winners": 1
+    },
+    "restored_owner_preview_closed": true,
+    "restored_http_routes_per_ref": 7,
+    "restored_ref_count": 4,
+    "restored_http_404": 28,
+    "protected_text_and_refs": "not included"
+  },
+  "limitations": "Social source report parity does not certify all independently toggled social features. The recovered consent state is the snapshot, not later revocations."
+}
