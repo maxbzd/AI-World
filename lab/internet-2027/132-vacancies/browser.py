@@ -38,9 +38,20 @@ with tempfile.TemporaryDirectory(prefix='local-vacancy132-ui-') as temp, sync_pl
         actor(owner)
         with page.expect_response(lambda r:r.url.endswith('/vacancies') and '"type":"view"' in (r.request.post_data or '')):page.locator('#site').select_option('indeed')
         fresh();page.locator('#title').fill('Удалённый конструктор');page.locator('#duties').fill('Проверять макеты общественных зданий');page.locator('#mode').select_option('remote');page.locator('#wage').fill('2500000');post=action(page.locator('#post'))
-        actor(person);page.locator('#cv').fill(cv);resume=action(page.locator('#save'));applied=action(page.get_by_role('button',name='Откликнуться'))
+        actor(person)
+        assert not page.locator('#cv').input_value()
+        # Simulate a second owner console, not a mocked response. Use the true R6 endpoint
+        # between rendering and submitting the first tab; the draft must not overwrite newer data.
+        endpoint='/app/api/worlds/'+world+'/vacancies';stamp=request(endpoint,{'type':'status'})
+        second=request(endpoint,{'type':'act','request':{'scope':stamp['scope'],'revision':stamp['revision'],'id':'second.console','actor':visitor,'op':{'type':'resume','summary':'Отдельный закрытый черновик','automatic':False}}})
+        page.locator('#cv').fill(cv)
+        with page.expect_response(lambda r:r.url.endswith('/vacancies') and '"type":"act"' in (r.request.post_data or '')) as stale:page.locator('#save').click()
+        assert not stale.value.ok
+        page.locator('#msg.warn').wait_for();assert 'ревизия' in page.locator('#msg').inner_text()
+        assert request(endpoint,{'type':'status'})['revision']==second['revision'] and not page.locator('#cv').input_value()
+        page.locator('#cv').fill(cv);resume=action(page.locator('#save'));applied=action(page.get_by_role('button',name='Откликнуться'))
         assert not page.get_by_role('button',name='Откликнуться').count()
-        actor(visitor);assert cv not in page.locator('body').inner_text() and not page.locator('#cv').input_value()
+        actor(visitor);assert cv not in page.locator('body').inner_text() and page.locator('#cv').input_value()=='Отдельный закрытый черновик'
         actor(owner);page.get_by_text(cv,exact=False).last.wait_for()
         meeting=action(page.get_by_role('button',name='Собеседование',exact=True))
         assert not page.get_by_role('button',name='Предложить договор').count()
@@ -76,7 +87,7 @@ with tempfile.TemporaryDirectory(prefix='local-vacancy132-ui-') as temp, sync_pl
         except urllib.error.HTTPError as err:assert err.code==409
         else:raise AssertionError('mutated an active world')
         request('/app/api/world/close',{});assert not errors,errors
-        info={'seed':132051,'real_R6_menu':True,'provider':'local mock for simulated world; real UI, HTTP, SQL and renderer','journey_receipts':dict(post=post,resume=resume,apply=applied,interview=meeting,offer=offer,sign=signed),'cross_city_remote':True,'widths':[390,768,1440],'closed_CV_denied_recruiter':True,'redacted_spectator':True,'private_export_opt_in':True,'active_world_mutation_rejected':True,'keyboard_return':True,'reload':True,'page_errors':errors}
+        info={'seed':132051,'real_R6_menu':True,'provider':'local mock for simulated world; real UI, HTTP, SQL and renderer','journey_receipts':dict(post=post,resume=resume,apply=applied,interview=meeting,offer=offer,sign=signed),'cross_city_remote':True,'widths':[390,768,1440],'closed_CV_denied_recruiter':True,'redacted_spectator':True,'private_export_opt_in':True,'stale_submit_rejected':True,'active_world_mutation_rejected':True,'keyboard_return':True,'reload':True,'page_errors':errors}
         (args.out/'desktop.json').write_text(json.dumps(info,indent=2)+'\n');print(json.dumps(info))
     except Exception:
         print('last page:',page.url,'errors:',errors,'body:',page.locator('body').inner_text()[:1800],file=__import__('sys').stderr);raise

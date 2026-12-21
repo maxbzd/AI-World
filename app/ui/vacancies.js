@@ -20,12 +20,12 @@ function show(v){
 async function refresh(full=true,note=''){const tag=++epoch; snapshot=null;el('desk').hidden=true;msg('Загрузка…');
  try{if(full){const s=await api({type:'status'});if(tag!==epoch)return;enabled=s.enabled;scope=s.scope;rev=s.revision;const prev=el('actor').value;options(el('actor'),s.people.map(p=>[p.id,p.name+' · №'+p.id]));if(s.people.some(p=>String(p.id)===prev))el('actor').value=prev;el('toggle').textContent=enabled?'Отключить опыт':'Включить опыт';if(!enabled){msg('Опыт выключен. История уже подписанных договоров сохраняется.');return}}
  if(!enabled||!el('actor').value){msg('Нет доступных совершеннолетних вымышленных жителей.');return}
- const v=await api({type:'view',scope,actor:Number(el('actor').value),site:el('site').value,query:el('query').value});if(tag!==epoch)return;show(v);el('desk').hidden=false;msg(note||('Просмотр · минута '+v.now+' · ревизия '+v.revision));}catch(e){if(tag===epoch)msg(e.message,true)}
+ const v=await api({type:'view',scope,actor:Number(el('actor').value),site:el('site').value,query:el('query').value});if(tag!==epoch)return;show(v);el('desk').hidden=false;msg(last?'Ожидается подтверждение прежней команды. Повторите её до других изменений.':note||('Просмотр · минута '+v.now+' · ревизия '+v.revision),!!last);}catch(e){if(tag===epoch)msg(e.message,true)}
 }
 async function transact(intent){if(writing)return;writing=true;++epoch;el('desk').inert=true;el('toggle').disabled=true;
  try{const v=await api(intent);last=null;el('retry').hidden=true;await refresh(true,v.repeated?'Уже выполнено, повторных изменений нет.':v.event?'Записано событие №'+v.event:'Настройки изменены.');}
  catch(e){if(e instanceof TypeError&&intent.type==='act'){last=intent;el('retry').hidden=false;msg('Ответ не получен. Повторите прежний запрос, не создавая новую заявку.',true)}else{last=null;el('retry').hidden=true;await refresh(true);msg(e.message,true)}}
- finally{writing=false;el('desk').inert=false;el('toggle').disabled=false}}
+ finally{writing=false;el('desk').inert=!!last;el('toggle').disabled=!!last}}
 function submit(op){if(!snapshot||writing||last)return;return transact({type:'act',request:{scope,revision:rev,id:crypto.randomUUID(),actor:snapshot.actor,op}})}
 el('toggle').onclick=()=>{if(!last)transact({type:enabled?'disable':'enable'})};el('retry').onclick=()=>last&&transact(last);el('refresh').onclick=()=>refresh();
 el('actor').onchange=el('site').onchange=()=>refresh(false);el('query').onchange=()=>refresh(false);
