@@ -355,13 +355,17 @@ pub struct Group {
     pub name: String,
     pub topic: String,
     pub founder: ResidentId,
+    /// Optional elected/delegated organizer. Founding authorship is historical.
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub organizer: Option<ResidentId>,
     pub members: BTreeSet<ResidentId>,
     pub founded: SimTime,
 }
 
 impl Group {
     pub fn chair(&self) -> Option<ResidentId> {
-        if self.members.contains(&self.founder) { Some(self.founder) } else { self.members.first().copied() }
+        self.organizer.filter(|id|self.members.contains(id)).or_else(||
+            if self.members.contains(&self.founder) { Some(self.founder) } else { self.members.first().copied() })
     }
 }
 
@@ -405,6 +409,7 @@ impl World {
     fn leave_group(&mut self, group: u32, id: ResidentId) {
         if let Some(g) = self.groups.get_mut(&group) {
             g.members.remove(&id);
+            if g.organizer == Some(id) { g.organizer=None; }
             self.society.leave(group, id, g.members.is_empty());
             if g.members.is_empty() {
                 self.groups.remove(&group);
@@ -690,7 +695,7 @@ impl World {
             }
             Delta::GroupCreate { id, name, topic } => {
                 self.last_group = self.last_group.max(*id);
-                self.groups.insert(*id, Group { id: *id, name: name.clone(), topic: topic.clone(), founder: rid, members: [rid].into_iter().collect(), founded: t });
+                self.groups.insert(*id, Group { id: *id, name: name.clone(), topic: topic.clone(), founder: rid, organizer:None, members: [rid].into_iter().collect(), founded: t });
                 if let Some(r) = self.residents.get_mut(&rid) {
                     r.body.mood = clamp100(r.body.mood + 3.0);
                 }
@@ -699,7 +704,7 @@ impl World {
             }
             Delta::GroupJoin { id } => {
                 let name = self.groups.get_mut(id).map(|g| {
-                    g.members.insert(rid);
+                    if g.members.insert(rid) {self.society.institutions.joined(*id);}
                     g.name.clone()
                 });
                 if let (Some(n), Some(r)) = (name, self.residents.get_mut(&rid)) {
@@ -1132,6 +1137,8 @@ impl World {
                         crate::intent_planner::IntentPlan::record(&mut self.initiative_plans, *id, a);
                     }
                     self.society.record(&self.residents, &self.groups, *id, t, a);
+                    if a.ok && let Primitive::Society { action:crate::society::Action::Charter{group,change:crate::society::institutions::Move::Transfer{to},..} }=&a.primitive
+                        && let Some(g)=self.groups.get_mut(group) {g.organizer=Some(*to);}
                 }
                 for a in actions {
                     if let Some(project) = self.projects.record(*id, t, a) {

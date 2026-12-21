@@ -449,7 +449,7 @@ impl Society {
                 let outcome = b.map(|x| x.outcome(t));
                 Council {
                     mission: self.missions.get(&g.id).cloned(),
-                    chair: self.institutions.chair(g).unwrap(),
+                    chair: g.chair().unwrap(),
                     team: g.members.iter().copied().collect(),
                     group: g.id,
                     name: g.name.clone(),
@@ -467,7 +467,7 @@ impl Society {
             })
             .collect();
         Perspective {
-            charters: if institutions::enabled() || !self.institutions.empty() {
+            charters: if !w.residents.get(&id).is_none_or(|r|r.real) && (institutions::enabled() || !self.institutions.empty()) {
                 let on=institutions::enabled();
                 w.groups.values().filter(|g|on || self.institutions.has_club(g.id)).filter_map(|g|self.institutions.view(g,id,t)).collect()
             } else {vec![]},
@@ -532,7 +532,7 @@ impl Society {
                     .groups
                     .get(group)
                     .filter(|g| {
-                        self.institutions.chair(g) == Some(id) && !g.members.contains(to) && g.members.len() < 40
+                        g.chair() == Some(id) && !g.members.contains(to) && g.members.len() < 40
                     })
                     .ok_or("Проверьте состав организации")?;
                 let mission = self
@@ -749,7 +749,7 @@ impl Society {
                 let status = b.map(|b| b.outcome(t));
                 match op {
                     Motion { text, .. }
-                        if (self.institutions.floor(g,t) == institutions::Floor::Members || self.institutions.chair(g) == Some(id))
+                        if (self.institutions.floor(g,t) == institutions::Floor::Members || g.chair() == Some(id))
                             && valid(text, 320)
                             && g.members.len() >= 2
                             && !matches!(status, Some(Outcome::Voting | Outcome::Approved)) =>
@@ -835,7 +835,7 @@ impl Society {
         let normalized = evenings::normalize(op);
         match normalized.as_ref().unwrap_or(op) {
             Charter {group,change,..} => {
-                if let Some(g)=groups.get(group) {self.institutions.record(g,id,t,change)}
+                if let Some(g)=groups.get(group) {self.institutions.record(people,g,id,t,change)}
                 if let institutions::Move::Alternative{mission,..}=change && let Some((_,crate::model::Delta::GroupCreate{id:new_id,..}))=a.effects.first(){self.missions.insert(*new_id,mission.trim().into());}
             }
             EveningNeed { .. } | EveningSession { .. } => {}

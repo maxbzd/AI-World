@@ -294,6 +294,11 @@ fn dated_rights_restore_and_saved_game() {
     assert!(c.floor(g, 3));
     assert!(!c.floor(g, 1));
     assert_eq!(c.sim.world.groups[&g].founder, 1);
+    assert_eq!(
+        c.sim.world.groups[&g].chair(),
+        Some(3),
+        "all native consumers must see the delegated organizer"
+    );
     let restore = c.draft(g, 2, Target::Restore(0), 50);
     c.cmd(g, 2, Move::Open { proposal: restore }, true);
     for i in [2, 3] {
@@ -538,4 +543,110 @@ fn distinct_worlds_and_public_projection() {
     assert!(!d.to_string().contains(secret));
     let outsider = aiworld_core::dossier::dossier(w, &a.sim.pack, 8, &[]).unwrap();
     assert_eq!(outsider["club_charters"], serde_json::json!([]));
+}
+
+#[test]
+fn original_motion_only_publishes_text() {
+    if !opt_in("original_motion_only_publishes_text") {
+        return;
+    }
+    let mut c = Case::new("basepath");
+    let g = c.club("Базовый совет", &[1, 2, 3]);
+    let text = "Только организатор должен вносить предложения".to_owned();
+    c.act(
+        2,
+        Primitive::Society {
+            action: Action::Motion {
+                group: g,
+                text: text.clone(),
+            },
+        },
+        true,
+    );
+    let at = c.view(g, 2).unwrap();
+    assert_eq!(at.current.number, 0);
+    let w = &c.sim.world;
+    let old = &w.society.view(w, 2, w.now, true).councils[0];
+    assert_eq!(old.yes, 1);
+    c.act(
+        1,
+        Primitive::Society {
+            action: Action::Vote {
+                group: g,
+                yes: true,
+            },
+        },
+        true,
+    );
+    c.act(
+        3,
+        Primitive::Society {
+            action: Action::Publish { group: g },
+        },
+        true,
+    );
+    assert!(
+        c.sim
+            .world
+            .posts
+            .iter()
+            .any(|post| post.text.contains(&text))
+    );
+    assert!(
+        c.floor(g, 2),
+        "publication must not acquire or revoke rights"
+    );
+    assert_eq!(c.view(g, 2).unwrap().current.number, 0);
+}
+
+#[test]
+fn quorum_excludes_members_who_cannot_cast() {
+    if !opt_in("quorum_excludes_members_who_cannot_cast") {
+        return;
+    }
+    let mut c = Case::new("age");
+    let g = c.club("Книжное собрание", &[1, 2, 3]);
+    c.sim
+        .god(
+            vec![3],
+            vec![GodOp::SetAge { years: 12 }],
+            "Отложенный случай",
+        )
+        .unwrap();
+    let p = c.draft(g, 1, Target::Set(Floor::Chair), 100);
+    c.cmd(g, 1, Move::Open { proposal: p }, true);
+    assert_eq!(c.view(g, 1).unwrap().required, Some(2));
+    assert!(!c.view(g, 3).unwrap().may_vote);
+    c.cmd(
+        g,
+        3,
+        Move::Cast {
+            proposal: p,
+            choice: Yes,
+        },
+        false,
+    );
+    c.cmd(g, 1, Move::Transfer { to: 3 }, false);
+    c.cmd(
+        g,
+        1,
+        Move::Cast {
+            proposal: p,
+            choice: Yes,
+        },
+        true,
+    );
+    c.cmd(
+        g,
+        2,
+        Move::Cast {
+            proposal: p,
+            choice: Yes,
+        },
+        true,
+    );
+    let now = c.sim.world.now;
+    c.run(now.plus_days(2));
+    c.reload();
+    assert_eq!(c.view(g, 2).unwrap().current.number, 1);
 }

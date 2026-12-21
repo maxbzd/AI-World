@@ -130,7 +130,6 @@ impl Proposal {
 }
 #[derive(Debug, Clone, Default, Serialize)]
 struct Book {
-    chair: Option<Id>,
     serial: u32,
     history: Vec<Version>,
     current: Option<Proposal>,
@@ -182,6 +181,11 @@ pub struct View {
     pub may_vote: bool,
     pub comments: Vec<(Id, String)>,
 }
+fn eligible(people: &BTreeMap<Id, Resident>, id: Id, t: SimTime) -> bool {
+    people
+        .get(&id)
+        .is_some_and(|r| !r.real && r.age(t) >= 18 && crate::life::available(r, t))
+}
 impl Registry {
     pub fn has_club(&self, group: u32) -> bool {
         self.0.contains_key(&group)
@@ -189,15 +193,18 @@ impl Registry {
     pub fn empty(&self) -> bool {
         self.0.is_empty()
     }
+    pub(crate) fn joined(&mut self, group: u32) {
+        if let Some(b) = self.0.get_mut(&group) {
+            b.serial += 1;
+        }
+    }
     pub(super) fn remove_member(&mut self, g: u32, id: Id, empty: bool) {
         if empty {
             self.0.remove(&g);
             return;
         }
         if let Some(b) = self.0.get_mut(&g) {
-            if b.chair == Some(id) {
-                b.chair = None
-            }
+            b.serial += 1;
             if b.current
                 .as_ref()
                 .is_some_and(|p| p.author == id && p.due.is_none())
@@ -205,13 +212,6 @@ impl Registry {
                 b.current = None
             }
         }
-    }
-    pub(super) fn chair(&self, g: &Group) -> Option<Id> {
-        self.0
-            .get(&g.id)
-            .and_then(|b| b.chair)
-            .filter(|id| g.members.contains(id))
-            .or_else(|| g.chair())
     }
     pub(super) fn floor(&self, g: &Group, t: SimTime) -> Floor {
         self.0
@@ -247,7 +247,7 @@ impl Registry {
         }
         Some(View {
             group: g.id,
-            chair: self.chair(g)?,
+            chair: g.chair()?,
             current,
             versions,
             serial: b.map_or(0, |b| b.serial),
@@ -278,6 +278,9 @@ impl Registry {
         serial: u32,
         op: &Move,
     ) -> Result<Change, &'static str> {
+        if !eligible(&w.residents, id, t) {
+            return Err("Нужен доступный совершеннолетний вымышленный участник");
+        }
         let g = w
             .groups
             .get(&group)
@@ -302,7 +305,12 @@ impl Registry {
                     Some(Phase::Discussion | Phase::Voting | Phase::Scheduled)
                 ) || !valid(reason, 180)
                     || !terms(*quorum, *days)
-                    || g.members.len() < 2
+                    || g.members
+                        .iter()
+                        .filter(|&&m| eligible(&w.residents, m, t))
+                        .take(2)
+                        .count()
+                        < 2
                 {
                     return Err(
                         "Нужно свободное обсуждение, обоснование, кворум 1–100%, срок 1–30 дней и два участника",
@@ -342,7 +350,14 @@ impl Registry {
                 "До открытия уточнены кворум и срок"
             }
             Move::Open { proposal }
-                if draft(*proposal) && v.author == Some(id) && g.members.len() >= 2 =>
+                if draft(*proposal)
+                    && v.author == Some(id)
+                    && g.members
+                        .iter()
+                        .filter(|&&m| eligible(&w.residents, m, t))
+                        .take(2)
+                        .count()
+                        >= 2 =>
             {
                 "Состав избирателей, кворум и срок зафиксированы"
             }
@@ -353,10 +368,10 @@ impl Registry {
                 "Обсуждение отозвано до начала голосования"
             }
             Move::Transfer { to }
-                if self.chair(g) == Some(id)
+                if g.chair() == Some(id)
                     && *to != id
                     && g.members.contains(to)
-                    && w.residents.get(to).is_some_and(|r| r.alive && !r.real) =>
+                    && eligible(&w.residents, *to, t) =>
             {
                 "Полномочия организатора переданы участнику"
             }
@@ -376,7 +391,14 @@ impl Registry {
         };
         Ok(Change::Local(desc.into()))
     }
-    pub(super) fn record(&mut self, g: &Group, id: Id, t: SimTime, op: &Move) {
+    pub(super) fn record(
+        &mut self,
+        people: &BTreeMap<Id, Resident>,
+        g: &Group,
+        id: Id,
+        t: SimTime,
+        op: &Move,
+    ) {
         let b = self.0.entry(g.id).or_default();
         b.serial += 1;
         match op {
@@ -414,7 +436,7 @@ impl Registry {
                     comments: vec![],
                 })
             }
-            Move::Transfer { to } => b.chair = Some(*to),
+            Move::Transfer { .. } => {} // Native Group::chair is updated by the world fold.
             Move::Withdraw { .. } => b.current = None,
             Move::Alternative { .. } => {}
             other => {
@@ -426,7 +448,12 @@ impl Registry {
                             p.days = *days
                         }
                         Move::Open { .. } => {
-                            p.eligible = g.members.clone();
+                            p.eligible = g
+                                .members
+                                .iter()
+                                .copied()
+                                .filter(|&m| eligible(people, m, t))
+                                .collect();
                             p.due = Some(t.plus_days(i64::from(p.days)))
                         }
                         Move::Cast { choice, .. } => {
@@ -448,28 +475,124 @@ pub fn decide(
 ) -> Option<crate::mind::ReflectResponse> {
     use crate::model::WakeReason;
     if !matches!(reason, WakeReason::Weekly | WakeReason::Message)
-        || v.energy < 25.
+        || v.age < 18
+        || v.energy < 25.0
         || !rng.chance(0.33)
     {
         return None;
     }
     for c in &v.society.charters {
-        let council = v.society.councils.iter().find(|x| x.group == c.group)?;
+        let Some(council) = v.society.councils.iter().find(|x| x.group == c.group) else {
+            continue;
+        };
         if council.members < 2 {
             continue;
         }
-        let (wish,change)=match (c.phase,c.proposal){
-            (Some(Phase::Discussion),Some(p)) if c.author==Some(v.id)=>("Хочу закрепить срок и открыть голосование.", Move::Open{proposal:p}),
-            (Some(Phase::Discussion),Some(p)) if !c.comments.iter().any(|(a,_)|*a==v.id)=>("Обсудим условия до первого голоса.",Move::Discuss{proposal:p,text:if c.quorum_percent.unwrap_or(0)>50{"Не у всех найдётся свободный вечер. Предлагаю кворум в половину участников."}else{"Оставим время тем, кто заходит не каждый день."}.into()}),
-            (Some(Phase::Voting),Some(p)) if c.may_vote=>{
-                let choice=if rng.chance(0.12){Choice::Abstain}else if (v.id==c.chair)==matches!(c.target,Some(Target::Set(Floor::Chair))) || rng.chance(0.28) {Choice::Yes}else{Choice::No};
-                ("Выражу свою позицию по уставу клуба.",Move::Cast{proposal:p,choice})
+        let (wish, change) = match (c.phase, c.proposal) {
+            (Some(Phase::Discussion), Some(p)) if c.author == Some(v.id) => {
+                if !c.comments.is_empty()
+                    && c.quorum_percent.is_some_and(|q| q > 50)
+                    && v.traits.agreeableness > 0.45
+                {
+                    (
+                        "Учту замечание о явке и дам участникам две недели.",
+                        Move::Amend {
+                            proposal: p,
+                            quorum: 50,
+                            days: 14,
+                        },
+                    )
+                } else {
+                    (
+                        "Пора закрепить условия и открыть голосование.",
+                        Move::Open { proposal: p },
+                    )
+                }
             }
-            (None|Some(Phase::NoQuorum|Phase::Tie|Phase::Rejected|Phase::Effective),_) if rng.chance(0.20)=>{
-                let target=if c.current.floor==Floor::Members {Target::Set(Floor::Chair)}else{Target::Restore(0)};
-                ("Хочу обсудить, кому давать слово для обычных предложений.", Move::Propose{target,reason:"Изменить порядок внесения предложений на общее собрание.".into(),quorum:50,days:14})
+            (Some(Phase::Discussion), Some(p)) if !c.comments.iter().any(|(id, _)| *id == v.id) => {
+                let text = if c.quorum_percent.unwrap_or(0) > 50 {
+                    "Не у всех свободен вечер. Предлагаю кворум в половину участников."
+                } else {
+                    "Оставим время тем, кто заходит не каждый день."
+                };
+                (
+                    "Обсудим условия до первого голоса.",
+                    Move::Discuss {
+                        proposal: p,
+                        text: text.into(),
+                    },
+                )
             }
-            _=>continue,
+            (Some(Phase::Voting), Some(p)) if c.may_vote => {
+                let restrict = matches!(c.target, Some(Target::Set(Floor::Chair)));
+                let prefers_chair = v.traits.conscientiousness - v.traits.openness > 0.15
+                    || (v.id == c.chair && v.traits.agreeableness < 0.5);
+                let choice = if rng.chance(0.12) {
+                    Choice::Abstain
+                } else if prefers_chair == restrict {
+                    Choice::Yes
+                } else {
+                    Choice::No
+                };
+                (
+                    "Выражу свою позицию по уставу клуба.",
+                    Move::Cast {
+                        proposal: p,
+                        choice,
+                    },
+                )
+            }
+            (Some(Phase::Effective), _)
+                if c.current.floor == Floor::Chair
+                    && v.id != c.chair
+                    && v.traits.openness > 0.72
+                    && rng.chance(0.12) =>
+            {
+                let name = format!("Свободный круг {}.{}", c.group, v.id);
+                if v.society.councils.len() >= 4
+                    || v.society.councils.iter().any(|g| g.name == name)
+                {
+                    let wish = "Уйду из клуба: теперь мой вопрос не попадёт на повестку.";
+                    return Some(crate::mind::ReflectResponse {
+                        lookup: None,
+                        thought: wish.into(),
+                        intents: vec![wish.into()],
+                        actions: vec![vec![Primitive::LeaveGroup { group: c.group }]],
+                    });
+                }
+                (
+                    "Соберу отдельный круг с открытой повесткой.",
+                    Move::Alternative {
+                        name,
+                        mission: "Каждый участник может поставить вопрос на обсуждение.".into(),
+                    },
+                )
+            }
+            (None | Some(Phase::NoQuorum | Phase::Tie | Phase::Rejected | Phase::Effective), _)
+                if rng.chance(0.20) =>
+            {
+                let target = if c.current.floor == Floor::Members {
+                    Target::Set(Floor::Chair)
+                } else {
+                    Target::Restore(0)
+                };
+                let quorum = if v.traits.conscientiousness > 0.55 {
+                    67
+                } else {
+                    50
+                };
+                let days = if v.job.is_some() { 14 } else { 7 };
+                (
+                    "Обсудим, кто вносит обычные предложения.",
+                    Move::Propose {
+                        target,
+                        reason: "Изменить порядок внесения вопросов на собрание.".into(),
+                        quorum,
+                        days,
+                    },
+                )
+            }
+            _ => continue,
         };
         return Some(crate::mind::ReflectResponse {
             lookup: None,
