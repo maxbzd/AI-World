@@ -701,3 +701,48 @@ fn quorum_excludes_members_who_cannot_cast() {
     c.reload();
     assert_eq!(c.view(g, 2).unwrap().current.number, 1);
 }
+
+// A real, local mind deliberately asks the native active-lookup pipeline about
+// the same word in ordinary and private receipts, then produces a public reflection.
+struct ArchiveReader;
+impl Mind for ArchiveReader {
+    fn name(&self)->&str { "169-archive-reader" }
+    fn allows_lookup(&self)->bool { true }
+    fn reflect(&self,r:&ReflectRequest)->anyhow::Result<ReflectResponse>{
+        Ok(ReflectResponse{thought:"Обычный день читателя".into(),intents:vec![],actions:vec![],
+            lookup:if r.view.lookup.as_deref()==Some("") && r.view.id==2 {Some("архивмаркер".into())}else{None}})
+    }
+    fn decompose(&self,_:&aiworld_core::mind::DecomposeRequest)->anyhow::Result<Vec<Primitive>> {Ok(vec![])}
+    fn social(&self,_:&aiworld_core::mind::SocialRequest)->anyhow::Result<f64> {Ok(0.5)}
+}
+
+#[test]
+fn active_archive_lookup_cannot_republish_private_or_mixed_intentions() {
+    if !opt_in("active_archive_lookup_cannot_republish_private_or_mixed_intentions") {return;}
+    let mut c=Case::new("active-archive");let g=c.club("Читальня",&[1,2,3]);
+    let opentext="архивмаркер ОТКРЫТО: собрание о выборах";
+    let secret="архивмаркер ТОЛЬКО-ВЛАДЕЛЬЦУ";
+    let mixed="архивмаркер СМЕШАННАЯ-КВИТАНЦИЯ";
+    let now=c.sim.world.now;
+    let ordinary=c.sim.act_now(2,opentext,vec![Primitive::CreateGroup{name:"Второй клуб".into(),topic:"выборы".into()}],now).unwrap();
+    assert!(ordinary[0].ok);
+    let serial=c.view(g,2).unwrap().serial;
+    let prop=Primitive::Society{action:Action::Charter{group:g,serial,change:Move::Propose{target:Target::Set(Floor::Chair),reason:"Срок вопроса".into(),quorum:50,days:2}}};
+    assert!(c.sim.act_now(2,secret,vec![prop.clone()],now).unwrap()[0].ok);
+    let receipt=c.sim.act_now(2,mixed,vec![Primitive::Noop,prop],now).unwrap();
+    assert_eq!(receipt.len(),2);assert!(!receipt[1].ok);
+    let rows=c.sim.store.events_of(2,false,512).unwrap();let raw=serde_json::to_string(&rows).unwrap();
+    assert!(raw.contains(secret)&&raw.contains(mixed)); // owner's original record is untouched
+    c.sim=Sim::open_saved(&c.path,pack(),Brain::new(Box::new(ArchiveReader),CacheMode::Record)).unwrap();
+    c.run(now.plus_days(10));
+    c.reload();
+    let events=c.sim.store.events_of(2,true,512).unwrap();
+    let seen=events.iter().filter_map(|(_,e)|match e{
+        aiworld_core::events::Event::Reflected{id:2,lookup:Some(q),recalled,..} if q=="архивмаркер"=>Some(recalled),
+        _=>None
+    }).collect::<Vec<_>>();
+    assert!(!seen.is_empty(),"real actor never completed two-stage archive lookup");
+    for recalled in seen {assert!(recalled.iter().any(|x|x.contains(opentext)));assert!(!recalled.iter().any(|x|x.contains(secret)||x.contains(mixed)));}
+    let d=aiworld_core::dossier::dossier(&c.sim.world,&c.sim.pack,2,&events).unwrap();
+    let out=d.to_string();assert!(!out.contains(secret)&&!out.contains(mixed));assert!(out.contains(opentext));
+}
