@@ -5,9 +5,9 @@ use anyhow::{Result,Context,ensure};
 use serde_json::json;
 use std::path::Path;
 fn main()->Result<()>{
- let a:Vec<_>=std::env::args().collect();let cmd=a.get(1).context("setup/advance/snapshot")?;let db=Path::new(a.get(2).context("db")?);let pack=Pack::load(Path::new("data/world/kyiv-2019"))?;let brain=Brain::new(Box::new(MockMind),CacheMode::Record);
+ let a:Vec<_>=std::env::args().collect();let cmd=a.get(1).context("setup/populate/advance/snapshot")?;let db=Path::new(a.get(2).context("db")?);let pack=Pack::load(Path::new("data/world/kyiv-2019"))?;let brain=Brain::new(Box::new(MockMind),CacheMode::Record);
  let mut sim=if cmd=="setup"{Sim::create(db,pack,a[3].parse()?,24,brain)?}else{Sim::open_saved(db,pack,brain)?};sim.prefetch=0;
- if cmd=="setup"{
+ if cmd=="setup"||cmd=="populate"{
  let ids=sim.world.residents.values().filter(|r|r.alive&&!r.real&&r.age(sim.world.now)>=20).map(|r|r.id).take(6).collect::<Vec<_>>();ensure!(ids.len()==6);
  for(i,id)in ids[..3].iter().enumerate(){
  sim.god(vec![*id],vec![GodOp::AddCash{uah:400000.0}],"Fixture: capital grant, not natural demand")?;

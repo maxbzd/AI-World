@@ -97,3 +97,84 @@ impl Board {
  pub fn note_pay(&mut self,id:u32,amount:i64,t:SimTime){if amount>0{let(y,m,_)=t.ymd();self.paid.insert(id,(y,m));}}
  pub fn already_paid(&self,id:u32,t:SimTime)->bool{let(y,m,_)=t.ymd();self.signed.contains(&id)&&self.paid.get(&id)==Some(&(y,m))}
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn record(actor: u32, revision: i64, op: Op) -> Record {
+        Record {
+            version: 1,
+            req: Request {
+                scope: "00000000000000000000000000000000.0000000000000001".into(),
+                revision,
+                id: format!("test-{revision}"),
+                actor,
+                op,
+            },
+            hire: None,
+        }
+    }
+
+    fn terms(company: u32) -> Terms {
+        Terms {
+            site: Site::Indeed, company, title: "Инженер".into(),
+            duties: "Разработка макетов".into(), mode: Mode::Remote,
+            city: "lviv".into(), wage_minor: 250_000,
+        }
+    }
+
+    // Exercise just the board projection. Real status/consent/affordability and the
+    // native rosters are separately tested through the actual CLI and menu.
+    #[test]
+    fn signing_closes_both_conflicts_but_leaves_an_unrelated_offer_open() {
+        let mut b = Board::default();
+        let t = SimTime::from_ymd(2019, 6, 4);
+        let ops = vec![
+            (1, Op::Post { terms: terms(1) }), (2, Op::Post { terms: terms(2) }),
+            (3, Op::Post { terms: terms(3) }),
+            (4, Op::Resume {summary:"CV 4".into(),automatic:false}),
+            (5, Op::Resume {summary:"CV 5".into(),automatic:false}),
+            (4, Op::Apply {vacancy:1}), (4, Op::Apply {vacancy:2}),
+            (5, Op::Apply {vacancy:1}), (5, Op::Apply {vacancy:3}),
+            (1, Op::Interview {application:6}), (1, Op::Offer {application:6}),
+            (2, Op::Interview {application:7}), (2, Op::Offer {application:7}),
+            (3, Op::Interview {application:9}), (3, Op::Offer {application:9}),
+            (4, Op::Sign {application:6}),
+        ];
+        for (i, (a, op)) in ops.into_iter().enumerate() {
+            b.apply(i as i64 + 1,t.plus_minutes(i as i64 * 60),&record(a,i as i64,op));
+        }
+        assert_eq!(b.apps[&6].stage, Stage::Signed);
+        assert_eq!(b.apps[&7].stage, Stage::Lapsed);
+        assert_eq!(b.apps[&8].stage, Stage::Lapsed);
+        assert_eq!(b.apps[&9].stage, Stage::Offered);
+        assert!(!b.jobs[&1].open && b.jobs[&2].open && b.jobs[&3].open);
+        assert_eq!(b.signed, Set::from([4]));
+    }
+
+    #[test]
+    fn switch_after_native_primary_receipt_does_not_pay_or_debit_sooner_than_next_month() {
+        let mut b=Board::default();
+        let day=|m,d| SimTime::from_ymd(2019,m,d);
+        b.note_pay(7,123_456,day(4,3));
+        assert!(!b.already_paid(7,day(4,17)), "never change unrelated residents");
+        b.signed.insert(7);
+        assert!(b.already_paid(7,day(4,30)));
+        assert!(!b.already_paid(7,day(5,1)));
+        b.note_pay(7,0,day(5,1));
+        assert!(!b.already_paid(7,day(5,1)), "zero receipt cannot suppress wages");
+        b.note_pay(7,25_100,day(5,3));
+        assert!(b.already_paid(7,day(5,4)));
+    }
+
+    #[test]
+    fn rejects_invalid_payloads_without_silently_reinterpreting_them() {
+        for body in [
+            r#"{"type":"resume","summary":"x","stage":"signed"}"#,
+            r#"{"type":"sign","application":-1,"wage_minor":10}"#,
+            r#"{"type":"pay","company":1,"amount":10}"#,
+        ] { assert!(serde_json::from_str::<Op>(body).is_err()); }
+        assert!(!clean("текст\nс переводом",500)); assert!(!clean(" ",500));
+        assert!(clean(&"я".repeat(500),500)); assert!(!clean(&"я".repeat(501),500));
+    }
+}
