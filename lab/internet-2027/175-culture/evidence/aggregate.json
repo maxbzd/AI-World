@@ -1,0 +1,227 @@
+{
+  "pilot": {
+    "stock": {
+      "counts": {
+        "attended": 2,
+        "events": 537,
+        "leisure_minutes": 9640,
+        "meet_attempts": 8,
+        "ok": 285,
+        "sqlite_bytes": 528384
+      },
+      "tags": {},
+      "median_ms": 1963.92,
+      "median_rss_kib": 25784
+    },
+    "repeat": {
+      "counts": {
+        "attended": 2,
+        "events": 537,
+        "leisure_minutes": 9640,
+        "meet_attempts": 8,
+        "ok": 285,
+        "sqlite_bytes": 528384
+      },
+      "tags": {},
+      "median_ms": 2729.5,
+      "median_rss_kib": 25720
+    },
+    "off": {
+      "counts": {
+        "attended": 2,
+        "events": 537,
+        "leisure_minutes": 9640,
+        "meet_attempts": 8,
+        "ok": 285,
+        "sqlite_bytes": 528384
+      },
+      "tags": {},
+      "median_ms": 6139.61,
+      "median_rss_kib": 27000
+    },
+    "on": {
+      "counts": {
+        "attended": 2,
+        "events": 537,
+        "leisure_minutes": 9640,
+        "meet_attempts": 8,
+        "ok": 285,
+        "sqlite_bytes": 528384
+      },
+      "tags": {
+        "origin": 4
+      },
+      "median_ms": 4942.64,
+      "median_rss_kib": 26804
+    },
+    "resume": {
+      "counts": {
+        "attended": 2,
+        "events": 537,
+        "leisure_minutes": 9640,
+        "meet_attempts": 8,
+        "ok": 285,
+        "sqlite_bytes": 528384
+      },
+      "tags": {
+        "origin": 4
+      },
+      "median_ms": 3055.11,
+      "median_rss_kib": 27300
+    }
+  },
+  "holdout": {
+    "stock": {
+      "counts": {
+        "attended": 11,
+        "events": 3259,
+        "leisure_minutes": 47500,
+        "meet_attempts": 32,
+        "ok": 1766,
+        "sqlite_bytes": 3276800
+      },
+      "tags": {},
+      "median_ms": 3587.11,
+      "median_rss_kib": 25854.0
+    },
+    "repeat": {
+      "counts": {
+        "attended": 11,
+        "events": 3259,
+        "leisure_minutes": 47500,
+        "meet_attempts": 32,
+        "ok": 1766,
+        "sqlite_bytes": 3276800
+      },
+      "tags": {},
+      "median_ms": 2572.7,
+      "median_rss_kib": 25966.0
+    },
+    "off": {
+      "counts": {
+        "attended": 11,
+        "events": 3259,
+        "leisure_minutes": 47500,
+        "meet_attempts": 32,
+        "ok": 1766,
+        "sqlite_bytes": 3276800
+      },
+      "tags": {},
+      "median_ms": 2974.25,
+      "median_rss_kib": 26860.0
+    },
+    "on": {
+      "counts": {
+        "attended": 11,
+        "events": 3259,
+        "leisure_minutes": 47500,
+        "meet_attempts": 32,
+        "ok": 1766,
+        "sqlite_bytes": 3280896
+      },
+      "tags": {
+        "origin": 13,
+        "heard": 2
+      },
+      "median_ms": 3214.3,
+      "median_rss_kib": 27124.0
+    },
+    "resume": {
+      "counts": {
+        "attended": 11,
+        "events": 3259,
+        "leisure_minutes": 47500,
+        "meet_attempts": 32,
+        "ok": 1766,
+        "sqlite_bytes": 3280896
+      },
+      "tags": {
+        "origin": 13,
+        "heard": 2
+      },
+      "median_ms": 4874.18,
+      "median_rss_kib": 27710.0
+    }
+  },
+  "aaoff": 7,
+  "reopen": 7,
+  "stories": [
+    {
+      "seed": 175001,
+      "all": 1,
+      "from_origins": 1,
+      "after_death": 1,
+      "relabeled": 1,
+      "controls": 0,
+      "direct_kin": 1,
+      "minutes": 90,
+      "cash": 0
+    },
+    {
+      "seed": 175011,
+      "all": 1,
+      "from_origins": 0,
+      "after_death": 0,
+      "relabeled": 0,
+      "controls": 0,
+      "direct_kin": 0,
+      "minutes": 0,
+      "cash": 0
+    },
+    {
+      "seed": 175012,
+      "all": 0,
+      "from_origins": 0,
+      "after_death": 0,
+      "relabeled": 0,
+      "controls": 0,
+      "direct_kin": 0,
+      "minutes": 0,
+      "cash": 0
+    },
+    {
+      "seed": 175013,
+      "all": 1,
+      "from_origins": 1,
+      "after_death": 1,
+      "relabeled": 1,
+      "controls": 0,
+      "direct_kin": 1,
+      "minutes": 90,
+      "cash": 0
+    },
+    {
+      "seed": 175014,
+      "all": 0,
+      "from_origins": 0,
+      "after_death": 0,
+      "relabeled": 0,
+      "controls": 0,
+      "direct_kin": 0,
+      "minutes": 0,
+      "cash": 0
+    },
+    {
+      "seed": 175015,
+      "all": 1,
+      "from_origins": 0,
+      "after_death": 0,
+      "relabeled": 0,
+      "controls": 0,
+      "direct_kin": 0,
+      "minutes": 0,
+      "cash": 0
+    },
+    {
+      "seed": 175016,
+      "all": 2,
+      "from_origins": 2,
+      "after_death": 2,
+      "relabeled": 2,
+      "controls": 0,
+      "direct_kin": 2,
+      "minutes": 180,
+      "cash": 0
+    }
+  ]
+}

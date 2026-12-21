@@ -692,6 +692,9 @@ impl Sim {
         for event in &roster {
             self.world.apply(t, event);
         }
+        // The old draft births are no longer in SQLite. Subsequent culture source references
+        // must point into the replacement journal, exactly as after closing and reopening.
+        self.world.culture.draft_revision(self.store.event_counts()?.iter().map(|(_,n)|*n as u64).sum());
         self.rebuild_queue();
         Ok(())
     }

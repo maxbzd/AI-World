@@ -698,6 +698,9 @@ fn learning(a: &str) -> bool {
     )
 }
 fn priced(w: &World, r: &Resident, t: SimTime, k: &str, fee: i64) -> i64 {
+    priced_at(w,r,t,k,fee,w.price_level)
+}
+fn priced_at(w: &World, r: &Resident, t: SimTime, k: &str, fee: i64, level:f64) -> i64 {
     if k == "course"
         && w.paths
             .get(&r.id)
@@ -705,7 +708,7 @@ fn priced(w: &World, r: &Resident, t: SimTime, k: &str, fee: i64) -> i64 {
     {
         0
     } else {
-        (fee as f64 * w.price_level.max(1.) * 100.).round() as i64
+        (fee as f64 * level.max(1.) * 100.).round() as i64
     }
 }
 impl Choice {
@@ -1266,6 +1269,14 @@ fn study_format(
 }
 
 pub fn habit(w: &World, r: &Resident, t: SimTime) -> Choice {
+    habit_at_level(w,r,t,w.price_level)
+}
+/// Cultural evidence is replayed without the scheduler's mutable quote. Only
+/// substitute when this reproducible comparator matches the actual free-time choice.
+pub(crate) fn culture_habit(w:&World,r:&Resident,t:SimTime)->Choice{
+    habit_at_level(w,r,t,1.)
+}
+fn habit_at_level(w:&World,r:&Resident,t:SimTime,level:f64)->Choice {
     let empty = Path::default();
     let p = w.paths.get(&r.id).unwrap_or(&empty);
     let mut rng = rng_for(w, r, t.0 as u64 ^ 0xAB);
@@ -1293,7 +1304,7 @@ pub fn habit(w: &World, r: &Resident, t: SimTime) -> Choice {
             })
         });
     for &(k, _, _, fee) in &ACTIVITIES[..15] {
-        if fee > 0 && r.cash_minor < priced(w, r, t, k, fee) * 3
+        if fee > 0 && r.cash_minor < priced_at(w, r, t, k, fee, level) * 3
             || k == "invite" && (contact.is_none() || p.booking.is_some())
         {
             continue;

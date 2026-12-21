@@ -126,6 +126,8 @@ pub fn snapshot(sim: &Sim) -> Value {
         .residents
         .values()
         .map(|r| {
+            let mut diary = json!(r.diary);
+            crate::culture_view::strings(&mut diary);
             let relations: Vec<Value> = r.relations.iter().map(|(id, c)| json!({"with": id, "closeness": c})).collect();
             json!({
                 "id": r.id,
@@ -146,7 +148,7 @@ pub fn snapshot(sim: &Sim) -> Value {
                 "traits": serde_json::to_value(r.traits).unwrap_or(Value::Null),
                 "skill": r.skill,
                 "relations": relations,
-                "diary": r.diary,
+                "diary": diary,
                 "has_strategy": w.society.has_strategy(r.id),
                 "has_orders": w.society.has_orders(r.id),
                 "has_reports": w.society.has_reports(r.id),
@@ -278,8 +280,20 @@ pub fn stats(sim: &Sim) -> Value {
 }
 
 pub fn dossier(sim: &Sim, id: u32) -> Result<Value, String> {
-    let events = sim.store.events_of(id, true, 120).map_err(|e| format!("{e:#}"))?;
-    aiworld_core::dossier::dossier(&sim.world, &sim.pack, id, &events).ok_or_else(|| format!("no resident {id}"))
+    let mut events = sim.store.events_of(id, true, 120).map_err(|e| format!("{e:#}"))?;
+    // Use only a presentation copy for the timeline; never feed it into replay.
+    for (_, event) in &mut events {
+        if let aiworld_core::events::Event::ActionResolved { intent, actions, .. } = event
+            && let [a] = actions.as_slice()
+            && matches!(&a.culture, Some(aiworld_core::culture::Receipt::Adopt { .. }))
+            && let aiworld_core::model::Primitive::Leisure { choice } = &a.primitive {
+                *intent = choice.label();
+        }
+    }
+    let mut v = aiworld_core::dossier::dossier(&sim.world, &sim.pack, id, &events).ok_or_else(|| format!("no resident {id}"))?;
+    let generated = sim.world.residents[&id].portrait.as_ref().is_none_or(|p| p.biography.is_empty());
+    crate::culture_view::dossier(&mut v, generated);
+    Ok(v)
 }
 
 /// Applies the player's operations. The body is `{"targets": [ids] | "all", "ops": [...], "note": ""}`.

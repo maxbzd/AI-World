@@ -1,0 +1,7 @@
+Runtime fb1ccbf4cb3cce48993e38dab60f791c53659b81; Linux x86-64, rustc 1.100.1.
+Real aiworld-server executable sha256: e2a90e7e21c316f852e5d99f4bc11b3e2b5d861f0380c33587c4d4c3691e1995
+cargo test --locked -p aiworld-core --lib: 116 passed, 0 failed, 2 ignored (128.22 s in isolated target).
+cargo test --locked -p aiworld-server --lib: 5 passed, 0 failed.
+cargo test --locked -p aiworld-server --test api events_paging_and_validation: 1 passed, 0 failed, 9 filtered out, 1.88 s.
+python public_api.py SERVER PILOT.sqlite: read the real GET /api/events on loopback; all 657 events, all 9 marked native primitives preserved, 0 public culture fields. This was not a Desktop or Windows visual test.
+The original temporary #130/#173 harness failed with "different journal continuation"; it was incorrectly using the activation ticket as a mutation ticket after advancing the journal. The revised test follows the client API; it does not change or bypass either dependency.

@@ -1,0 +1,7 @@
+{"seed": 175001, "digest": "33128db1069bcc9142bf17515c10f8416a6d16f7398399f7900c1b86a26d1d39", "counts": {"events": 537, "ok": 285, "meet_attempts": 8, "leisure_minutes": 9640, "attended": 2, "sqlite_bytes": 528384}}
+{"seed": 175011, "digest": "48493dc4907f2588a9cfcc38988af01f0547e01fe138ddf99e9456d53b1d770b", "counts": {"events": 548, "ok": 290, "meet_attempts": 8, "leisure_minutes": 8005, "attended": 4, "sqlite_bytes": 544768}}
+{"seed": 175012, "digest": "a9af59118f6e667f83df1197d8bffb53903166c532f0070afacb3a8dde1d3553", "counts": {"events": 522, "ok": 281, "meet_attempts": 7, "leisure_minutes": 8195, "attended": 2, "sqlite_bytes": 548864}}
+{"seed": 175013, "digest": "66020170c86e228c52e4ea86238be9cbb7b11534a99519addd0819c1ca321285", "counts": {"events": 554, "ok": 302, "meet_attempts": 4, "leisure_minutes": 8195, "attended": 0, "sqlite_bytes": 561152}}
+{"seed": 175014, "digest": "5f37be155fc70af811e7fe7d6f2971779acc177a3f321b967be7613b3294d99c", "counts": {"events": 543, "ok": 294, "meet_attempts": 5, "leisure_minutes": 7990, "attended": 3, "sqlite_bytes": 552960}}
+{"seed": 175015, "digest": "6d95be32f67d54169d0cbb4db572eb81f4fb8ab6ed46e973ed48a3aae2b96105", "counts": {"events": 538, "ok": 294, "meet_attempts": 3, "leisure_minutes": 8010, "attended": 0, "sqlite_bytes": 532480}}
+{"seed": 175016, "digest": "8407538de1f39eb0f0e6c3a0adfe620d8eb09ad6907d7db224d2caab5e1809ab", "counts": {"events": 554, "ok": 305, "meet_attempts": 5, "leisure_minutes": 7105, "attended": 2, "sqlite_bytes": 536576}}

@@ -1,0 +1,7 @@
+{"world": "175001.sqlite", "supported": [{"seq": 584, "actor": 5, "root": 33, "founder": 4, "via": "group_meeting", "at": 101878, "old": "workshop", "new": "lesson", "from_actor": 4}], "no_contact_roots": 0}
+{"world": "175011.sqlite", "supported": [{"seq": 655, "actor": 6, "root": 215, "founder": 7, "via": "meeting", "at": 114998, "old": "workshop", "new": "workshop", "from_actor": 7}], "no_contact_roots": 0}
+{"world": "175012.sqlite", "supported": [], "no_contact_roots": 0}
+{"world": "175013.sqlite", "supported": [{"seq": 319, "actor": 2, "root": 29, "founder": 1, "via": "group_meeting", "at": 51528, "old": "workshop", "new": "lesson", "from_actor": 1}], "no_contact_roots": 0}
+{"world": "175014.sqlite", "supported": [], "no_contact_roots": 0}
+{"world": "175015.sqlite", "supported": [{"seq": 622, "actor": 3, "root": 429, "founder": 5, "via": "meeting", "at": 113157, "old": "lesson", "new": "workshop", "from_actor": 5}], "no_contact_roots": 0}
+{"world": "175016.sqlite", "supported": [{"seq": 97, "actor": 5, "root": 33, "founder": 4, "via": "group_meeting", "at": 10927, "old": "workshop", "new": "lesson", "from_actor": 4}, {"seq": 220, "actor": 2, "root": 29, "founder": 1, "via": "group_meeting", "at": 41206, "old": "workshop", "new": "lesson", "from_actor": 1}], "no_contact_roots": 0}

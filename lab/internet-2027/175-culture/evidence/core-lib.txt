@@ -1,0 +1,10 @@
+runtime fb1ccbf4cb3cce48993e38dab60f791c53659b81
+cargo test --locked -p aiworld-core --lib; RUST_TEST_THREADS=1
+test business::tests::print_economics ... ignored
+test culture::tests::failed_group_access_and_private_read_are_not_exposures ... ok
+test culture::tests::nonmatching_source_equal_text_and_before_completion_do_not_transfer ... ok
+test culture::tests::old_saves_and_coincident_free_text_are_not_cultural_commands ... ok
+test culture::tests::preserved_world_rejects_repeated_contact_and_changed_headers ... ok
+test culture::tests::reading_requires_native_read_receipt_matching_version_and_original_speaker ... ok
+test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture
+test result: ok. 116 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 129.14s

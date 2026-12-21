@@ -1,0 +1,22 @@
+# Author-run temporary combined-core test. Valid simulated operations; no real accounts or external services.
+Candidate core: fb1ccbf4cb3cce48993e38dab60f791c53659b81 (tree d6eb8208fa9b691b4f9e4be4ddd7d9aaf17a7882)
+130 4b5ff7d6f5714eb3e00cb0978247a0ac6ce95547
+173 16698ee89741024e5d5603ea506b794ae962342c
+Final test source: ab22f9e2d1a8db54d868f96085bf53d745f8a1fb, joint.rs git blob bbf02dabd425790d957544dcf47a191d38f65b30; SHA256 75a26659209e96fd4a2470ea8154aff84205b1eeb5660b9fa732dae6401c2925
+Linux x86_64, Rust 1.100.1. Joint test binary SHA256 9748f93aa89ffc8f70f84030d9804521b22e0620179b5d6c8f4f962dcffcc97a
+Filtered native compiler/test output, in chronological order (first three trials rejected; last process exit 0):
+---
+test one_world_no_permission_no_cultural_credit_and_private_practice_stays_private ... Error: different journal continuation
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.94s
+---
+error[E0277]: `?` couldn't convert the error: `Reason: std::error::Error` is not satisfied
+   |                                                                                       ---------- required `Reason: std::error::Error` because of this
+---
+test one_world_no_permission_no_cultural_credit_and_private_practice_stays_private ... Error: action declined: Свободное время уже занято
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.60s
+---
+    Finished `test` profile [unoptimized] target(s) in 2.77s
+test one_world_no_permission_no_cultural_credit_and_private_practice_stays_private ... available resident 2: advanced 1087 native minutes
+available resident 2: advanced 1440 native minutes
+130 public gated post #4, hidden on revoke; 173 private attempt #74 repeat #74; cultural root #19 with no automatic recipients
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.06s

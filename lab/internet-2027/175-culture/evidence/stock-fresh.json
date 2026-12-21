@@ -1,0 +1,1 @@
+{"seed": 175001, "residents": 24, "days": 14, "stock_git": "5f3e190d7498f94ad6a0635a7e2181822f46b224", "stock_exec_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238", "rows": 298, "kinds": {"world_created": 1, "born": 24, "effects": 49, "reflected": 66, "action_resolved": 136, "payday": 22}, "actions": {"ok": 153, "refused": 2}}

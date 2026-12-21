@@ -2,6 +2,7 @@
 
 pub mod adapter;
 mod events_db;
+mod culture_view;
 mod overview;
 
 use adapter::{Paths, RunError, RunSpec};

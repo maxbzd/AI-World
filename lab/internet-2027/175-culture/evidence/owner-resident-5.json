@@ -1,0 +1,17 @@
+{
+  "actor": 5,
+  "carrier": {
+    "form": {
+      "founder": 4,
+      "register": "lesson",
+      "root": 33,
+      "seed": 175001,
+      "subject": "craft"
+    },
+    "phrase": "Покажи на примере",
+    "ready": 101968,
+    "source_seq": 584
+  },
+  "heard_not_enacted": [],
+  "minute": 120960
+}
