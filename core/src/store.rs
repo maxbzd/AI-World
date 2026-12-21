@@ -25,6 +25,12 @@ pub struct Store {
 }
 
 impl Store {
+    pub(crate) fn vacancy_head(&self)->Result<i64>{crate::vacancies::last(&self.conn)}
+    pub(crate) fn vacancy_context(&self)->Result<Option<(String,i64)>>{
+        let Some(scope)=crate::vacancies::stamp(&self.conn)? else{return Ok(None)};
+        let rev=self.conn.query_row("SELECT COALESCE(MAX(seq),0) FROM events",[],|r|r.get(0))?;
+        Ok(Some((scope,rev)))
+    }
     pub fn create(path: &Path) -> Result<Store> {
         if path.exists() {
             bail!("{} already exists; choose another name or delete it", path.display());

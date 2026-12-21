@@ -85,13 +85,13 @@ pub fn month(pack: &Pack, world: &World, b: &Business, t: SimTime, rng: &mut Rng
     // Direct cost follows the units sold, valued at the going price.
     let cogs = revenue / price_ratio * arch.cogs_ratio;
     let fixed = arch.fixed_costs_uah * 100.0 * infl * didx * scale;
-    let gross_wages: f64 = b.employees.values().map(|w| *w as f64 * infl).sum();
+    let gross_wages: f64 = b.employees.iter().filter(|(id,_)|!world.vacancies.already_paid(**id,t)).map(|(_,w)| *w as f64 * infl).sum();
     let tax = revenue * pack.social.business_tax_rate;
     let costs = cogs + fixed + gross_wages + tax;
     let profit = revenue - costs;
 
     let net = pack.world.demographics.net_wage_ratio;
-    let wages: Vec<(ResidentId, i64)> = b.employees.iter().map(|(r, w)| (*r, (*w as f64 * infl * net).round() as i64)).collect();
+    let wages: Vec<(ResidentId, i64)> = b.employees.iter().filter(|(r,_)|!world.vacancies.already_paid(**r,t)).map(|(r, w)| (*r, (*w as f64 * infl * net).round() as i64)).collect();
 
     // Profit is paid out only when the business keeps a cushion of two months' fixed costs and wages.
     let mut dividends = Vec::new();

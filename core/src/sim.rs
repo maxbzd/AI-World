@@ -167,6 +167,7 @@ impl Sim {
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }
+            if let Event::Vacancy132 {record} = &ev { crate::vacancies::check(&sim.world,seq,t,record)?; }
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
@@ -306,7 +307,13 @@ impl Sim {
             };
             let chunk_end = step_end.min(until);
             self.store.begin()?;
-            match self.run_inner(chunk_end) {
+            let run = (|| -> Result<()> {
+                if self.store.vacancy_head()? != self.world.vacancies.last_seq {
+                    anyhow::bail!("Мир изменён на бирже вакансий; откройте его заново")
+                }
+                self.run_inner(chunk_end)
+            })();
+            match run {
                 Ok(()) => {
                     self.store.meta_set("now", &chunk_end.0.to_string())?;
                     self.store.commit()?;
@@ -562,7 +569,7 @@ impl Sim {
             }
             let r=&self.world.residents[&id];
             // Employees of a business are paid by it, in the business's monthly step.
-            if r.employer.is_some() {
+            if r.employer.is_some() || self.world.vacancies.already_paid(id,t) {
                 continue;
             }
             let wage = r.wage_minor;
@@ -887,6 +894,13 @@ impl Sim {
             let due = self.world.residents.get(&id).and_then(|r| r.wake_at) == Some(t);
             if !due || self.world.first_unread_at(id).is_none() {
                 return Ok(());
+            }
+        }
+        if weekly && player.is_none() && self.world.vacancies.resumes.get(&id).is_some_and(|cv| cv.1) {
+            if let Some((scope,revision))=self.store.vacancy_context()? {
+                if let Some(record)=crate::vacancies::proposal(&self.world,id,t,scope,revision){
+                    self.emit(t,Event::Vacancy132{record:Box::new(record)})?;
+                }
             }
         }
         let view = self.reflection_view(id, t, reason);
