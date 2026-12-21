@@ -72,6 +72,13 @@ fn case(seed:u64){
     assert_eq!(read(d,"2","2").unwrap(),json!([]));assert!(card(&read(d,"2","3").unwrap(),c).get("linked_roles").is_none());
     let replacement=send(d,"1","adopt-again",json!({"kind":"adopt","club":2,"nick":nick}))["new_role"].as_u64().unwrap();assert_ne!(replacement,b);
     let last=status(d);
+    // A corrupt duplicate is not an idempotent API retry: all real load paths must reject it.
+    let damaged=root.0.join("damaged.db");
+    {let source=rusqlite::Connection::open(d).unwrap();source.execute("VACUUM INTO ?1",[damaged.to_str().unwrap()]).unwrap();}
+    {let cx=rusqlite::Connection::open(&damaged).unwrap();
+     assert_eq!(cx.execute("INSERT INTO events(t,kind,subject,payload) SELECT t,kind,subject,payload FROM events WHERE kind='private_alias' ORDER BY seq DESC LIMIT 1",[]).unwrap(),1);}
+    assert!(cli(&damaged,&["status"],None,true).is_err());assert!(Sim::open_saved(&damaged,pack(),brain()).is_err());
+    assert!(Sim::open(&damaged,pack(),brain()).is_err());
     // A new independent world in the same file path cannot accept a queued command from its predecessor.
     std::fs::rename(d,root.0.join("original.db")).unwrap();prepare(d,seed);let replacement_world=cli(d,&["init"],None,true).unwrap();
     let mut queued=good.clone();queued["expected_revision"]=replacement_world["revision"].clone();
