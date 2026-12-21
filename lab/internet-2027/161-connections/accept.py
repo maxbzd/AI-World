@@ -69,7 +69,7 @@ def check(db,metric):
     assert any(p.returncode==0 for p in results),[p.stderr for p in results]
     assert apply(db,r)['replayed']; ev=journal(db); assert ev[:prev]==pre and len(ev)==prev+1
     last=json.loads(ev[-1][-1]); assert last["type"]=="action_resolved" and last["id"]==b
-    op=last["actions"][0];assert op["ok"] and op["primitive"]["type"]=="meet" and op["minutes"] in (75,120,145,190)
+    op=last["actions"][0];assert op["ok"] and op["primitive"]["kind"]=="meet" and op["minutes"] in (75,120,145,190)
     assert all(d["type"]!="couple" for _,d in op["effects"])
     metric['manual']={'actor':b,'guest':a,'journal_delta':1,'minutes':op['minutes'],'fare_minor':-sum(d['amount'] for i,d in op['effects'] if i==b and d['type']=='cash'),'attended':any(i==a and d['type']=='relation' for i,d in op['effects']),'race_rc':[p.returncode for p in results]}
     do(db,a,s,'invite',peer=b); do(db,b,s,'attend',False,peer=a); assert journal(db)==ev

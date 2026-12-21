@@ -51,7 +51,7 @@ with tempfile.TemporaryDirectory(prefix='net161-ui-') as tmp,sync_playwright() a
         page.screenshot(path=str(opt.out/'r6-native-receipt.jpg'),quality=66,type='jpeg',full_page=True)
         with sqlite3.connect(db) as c:
             real=json.loads(c.execute("select payload from events where kind='action_resolved' order by seq desc limit 1").fetchone()[0])
-            assert real['actions'][0]['primitive']['type']=='meet' and real['actions'][0]['minutes']==m['minutes']
+            assert real['actions'][0]['primitive']['kind']=='meet' and real['actions'][0]['minutes']==m['minutes']
         click('Заблокировать везде',b['name']);page.reload();waiting();choose(b['id'])
         assert not page.locator('article').count();assert not page.get_by_role('button',name='Принять приглашение и пойти').count()
         page.get_by_role('link',name='← Мои миры').click();page.wait_for_url('**/#worlds')
