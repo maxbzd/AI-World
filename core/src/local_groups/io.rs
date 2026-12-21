@@ -90,7 +90,7 @@ pub fn view(db: &Path, a: u32) -> Result<Value> {
     let tx = c.transaction()?;
     let (scope, on, rev, t) = stamp(&tx)?;
     let w = world(&tx)?;
-    let mut out = json!({"world":scope,"enabled":on,"revision":rev,"minute":t,"people":w.residents.values().filter(|p|p.alive&&!p.real).map(|p|json!({"id":p.id,"name":p.name,"district":p.district})).collect::<Vec<_>>()});
+    let mut out = json!({"world":scope,"enabled":on,"revision":rev,"minute":t,"payload_version":1,"people":w.residents.values().filter(|p|p.alive&&!p.real).map(|p|json!({"id":p.id,"name":p.name,"district":p.district})).collect::<Vec<_>>()});
     if on && a != 0 {
         out["view"] = w.local121.projection(&w, a, t)?
     }
@@ -112,7 +112,7 @@ pub fn act(db: &Path, r: Request) -> Result<Value> {
         .get(&(r.world.clone(), r.actor, r.key.clone()))
     {
         ensure!(old == &r, "Ключ уже использован другой командой");
-        return Ok(json!({"event":seq,"replayed":true,"charge":0}));
+        return Ok(json!({"accepted":true,"reason":"already_committed","revision":rev,"event_refs":[{"world_id":scope,"kind":"local121","seq":seq}],"event":seq,"replayed":true,"charge":0,"cost_minutes":0,"minutes":0}));
     }
     ensure!(r.revision == rev, "Обновите состояние: мир изменился");
     let record = Ledger::proposed(&w, t, rev + 1, &r)?;
@@ -127,5 +127,5 @@ pub fn act(db: &Path, r: Request) -> Result<Value> {
     )?;
     ensure!(tx.last_insert_rowid() == rev + 1, "Неверная граница");
     tx.commit()?;
-    Ok(json!({"event":rev+1,"replayed":false,"charge":cost,"minutes":minutes}))
+    Ok(json!({"accepted":true,"reason":"committed","revision":rev+1,"event_refs":[{"world_id":scope,"kind":"local121","seq":rev+1}],"event":rev+1,"replayed":false,"charge":cost,"cost_minutes":minutes,"minutes":minutes}))
 }

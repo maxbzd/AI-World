@@ -1,5 +1,5 @@
 """Uses the real local Desktop server and Chromium. No remote accounts or browser stubs."""
-import argparse,json,os,socket,subprocess,tempfile,time,urllib.request
+import argparse,io,json,os,socket,subprocess,tempfile,time,urllib.request,zipfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 p=argparse.ArgumentParser();p.add_argument('app',type=Path);p.add_argument('out',type=Path);p.add_argument('--seed',type=int,default=121055);o=p.parse_args();o.out.mkdir(parents=True,exist_ok=True);root=Path(__file__).resolve().parents[3]
@@ -36,7 +36,10 @@ with tempfile.TemporaryDirectory(prefix='net121-browser') as d,sync_playwright()
   page.locator('#peer').select_option(str(b));click_event(page.get_by_role('button',name='Отозвать доступ'));who(b);assert 'Закрытая заметка сценария 121' not in page.locator('main').inner_text();page.reload();page.get_by_text('Готово. Просмотр не меняет мир.',exact=True).wait_for();who(b);assert 'Соседская мастерская' not in page.locator('#clubs').inner_text()
   page.locator('#back').focus();page.keyboard.press('Enter');entry.wait_for()
   request('/app/api/worlds/'+world+'/open',{});events=request('/api/events?after='+str(g-1)+'&limit=100');assert 'Закрытая заметка' not in json.dumps(events,ensure_ascii=False);assert any(e['kind']=='private_record' for e in events['events']);assert not errors,errors
-  print(json.dumps({'seed':o.seed,'club':g,'meeting':m,'service':'vk','widths':[390,768,1440],'page_errors':errors,'restored_rights_checked':True,'public_feed_redacted':True}))
+  exported=request('/app/api/export',{'world':world});raw=urllib.request.urlopen(base+exported['url'],timeout=49).read()
+  with zipfile.ZipFile(io.BytesIO(raw)) as z:
+   assert 'world/world.db' not in z.namelist();assert not any('Закрытая заметка'.encode() in z.read(f) for f in z.namelist());assert json.loads(z.read('version.json'))['options']['include_db'] is False
+  print(json.dumps({'seed':o.seed,'club':g,'meeting':m,'service':'vk','widths':[390,768,1440],'page_errors':errors,'restored_rights_checked':True,'public_feed_redacted':True,'default_export_private_text_and_db_absent':True}))
  finally:
   browser.close();proc.terminate()
   try:proc.wait(6)

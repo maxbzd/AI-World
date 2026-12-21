@@ -61,6 +61,8 @@ fn duplicate_is_idempotent_and_stale_simulation_fails_closed() {
     let r = found(&f);
     let v = act(&f, r.clone()).unwrap();
     assert_eq!(v["event"], 20);
+    assert_eq!(v["event_refs"][0]["seq"], v["revision"]);
+    assert_eq!(v["accepted"], true);
     assert_eq!(act(&f, r).unwrap()["replayed"], true);
     assert!(sim.run_until(SimTime(1440)).is_err());
     assert_eq!(io::view(&f, 0).unwrap()["revision"], 20);
@@ -126,3 +128,40 @@ fn disabling_does_not_let_an_old_simulation_overwrite_new_history(){
     assert!(sim.run_until(SimTime(1440)).is_err());
     assert_eq!(io::view(&f,0).unwrap()["revision"],20);
 }
+
+#[test]
+fn attendance_checks_entire_interval_budget_and_actual_presence() {
+    use aiworld_core::{local_groups::{Ledger,Request},life::Booking,model::{Primitive,ResolvedAction},world::World};
+    let (_d,_f,mut sim)=fresh();
+    let w=&mut sim.world;
+    let mut seq=19i64;
+    fn prepare(w:&mut World,seq:&mut i64,at:i64,op:Value)->i64{
+        *seq+=1;
+        let r=Request{actor:1,world:"0123456789abcdef0123456789abcdef".into(),key:format!("u{seq}"),revision:*seq-1,action:serde_json::from_value(op).unwrap()};
+        let v=Ledger::proposed(w,at,*seq,&r).unwrap();Ledger::apply(w,at,&v);*seq
+    }
+    let now=w.now.0;
+    let g=prepare(w,&mut seq,now,json!({"op":"found","name":"Дежурство","topic":"garden","surface":"vk"}));
+    let begin=now+530; // Tuesday 08:50, a 45-minute appointment overlaps the 09:00 shift.
+    let m=prepare(w,&mut seq,now,json!({"op":"plan","club":g,"task":"Полив","slots":[[begin,"park"],[begin+1440,"library"]],"minutes":45,"fee":90,"offline_board":false}));
+    prepare(w,&mut seq,now,json!({"op":"vote","meeting":m,"slot":0}));
+    prepare(w,&mut seq,now,json!({"op":"confirm","meeting":m}));
+    prepare(w,&mut seq,now,json!({"op":"respond","meeting":m,"reply":"yes"}));
+    let r=Request{actor:1,world:"0123456789abcdef0123456789abcdef".into(),key:"enter".into(),revision:seq,action:serde_json::from_value(json!({"op":"arrive","meeting":m})).unwrap()};
+    let arrives=|w:&World,t|Ledger::proposed(w,t,seq+1,&r);
+    let person=w.residents.get_mut(&1).unwrap();
+    person.cash_minor=90;person.profession=Some("teacher".into());assert!(arrives(w,begin).is_err());
+    w.residents.get_mut(&1).unwrap().profession=None;
+    w.residents.get_mut(&1).unwrap().cash_minor=89;assert!(arrives(w,begin).is_err());
+    w.residents.get_mut(&1).unwrap().cash_minor=90;
+    w.residents.get_mut(&1).unwrap().deployed=true;assert!(arrives(w,begin).is_err());
+    w.residents.get_mut(&1).unwrap().deployed=false;
+    w.paths.entry(1).or_default().booking=Some(Booking{host:1,guest:2,when:SimTime(begin+44),place:"club".into()});
+    assert!(arrives(w,begin).is_err());
+    w.paths.get_mut(&1).unwrap().booking.as_mut().unwrap().when=SimTime(begin+45);
+    assert!(arrives(w,begin-1).is_err());assert!(arrives(w,begin+1).is_err());assert!(arrives(w,begin).is_ok());
+    let mut action=ResolvedAction::new(Primitive::Say{to:2,text:"Привет".into()});action.ok=true;action.minutes=2;
+    w.local121.native_action(1,begin-1,&[action]);
+    assert!(arrives(w,begin).is_err());assert_eq!(w.residents[&1].cash_minor,90);
+}
+
