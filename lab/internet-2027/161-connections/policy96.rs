@@ -34,13 +34,15 @@ impl Source for Live<'_> {
         }
         Some(Head {
             world_id: &self.stamp,
-            revision: r["rev"].as_u64()?,
+            // Both monotone counters matter: the game can change eligibility without a private choice.
+            revision: r["head"].as_u64()?.checked_add(r["rev"].as_u64()?)?,
             at_minute: r["minute"].as_i64()?,
         })
     }
     fn resolve(&self, q: Lookup<'_>) -> Option<Entry> {
         if q.viewer != Viewer::Resident(self.actor)
             || q.target.kind != Kind::Resident
+            || q.target.version.is_some()
             || q.target.app_id != Some(161)
             || q.target.world_id != self.stamp
         {
@@ -116,6 +118,14 @@ fn main() -> Result<()> {
     let policy = Policy::new(Some(&live), Viewer::Resident(a));
     ensure!(policy.refresh_hit(&key).is_some() && policy.open(&key).is_some());
     ensure!(!policy.decide(Action::Forward, &key).allowed);
+    let mut versioned = key.clone();
+    versioned.version = Some(1);
+    ensure!(policy.open(&versioned).is_none());
+    ensure!(
+        Policy::new(Some(&live), Viewer::Resident(b))
+            .open(&key)
+            .is_none()
+    );
     ensure!(
         Policy::new(Some(&live), Viewer::Observer)
             .open(&key)
