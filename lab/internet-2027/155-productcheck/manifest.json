@@ -47,5 +47,25 @@
   "catalog97": {
     "sha": "185d2e669735f689c3be99d30d9b14a8d69ce14c",
     "pr": 64
+  },
+  "selected_recipe": {
+    "owner_task": 154,
+    "from": "2ef843ea252b9ece9bcf16febc033ad8094f5a31",
+    "reported_final": "d4628f2e9638c673bafafc94709094516fcf796f",
+    "founding_recipe_pin": "0126642822085266357525dc713bcdf193daaa58",
+    "gameplay_trees": {
+      "154": {
+        "core": "629263857c3ed5a7ebcf314c19045a01e0c37a92",
+        "server": "3b3a3df0a4ec0a07cf6b96aaa317274855fc764a",
+        "app": "48c66e815e4245b4fdfc8c49ef7940163fdbfe37",
+        "data": "8bcda8ca96657177c88dc06b764a9a59e3b02d60"
+      },
+      "150": {
+        "core": "1d3e8d5f824dc1b11b4a243d5d7ab272985c82b7",
+        "server": "410c044a953e115c8b5fe1ae1ae6e3fb551cd242",
+        "app": "48c66e815e4245b4fdfc8c49ef7940163fdbfe37",
+        "data": "8bcda8ca96657177c88dc06b764a9a59e3b02d60"
+      }
+    }
   }
 }

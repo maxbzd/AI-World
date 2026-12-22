@@ -69,6 +69,16 @@ def pair(stock,cat,game,seed):
                  "growth snapshot not aligned with journal")
             # Probe an actual nonfounder from a valid local resident view, not an invented id.
             founders={x["founder"] for x in on["projects"]}
+            ref_use=[]
+            for project in on["projects"]:
+                if not project["ready_seq"] or project["closed_seq"]:continue
+                a=project["founder"]
+                v=json.loads(cli(game,"founding","--db",db,"--json",json.dumps({"method":"view","actor":a})))
+                request={"method":"use","scope":v["scope"],"actor":a,"product":project["id"],"data":[8,3,8]}
+                answer=json.loads(cli(game,"founding","--db",db,"--json",json.dumps(request)))
+                need(answer=={"service":project["service"],"result":{"count":3,"distinct":2}[project["service"]]},
+                     "natural ready product failed controlled functionality probe")
+                ref_use.append({"project":project["id"],"founder_operator_probe":answer})
             probe=None
             for resident in range(1,21):
                 if resident in founders:continue
@@ -81,9 +91,18 @@ def pair(stock,cat,game,seed):
                     continue
                 need(choice["now"]==on["now"] and choice["snapshot"]==summary["snapshot"]
                      and choice["world_id"]==summary["world_id"], "wrong market observation")
-                probe={"resident":resident,"eligible_offers":choice["eligible_offers"],"ticket":choice["ticket"] is not None};break
+                try:
+                    view=json.loads(cli(game,"founding","--db",db,"--json",json.dumps({"method":"view","actor":resident})))
+                except ValueError as e:
+                    if "unavailable" in str(e):continue
+                    raise
+                found=[p["id"] for p in view["catalog"]]
+                candidate={"resident":resident,"visible_founding_products":found,"eligible_offers":choice["eligible_offers"],
+                           "ticket":choice["ticket"] is not None}
+                if probe is None or found:probe=candidate
+                if found or not ref_use:break
             need(probe is not None and digest(on)==digest(audit(db)),"no non-mutating nonfounder view")
-            outputs[mode]={"native_market":{"products":len(summary["products"]),"active_30d":summary["unique_active_30d"],
+            outputs[mode]={"controlled_founder_use":ref_use,"native_market":{"products":len(summary["products"]),"active_30d":summary["unique_active_30d"],
                            "probe":probe},"before":initial[mode],"after":catalog_view(cat,db,mode),
                            "off_stock_sha256":off_record["event_sha256"],"restart_equal":True,
                            "on":reduced(on),"bytes":db.stat().st_size}
@@ -147,12 +166,17 @@ def manual(stock,game,seed):
             return {"at":before["now"],"seq_before_and_after":before["seq_end"],"result":answer["result"]}
         hits=[measured_use()];run(game,db,1,False);hits.append(measured_use())
         need(hits[0]["at"]//1440<hits[1]["at"]//1440,"not a distinct day")
-        final=audit(db);cli(game,"report","--db",db,"--sample",0)
+        final=audit(db)
+        other=Path(t)/"fork.db";cli(game,"fork","--db",db,"--out",other)
+        stale={"method":"use","scope":view(visitor)["scope"],"actor":visitor,"product":a,"data":[1,2]}
+        cli(game,"founding","--db",other,"--json",json.dumps(stale),refuse="wrong save")
+        need(digest(final)==digest(audit(other)),"cross-world request changed fork")
+        cli(game,"report","--db",db,"--sample",0)
         need([p["ready_seq"] is not None for p in final["projects"]]==[True,False]
              and final["closed_before_ready"]==1 and final["founding_uses"] is None,
              "origin, unrecorded use or pre-market failure confused")
         return {"seed":seed,"assigned":True,"visitor":visitor,"project":a,"other":b,
-                "purchase_seq":sale["seq"],"two_operator_invoked_uses":hits,
+                "purchase_seq":sale["seq"],"scope_from_other_save_refused":True,"two_operator_invoked_uses":hits,
                 "label":"controlled functional use, NOT independent repeat use",
                 "result":reduced(final)}
 
