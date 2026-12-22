@@ -1,0 +1,7 @@
+running 113 tests
+test business::tests::print_economics ... ignored
+test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture
+test result: ok. 111 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 61.50s
+running 5 tests
+test events_db::tests::ownership_receipt_is_not_a_public_export ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
