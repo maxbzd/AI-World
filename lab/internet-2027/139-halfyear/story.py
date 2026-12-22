@@ -18,12 +18,15 @@ def play(repo, bindir, seed, trace):
     env.update(AIWORLD_LEARN="1",AIWORLD_FREELANCE="1")
     with tempfile.TemporaryDirectory(prefix="worker139-") as td:
         db=Path(td)/"synthetic.db"; scope=f"worker139-{seed}"
-        def call(bin,*args,body=None,allow=(0,)):
+        def call(bin,*args,body=None,allow=(0,),expected_error=None):
             nonlocal nb
             nb+=1
             p=subprocess.run([str(bindir/bin),*map(str,args)],cwd=repo,env=env,
                 input=None if body is None else json.dumps(body,ensure_ascii=False),
                 text=True,capture_output=True,timeout=60)
+            if expected_error is not None:
+                require(p.returncode!=0 and expected_error in p.stderr,"wrong negative-control diagnostic")
+                return None
             if p.returncode not in allow:
                 why=(p.stderr or p.stdout).strip().splitlines()[0][:200] if p.stderr or p.stdout else "no details"
                 raise Invalid(f"{bin}: exit {p.returncode}: {why}")
@@ -48,10 +51,17 @@ def play(repo, bindir, seed, trace):
         def weekday_slot(minute):
             t=now();return t//1440*1440+minute+(1440 if t%1440>minute else 0)
         def vac(obj):return call("aiworld","vacancies","--db",db,body=obj)
-        def vact(w,op,**kw):
+        def vact(w,op,reject=None,**kw):
             s=vac({"type":"status"})
             q=dict(scope=s["scope"],revision=s["revision"],actor=w,id=f"v-{s['revision']}-{w}",op=dict(type=op,**kw))
-            r=vac({"type":"act","request":q});return trace_event(r["event"],"vacancy132",w,op)
+            cmd={"type":"act","request":q}
+            if reject:
+                before=snap()
+                call("aiworld","vacancies","--db",db,body=cmd,expected_error=reject)
+                require(vac({"type":"status"})["revision"]==s["revision"] and snap()==before,"early offer mutated market")
+                trace["refusals"].append(dict(module=132,at=now(),actor=w,reason=reject,revision=s["revision"],mutated=False))
+                return None
+            r=vac(cmd);return trace_event(r["event"],"vacancy132",w,op)
         def learn(w,*args,allow=(0,)):
             return call("aiworld-learn","--db",db,"--actor",w,*args,allow=allow)
         def lesson(w,kind,**kw):
@@ -108,7 +118,9 @@ def play(repo, bindir, seed, trace):
         posting=vact(owner,"post",terms=dict(company=company["id"],site="linked_in",title="Работа в мастерской",
                          duties="Проверять результаты вымышленных учебных проектов",city=company["city"],wage_minor=3500000,mode="remote"))
         app=vact(pupil,"apply",vacancy=posting)
-        vact(owner,"interview",application=app);until(now()+45);vact(owner,"offer",application=app)
+        vact(owner,"interview",application=app)
+        vact(owner,"offer",application=app,reject="сначала завершите 45-минутное собеседование")
+        until(now()+45);vact(owner,"offer",application=app)
         before=snap()
         require(next(x["employer"] for x in before["residents"] if x["id"]==pupil) is None,"offer is not hire")
         vact(pupil,"sign",application=app)
