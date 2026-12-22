@@ -18,15 +18,25 @@ class Audit(unittest.TestCase):
         self.act({"kind":"meet","who":2},[[1,{"type":"relation","with":2,"d":-.03}]])
         r=audit(self.db); self.assertEqual(r["routes"],{"meet:missed":1}); self.assertEqual(r["groups"]["all"]["met"],0)
     def test_success_requires_effect_not_ok(self):
-        self.act({"kind":"buy"},[])
+        self.act({"kind":"buy","category":"transit_pass_month"},[])
         with self.assertRaisesRegex(ValueError,"unsupported"):audit(self.db)
     def test_duplicate_pass_rejected(self):
         fx=[[1,{"type":"cash","amount":-100}],[1,{"type":"gain_item","category":"transit_pass_month","valid_days":30}]]
-        self.act({"kind":"buy"},fx);self.act({"kind":"buy"},fx)
+        self.act({"kind":"buy","category":"transit_pass_month"},fx);self.act({"kind":"buy","category":"transit_pass_month"},fx)
         with self.assertRaisesRegex(ValueError,"already owned"):audit(self.db)
     def test_wrong_debit_rejected(self):
-        self.act({"kind":"buy"},[[1,{"type":"cash","amount":-99}],[1,{"type":"gain_item","category":"transit_pass_month","valid_days":30}]])
+        self.act({"kind":"buy","category":"transit_pass_month"},[[1,{"type":"cash","amount":-99}],[1,{"type":"gain_item","category":"transit_pass_month","valid_days":30}]])
         with self.assertRaisesRegex(ValueError,"debit"):audit(self.db)
+    def test_two_debits_with_matching_sum_rejected(self):
+        self.act({"kind":"buy","category":"transit_pass_month"},[[1,{"type":"cash","amount":-80}],[1,{"type":"cash","amount":-20}],
+            [1,{"type":"gain_item","category":"transit_pass_month","valid_days":30}]])
+        with self.assertRaisesRegex(ValueError,"one debit"):audit(self.db)
+    def test_one_sided_meeting_rejected(self):
+        self.act({"kind":"meet","who":2},[[2,{"type":"relation","with":1,"d":.1}]])
+        with self.assertRaisesRegex(ValueError,"reciprocal"):audit(self.db)
+    def test_unsuccessful_sale_cannot_take_money(self):
+        self.act({"kind":"buy","category":"transit_pass_month"},[[1,{"type":"cash","amount":-100}]],False)
+        with self.assertRaisesRegex(ValueError,"refusal changed"):audit(self.db)
     def test_refuse_private_world(self):
         self.add({"type":"born","id":3,"real":True})
         with self.assertRaisesRegex(ValueError,"fictional"):audit(self.db)
