@@ -59,7 +59,10 @@ def verdict(seed, rows):
         if not isinstance(body, dict) or not isinstance(body.get("items"), list) or body.get("error") is not None:
             bad.append((key, "invalid-view"))
             continue
-        if not detect(body["items"], marks["control"]):
+        # Controls must be actual visible records, not hidden keys/metadata.
+        blurbs = [item["blurb"] for item in body["items"]
+                  if isinstance(item, dict) and isinstance(item.get("blurb"), str)]
+        if marks["control"] not in blurbs:
             bad.append((key, "no-public-control"))
         discoverable = kind == "public" or (kind == "link" and surface not in {"search", "feed"})
         allowed = stage != "closed" and viewer != "other_world" and (
@@ -67,8 +70,10 @@ def verdict(seed, rows):
             or discoverable
         )
         hit = detect(body, marks[kind])
-        if hit != allowed:
-            bad.append((key, "forbidden-text" if hit else "missing-authorised-text"))
+        if allowed and marks[kind] not in blurbs:
+            bad.append((key, "missing-authorised-text"))
+        if not allowed and hit:
+            bad.append((key, "forbidden-text"))
         if any(detect(body, marks[k]) for k in KINDS if k != kind):
             bad.append((key, "foreign-text"))
     missing = len(KEYSET - seen)
