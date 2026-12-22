@@ -1,0 +1,70 @@
+{
+  "seed": 155031,
+  "original_work_seq": 34,
+  "real_ready_seq": 39,
+  "genuine_credit_seq": 41,
+  "genuine_buyer": 6,
+  "genuine_opens": [
+    32,
+    53
+  ],
+  "genuine_returns": 1,
+  "edition_control": {
+    "seed": 155031,
+    "assigned_source_publication": true,
+    "manually_confirmed_return": true,
+    "old_and_new_release_seqs": [
+      28,
+      30
+    ],
+    "v1_recall_seq": 54,
+    "old_new_min_level": [
+      1,
+      2
+    ],
+    "explicit_opens": [
+      32,
+      53
+    ],
+    "distinct_day_returns": 1,
+    "opening_charges": [
+      17,
+      0
+    ],
+    "recall_preserves_history": true,
+    "unrelated_to_natural_founding": true
+  },
+  "cases": [
+    {
+      "case": "outsider_ready_without_handover",
+      "stand": "rejected",
+      "reason": "release lacks current lead or verified member contributions",
+      "native_replay": "rejected"
+    },
+    {
+      "case": "divert_sole_owner_credit",
+      "stand": "rejected",
+      "reason": "purchase credits do not match entitled recipients",
+      "native_replay": "rejected"
+    },
+    {
+      "case": "nonexistent_repeat_visitor",
+      "stand": "rejected",
+      "reason": "store actor is not an observed resident",
+      "native_replay": "rejected"
+    },
+    {
+      "case": "other_real_resident_not_in_receipt",
+      "stand": "rejected",
+      "reason": "native storefront receipt replay rejected",
+      "native_replay": "rejected"
+    },
+    {
+      "case": "removed_market_receipt_seal",
+      "stand": "rejected",
+      "reason": "missing native storefront receipt seal",
+      "native_replay": "rejected"
+    }
+  ],
+  "originals_unchanged": true
+}

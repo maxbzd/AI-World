@@ -38,28 +38,29 @@ def catalog_view(cat,db,mode):
             "works":v["works"]}
 
 def pair(stock,cat,game,seed):
+    def inspect_save(db):return audit(db,store_bin=game.with_name("aiworld-appstores"))
     with tempfile.TemporaryDirectory(prefix="productcheck155-") as t:
         root=Path(t);base=root/"stock.db";outputs={};initial={}; start=time.perf_counter()
         cli(stock,"new","--db",base,"--residents",20,"--seed",seed)
-        original=audit(base)
-        run(stock,base,10,False);control=audit(base)
+        original=inspect_save(base)
+        run(stock,base,10,False);control=inspect_save(base)
         for mode in ("empty","modern"):
             db=root/(mode+".db");restart=root/(mode+"-restart.db");off=root/(mode+"-off.db")
             cli(cat,"new","--db",db,"--residents",20,"--seed",seed,"--catalog",mode)
-            fresh=audit(db)
+            fresh=inspect_save(db)
             need(digest(fresh)==digest(original) and fresh["catalog"]=={"mode":mode,"version":1},
                  "nonmatched generation/configuration")
             need(not fresh["projects"],"pre-seeded project is not autonomous")
             initial[mode]=catalog_view(cat,db,mode)
             for target in (off,restart):
                 cli(game,"fork","--db",db,"--out",target)
-                need(digest(audit(target))==digest(fresh),"initial fork mismatch")
-            run(game,off,10,False);off_record=audit(off)
+                need(digest(inspect_save(target))==digest(fresh),"initial fork mismatch")
+            run(game,off,10,False);off_record=inspect_save(off)
             need(digest(off_record)==digest(control),"OFF != stock")
             run(game,db,10,True);run(game,restart,5,True);run(game,restart,5,True)
             for x in (db,restart):
                 cli(game,"report","--db",x,"--sample",0)
-            on=audit(db);again=audit(restart)
+            on=inspect_save(db);again=inspect_save(restart)
             need(digest(on)==digest(again),"uninterrupted != restarted")
             need(on["catalog"]==fresh["catalog"]==again["catalog"],"catalog lost on restart")
             market_env=dict(os.environ,AIWORLD_APPSTORES="1",AIWORLD_GROWTH="1")
@@ -101,7 +102,7 @@ def pair(stock,cat,game,seed):
                            "ticket":choice["ticket"] is not None}
                 if probe is None or found:probe=candidate
                 if found or not ref_use:break
-            need(probe is not None and digest(on)==digest(audit(db)),"no non-mutating nonfounder view")
+            need(probe is not None and digest(on)==digest(inspect_save(db)),"no non-mutating nonfounder view")
             outputs[mode]={"controlled_founder_use":ref_use,"native_market":{"products":len(summary["products"]),"active_30d":summary["unique_active_30d"],
                            "probe":probe},"before":initial[mode],"after":catalog_view(cat,db,mode),
                            "off_stock_sha256":off_record["event_sha256"],"restart_equal":True,
@@ -123,7 +124,8 @@ def pair(stock,cat,game,seed):
                 "origin":"closed temporary directory; only new/fork/catalog/run/report; no manual founder",
                 "elapsed_seconds":round(time.perf_counter()-start,3)}
 
-def manual(stock,game,seed):
+def manual(stock,game,seed,*,inspect_copy=None):
+    def inspect_save(db):return audit(db,store_bin=game.with_name("aiworld-appstores"))
     with tempfile.TemporaryDirectory(prefix="productcheck155-manual-") as t:
         db=Path(t)/"manual.db";cli(stock,"new","--db",db,"--residents",32,"--seed",seed)
         def fx(q,refusal=None):
@@ -148,33 +150,34 @@ def manual(stock,game,seed):
         a=act(founder,0,"start",service="distinct",**terms)["product"]
         b=act(failed,0,"start",service="count",**terms)["product"]
         need(a!=b,"name collapsed two distinct projects")
-        refused=audit(db);act(founder,a,"ready",refusal="prototype needs actual contributions")
-        need(digest(audit(db))==digest(refused),"refusal changed world")
+        refused=inspect_save(db);act(founder,a,"ready",refusal="prototype needs actual contributions")
+        need(digest(inspect_save(db))==digest(refused),"refusal changed world")
         for _ in range(3):act(founder,a,"work")
         act(founder,a,"ready");act(failed,b,"close")
         def use(refusal=None):
             v=view(visitor)
             return fx(dict(method="use",scope=v["scope"],actor=visitor,product=a,data=[8,3,8]),refusal)
-        first=audit(db); use("service unavailable")
-        need(digest(audit(db))==digest(first),"unauthorized read changed world")
+        first=inspect_save(db); use("service unavailable")
+        need(digest(inspect_save(db))==digest(first),"unauthorized read changed world")
         money=view(visitor)["cash_minor"]; sale=act(visitor,a,"buy")
         need(view(visitor)["cash_minor"]==money-101,"missing native debit")
         def measured_use():
-            before=audit(db);answer=use();after=audit(db)
+            before=inspect_save(db);answer=use();after=inspect_save(db)
             need(answer=={"result":2,"service":"distinct"} and digest(before)==digest(after),
                  "use did not produce expected answer or observer changed world")
             return {"at":before["now"],"seq_before_and_after":before["seq_end"],"result":answer["result"]}
         hits=[measured_use()];run(game,db,1,False);hits.append(measured_use())
         need(hits[0]["at"]//1440<hits[1]["at"]//1440,"not a distinct day")
-        final=audit(db)
+        final=inspect_save(db)
         other=Path(t)/"fork.db";cli(game,"fork","--db",db,"--out",other)
         stale={"method":"use","scope":view(visitor)["scope"],"actor":visitor,"product":a,"data":[1,2]}
         cli(game,"founding","--db",other,"--json",json.dumps(stale),refuse="wrong save")
-        need(digest(final)==digest(audit(other)),"cross-world request changed fork")
+        need(digest(final)==digest(inspect_save(other)),"cross-world request changed fork")
         cli(game,"report","--db",db,"--sample",0)
         need([p["ready_seq"] is not None for p in final["projects"]]==[True,False]
              and final["closed_before_ready"]==1 and final["founding_uses"] is None,
              "origin, unrecorded use or pre-market failure confused")
+        if inspect_copy:inspect_copy(db)  # optional external QA of the generated disposable save
         return {"seed":seed,"assigned":True,"visitor":visitor,"project":a,"other":b,
                 "purchase_seq":sale["seq"],"scope_from_other_save_refused":True,"two_operator_invoked_uses":hits,
                 "label":"controlled functional use, NOT independent repeat use",

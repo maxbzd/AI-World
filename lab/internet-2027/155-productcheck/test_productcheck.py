@@ -1,6 +1,7 @@
 """Contract fixtures: not live acceptance. All data fictional and abbreviated."""
-import copy,json,sqlite3,tempfile,unittest
+import json,re,sqlite3,tempfile,unittest
 from contextlib import closing
+from unittest.mock import patch
 from pathlib import Path
 from productcheck import audit, Invalid, activity_windows
 
@@ -12,27 +13,45 @@ class Checks(unittest.TestCase):
             c.executescript("CREATE TABLE meta(key PRIMARY KEY,value);INSERT INTO meta VALUES('now','3100');"
                 "CREATE TABLE events(seq INTEGER PRIMARY KEY AUTOINCREMENT,t,kind,subject,payload);"
                 "CREATE TABLE founding_150_data(seq INTEGER PRIMARY KEY,request,product,op);")
-        self.ev(1,0,{"type":"world_created","seed":9,"residents":3,"pack_hash":123,"start":0},None)
+        self.ev(1,0,{"type":"world_created","seed":9,"residents":4,"pack_hash":123,"start":0},None)
+
+        for who in range(1,5):
+            self.sql("INSERT INTO events VALUES(?,?,?,?,?)",(who+1,0,"born",who,json.dumps({"type":"born","id":who})))
+
+    # Four real birth rows precede the logical fixture stream. Helpers keep the short
+    # timeline labels used by individual tests readable.
+    @staticmethod
+    def seq(n):return n+4 if n>1 else n
 
     def sql(self,query,args=()):
+        query=re.sub(r"WHERE seq=(\d+)",lambda m:"WHERE seq="+str(self.seq(int(m[1]))),query)
         with closing(sqlite3.connect(self.db)) as c:c.execute(query,args);c.commit()
 
     def ev(self,s,t,e,actor):
-        self.sql("INSERT INTO events VALUES(?,?,?,?,?)",(s,t,e["type"],actor,json.dumps(e)))
+        self.sql("INSERT INTO events VALUES(?,?,?,?,?)",(self.seq(s),t,e["type"],actor,json.dumps(e)))
 
     def origin(self,seq=2,who=1):
-        self.term(seq,0,who,0,"start",service="count",price_minor=7,title="same")
+        self.term(seq,0,who,0,"start",form="solo",service="count",price_minor=7,title="same")
 
     def term(self,s,t,who,p,k,**op):
         fx=[[who,{"type":"stat","stat":"energy","d":-{"start":15,"work":30,"ready":10}.get(k,2)/10}]]
         if k=="work":fx.append([who,{"type":"cash","amount":-75}])
         if k=="buy":fx.extend([[who,{"type":"cash","amount":-7}],[1,{"type":"cash","amount":7}]])
         self.ev(s,t,{"type":"effects","id":who,"cause":"founding_agreement_150_v1","effects":fx},who)
-        self.sql("INSERT INTO founding_150_data VALUES(?,?,?,?)",(s,f"r:{s}",p,json.dumps(dict(kind=k,**op))))
+        self.sql("INSERT INTO founding_150_data VALUES(?,?,?,?)",(self.seq(s),f"r:{s}",self.seq(p),json.dumps(dict(kind=k,**op))))
 
     def store(self,seq,day,k,who=2,version=1):
-        q={"product":{"owner":1,"work":2},"actor":who,"now":day*1440,"intent":{"kind":k,"version":version}}
+        q={"product":{"owner":1,"work":6},"actor":who,"now":day*1440,"intent":{"kind":k,"version":version},
+           "request_id":f"s-{seq}","revision":self.seq(seq)-1,"approved_minor":0}
         self.ev(seq,day*1440,{"type":"appstores_v1","record":{"request":q,"paid_minor":0}},None)
+
+    def reducer_only(self):
+        # Unit checks of aggregation on illustrative events. Never used by a real-save test.
+        # The separate editions.py and receipt_failures.py exercise the nonmocked native verifier.
+        with patch("productcheck.verify_stores") as verification:
+            result=audit(self.db)
+            verification.assert_called_once()
+            return result
 
     def ready(self):
         self.origin()
@@ -42,7 +61,7 @@ class Checks(unittest.TestCase):
     def test_empty_has_unknown_not_zero(self):
         r=audit(self.db);self.assertEqual(r["projects"],[]);self.assertIsNone(r["founding_uses"])
     def test_two_same_names_not_same_project(self):
-        self.origin();self.origin(3,2);self.assertEqual([p["id"] for p in audit(self.db)["projects"]],[2,3])
+        self.origin();self.origin(3,2);self.assertEqual([p["id"] for p in audit(self.db)["projects"]],[6,7])
     def test_original_provenance_cannot_be_asserted_by_request_id(self):
         self.origin();self.sql("UPDATE founding_150_data SET request='policy150:0'")
         self.assertNotIn("autonomous",audit(self.db)["projects"][0])
@@ -58,6 +77,47 @@ class Checks(unittest.TestCase):
         self.assertRaises(Invalid,audit,self.db)
     def test_impossible_terms(self):
         self.origin();self.sql("UPDATE founding_150_data SET op=json_set(op,'$.price_minor',-7)")
+        self.assertRaises(Invalid,audit,self.db)
+    def test_unrelated_resident_cannot_mark_ready(self):
+        self.origin()
+        for seq in [3,4,5]:self.term(seq,1,1,2,"work")
+        self.term(6,1,3,2,"ready")
+        self.assertRaises(Invalid,audit,self.db)
+    def test_wrong_creditor_cannot_receive_sale(self):
+        self.ready();self.term(7,6,2,2,"buy")
+        self.sql("UPDATE events SET payload=json_set(payload,'$.effects[2][0]',3) WHERE seq=7")
+        self.assertRaises(Invalid,audit,self.db)
+    def test_phantom_repeat_is_not_a_receipt(self):
+        self.store(2,0,"open_shop",1);self.store(3,0,"open_web",who=777777);self.store(4,1,"open_web",who=777777)
+        self.assertRaises(Invalid,audit,self.db)
+    def test_without_native_store_real_residents_not_enough(self):
+        self.store(2,0,"open_shop",1);self.store(3,1,"open_web");self.store(4,2,"open_web")
+        with self.assertRaisesRegex(Invalid,"require --store-bin"):audit(self.db)
+    def test_unsealed_even_if_provided_native_tool(self):
+        self.store(2,0,"open_shop",1)
+        # Native executable is never launched: evidence must have a seal before invocation.
+        import shutil
+        with tempfile.TemporaryDirectory() as t:
+            binary=Path(t)/"aiworld-appstores";binary.touch()
+            with self.assertRaisesRegex(Invalid,"missing native storefront receipt seal"):
+                audit(self.db,store_bin=binary)
+    def test_cooperative_exact_splits_handover_and_exit(self):
+        self.term(2,0,1,0,"start",form="cooperative",service="count",price_minor=7)
+        self.term(3,1,1,2,"invite",resident=2,bps=3333,duty="build")
+        self.term(4,1,2,2,"accept");self.term(5,1,1,2,"work");self.term(6,1,1,2,"work");self.term(7,1,2,2,"work")
+        self.term(8,1,1,2,"nominate",resident=2);self.term(9,1,2,2,"take_lead");self.term(10,1,2,2,"ready")
+        self.term(11,1,3,2,"buy")
+        # Floors: 6667 -> 4; 3333 -> 2, plus rounding unit to the new lead (not founder).
+        self.sql("UPDATE events SET payload=json_set(payload,'$.effects[2][1].amount',4,'$.effects[#]',json(?)) WHERE seq=11",
+                 (json.dumps([2,{"type":"cash","amount":3}]),))
+        self.assertEqual(audit(self.db)["projects"][0]["buyers"],[3])
+        self.term(12,1,1,2,"leave");self.term(13,1,4,2,"buy")
+        with self.assertRaisesRegex(Invalid,"entitled recipients"):audit(self.db)
+        self.sql("UPDATE events SET payload=json_set(payload,'$.effects[2][0]',2) WHERE seq=13")
+        self.assertEqual(audit(self.db)["projects"][0]["buyers"],[3,4])
+    def test_unaccepted_nomination_does_not_grant_control(self):
+        self.origin()
+        self.term(3,1,2,2,"take_lead")
         self.assertRaises(Invalid,audit,self.db)
     def test_wrong_actor(self):
         self.origin();self.sql("UPDATE events SET subject=2 WHERE seq=2");self.assertRaises(Invalid,audit,self.db)
@@ -80,19 +140,19 @@ class Checks(unittest.TestCase):
         self.assertRaises(Invalid,audit,self.db)
     def test_recall_keeps_history(self):
         self.store(2,0,"open_shop",1);self.store(3,0,"release",1);self.store(4,1,"recall",1)
-        self.assertEqual(audit(self.db)["storefronts"][0]["editions"],[[3,"release",1],[4,"recall",1]])
+        self.assertEqual(self.reducer_only()["storefronts"][0]["editions"],[[7,"release",1],[8,"recall",1]])
     def test_install_or_owner_not_visitor(self):
         self.store(2,0,"open_shop",1);self.store(3,0,"install");self.store(4,1,"open_web",1)
-        self.assertEqual(audit(self.db)["storefronts"][0]["unique"],0)
+        self.assertEqual(self.reducer_only()["storefronts"][0]["unique"],0)
     def test_repeat_not_same_day_or_two_people(self):
         self.store(2,0,"open_shop",1);self.store(3,0,"open_web");self.store(4,0,"open_web");self.store(5,1,"open_web",3)
-        self.assertEqual(audit(self.db)["storefronts"][0]["repeat_different_days"],0)
-        self.store(6,2,"open_web");self.assertEqual(audit(self.db)["storefronts"][0]["repeat_different_days"],1)
+        self.assertEqual(self.reducer_only()["storefronts"][0]["repeat_different_days"],0)
+        self.store(6,2,"open_web");self.assertEqual(self.reducer_only()["storefronts"][0]["repeat_different_days"],1)
     def test_monopoly_without_denominator_unknown(self):
         self.assertIsNone(activity_windows({},0,100000)["all_tracked_activity_on_one_product_twice"])
     def test_short_window_is_not_persistence(self):
         self.store(2,0,"open_shop",1);self.store(3,1,"open_web")
-        self.assertIsNone(audit(self.db)["market_activity"]["all_tracked_activity_on_one_product_twice"])
+        self.assertIsNone(self.reducer_only()["market_activity"]["all_tracked_activity_on_one_product_twice"])
     def test_two_windows_with_switch_not_monopoly(self):
         d={(1,1):{"visits":[[2,50,2]]},(3,9):{"visits":[[3,43201,2]]}}
         r=activity_windows(d,0,86400);self.assertFalse(r["all_tracked_activity_on_one_product_twice"])
@@ -104,7 +164,7 @@ class Checks(unittest.TestCase):
         self.assertEqual((r["active_people"],r["active_app_people_pairs"],r["largest_share"]),(1,2,[1,2]))
     def test_overlapping_store_and_founding_keys_not_joined(self):
         self.origin();self.store(3,0,"open_shop",1);self.store(4,1,"open_web");self.store(5,2,"open_web")
-        r=audit(self.db);self.assertEqual(r["storefronts"][0]["repeat_different_days"],1)
+        r=self.reducer_only();self.assertEqual(r["storefronts"][0]["repeat_different_days"],1)
         self.assertIsNone(r["native_links_founding_to_store"]);self.assertIsNone(r["founding_uses"])
     def test_two_roots(self):
         self.ev(2,1,{"type":"world_created"},None);self.assertRaises(Invalid,audit,self.db)

@@ -5,7 +5,7 @@ from contextlib import closing
 from productcheck import audit,need
 from run import cli,digest,run
 
-def test(game,stock,fixture,seed):
+def test(game,stock,fixture,seed,*,inspect_copy=None):
     need(hashlib.sha256(fixture.read_bytes()).hexdigest()==FIXTURE,"wrong pinned #154 helper")
     spec=importlib.util.spec_from_file_location("upstream154_fixture",fixture)
     f=importlib.util.module_from_spec(spec);spec.loader.exec_module(f)
@@ -40,7 +40,7 @@ def test(game,stock,fixture,seed):
                 snapshot=Path(tmp)/"read.db"
                 with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as src, closing(sqlite3.connect(snapshot)) as dst:
                     src.backup(dst)
-                return audit(snapshot)
+                return audit(snapshot,store_bin=shop)
         before=sealed();action(owner,"list",version=1,channel="app_store",refusal="Выпуск недоступен")
         a=read("edition","--version",1);b=read("edition","--version",2)
         for val,target,settings,old in [(a,1,v1,recalled),(b,2,v2,None)]:
@@ -51,6 +51,7 @@ def test(game,stock,fixture,seed):
         rows=before["storefronts"]
         need(len(rows)==1 and rows[0]["repeat_different_days"]==1 and not before["projects"],"assigned return misattributed")
         need(purchase["new_charge_minor"]==17 and again["new_charge_minor"]==0,"double or missing charge")
+        if inspect_copy:inspect_copy(db)
         return {"seed":seed,"assigned_source_publication":True,"manually_confirmed_return":True,
                 "old_and_new_release_seqs":released,"v1_recall_seq":recalled,
                 "old_new_min_level":[a["requirements"]["min_level"],b["requirements"]["min_level"]],

@@ -6,17 +6,12 @@ import hashlib
 import json
 from pathlib import Path
 import sqlite3
+import os
+import subprocess
+import tempfile
+from rights import Invalid,Team,need,pid
 
 CAUSE = "founding_agreement_150_v1"
-
-
-class Invalid(ValueError):
-    pass
-
-
-def need(test, message):
-    if not test:
-        raise Invalid(message)
 
 
 def strict_json(s):
@@ -56,7 +51,32 @@ def activity_windows(shops, start, now):
                   for w in windows) and windows[0]["leaders"]==windows[1]["leaders"]
     return {"windows":windows,"all_tracked_activity_on_one_product_twice":sustained}
 
-def audit(path):
+def verify_stores(db, store_bin, shops, end, now):
+    # Native read-only host checks actual residents, published works, permissions, licences,
+    # original member/owner at event time, revision, expected cost, snapshot and final receipt seal.
+    # Do NOT choose commands from the save. A caller explicitly provides its verified R6 binary.
+    if not shops:return
+    need(store_bin is not None,"store receipts require --store-bin from the pinned native build")
+    binary=Path(store_bin).resolve(strict=True)
+    need(binary.name=="aiworld-appstores","expected the native aiworld-appstores verifier")
+    seal=db.execute("SELECT value FROM meta WHERE key='appstores149_seal_v1'").fetchone()
+    need(seal is not None,"missing native storefront receipt seal")
+    with tempfile.TemporaryDirectory(prefix="155-native-replay-") as tmp:
+        snapshot=Path(tmp)/"sealed.db"
+        with closing(sqlite3.connect(snapshot)) as target:db.backup(target)
+        for (owner,work),rows in shops.items():
+            r=subprocess.run([str(binary),"--db",str(snapshot),"view","--owner",str(owner),"--work",str(work)],
+                env=dict(os.environ,AIWORLD_APPSTORES="1"),capture_output=True,text=True,timeout=90)
+            need(r.returncode==0,"native storefront receipt replay rejected")
+            v=strict_json(r.stdout)
+            need(v.get("simulation") is True and v.get("revision")==end and v.get("now")==now
+                 and v.get("product")=={"owner":owner,"work":work} and isinstance(v.get("snapshot"),str)
+                 and len(v["snapshot"])==16, "native receipt snapshot does not match")
+            if v.get("shop") is not None:
+                need(v["shop"]["known_unique_users"]==len(rows["native_readers"]),
+                     "native reader accounting disagrees")
+
+def audit(path, *, store_bin=None):
     """Does not infer a trusted causal origin from a request ID or caller label."""
     path = Path(path).resolve(strict=True)
     for suffix in ("-wal", "-journal"):
@@ -75,6 +95,7 @@ def audit(path):
         world_rows = hashlib.sha256()
         terms_hash = hashlib.sha256()
         projects, shops, requests = {}, {}, set()
+        teams, employee_only, born, alive, shop_requests = {}, set(), set(), set(), set()
         reflected = 0
         native_app_attempts = Counter()
         seq_end = 0
@@ -95,6 +116,12 @@ def audit(path):
                 birth = {k:e[k] for k in ("seed","residents","pack_hash","start")}
             else:
                 need(typ != "world_created", "two roots in one save")
+            if typ=="born":
+                need(kind==typ and pid(e.get("id")) and subject==e["id"] and e["id"] not in born,"invalid resident birth")
+                born.add(e["id"]);alive.add(e["id"])
+            if typ=="died":
+                need(e.get("id") in alive,"death without prior living resident")
+                alive.remove(e["id"])
             if typ == "reflected":
                 reflected += len(e["intents"])  # all intent strings; not a count of product ideas
             if typ == "action_resolved":
@@ -109,13 +136,19 @@ def audit(path):
                 terms_hash.update(statement([seq,key,target,op_raw]))
                 op = strict_json(op_raw)
                 actor, action = e["id"], op["kind"]
-                need(type(actor) is int and actor > 0 and kind == "effects" and subject == actor,
+                need(pid(actor) and actor in alive and kind == "effects" and subject == actor,
                      f"founding index mismatch at {seq}")
                 need(isinstance(key,str) and key and key not in requests, "duplicate/empty request")
                 requests.add(key)
                 effects=e["effects"]
                 if action == "career":
                     need(target == 0 and effects==[], "unexpected career target/effects")
+                    allowed=op.get("allow_founding")
+                    need(type(allowed) is bool and (actor in employee_only)==allowed, "invalid career transition")
+                    if allowed:employee_only.remove(actor)
+                    else:
+                        employee_only.add(actor)
+                        for team in teams.values():team.offers.pop(actor,None)
                     continue
                 minutes={"start":15,"work":30,"ready":10}.get(action,2)
                 energy=[(a,d["d"]) for a,d in effects if d.get("type")=="stat" and d.get("stat")=="energy"]
@@ -128,12 +161,16 @@ def audit(path):
                     need(target==0 and op["service"] in ("count","distinct") and
                          type(op["price_minor"]) is int and 1<=op["price_minor"]<=1000000,
                          "unrecognised founding terms")
+                    need(actor not in employee_only, "employee-only founder")
                     target = seq
+                    teams[target]=Team(actor,op.get("form"))
                     projects[target] = {"id":target,"founder":actor,"service":op["service"],
                         "price_minor":op["price_minor"],"trace":[],"work_minutes":0,
                         "materials_minor":0,"ready_seq":None,"closed_seq":None,"buyers":[]}
                 need(target in projects, f"unknown project reference at {seq}")
                 p = projects[target]
+                if action in ("invite","nominate"):need(op.get("resident") in alive,"target resident unavailable")
+                teams[target].step(op,actor,p,employee_only)
                 p["trace"].append({"seq":seq,"at":minute,"actor":actor,"op":action})
                 if action == "work":
                     need(cash == [(actor,-75)] and not p["ready_seq"] and not p["closed_seq"],
@@ -150,6 +187,7 @@ def audit(path):
                     price=p["price_minor"]
                     need(sum(v for _,v in cash)==0 and sum(-v for a,v in cash if a==actor)==price,
                          "purchase debit differs from price")
+                    teams[target].expect_payment(price,actor,cash)
                     p["buyers"].append(actor)  # licence, not an observed use
                 elif action == "close":
                     need(not p["closed_seq"],"duplicate close")
@@ -160,10 +198,18 @@ def audit(path):
             if typ == "appstores_v1":
                 r=e["record"]; q=r["request"]; k=q["intent"]["kind"]
                 need(kind==typ and subject is None and q["now"]==minute, "store index/time mismatch")
+                actor=q.get("actor");rid=q.get("request_id");rev=q.get("revision")
+                need(pid(actor) and actor in alive, "store actor is not an observed resident")
+                need(type(rev) is int and rev==seq-1 and isinstance(rid,str) and rid and (q.get("world_id"),rid) not in shop_requests,
+                     "unlinked/duplicate storefront request")
+                shop_requests.add((q.get("world_id"),rid))
+                need(type(r.get("paid_minor")) is int and r["paid_minor"]>=0 and type(q.get("approved_minor")) is int,
+                     "missing native receipt/accounting fields")
                 key=(q["product"]["owner"],q["product"]["work"])
+                need(all(pid(i) for i in key) and key[0] in born,"unknown product owner or work")
                 if k=="open_shop":
                     need(key not in shops,"duplicate storefront")
-                    shops[key]={"visits":[],"editions":[],"versions":set(),"recalled":set()}
+                    shops[key]={"visits":[],"editions":[],"versions":set(),"recalled":set(),"native_readers":set()}
                 s=shops.get(key)
                 if k in ("open_web","open_client","release","recall"):
                     need(s is not None, "store event before storefront")
@@ -174,8 +220,9 @@ def audit(path):
                         need(version not in s[group] and (k=="release" or version in s["versions"]),
                              "duplicate or nonexistent edition")
                         s[group].add(version);s["editions"].append([seq,k,version])
-                    elif q["actor"]!=key[0]:
-                        s["visits"].append([seq,minute,q["actor"]])
+                    else:
+                        s["native_readers"].add(actor)
+                        if actor!=key[0]:s["visits"].append([seq,minute,actor])
         need(birth is not None and not terms,"empty world or orphan founding receipt")
         watermark = db.execute("SELECT seq FROM sqlite_sequence WHERE name='events'").fetchone()
         need(watermark == (seq_end,), "native event watermark differs from last row")
@@ -185,6 +232,9 @@ def audit(path):
         if catalog is not None:
             need(catalog.get("version")==1 and catalog.get("mode") in ("empty","modern","calendar","off"),
                  "unrecognised catalog settings")
+        if types["appstores_v1"]:
+            need(shops,"store event without a registered storefront")
+            verify_stores(db,store_bin,shops,seq_end,int(meta["now"]))
         store_summary=[]
         for (owner,work),s in sorted(shops.items()):
             days=defaultdict(set)
@@ -204,7 +254,9 @@ def audit(path):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("sealed_save",type=Path)
+    p.add_argument("--store-bin",type=Path,help="verified native aiworld-appstores (required for store receipts)")
+    args=p.parse_args()
     try:
-        print(json.dumps(audit(p.parse_args().sealed_save),ensure_ascii=False,indent=2))
+        print(json.dumps(audit(args.sealed_save,store_bin=args.store_bin),ensure_ascii=False,indent=2))
     except (OSError,sqlite3.Error,ValueError,KeyError,TypeError) as e:
         p.exit(2,f"NOT VERIFIED: {e}\n")
