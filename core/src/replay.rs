@@ -68,6 +68,7 @@ impl SavedReplay {
                 "Повторный номер жителя в записи №{seq}"
             ),
             Event::ActionResolved { id, actions, .. } => {
+                world.digital_receipts(*id,at,actions)?;
                 crate::social::reading::check(world, *id, at, actions)
                     .with_context(|| format!("Ошибка подписки в записи №{seq}"))?;
             }

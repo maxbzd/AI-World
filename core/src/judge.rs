@@ -861,7 +861,7 @@ impl Judge<'_> {
         let e = social::engagement_at(&self.pack.social, c.me, craft, c.world.seed, rng);
         a.ok = true;
         a.minutes = (15 + text.chars().count() as i64 / 12).min(90);
-        if c.world.digital_window.is_some() {a.digital_service=Some(route.service);}
+        if c.world.digital_window.as_ref().is_some_and(|w|w.active(c.me,c.at) && w.rule.service==route.service){a.digital_service=Some(route.service);a.digital_expiry=Some(c.at.plus_days(i64::from(route.keep)));}
         if route.fee>0 {a.effects.push((c.me.id,Delta::Cash{amount:-i64::from(route.fee)}));}
         let id = alloc.post;
         alloc.post += 1;

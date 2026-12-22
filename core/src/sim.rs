@@ -169,6 +169,7 @@ impl Sim {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }
             if let Event::ActionResolved { id, actions, .. } = &ev {
+                sim.world.digital_receipts(*id,t,actions)?;
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
             sim.world.apply(t, &ev);
