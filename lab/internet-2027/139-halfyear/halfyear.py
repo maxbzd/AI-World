@@ -44,7 +44,7 @@ def scan(path, seed, n, now):
     """Stream a closed synthetic save, not just a renderer export or count."""
     h = hashlib.sha256()
     metrics = dict(resolved=0, refused=0, optional_actions=0, optional_minutes=0,
-                   paid_days=0, payroll_minor=0, ordinary_study_months=0)
+                   paid_days=0, payroll_minor=0, ordinary_study_months=0, scheduled_after_endpoint=0)
     witnesses = {}
     sample = {}
     header = None
@@ -56,9 +56,16 @@ def scan(path, seed, n, now):
         require(db.execute("select value from meta where key='now'").fetchone() == (str(now),), "wrong clock")
         for seq, t, k, who, raw in db.execute("select seq,t,kind,subject,payload from events order by seq"):
             e = json.loads(raw)
-            require(seq == last + 1 and 0 <= t <= now and e.get("type") == k, "invalid journal envelope")
+            require(seq == last + 1 and 0 <= t <= 4197598560 and e.get("type") == k, f"invalid journal envelope at {seq}")
+            # SavedReplay accepts resolved steps scheduled after the visible clock. Count
+            # them separately; never include them in activity measured by the endpoint.
+            require(t <= now or k == "action_resolved", f"future non-action at {seq}")
             last = seq
             stamp([seq,t,k,who,raw], h)
+            if t > now:
+                metrics["scheduled_after_endpoint"] += 1
+                witnesses.setdefault("scheduled", [seq,t,who])
+                continue
             if k == "world_created":
                 require(seq == 1 and e["seed"] == seed and e["residents"] == n and
                         e["pack"] == "kyiv-2019" and t == e["start"] == 0, "wrong world")
@@ -103,17 +110,35 @@ def runner(binary, pack, tmp, timeout):
     clean_env = {k:v for k,v in os.environ.items() if not k.startswith(("AIWORLD_", "LLM_"))}
     def run(cmd, db, *args):
         t = time.monotonic()
-        r = subprocess.run([str(binary), cmd, "--pack", str(pack), "--db", str(db), *map(str,args)],
-                           cwd=tmp, capture_output=True, text=True, timeout=timeout, env=clean_env)
-        if r.returncode:
-            raise Invalid(f"{cmd} exited {r.returncode}: {r.stderr[-400:]}")
-        return r.stdout, round((time.monotonic()-t)*1000)
+        with subprocess.Popen([str(binary), cmd, "--pack", str(pack), "--db", str(db), *map(str,args)],
+                              cwd=tmp, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=clean_env) as p:
+            try:
+                while True:
+                    try:
+                        stdout, stderr = p.communicate(timeout=1)
+                        break
+                    except subprocess.TimeoutExpired:
+                        if time.monotonic()-t > timeout:
+                            raise Invalid(f"{cmd} exceeded {timeout}s")
+                        if shutil.disk_usage(tmp).free < 384*1024**2:
+                            raise Invalid("free space below 384 MiB; partial pair not accepted")
+            except BaseException:
+                p.kill(); p.communicate()
+                raise
+            if p.returncode:
+                raise Invalid(f"{cmd} exited {p.returncode}: {stderr[-400:]}")
+            return stdout, round((time.monotonic()-t)*1000)
     return run
+
+
+def settled(path):
+    wal = Path(str(path)+"-wal")
+    return not wal.exists() or wal.stat().st_size == 0
 
 
 def fork_copy(src, dst):
     # Only our fresh, closed CLI saves. Abort on outstanding WAL rather than dropping it.
-    require(not Path(str(src)+"-wal").exists(), "uncheckpointed save")
+    require(settled(src), "uncheckpointed save")
     shutil.copyfile(src,dst)
     require(filehash(src) == filehash(dst), "start file not identical")
 
@@ -135,7 +160,7 @@ def pair(binary, second, pack, parent, seed, n, end=END, timeout=1200, distort=F
             out, reopen_ms = run("report",db,"--sample",0)
             state = re.search(r"Слепок состояния: ([0-9a-f]{16})",out)
             require(state and before == scan(db,seed,n,end), "report mutated save or no native state")
-            require(not Path(str(db)+"-wal").exists(), "save still open")
+            require(settled(db), "save still open")
             results.append(dict(**before, native_state=state.group(1), run_ms=ms,
                                 reopen_ms=reopen_ms, save_bytes=db.stat().st_size))
             if distort and side == 1:
