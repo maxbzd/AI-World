@@ -313,6 +313,16 @@ mod tests {
                 .iter()
                 .any(|k| matches!(k, Target::Follow(_)))
         );
+        s.world
+            .residents
+            .get_mut(&1)
+            .unwrap()
+            .relations
+            .insert(2, -1.0);
+        ensure!(observe(&s, t, Default::default())?.outcome == Outcome::Refuse);
+        s.world.residents.get_mut(&1).unwrap().attention = Some(0);
+        ensure!(observe(&s, t, Default::default())?.outcome == Outcome::Offline);
+        s.world.residents.get_mut(&1).unwrap().attention = None;
         s.world.residents.get_mut(&1).unwrap().real = true;
         ensure!(observe(&s, t, Default::default())?.outcome == Outcome::Offline);
         let me = s.world.residents.get_mut(&1).unwrap();

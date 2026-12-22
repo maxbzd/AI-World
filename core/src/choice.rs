@@ -105,6 +105,8 @@ pub struct Decision {
     pub minutes: i64,
     pub shortlist: Vec<Target>,
     pub model_asked: bool,
+    /// Distinguish rejected returned advice from cold-start abstention.
+    pub model_answered: bool,
     pub fallback: bool,
     pub samples: u16,
 }
@@ -327,6 +329,7 @@ pub fn decide(
         minutes: 0,
         shortlist: vec![],
         model_asked: false,
+        model_answered: false,
         fallback: false,
         samples: 0,
     };
@@ -390,6 +393,7 @@ pub fn decide(
             .filter(|k| h[k.kind()].1 > 0)
             .max_by(|a, b| cmp(*a, *b));
         let prop = limits.advice.or(learned);
+        d.model_answered = prop.is_some();
         let safe = prop.filter(|p| rows.iter().any(|(k, _)| k == p));
         if mode == Mode::Model {
             safe

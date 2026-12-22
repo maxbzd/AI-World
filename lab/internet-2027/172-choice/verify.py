@@ -13,6 +13,7 @@ def summarize(rows, seeds):
     result={}
     for m in ("Rules","Model","Hybrid"):
         changed, effects, elapsed, used, fallback, outcomes = collections.Counter(),0,[],0,0,collections.Counter()
+        answered=replaced=0
         for s in seeds:
             for k in ("permute","hidden","time","work","advice"):
                 a,b=(keyed[s,m,k,v] for v in (False,True))
@@ -31,13 +32,14 @@ def summarize(rows, seeds):
                     else:
                         assert not isinstance(d["outcome"],dict), "proposed action lacked a confirmed native effect"
                         assert r["before"]==r["after"]
+                    answered+=d["model_answered"];replaced+=d["model_answered"] and d["fallback"]
                     used+=d["model_asked"]
                     fallback+=d["fallback"]
                     outcomes[str(d["outcome"]) if not isinstance(d["outcome"],dict) else "Use"]+=1
                     elapsed.append(r["decide_ns"]/1000)
         n=len(elapsed);elapsed.sort()
         result[m]={"contexts":n,"confirmed":effects,"changed_effect_pairs":dict(changed),
-                   "model_asked":used,"rules_replacements":fallback,"outcomes":dict(outcomes),
+                   "model_asked":used,"returned_answers":answered,"returned_answers_replaced":replaced,"all_fallbacks":fallback,"outcomes":dict(outcomes),
                    "p50_us":round(elapsed[math.ceil(n*.50)-1],2),"p95_us":round(elapsed[math.ceil(n*.95)-1],2)}
     result["model_changes_vs_rules"]={m:sum(keyed[s,m,k,v]["effect"]!=keyed[s,"Rules",k,v]["effect"]
                 for s in seeds for k in ("permute","hidden","time","work","advice") for v in (False,True)) for m in ("Model","Hybrid")}
