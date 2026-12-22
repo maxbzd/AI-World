@@ -45,6 +45,14 @@ with tempfile.TemporaryDirectory() as tmp:
     act(main,s,'confirm_set',concert=1);act(main,h,'invite',concert=1,friend=b);assert view(main,no)['concerts'][0]['invited_by'] is None
     orig=balance(main,b);req=request(main,b,'buy',concert=1)
     shutil.copy(main,fork);assert 'Другой мир' in send(fork,req,False)
+    # Inject a storage failure only in a disposable copy. The charge is inserted
+    # before the metadata write; rollback must restore both balance and seat.
+    fault=d/'fault.db';shutil.copy(main,fault)
+    fq=request(fault,b,'buy',concert=1);before_fault=view(fault,b)
+    with sqlite3.connect(fault) as cx:cx.execute("create trigger stop_update before update on meta when NEW.key='internet_160_v1' begin select raise(abort,'synthetic interrupted write'); end")
+    assert 'synthetic interrupted write' in send(fault,fq,False) and view(fault,b)==before_fault
+    with sqlite3.connect(fault) as cx:cx.execute("drop trigger stop_update")
+    assert send(fault,fq)['accepted'] and send(fault,fq)['repeated'] and balance(fault,b)==orig-1001
     res=send(main,req);assert res['accepted'] and not res['repeated'] and balance(main,b)==orig-1001
     assert send(main,req)['event_ref']==res['event_ref'] and balance(main,b)==orig-1001
     wrong=dict(req,op={'kind':'plan','concert':1});assert 'Повтор номера' in send(main,wrong,False)
