@@ -1,0 +1,6 @@
+Runtime: 2c26aa2b10df037ef610a49b982d1e5dfeeb420f
+Command: cargo test --offline --locked -p aiworld-core --lib -- --test-threads=1
+Default core unit suite, no filter. This is not cargo test --workspace or a Windows/UI run.
+test business::tests::print_economics ... ignored
+test identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture
+test result: ok. 117 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 54.29s
