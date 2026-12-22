@@ -1,0 +1,2 @@
+seed=16401 revision=56 public_post=1 96-open/search,100-lease/lookup,118-board,164-member/observer,strict-replay=ok
+seed=16571 revision=56 public_post=1 96-open/search,100-lease/lookup,118-board,164-member/observer,strict-replay=ok

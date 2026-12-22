@@ -1,0 +1,6 @@
+running 2 tests
+test events_db::tests::replay_only_research_values_are_absent_from_public_events ... ok
+test events_db::tests::hidden_rows_remain_opaque_on_either_discriminator_and_do_not_stall_cursor ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
