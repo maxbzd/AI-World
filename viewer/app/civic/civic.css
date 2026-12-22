@@ -6,3 +6,4 @@ a,button{color:#fae0ad}button,select{font:inherit;background:#2d343d;border:1px 
 button{cursor:pointer}label{display:grid;gap:.3rem;margin:.7rem 0}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ffdc89;outline-offset:2px}
 #controls,#confirmBox{margin:.8rem 0}button{margin:.2rem .35rem .2rem 0}#notice,#confirmBox{padding:.75rem;border-left:3px solid #d3ae70;background:#222831}#notice:empty{display:none}
 #summary{font-variant-numeric:tabular-nums}#tickets{padding-left:1.3rem}li{margin:.35rem 0}button:disabled{opacity:.5;cursor:wait}
+label{grid-template-columns:minmax(0,1fr);min-width:0}select{min-width:0;width:100%}
