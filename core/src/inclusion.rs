@@ -6,6 +6,8 @@ use crate::{
 };
 use anyhow::Result;
 
+/// Host adapter for other modules that own reservations. Must be read-only.
+pub type HostWindow = fn(&World,u32,SimTime,i64)->bool;
 pub(crate) const INTENT: &str = "Без сети · ";
 pub(crate) fn enabled() -> bool { std::env::var("AIWORLD_NET_INCLUSION").as_deref() == Ok("1") }
 
@@ -34,8 +36,10 @@ fn free(w: &World, r: &Resident, t: SimTime, n: i64) -> bool {
 }
 /// Replaces, never adds to, a free slot. A missed meeting can cost time without a
 /// friendship effect. Judge chooses the actual price/permission/results.
-pub(crate) fn offer(w:&World, id:u32, t:SimTime, end:SimTime, judge:&Judge<'_>, ctx:&DecisionContext) -> Result<Option<(String,ResolvedAction)>> {
+pub(crate) fn offer(w:&World, id:u32, t:SimTime, end:SimTime, judge:&Judge<'_>, ctx:&DecisionContext, guard:Option<HostWindow>) -> Result<Option<(String,ResolvedAction)>> {
     let Some(r)=w.residents.get(&id) else{return Ok(None)};
+    if guard.is_none() && judge.store.has_event_kind("attention")? {return Ok(None)}
+    let allowed=|who,n|guard.is_none_or(|f|f(w,who,t,n));
     if (connected(r,t) && !quiet(r)) || !free(w,r,t,1) {return Ok(None)}
     let week=t.0.div_euclid(10080) as u64;
     let key=mix(w.seed,mix(id.into(),week));
@@ -44,7 +48,7 @@ pub(crate) fn offer(w:&World, id:u32, t:SimTime, end:SimTime, judge:&Judge<'_>, 
             0 => ("Книга в читальном зале", Choice {activity:"book".into(), subject:life::field(r).into(),..Default::default()}.primitive(), None,75),
             1 => {
                 // Ordinary, nonromantic introductions; no access to private conversations.
-                let peer=w.residents.values().filter(|p| r.can_talk_here(p,t) && p.age(t)>=18 && r.age(t)>=18 && free(w,p,t,120))
+                let peer=w.residents.values().filter(|p| r.can_talk_here(p,t) && p.age(t)>=18 && r.age(t)>=18 && free(w,p,t,120) && allowed(p.id,120))
                     .min_by_key(|p|mix(key,p.id.into()));
                 let Some(p)=peer else{continue};
                 ("Знакомство в районном сквере",Primitive::Meet{who:p.id,place:"районный сквер".into()},Some(p.id),120)
@@ -55,7 +59,7 @@ pub(crate) fn offer(w:&World, id:u32, t:SimTime, end:SimTime, judge:&Judge<'_>, 
                 ("Проездной в кассе",Primitive::Buy{category:"transit_pass_month".into(),tier:Tier::Budget,seller:None},None,item.minutes)
             },
         };
-        if !free(w,r,t,n) || t.0.saturating_add(n)>end.0 {continue}
+        if !allowed(id,n) || !free(w,r,t,n) || t.0.saturating_add(n)>end.0 {continue}
         let intent=format!("{INTENT}{label}");
         let mut actions=judge.resolve(w,id,&intent,&[primitive],t,ctx)?;
         if actions.len()!=1 {continue}
@@ -76,6 +80,49 @@ pub(crate) fn offer(w:&World, id:u32, t:SimTime, end:SimTime, judge:&Judge<'_>, 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{mind::{Brain,CacheMode},mock::MockMind,model::WorkSchedule,pack::Pack,sim::Sim,world::OwnedItem};
+    use std::path::Path;
+    fn world() -> Sim {
+        let root=Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/world/kyiv-2019");
+        Sim::create(Path::new(":memory:"),Pack::load(&root).unwrap(),176011,8,
+            Brain::new(Box::new(MockMind),CacheMode::Record)).unwrap()
+    }
+    #[test] fn device_and_plan_must_coexist_now() {
+        let mut sim=world();
+        let r=sim.world.residents.get_mut(&1).unwrap(); r.items.clear();
+        let item=|category:&str, at:i64,days:i64|OwnedItem{category:category.into(),tier:Tier::Standard,bought_at:SimTime(at),valid_days:days};
+        r.items.push(item("smartphone",0,0));
+        assert!(!connected(r,SimTime(10)));
+        r.items.push(item("mobile_plan_month",30,1));
+        assert!(!connected(r,SimTime(29)));
+        assert!(connected(r,SimTime(30)));
+        assert!(connected(r,SimTime(1469)));
+        assert!(!connected(r,SimTime(1470)));
+        r.items.push(item("internet_home_month",0,30));
+        assert!(!connected(r,SimTime(1470)));
+        r.items.push(item("laptop",1470,0));
+        assert!(connected(r,SimTime(1470)));
+        r.away=Some(("away".into(),SimTime(1600)));
+        assert!(!connected(r,SimTime(1470)));
+        r.life.posts=0;r.life.messages_sent=0;r.life.reflections=0;assert!(!quiet(r));
+        r.life.reflections=4;assert!(quiet(r));
+        r.life.messages_sent=2;assert!(!quiet(r));
+    }
+    #[test] fn shift_rotation_sleep_booking_and_protection() {
+        let mut sim=world();let w=&mut sim.world;
+        let r=w.residents.get_mut(&1).unwrap();r.occupation=Some(crate::model::Occupation{field:"service".into(),schedule:WorkSchedule::Shifts});
+        r.body.energy=90.0;r.studying=None;
+        assert!(!free(w,&w.residents[&1],SimTime(900),75)); // two on
+        let off=SimTime(2*MIN_PER_DAY+900);
+        assert!(free(w,&w.residents[&1],off,75)); // two off
+        w.paths.entry(1).or_default().booking=Some(life::Booking{host:1,guest:2,when:off.plus_minutes(74),place:"park".into()});
+        assert!(!free(w,&w.residents[&1],off,75));
+        assert!(free(w,&w.residents[&1],off,74));
+        assert!(!free(w,&w.residents[&1],off.plus_minutes(100),5));
+        w.paths.get_mut(&1).unwrap().booking=None;
+        w.residents.get_mut(&1).unwrap().real=true;
+        assert!(!free(w,&w.residents[&1],off,1));
+    }
     #[test] fn protected_intervals_are_half_open() {
         assert!(fits(SimTime(480),60,660,false));
         assert!(!fits(SimTime(480),61,660,false));

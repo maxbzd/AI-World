@@ -9,7 +9,13 @@ from pathlib import Path
 PREFIX = "Без сети · "
 D = 1440
 KEYS = ("sleep_explicit_min", "work_label_days", "employee_pay_minor", "met", "book", "pass",
-        "attempts", "missed", "refused", "minutes", "cost_minor", "posts", "outgoing_messages")
+        "creator_income_minor", "dividends_minor", "creative_work_minor", "extra_pay_minor",
+        "try_meet", "try_book", "try_pass", "attempts", "missed", "refused", "minutes", "cost_minor", "posts", "outgoing_messages")
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
 
 
 def report(path):
@@ -47,7 +53,10 @@ def audit(c):
             for i,amt in ([(e["id"],e["amount_minor"])] if k=="payday" else e["wages"]):
                 people[i]["keys"]["employee_pay_minor"] += amt
             for i,amt in e.get("dividends",[]):
+                people[i]["keys"]["dividends_minor"]+=amt
                 if amt > 0: people[i]["founder"] = True  # conservatively exclude paid owners
+        if k=="creator_income": people[e["id"]]["keys"]["creator_income_minor"]+=e["amount_minor"]
+        if k=="work_monthly": people[e["id"]]["keys"]["creative_work_minor"]+=e["income_minor"]
         if k not in ("effects", "action_resolved"):
             continue
         actor=e["id"]
@@ -56,7 +65,12 @@ def audit(c):
             p, fx = a["primitive"], a["effects"]
             kind=p.get("kind"); offline=e.get("intent","").startswith(PREFIX)
             completed=False; met=None
-            if offline: keys["attempts"] += 1
+            if offline:
+                keys["attempts"] += 1
+                route={"meet":"try_meet","leisure":"try_book","buy":"try_pass"}.get(kind)
+                if route: keys[route]+=1
+            if kind=="spend_time" and p.get("activity")=="work_extra" and a["ok"]:
+                keys["extra_pay_minor"]+=sum(d["amount"] for i,d in fx if i==actor and d["type"]=="cash")
             for i, delta in fx:
                 typ=delta["type"]; row=people[i]
                 if typ=="found_business": row["founder"]=True
@@ -77,7 +91,7 @@ def audit(c):
                         if any(b<=t and (days==0 or t-b<days*D) for b,days in row["devices"]["transit_pass_month"]):
                             raise ValueError("already owned pass")
                         charge=-sum(d["amount"] for j,d in fx if j==actor and d["type"]=="cash")
-                        assert charge>0 and charge==a["price"]["minor"] and a["ok"]
+                        require(charge>0 and charge==a["price"]["minor"] and a["ok"],"pass debit mismatches the receipt")
                         completed=True
                     row["devices"][delta["category"]].append((t,delta["valid_days"]))
                     if i==actor and delta["category"]=="transit_pass_month": keys["pass"]+=1
@@ -88,7 +102,7 @@ def audit(c):
             if not offline: continue
             if not a["ok"]: keys["refused"]+=1
             elif kind=="meet" and met is None: keys["missed"]+=1
-            assert completed or not a["ok"] or (kind=="meet" and met is None)
+            require(completed or not a["ok"] or (kind=="meet" and met is None),"unsupported positive claim")
             charge=-sum(d["amount"] for i,d in fx if i==actor and d["type"]=="cash")
             keys["cost_minor"]+=charge; keys["minutes"]+=a["minutes"]
             status="effect" if completed else ("missed" if a["ok"] else "refused")
