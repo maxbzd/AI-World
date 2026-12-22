@@ -61,6 +61,9 @@ class Journal(unittest.TestCase):
     def test_scheduled_not_yet_happened(self):
         self.action(110,True,"games");m=self.read()["metrics"]
         self.assertEqual((m["scheduled_after_endpoint"],m["resolved"],m["optional_minutes"]),(1,3,15))
+    def test_wrong_future_actor(self):
+        self.action(110,True,"games");self.c.execute("update events set subject=2 where seq=6");self.c.commit()
+        with self.assertRaises(Invalid):self.read()
     def test_wrong_future_kind(self):
         self.add(101,"payday",1,id=1,amount_minor=5)
         with self.assertRaises(Invalid):self.read()
