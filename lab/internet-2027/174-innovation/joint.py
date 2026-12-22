@@ -38,4 +38,14 @@ for dep,lab in [(P148,"lab/internet-2027/148-composer"),(P172,"lab/internet-2027
                 out.extend(dict.fromkeys(a+b))
             f.write_text("".join(out));git("add",name)
         if not pending:raise SystemExit(merged.stderr.decode())
+# The core integration test includes the real public-feed module. The pinned
+# composer branch adds a server-only tempfile test there; expose its exact
+# workspace dev dependency to this disposable combined test target only.
+test_dep=next(line for line in Path("server/Cargo.toml").read_text().splitlines() if line.startswith("tempfile ="))
+manifest=Path("core/Cargo.toml"); text=manifest.read_text()
+if "[dev-dependencies]" not in text:
+    manifest.write_text(text+"\n[dev-dependencies]\n"+test_dep+"\n")
+else:
+    raise SystemExit("review changed dev dependencies before staging")
+s.run(["cargo","metadata","--offline","--format-version","1"],check=True,stdout=s.DEVNULL)
 print("staged pin 69 identical production module + 148",P148,"+ 172",P172)
