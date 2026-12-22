@@ -378,6 +378,7 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub ownership: crate::ownership::Ledger,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -994,6 +995,9 @@ impl World {
 
     pub fn apply(&mut self, t: SimTime, ev: &Event) {
         match ev {
+            Event::Ownership154 { receipt } => {
+                if crate::ownership::validate(self, t, receipt.seq, receipt).is_ok() { crate::ownership::apply(self, t, receipt); }
+            }
             Event::WorldCreated { seed, start, home_city, .. } => {
                 self.home_city_name = home_city.clone();
                 self.seed = *seed;
@@ -1128,6 +1132,7 @@ impl World {
                 // mismatched sourced Follow must not credit another subscriber.
                 if crate::social::reading::check(self, *id, t, actions).is_err() { return; }
                 for a in actions {
+                    if a.ok { self.ownership.reserve(t, *id, a.minutes); }
                     if matches!(a.primitive, Primitive::Initiative { .. }) {
                         crate::intent_planner::IntentPlan::record(&mut self.initiative_plans, *id, a);
                     }

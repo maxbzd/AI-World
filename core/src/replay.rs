@@ -56,6 +56,7 @@ impl SavedReplay {
             "Дата мира отстаёт от журнала в записи №{seq}"
         );
         match ev {
+            Event::Ownership154 { receipt } => crate::ownership::validate(world,at,seq,receipt)?,
             Event::WorldCreated {
                 residents, start, ..
             } => {

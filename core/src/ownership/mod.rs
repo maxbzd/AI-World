@@ -1,7 +1,7 @@
 //! Opt-in, local-world ownership. A sale conveys precisely one named right.
 //! No inbox, private text, raw account dump or external payment type is accepted.
 use crate::{time::{SimTime, MIN_PER_DAY}, world::{World, Resident}};
-use anyhow::{ensure, bail, Context, Result};
+use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap as Map, BTreeSet as Set};
@@ -33,7 +33,7 @@ struct App { founder:Who,owner:Who,title:String,company:Option<u32>,work:Option<
 #[derive(Clone, Debug, Serialize)]
 struct Offer {asset:Asset,seller:Who,buyer:Who,price:i64,consent_due:Who,expires:SimTime}
 #[derive(Default, Clone, Debug)]
-pub struct Ledger {apps:Map<Id,App>,addresses:Map<Id,(Id,Who)>,rights:Map<(Who,u32),Who>,offers:Map<Id,Offer>,seen:Map<String,(SimTime,Receipt)>,minutes:Map<(i64,Who),i64>}
+pub struct Ledger {apps:Map<Id,App>,addresses:Map<Id,(Id,Who)>,rights:Map<(Who,u32),Who>,offers:Map<Id,Offer>,seen:Map<String,(SimTime,Receipt)>,minutes:Map<Who,Map<i64,i64>>}
 fn person(w:&World,i:Who,t:SimTime)->Result<&Resident>{
     let r=w.residents.get(&i).context("resident unavailable")?;
     ensure!(!r.real && r.alive && !r.deployed && r.age(t)>=18 && r.away_now(t).is_none() && r.jail_until.is_none_or(|x|x<=t),"resident unavailable");Ok(r)
@@ -61,12 +61,12 @@ impl Ledger {
     ensure!(self.owner(w,t,a)?==seller,"seller no longer controls asset");eligible(w,t,seller,buyer)?;
     if let Asset::App{app}=a {self.live(app,buyer)?;self.live(app,seller)?;} Ok(())
  }
- pub(crate) fn reserve(&mut self,t:SimTime,actor:Who,n:i64){let k=(t.0.div_euclid(MIN_PER_DAY),actor);let v=self.minutes.entry(k).or_default();*v=v.saturating_add(n.max(0));}
+ pub(crate) fn reserve(&mut self,t:SimTime,actor:Who,n:i64){if n<=0{return;}let days=self.minutes.entry(actor).or_default();let v=days.entry(t.0.div_euclid(MIN_PER_DAY)).or_default();*v=v.saturating_add(n);while days.len()>3{days.pop_first();}}
  fn terms(&self,w:&World,t:SimTime,seq:Id,key:&str,actor:Who,op:&Op)->Result<Option<Payment>>{
    let r=person(w,actor,t)?;ensure!(seq>0 && !self.seen.contains_key(key) && (1..=64).contains(&key.len()) && key.bytes().all(|c|c.is_ascii_alphanumeric()||b"-_.".contains(&c)),"invalid or repeated request");
    let job=r.occupation.as_ref().map_or_else(||if t.weekday()<5 && r.profession.is_some(){480}else{0},|o|o.schedule.minutes(t));
    let study=if t.weekday()<5 && r.studying.is_some(){150}else{0};
-   let used=self.minutes.get(&(t.0.div_euclid(MIN_PER_DAY),actor)).copied().unwrap_or(0);
+   let used=self.minutes.get(&actor).and_then(|days|days.get(&t.0.div_euclid(MIN_PER_DAY))).copied().unwrap_or(0);
    ensure!(used.saturating_add(op.minutes())<=960-job-study && r.body.energy>=15.0+op.minutes() as f32/10.0,"no time or energy");
    ensure!(!w.paths.get(&actor).and_then(|p|p.booking.as_ref()).is_some_and(|b|b.when.0<t.0+op.minutes() && t.0<b.when.0+90),"meeting conflicts");
    let mut payment=None;

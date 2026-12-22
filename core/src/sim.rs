@@ -167,6 +167,7 @@ impl Sim {
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }
+            if let Event::Ownership154 { receipt } = &ev { crate::ownership::validate(&sim.world, t, seq, receipt)?; }
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
