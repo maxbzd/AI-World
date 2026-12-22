@@ -1,0 +1,70 @@
+{
+  "Rules": {
+    "contexts": 200,
+    "confirmed": 160,
+    "changed_effect_pairs": {
+      "permute": 0,
+      "hidden": 20,
+      "time": 20,
+      "work": 20,
+      "advice": 0
+    },
+    "model_asked": 0,
+    "returned_answers": 0,
+    "returned_answers_replaced": 0,
+    "all_fallbacks": 0,
+    "outcomes": {
+      "Use": 160,
+      "Defer": 40
+    },
+    "p50_us": 97.33,
+    "p95_us": 195.66
+  },
+  "Model": {
+    "contexts": 200,
+    "confirmed": 90,
+    "changed_effect_pairs": {
+      "permute": 0,
+      "hidden": 15,
+      "time": 15,
+      "work": 15,
+      "advice": 15
+    },
+    "model_asked": 160,
+    "returned_answers": 110,
+    "returned_answers_replaced": 0,
+    "all_fallbacks": 0,
+    "outcomes": {
+      "Use": 90,
+      "Refuse": 70,
+      "Defer": 40
+    },
+    "p50_us": 537.99,
+    "p95_us": 879.99
+  },
+  "Hybrid": {
+    "contexts": 200,
+    "confirmed": 160,
+    "changed_effect_pairs": {
+      "permute": 0,
+      "hidden": 20,
+      "time": 20,
+      "work": 20,
+      "advice": 8
+    },
+    "model_asked": 160,
+    "returned_answers": 112,
+    "returned_answers_replaced": 32,
+    "all_fallbacks": 80,
+    "outcomes": {
+      "Use": 160,
+      "Defer": 40
+    },
+    "p50_us": 524.91,
+    "p95_us": 777.98
+  },
+  "model_changes_vs_rules": {
+    "Model": 130,
+    "Hybrid": 56
+  }
+}

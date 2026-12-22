@@ -1,0 +1,130 @@
+[
+  {
+    "committed": [],
+    "digest": 7284685116093687894,
+    "events": 86,
+    "mode": null,
+    "seed": 6001,
+    "split": false
+  },
+  {
+    "committed": [
+      [
+        6525,
+        1,
+        "{\"kind\":\"follow\",\"who\":3}"
+      ],
+      [
+        16540,
+        1,
+        "{\"kind\":\"follow\",\"who\":2}"
+      ]
+    ],
+    "digest": 16394126428513065210,
+    "events": 92,
+    "mode": "Rules",
+    "seed": 6001,
+    "split": false
+  },
+  {
+    "committed": [
+      [
+        6525,
+        1,
+        "{\"kind\":\"follow\",\"who\":3}"
+      ],
+      [
+        16540,
+        1,
+        "{\"kind\":\"follow\",\"who\":2}"
+      ]
+    ],
+    "digest": 16394126428513065210,
+    "events": 92,
+    "mode": "Hybrid",
+    "seed": 6001,
+    "split": false
+  },
+  {
+    "committed": [],
+    "digest": 12432656206499296277,
+    "events": 76,
+    "mode": null,
+    "seed": 6002,
+    "split": false
+  },
+  {
+    "committed": [
+      [
+        6515,
+        1,
+        "{\"kind\":\"follow\",\"who\":3}"
+      ],
+      [
+        16675,
+        1,
+        "{\"kind\":\"follow\",\"who\":4}"
+      ]
+    ],
+    "digest": 12214165026428232513,
+    "events": 78,
+    "mode": "Rules",
+    "seed": 6002,
+    "split": false
+  },
+  {
+    "committed": [
+      [
+        6515,
+        1,
+        "{\"kind\":\"follow\",\"who\":3}"
+      ],
+      [
+        16675,
+        1,
+        "{\"kind\":\"follow\",\"who\":4}"
+      ]
+    ],
+    "digest": 12214165026428232513,
+    "events": 78,
+    "mode": "Hybrid",
+    "seed": 6002,
+    "split": false
+  },
+  {
+    "committed": [],
+    "digest": 14182060055730430374,
+    "events": 78,
+    "mode": null,
+    "seed": 6003,
+    "split": false
+  },
+  {
+    "committed": [
+      [
+        6650,
+        1,
+        "{\"kind\":\"follow\",\"who\":3}"
+      ]
+    ],
+    "digest": 6719378403488142732,
+    "events": 76,
+    "mode": "Rules",
+    "seed": 6003,
+    "split": false
+  },
+  {
+    "committed": [
+      [
+        6650,
+        1,
+        "{\"kind\":\"follow\",\"who\":3}"
+      ]
+    ],
+    "digest": 6719378403488142732,
+    "events": 76,
+    "mode": "Hybrid",
+    "seed": 6003,
+    "split": false
+  }
+]

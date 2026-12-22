@@ -1,0 +1,12 @@
+test result: ok. 111 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 55.39s
+running 2 tests
+test tests::capabilities_fail_closed_under_real_world_boundaries ... ok
+test incoming_receipts::reopened_thread_answers_each_new_message_once ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+negative regression on prior code:
+---- incoming_receipts::reopened_thread_answers_each_new_message_once stdout ----
+Error: new incoming receipt 1 did not reopen reply
+OFF: (192, '3d25c91562ef6e3dc02b748a5a9c80fa35c0c8a6616a693653df4723be3a3c36')
+functional code: 3b997c19bb8c4d9bf0f9b72b0461c194bb87c2ad
+clean binary sha256: bf32cd72a5ac5be34e22a4061cb01e004c3e4ef3d6bffacb6b06d2434cfbb6d4

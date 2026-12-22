@@ -1,0 +1,30 @@
+{
+  "advice": {
+    "Reply": 2
+  },
+  "application_effect": false,
+  "atomic_joint_commit": "not implemented; do not execute a second transaction",
+  "declined_without_consent": true,
+  "replayed": {
+    "accepted": true,
+    "amount_minor": 0,
+    "cost_minutes": 0,
+    "event_refs": [
+      23
+    ],
+    "reason": "replayed",
+    "released_minutes": 0,
+    "revision": 23
+  },
+  "reserved": {
+    "accepted": true,
+    "amount_minor": 0,
+    "cost_minutes": 3,
+    "event_refs": [
+      23
+    ],
+    "reason": "reserved",
+    "released_minutes": 0,
+    "revision": 23
+  }
+}
