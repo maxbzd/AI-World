@@ -94,6 +94,7 @@ def run_case(app,game,stock,source,seed):
         act(on,k.host,"enable");act(on,k.host,"publish",service="Eventbrite",title="Семейный вечер",venue="Местный зал",artist=k.artist,start=k.start,minutes=k.duration,capacity=1,price_minor=k.price,work=None);act(on,k.artist,"confirm_set",concert=1)
         clone(on,remote);ticket=req(on,k.guest,"buy",concert=1)
         race=top/"race.db";clone(on,race)
+        initial_cash={a:view(race,a)["cash_minor"] for a in (k.guest,rival)}
         queries=[req(race,a,"buy",concert=1) for a in (k.guest,rival)]
         def compete(q):return run(game,"concert160","--db",race,"--json",norm(q),ok=False)
         with ThreadPoolExecutor(2) as ex:out=list(ex.map(compete,queries))
@@ -102,13 +103,21 @@ def run_case(app,game,stock,source,seed):
         race_before=rows(race)
         demand("Все места" in command(race,req(race,losing,"buy",concert=1),False) and race_before==rows(race),"race reconciliation")
         demand(view(race,k.host)["concerts"][0]["sold"]==1,"race capacity")
+        demand(all(initial_cash[a]-view(race,a)["cash_minor"]==(0 if a==losing else k.price) for a in initial_cash),"race wallets")
         demand("Другой мир" in command(remote,ticket,False),"world crossing")
-        act(remote,k.distant,"buy",concert=1)
+        remote_start=view(remote,k.distant)["cash_minor"]
+        remote_receipt=act(remote,k.distant,"buy",concert=1)
+        demand(remote_start-view(remote,k.distant)["cash_minor"]==k.price and remote_receipt["accepted"],"remote debit")
+        remote_count=len(rows(remote))
         demand("не в городе" in command(remote,req(remote,k.distant,"plan",concert=1),False),"remote attendance")
+        demand(len(rows(remote))==remote_count and view(remote,k.distant)["cash_minor"]==remote_start-k.price,"rejected attendance modified wallet")
         advance(game,remote,1);demand(view(remote,k.distant)["concerts"][0]["own"]["seat"]=="absent","remote did not attend")
         before=view(on,k.guest)["cash_minor"];paid=command(on,ticket);count=len(rows(on))
+        after_first=view(on,k.guest)["cash_minor"];demand(before-after_first==k.price,"first debit")
+        before_refusal=view(on,rival)["cash_minor"]
         again=command(on,ticket);demand(again["repeated"] and paid["event_ref"]==again["event_ref"] and len(rows(on))==count and before-view(on,k.guest)["cash_minor"]==k.price,"replay")
         demand("Все места" in command(on,req(on,rival,"buy",concert=1),False) and len(rows(on))==count,"last seat")
+        demand(view(on,rival)["cash_minor"]==before_refusal and view(on,k.guest)["cash_minor"]==after_first,"failed/purchase wallets")
         act(on,k.guest,"plan",concert=1);advance(game,on,1)
         snap=rows(on);host=view(on,k.host)["concerts"][0];guest=view(on,k.guest)["concerts"][0];distant=view(on,k.distant)["concerts"][0];scope=(k,host,guest,distant,origins)
         evidence=observe(snap,*scope)
@@ -145,6 +154,12 @@ def mutations(rr,scope):
     visit_damage("visit_time_erased",lambda a:a.update(minutes=0))
     visit_damage("visit_without_effect",lambda a:a.update(effects=[]))
     refuse("projection_wrong_host",rr,(k,host,{**guest,"host":k.artist},distant,orig))
+    def fake(t,kind,actor,fields):
+        return rr+[(rr[-1][0]+1,t,kind,actor,norm(dict(type=kind,id=actor,**fields)))]
+    refuse("previsit_move_city",fake(k.start-1,"effects",k.guest,{"cause":"переезд","effects":[[k.guest,{"type":"move_city","city":orig[k.distant][0],"district":orig[k.distant][1]}]]}),scope)
+    refuse("physical_double_occupancy",fake(k.start,"action_resolved",k.guest,{"intent":"Другая задача","actions":[{"ok":True,"minutes":k.duration,"effects":[],"primitive":{"kind":"spend_time","activity":"work_extra","minutes":k.duration}}]}),scope)
+    refuse("renamed_double_debit",fake(0,"effects",k.guest,{"cause":"Комиссия афиши","effects":[[k.guest,{"type":"cash","amount":-k.price}]]}),scope)
+    refuse("nested_foreign_seat",rr,(k,host,guest,{**distant,"all_seats":[{"actor":k.guest,"seat":guest["own"]}]},orig))
     refuse("empty",[],scope)
     return tests
 def main():
