@@ -981,12 +981,22 @@ impl Sim {
         }
         if allow_routine && clock < t.plus_days(1) {
             let me = &self.world.residents[&id];
-            if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
-                let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
+            let alternative = if offline && crate::inclusion::enabled() {
+                let judge=Judge {pack:&self.pack,brain:local.as_ref().unwrap_or(&self.brain),store:&self.store};
+                crate::inclusion::offer(&self.world,id,clock,t.plus_days(1),&judge,&context)?
+            } else {None};
+            let routine = match alternative {
+                Some(a) => Some(a),
+                None => if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
+                    let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
+                    Some((intent,action))
+                } else {None},
+            };
+            if let Some((intent,action))=routine {
                 let minutes = action.minutes;
+                if action.ok {self.stats.actions_ok+=1} else {self.stats.actions_refused+=1}
                 self.emit(clock, Event::ActionResolved { id, intent, actions: vec![action] })?;
                 clock = clock.plus_minutes(minutes);
-                self.stats.actions_ok += 1;
             }
         }
         if weekly && offline && player.is_none() && self.reading.rule.is_some() {
