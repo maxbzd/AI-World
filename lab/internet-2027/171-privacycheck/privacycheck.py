@@ -52,7 +52,8 @@ def verdict(seed, rows):
         surface, kind, stage, viewer = key
         # This controlled bundle has an unrelated visible control from the SAME surface.
         # The fixture never treats empty, failed, or missing views as a pass.
-        if not isinstance(reply, dict) or reply.get("code") != 200 or "result" not in reply:
+        if (not isinstance(reply, dict) or set(reply) != {"code", "result"} or
+                type(reply["code"]) is not int or reply["code"] != 200):
             bad.append((key, "no-response"))
             continue
         body = reply["result"]
