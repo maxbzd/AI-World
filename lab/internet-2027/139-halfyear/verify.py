@@ -18,6 +18,7 @@ def verify(root):
     stories=[]
     for file in ("assigned.json","holdout.json"):
         row=json.loads((root/file).read_text());checked=audit(row)
+        require(row["header"]["pack_hash"]==a[0]["sides"][0]["pack_hash"]==8264747651685679731,"native 64-bit pack ID mismatch")
         checked["bad_projections_rejected"]=len(challenge(row));stories.append(checked)
     require(stories[0]["seed"]!=stories[1]["seed"],"reused demonstration seed for holdout")
     comp=json.loads((root/"composition.json").read_text())
