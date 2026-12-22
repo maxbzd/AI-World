@@ -49,9 +49,25 @@ class Checks(unittest.TestCase):
         # Unit checks of aggregation on illustrative events. Never used by a real-save test.
         # The separate editions.py and receipt_failures.py exercise the nonmocked native verifier.
         with patch("productcheck.verify_stores") as verification:
-            result=audit(self.db)
+            result=self.fixture_audit()
             verification.assert_called_once()
             return result
+
+    def fixture_audit(self):
+        # Synthetic reducer assertions only. No skip/test flag in the public API.
+        with patch("productcheck.verify_founding", return_value=None):
+            return audit(self.db)
+
+    def test_founding_needs_pinned_full_native_replay(self):
+        self.ready()
+        with self.assertRaisesRegex(Invalid,"require --game-bin"):audit(self.db)
+
+    def test_wrong_founding_binary_is_not_executed(self):
+        self.ready()
+        path=Path(self.temp.name)/"aiworld";path.write_bytes(b"not-the-tested-native-binary")
+        with patch("productcheck.subprocess.run") as run:
+            with self.assertRaisesRegex(Invalid,"SHA-256"):audit(self.db,game_bin=path)
+            run.assert_not_called()
 
     def ready(self):
         self.origin()
@@ -59,40 +75,40 @@ class Checks(unittest.TestCase):
         self.term(6,1,1,2,"ready")
 
     def test_empty_has_unknown_not_zero(self):
-        r=audit(self.db);self.assertEqual(r["projects"],[]);self.assertIsNone(r["founding_uses"])
+        r=self.fixture_audit();self.assertEqual(r["projects"],[]);self.assertIsNone(r["founding_uses"])
     def test_two_same_names_not_same_project(self):
-        self.origin();self.origin(3,2);self.assertEqual([p["id"] for p in audit(self.db)["projects"]],[6,7])
+        self.origin();self.origin(3,2);self.assertEqual([p["id"] for p in self.fixture_audit()["projects"]],[6,7])
     def test_original_provenance_cannot_be_asserted_by_request_id(self):
         self.origin();self.sql("UPDATE founding_150_data SET request='policy150:0'")
-        self.assertNotIn("autonomous",audit(self.db)["projects"][0])
+        self.assertNotIn("autonomous",self.fixture_audit()["projects"][0])
     def test_pre_release_failure_not_release(self):
-        self.origin();self.term(3,1,1,2,"close");r=audit(self.db);self.assertEqual(r["closed_before_ready"],1)
+        self.origin();self.term(3,1,1,2,"close");r=self.fixture_audit();self.assertEqual(r["closed_before_ready"],1)
         self.assertIsNone(r["projects"][0]["ready_seq"])
     def test_receipt_deleted(self):
-        self.origin();self.sql("DELETE FROM founding_150_data");self.assertRaises(Invalid,audit,self.db)
+        self.origin();self.sql("DELETE FROM founding_150_data");self.assertRaises(Invalid,self.fixture_audit)
     def test_orphan_receipt(self):
-        self.origin();self.sql("DELETE FROM events WHERE seq=2");self.assertRaises(Invalid,audit,self.db)
+        self.origin();self.sql("DELETE FROM events WHERE seq=2");self.assertRaises(Invalid,self.fixture_audit)
     def test_empty_cost_start_not_a_real_start(self):
         self.origin();self.sql("UPDATE events SET payload=json_set(payload,'$.effects',json('[]')) WHERE seq=2")
-        self.assertRaises(Invalid,audit,self.db)
+        self.assertRaises(Invalid,self.fixture_audit)
     def test_impossible_terms(self):
         self.origin();self.sql("UPDATE founding_150_data SET op=json_set(op,'$.price_minor',-7)")
-        self.assertRaises(Invalid,audit,self.db)
+        self.assertRaises(Invalid,self.fixture_audit)
     def test_unrelated_resident_cannot_mark_ready(self):
         self.origin()
         for seq in [3,4,5]:self.term(seq,1,1,2,"work")
         self.term(6,1,3,2,"ready")
-        self.assertRaises(Invalid,audit,self.db)
+        self.assertRaises(Invalid,self.fixture_audit)
     def test_wrong_creditor_cannot_receive_sale(self):
         self.ready();self.term(7,6,2,2,"buy")
         self.sql("UPDATE events SET payload=json_set(payload,'$.effects[2][0]',3) WHERE seq=7")
-        self.assertRaises(Invalid,audit,self.db)
+        self.assertRaises(Invalid,self.fixture_audit)
     def test_phantom_repeat_is_not_a_receipt(self):
         self.store(2,0,"open_shop",1);self.store(3,0,"open_web",who=777777);self.store(4,1,"open_web",who=777777)
-        self.assertRaises(Invalid,audit,self.db)
+        self.assertRaises(Invalid,self.fixture_audit)
     def test_without_native_store_real_residents_not_enough(self):
         self.store(2,0,"open_shop",1);self.store(3,1,"open_web");self.store(4,2,"open_web")
-        with self.assertRaisesRegex(Invalid,"require --store-bin"):audit(self.db)
+        with self.assertRaisesRegex(Invalid,"require --store-bin"):self.fixture_audit()
     def test_unsealed_even_if_provided_native_tool(self):
         self.store(2,0,"open_shop",1)
         # Native executable is never launched: evidence must have a seal before invocation.
@@ -110,34 +126,34 @@ class Checks(unittest.TestCase):
         # Floors: 6667 -> 4; 3333 -> 2, plus rounding unit to the new lead (not founder).
         self.sql("UPDATE events SET payload=json_set(payload,'$.effects[2][1].amount',4,'$.effects[#]',json(?)) WHERE seq=11",
                  (json.dumps([2,{"type":"cash","amount":3}]),))
-        self.assertEqual(audit(self.db)["projects"][0]["buyers"],[3])
+        self.assertEqual(self.fixture_audit()["projects"][0]["buyers"],[3])
         self.term(12,1,1,2,"leave");self.term(13,1,4,2,"buy")
-        with self.assertRaisesRegex(Invalid,"entitled recipients"):audit(self.db)
+        with self.assertRaisesRegex(Invalid,"entitled recipients"):self.fixture_audit()
         self.sql("UPDATE events SET payload=json_set(payload,'$.effects[2][0]',2) WHERE seq=13")
-        self.assertEqual(audit(self.db)["projects"][0]["buyers"],[3,4])
+        self.assertEqual(self.fixture_audit()["projects"][0]["buyers"],[3,4])
     def test_unaccepted_nomination_does_not_grant_control(self):
         self.origin()
         self.term(3,1,2,2,"take_lead")
-        self.assertRaises(Invalid,audit,self.db)
+        self.assertRaises(Invalid,self.fixture_audit)
     def test_wrong_actor(self):
-        self.origin();self.sql("UPDATE events SET subject=2 WHERE seq=2");self.assertRaises(Invalid,audit,self.db)
+        self.origin();self.sql("UPDATE events SET subject=2 WHERE seq=2");self.assertRaises(Invalid,self.fixture_audit)
     def test_double_request(self):
-        self.origin();self.origin(3,2);self.sql("UPDATE founding_150_data SET request='x'");self.assertRaises(Invalid,audit,self.db)
+        self.origin();self.origin(3,2);self.sql("UPDATE founding_150_data SET request='x'");self.assertRaises(Invalid,self.fixture_audit)
     def test_without_labor(self):
-        self.origin();self.term(3,1,1,2,"ready");self.assertRaises(Invalid,audit,self.db)
+        self.origin();self.term(3,1,1,2,"ready");self.assertRaises(Invalid,self.fixture_audit)
     def test_wrong_work_payment(self):
         self.ready();self.sql("UPDATE events SET payload=replace(payload,'-75','-74') WHERE seq=3")
-        self.assertRaises(Invalid,audit,self.db)
+        self.assertRaises(Invalid,self.fixture_audit)
     def test_buy_not_visit_or_use(self):
-        self.ready();self.term(7,6,2,2,"buy");r=audit(self.db)
+        self.ready();self.term(7,6,2,2,"buy");r=self.fixture_audit()
         self.assertEqual(r["projects"][0]["buyers"],[2]);self.assertIsNone(r["founding_uses"])
     def test_cross_world_pasted_receipt(self):
-        self.origin();self.sql("UPDATE founding_150_data SET seq=100");self.assertRaises(Invalid,audit,self.db)
+        self.origin();self.sql("UPDATE founding_150_data SET seq=100");self.assertRaises(Invalid,self.fixture_audit)
     def test_bad_store_version(self):
-        self.store(2,0,"open_shop",1);self.store(3,1,"recall",1);self.assertRaises(Invalid,audit,self.db)
+        self.store(2,0,"open_shop",1);self.store(3,1,"recall",1);self.assertRaises(Invalid,self.fixture_audit)
     def test_duplicate_release(self):
         self.store(2,0,"open_shop",1);self.store(3,0,"release",1);self.store(4,0,"release",1)
-        self.assertRaises(Invalid,audit,self.db)
+        self.assertRaises(Invalid,self.fixture_audit)
     def test_recall_keeps_history(self):
         self.store(2,0,"open_shop",1);self.store(3,0,"release",1);self.store(4,1,"recall",1)
         self.assertEqual(self.reducer_only()["storefronts"][0]["editions"],[[7,"release",1],[8,"recall",1]])
@@ -167,24 +183,24 @@ class Checks(unittest.TestCase):
         r=self.reducer_only();self.assertEqual(r["storefronts"][0]["repeat_different_days"],1)
         self.assertIsNone(r["native_links_founding_to_store"]);self.assertIsNone(r["founding_uses"])
     def test_two_roots(self):
-        self.ev(2,1,{"type":"world_created"},None);self.assertRaises(Invalid,audit,self.db)
+        self.ev(2,1,{"type":"world_created"},None);self.assertRaises(Invalid,self.fixture_audit)
     def test_deleted_tail(self):
         self.origin();self.sql("DELETE FROM founding_150_data");self.sql("DELETE FROM events WHERE seq=2")
-        self.assertRaises(Invalid,audit,self.db)
+        self.assertRaises(Invalid,self.fixture_audit)
     def test_gap_below_watermark(self):
         self.origin();self.origin(3,2);self.sql("DELETE FROM founding_150_data WHERE seq=2")
-        self.sql("DELETE FROM events WHERE seq=2");self.assertRaises(Invalid,audit,self.db)
+        self.sql("DELETE FROM events WHERE seq=2");self.assertRaises(Invalid,self.fixture_audit)
     def test_not_a_save(self):
-        self.sql("DROP TABLE events");self.assertRaises(Invalid,audit,self.db)
+        self.sql("DROP TABLE events");self.assertRaises(Invalid,self.fixture_audit)
     def test_ambiguous_json(self):
         self.origin();self.sql("UPDATE founding_150_data SET op='{\"kind\":\"start\",\"kind\":\"ready\"}'")
-        self.assertRaises(Invalid,audit,self.db)
+        self.assertRaises(Invalid,self.fixture_audit)
     def test_observer_read_only(self):
-        self.ready();before=self.db.read_bytes();self.assertEqual(audit(self.db),audit(self.db));self.assertEqual(before,self.db.read_bytes())
+        self.ready();before=self.db.read_bytes();self.assertEqual(self.fixture_audit(),self.fixture_audit());self.assertEqual(before,self.db.read_bytes())
     def test_open_transaction_is_not_a_sealed_copy(self):
-        Path(str(self.db)+"-wal").write_bytes(b"x");self.assertRaises(Invalid,audit,self.db)
+        Path(str(self.db)+"-wal").write_bytes(b"x");self.assertRaises(Invalid,self.fixture_audit)
     def test_mismatched_header(self):
         self.store(2,0,"open_shop",1);self.sql("UPDATE events SET kind='god' WHERE seq=2")
-        self.assertRaises(Invalid,audit,self.db)
+        self.assertRaises(Invalid,self.fixture_audit)
 
 if __name__=="__main__":unittest.main()

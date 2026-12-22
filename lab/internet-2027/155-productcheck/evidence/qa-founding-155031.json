@@ -1,0 +1,49 @@
+{
+  "seed": 155031,
+  "native_host_sha256": "d5ab6783129c19cc0ca1d48699daa84a38ccc3982d43de2483bed2cbb709d94a",
+  "observed_solo": {
+    "start": 34,
+    "ready": 39,
+    "buyer": [
+      6
+    ],
+    "purchase_seq": 41
+  },
+  "cooperative_control": {
+    "start": 34,
+    "take_lead_ready_opt_out_opt_in": [
+      41,
+      42,
+      43,
+      44
+    ]
+  },
+  "missing_verifier": "NOT VERIFIED (exit 2, no metrics)",
+  "mutations": [
+    {
+      "mutation": "company_without_studio",
+      "reason": "choose an existing studio",
+      "audit_exit": 2,
+      "native_report_exit": 1
+    },
+    {
+      "mutation": "empty_product_title",
+      "reason": "invalid terms",
+      "audit_exit": 2,
+      "native_report_exit": 1
+    },
+    {
+      "mutation": "opt_out_before_take_lead_and_release",
+      "reason": "employee-only preference",
+      "audit_exit": 2,
+      "native_report_exit": 1
+    },
+    {
+      "mutation": "opt_in_does_not_restore_revoked_nomination",
+      "reason": "handover unavailable",
+      "audit_exit": 2,
+      "native_report_exit": 1
+    }
+  ],
+  "both_positive_controls_byte_unchanged": true
+}

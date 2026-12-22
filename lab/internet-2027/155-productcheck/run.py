@@ -38,7 +38,7 @@ def catalog_view(cat,db,mode):
             "works":v["works"]}
 
 def pair(stock,cat,game,seed):
-    def inspect_save(db):return audit(db,store_bin=game.with_name("aiworld-appstores"))
+    def inspect_save(db):return audit(db,game_bin=game,store_bin=game.with_name("aiworld-appstores"))
     with tempfile.TemporaryDirectory(prefix="productcheck155-") as t:
         root=Path(t);base=root/"stock.db";outputs={};initial={}; start=time.perf_counter()
         cli(stock,"new","--db",base,"--residents",20,"--seed",seed)
@@ -125,7 +125,7 @@ def pair(stock,cat,game,seed):
                 "elapsed_seconds":round(time.perf_counter()-start,3)}
 
 def manual(stock,game,seed,*,inspect_copy=None):
-    def inspect_save(db):return audit(db,store_bin=game.with_name("aiworld-appstores"))
+    def inspect_save(db):return audit(db,game_bin=game,store_bin=game.with_name("aiworld-appstores"))
     with tempfile.TemporaryDirectory(prefix="productcheck155-manual-") as t:
         db=Path(t)/"manual.db";cli(stock,"new","--db",db,"--residents",32,"--seed",seed)
         def fx(q,refusal=None):

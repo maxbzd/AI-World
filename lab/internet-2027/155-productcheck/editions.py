@@ -40,7 +40,7 @@ def test(game,stock,fixture,seed,*,inspect_copy=None):
                 snapshot=Path(tmp)/"read.db"
                 with closing(sqlite3.connect(db.as_uri()+"?mode=ro",uri=True)) as src, closing(sqlite3.connect(snapshot)) as dst:
                     src.backup(dst)
-                return audit(snapshot,store_bin=shop)
+                return audit(snapshot,game_bin=game,store_bin=shop)
         before=sealed();action(owner,"list",version=1,channel="app_store",refusal="Выпуск недоступен")
         a=read("edition","--version",1);b=read("edition","--version",2)
         for val,target,settings,old in [(a,1,v1,recalled),(b,2,v2,None)]:

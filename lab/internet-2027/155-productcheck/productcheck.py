@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import sqlite3
 import os
+import re
 import subprocess
 import tempfile
 from rights import Invalid,Team,need,pid
@@ -76,7 +77,38 @@ def verify_stores(db, store_bin, shops, end, now):
                 need(v["shop"]["known_unique_users"]==len(rows["native_readers"]),
                      "native reader accounting disagrees")
 
-def audit(path, *, store_bin=None):
+# SHA-256 of the actual joint native host used in the published measurements. A
+# separately built host may be explicitly pinned by the operator, never by the save.
+MEASURED_GAME_SHA256 = "d5ab6783129c19cc0ca1d48699daa84a38ccc3982d43de2483bed2cbb709d94a"
+
+def verify_founding(db, game_bin, expected, types):
+    need(game_bin is not None, "founding receipts require --game-bin for complete native replay")
+    binary = Path(game_bin).resolve(strict=True)
+    expected = expected if expected is not None else os.environ.get("PRODUCTCHECK_GAME_SHA256", MEASURED_GAME_SHA256)
+    need(re.fullmatch(r"[a-f0-9]{64}",expected) and binary.is_file(), "invalid founding host pin")
+    with binary.open("rb") as f: actual=hashlib.file_digest(f,"sha256").hexdigest()
+    need(actual == expected, "founding native binary SHA-256 differs from trusted pin")
+    # Same immutable read transaction as the reducer. The native command can only
+    # open this private SQLite backup, not the source, and has no write-back path.
+    with tempfile.TemporaryDirectory(prefix="155-founding-replay-") as tmp:
+        snapshot=Path(tmp)/"sealed.db"
+        with closing(sqlite3.connect(snapshot)) as target:db.backup(target)
+        pack=Path(__file__).resolve().parents[3]/"data/world/kyiv-2019"
+        try:
+            host=subprocess.run([str(binary),"report","--pack",str(pack),"--db",str(snapshot),"--sample","0"],
+                capture_output=True,text=True,timeout=120)
+        except subprocess.TimeoutExpired as ex:
+            raise Invalid("native founding replay timed out") from ex
+        need(host.returncode==0, "native founding replay rejected: "+host.stderr.strip()[:500])
+        rows=re.findall(r"^  (\S+)\s+(\d+)\s*$",host.stdout,flags=re.MULTILINE)
+        counts={k:int(n) for k,n in rows}
+        need(len(rows)==len(counts) and counts==dict(types) and
+             re.search(r"Слепок состояния: [a-f0-9]{16}",host.stdout),
+             "native founding report does not cover the whole event log")
+
+    return actual
+
+def audit(path, *, store_bin=None, game_bin=None, game_sha256=None):
     """Does not infer a trusted causal origin from a request ID or caller label."""
     path = Path(path).resolve(strict=True)
     for suffix in ("-wal", "-journal"):
@@ -232,6 +264,7 @@ def audit(path, *, store_bin=None):
         if catalog is not None:
             need(catalog.get("version")==1 and catalog.get("mode") in ("empty","modern","calendar","off"),
                  "unrecognised catalog settings")
+        attestation=verify_founding(db,game_bin,game_sha256,types) if total else None
         if types["appstores_v1"]:
             need(shops,"store event without a registered storefront")
             verify_stores(db,store_bin,shops,seq_end,int(meta["now"]))
@@ -242,7 +275,7 @@ def audit(path, *, store_bin=None):
             store_summary.append(dict(owner=owner,work=work,explicit_opens=len(s["visits"]),
                 unique=len(days),repeat_different_days=sum(len(v)>=2 for v in days.values()),
                 editions=s["editions"],visit_refs=[x[0] for x in s["visits"]]))
-        return dict(world=birth,now=int(meta["now"]),catalog=catalog,seq_end=seq_end,
+        return dict(founding_native_sha256=attestation,world=birth,now=int(meta["now"]),catalog=catalog,seq_end=seq_end,
             event_sha256=world_rows.hexdigest(),terms_sha256=terms_hash.hexdigest(),terms=total,
             reflected_intent_strings=reflected,app_work_attempts=dict(native_app_attempts),
             projects=list(projects.values()),storefronts=store_summary,
@@ -255,8 +288,10 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("sealed_save",type=Path)
     p.add_argument("--store-bin",type=Path,help="verified native aiworld-appstores (required for store receipts)")
+    p.add_argument("--game-bin",type=Path,help="trusted aiworld, mandatory for founding receipts")
+    p.add_argument("--game-sha256",help="explicit independent pin for a verified rebuild (otherwise measured SHA)")
     args=p.parse_args()
     try:
-        print(json.dumps(audit(args.sealed_save,store_bin=args.store_bin),ensure_ascii=False,indent=2))
+        print(json.dumps(audit(args.sealed_save,store_bin=args.store_bin,game_bin=args.game_bin,game_sha256=args.game_sha256),ensure_ascii=False,indent=2))
     except (OSError,sqlite3.Error,ValueError,KeyError,TypeError) as e:
         p.exit(2,f"NOT VERIFIED: {e}\n")

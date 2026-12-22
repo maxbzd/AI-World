@@ -16,7 +16,7 @@ def evidence(game,stock,fixture,seed):
         root=Path(root);original=root/"original.db";market=root/"market.db"
         manual_ok=manual(stock,game,seed,inspect_copy=lambda f:copy_snapshot(f,original))
         editions_ok=editions.test(game,stock,fixture,seed,inspect_copy=lambda f:copy_snapshot(f,market))
-        good=audit(original);real=audit(market,store_bin=shop)
+        good=audit(original,game_bin=game);real=audit(market,game_bin=game,store_bin=shop)
         p=next(x for x in good["projects"] if x["buyers"])
         buyer=p["buyers"][0]; founder=p["founder"]; stranger=next(i for i in range(1,31) if i not in (founder,buyer))
         store=real["storefronts"][0]
@@ -54,7 +54,7 @@ def evidence(game,stock,fixture,seed):
             ("removed_market_receipt_seal",market,unseal,"missing native storefront receipt seal")]):
             out=root/(str(n)+".db");copy_snapshot(source,out)
             with closing(sqlite3.connect(out)) as c:edit(c);c.commit()
-            try:audit(out,store_bin=shop)
+            try:audit(out,game_bin=game,store_bin=shop)
             except Invalid as err:
                 need(reason in str(err),f"{name}: unexpected refusal {err}");msg=str(err)
             else:raise Invalid("false acceptance: "+name)
@@ -63,7 +63,7 @@ def evidence(game,stock,fixture,seed):
             host=subprocess.run(cmd,capture_output=True,text=True,env=dict(os.environ,AIWORLD_APPSTORES="1"),timeout=60)
             need(host.returncode!=0,f"native accepted {name}")
             report.append({"case":name,"stand":"rejected","reason":msg,"native_replay":"rejected"})
-        need(audit(original)==good and audit(market,store_bin=shop)==real,"positive control changed")
+        need(audit(original,game_bin=game)==good and audit(market,game_bin=game,store_bin=shop)==real,"positive control changed")
         return {"seed":seed,"original_work_seq":p["id"],"real_ready_seq":p["ready_seq"],
             "genuine_credit_seq":manual_ok["purchase_seq"],"genuine_buyer":buyer,
             "genuine_opens":store["visit_refs"],"genuine_returns":store["repeat_different_days"],
