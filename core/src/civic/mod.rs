@@ -39,7 +39,7 @@ pub struct Request {
 pub struct Record { pub seq:i64, pub request:Request, pub effect:Effect }
 #[derive(Clone,Debug,Deserialize,Serialize,PartialEq,Eq)]
 #[serde(rename_all="snake_case")]
-pub enum Effect { Application, Existing(i64), Cancelled, Attended, Published, Discussed, Funded }
+pub enum Effect { Application, Queued, Existing(i64), Cancelled, Attended, Published, Discussed, Funded }
 #[derive(Clone,Debug,Serialize)]
 struct Ticket { actor:u32,service:Service,slot:i64,channel:Channel,cancelled:bool,attended:bool }
 #[derive(Clone,Debug,Default,Serialize)]
@@ -81,7 +81,7 @@ impl Civic {
     pub fn fold(&mut self,r:&Record) {
         let q=&r.request; let id=r.seq;
         match (&q.action,&r.effect) {
-            (Action::Apply{slot,channel},Effect::Application)=>{
+            (Action::Apply{slot,channel},Effect::Application | Effect::Queued)=>{
                 self.tickets.insert(id,Ticket{actor:q.actor,service:q.service,slot:*slot,channel:*channel,cancelled:false,attended:false});
                 self.by_slot.entry((q.service,*slot)).or_default().push(id);self.by_actor.entry(q.actor).or_default().push(id);
             }
@@ -102,7 +102,7 @@ fn validate(w:&World,q:&Request,at:i64)->Result<Effect>{
     let c=&w.civic;
     ensure!(!q.world_id.is_empty()&&q.world_id.len()<=128,"Нет идентификатора мира");
     ensure!((8..=96).contains(&q.request_id.len())&&q.request_id.bytes().all(|b|b.is_ascii_alphanumeric()||b"-_:.".contains(&b)),"Неверный ключ запроса");
-    ensure!(c.receipts.len()<MAX_EVENTS,"Лимит портала в этом мире");
+    ensure!(c.receipts.len()<MAX_EVENTS || matches!(q.action,Action::Cancel{..}|Action::Attend{..}),"Лимит новых обращений в этом мире");
     ensure!(q.expected_minute==at,"Время мира изменилось");
     let p=c.projects.get(&q.service);
     if !matches!(q.action,Action::Fund|Action::Cancel{..}) {ensure!(eligible(w,q.actor),"Нужен местный вымышленный житель");}
@@ -114,7 +114,7 @@ fn validate(w:&World,q:&Request,at:i64)->Result<Effect>{
             ensure!(line.len()<c.capacity(q.service)+WAIT,"Места и очередь ожидания заполнены");
             ensure!(!c.by_actor.get(&q.actor).into_iter().flatten().map(|id|&c.tickets[id]).any(|t|!t.cancelled&&t.slot==slot),"Житель уже записан на это время");
             ensure!(!w.paths.get(&q.actor).and_then(|p|p.booking.as_ref()).is_some_and(|b|b.when.0<slot+VISIT&&slot<b.when.0+90),"Время занято встречей");
-            Effect::Application
+            if line.len() < c.capacity(q.service) { Effect::Application } else { Effect::Queued }
         }
         Action::Cancel{ticket}|Action::Attend{ticket}=>{
             let t=c.tickets.get(&ticket).filter(|t|t.actor==q.actor&&t.service==q.service&&!t.cancelled&&!t.attended).ok_or_else(||fail("Активная личная заявка не найдена"))?;
@@ -133,7 +133,7 @@ pub fn validate_record(w:&World,r:&Record,seq:i64,at:i64)->Result<()> {
     ensure!(validate(w,&r.request,at)?==r.effect,"Эффект не соответствует состоянию города");Ok(())
 }
 fn reply(r:&Record,replayed:bool)->Value {
-    json!({"accepted":true,"replayed":replayed,"revision":r.seq,"event_refs":[r.seq],"effect":r.effect,"ticket":match r.effect{Effect::Application=>Some(r.seq),Effect::Existing(t)=>Some(t),_=>None},
+    json!({"accepted":true,"replayed":replayed,"revision":r.seq,"event_refs":[r.seq],"effect":r.effect,"ticket":match r.effect{Effect::Application|Effect::Queued=>Some(r.seq),Effect::Existing(t)=>Some(t),_=>None},
       "assigned_minor":if r.effect==Effect::Funded{GRANT}else{0},"reserved_minutes":if r.effect==Effect::Application{VISIT}else{0}})
 }
 impl Sim {
