@@ -31,7 +31,7 @@ def shares(fee,cast):
     return amounts if fee else {}
 
 def artists(events):
-    deals={};signs=defaultdict(dict);takes={};released=set();cancelled=set();register=[];minutes=0
+    deals={};signs=defaultdict(dict);takes={};released=set();cancelled=set();register=[];minutes=0;busy_until={}
     for seq,t,q,actor,a,r in events:
         k=a['kind'];p=a.get('project');e=r['effect'];moves=e['transfers']
         need(r['seq']==seq and (not moves or k=='release'),'detached transfer')
@@ -49,6 +49,8 @@ def artists(events):
             if k=='record':
                 need(set(signs[p])==credits and p not in takes and t==d['slot'] and actor==producer,'unsigned/invalid take')
                 need(e['mix'] is not None and e['minutes_per_member']==45,'recording duration')
+                need(all(busy_until.get(i,-1)<=t for i in credits),'overlapping studio bookings')
+                busy_until.update({i:t+45 for i in credits})
                 takes[p]=seq;minutes+=45*len(cast)
             if k=='release':
                 need(p not in released,'duplicate project payment')
@@ -65,7 +67,7 @@ def artists(events):
     return {'releases':register,'occupied_person_minutes':minutes}
 
 def music(events,works,published):
-    catalog={};playlists={};removed={};starts={};used=set();played=[];withdraw=[];daily=Counter()
+    catalog={};playlists={};removed={};starts={};used=set();played=[];withdraw=[];daily=Counter();pending={}
     for seq,t,q,actor,a,r in events:
         k=a['kind'];eff=r['effect'];tag=eff['effect']
         if k=='release':
@@ -88,10 +90,12 @@ def music(events,works,published):
                  eff['until_minute']==t+a['limit_minutes'],'invalid music reservation')
             if pl is not None:
                 need(pl in playlists and pl not in removed and release in playlists[pl][1],'unrelated playlist')
+            need(actor not in pending,'overlapping music reservations');pending[actor]=seq
             starts[seq]=(actor,t,release,pl,a['limit_minutes'])
         elif k=='close':
             st=a['start'];need(st in starts and st not in used,'duplicate or detached listening payment')
             who,begin,rid,pl,limit=starts[st];used.add(st);author,song,service=catalog[rid];v=eff['result']
+            need(pending.pop(actor,None)==st,'invalid listener reservation')
             need(actor==who and tag=='closed' and (v['start'],v['release'],v['playlist'],v['artist'],v['song'],v['service'])==
                  (st,rid,pl,author,song,service),'misattributed listen')
             need(v['end']=='complete','non-completion in this positive path')
@@ -109,7 +113,7 @@ def music(events,works,published):
     return dict(listened=played,withdrawn=withdraw,playlists=sorted(playlists))
 
 def cinema(events):
-    titles={};licenses={};windows={};starts={};used=set();progress=Counter();paid=set();register=[]
+    titles={};licenses={};windows={};starts={};used=set();progress=Counter();paid=set();register=[];pending={}
     for seq,t,q,actor,a,r in events:
         k=a['kind'];v=r['receipt'];need(v['seq']==seq,'receipt sequence')
         link=v['link'];title=link['title_id'];target=(actor,title)
@@ -128,12 +132,14 @@ def cinema(events):
         amount=0;cost=0;completed=False
         if k=='start':
             mins=a['minutes'];need(a['link']==link and a['quoted_minor']==w['price_minor'] and 0<mins<=titles[title][2]-progress[target],'start link/length')
+            need(actor not in pending,'overlapping cinema reservations');pending[actor]=seq
             starts[seq]=(actor,t,link,mins,a['quoted_minor']);cost=mins
         elif k=='confirm':
             s=a['start_seq'];need(s in starts and s not in used,'duplicate or detached confirmation')
             who,at,source,mins,quote=starts[s]
             need(who==actor and link==source and t>=at+mins,'clip cannot establish elapsed full watch')
-            used.add(s);progress[target]+=mins;completed=progress[target]==titles[title][2]
+            need(pending.pop(actor,None)==s,'unrelated cinema reservation')
+            used.add(s);progress[target]+=mins;need(progress[target]<=titles[title][2],'excess watch time');completed=progress[target]==titles[title][2]
             if completed:
                 need(target not in paid,'duplicate ticket');paid.add(target);amount=quote
             register.append(dict(title=title,viewer=actor,start=s,confirm=seq,completed=completed,

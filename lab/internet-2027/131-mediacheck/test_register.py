@@ -47,6 +47,9 @@ class Checks(unittest.TestCase):
         x=studio();s=list(x[-1]);s[1]=54;x[-1]=s
         with self.assertRaisesRegex(Reject,'clock'):artists(x)
     def test_valid_film(self):self.assertEqual(cinema(film())['views'][-1]['payment_minor'],19)
+    def test_two_unclosed_film_reservations(self):
+        x=film();r=list(copy.deepcopy(x[1]));r[0]=r[5]['receipt']['seq']=3
+        with self.assertRaisesRegex(Reject,'overlapping'):cinema(x[:2]+[r])
     def test_bound_to_actual_start(self):
         x=film();x[-1][4]['start_seq']=1
         with self.assertRaisesRegex(Reject,'detached'):cinema(x)
