@@ -1,0 +1,53 @@
+{
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "pins": [
+    {
+      "task": 163,
+      "pr": 238,
+      "sha": "0d8171be6155e3d5402a49406e1745c26f7a10aa",
+      "branch": "ai/net-163-citycheck"
+    },
+    {
+      "task": 164,
+      "pr": 228,
+      "sha": "ed25e249a0760c816875b60c603f5decc4475d01",
+      "branch": "ai/net-164-hidden"
+    },
+    {
+      "task": 165,
+      "pr": 227,
+      "sha": "abe8f96f73f9bd6fe9253f42fb9f17b3e888770d",
+      "branch": "ai/net-165-aliases"
+    },
+    {
+      "task": 166,
+      "pr": 130,
+      "sha": "c4fdcf9d04d0bf9dda007b740647f3973e36ac0d",
+      "branch": "ai/net-166-moderation"
+    },
+    {
+      "task": 167,
+      "pr": 195,
+      "sha": "ab05e8ee95c6d2c02c36817fbe5a4a7e317ca353",
+      "branch": "ai/net-167-consent"
+    },
+    {
+      "task": 168,
+      "pr": 178,
+      "sha": "dc1522deef82f97fa53fc2eaa9a90b8f2208c0e0",
+      "branch": "ai/net-168-disputes"
+    },
+    {
+      "task": 169,
+      "pr": 226,
+      "sha": "271fe5ec9fc00b7d4908dc540dcc96e5c99567ad",
+      "branch": "ai/net-169-institutions"
+    },
+    {
+      "task": 170,
+      "pr": 200,
+      "sha": "4dd4f14002e05e30c10026a710c4ea8480e8f1ed",
+      "branch": "ai/net-170-licensing"
+    }
+  ]
+}
