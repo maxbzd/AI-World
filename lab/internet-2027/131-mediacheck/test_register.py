@@ -12,11 +12,12 @@ def studio():
     cast=[dict(member=1,bps=7500,roles=['author']),dict(member=2,bps=2500,roles=['editor'])]
     def e(minutes=0,mix=None,pay=()):
         return dict(minutes_per_member=minutes,mix=mix,transfers=[dict(member=i,amount_minor=n) for i,n in pay])
-    return [event(1,0,'plan',{'deal':dict(slot=10,deadline=100,fee_minor=7,patron=5,cast=cast)},e()),
-            event(2,1,'sign',{'project':1,'parts':[{'role':'author'}]},e()),
-            event(3,1,'sign',{'project':1,'parts':[{'role':'editor'}]},e(),2),
-            event(4,10,'record',{'project':1},e(45,{'lab':True})),
-            event(5,55,'release',{'project':1},e(pay=[(5,-7),(1,5),(2,2)]),5)]
+    return [event(1,0,'found',{'title':'test'},e()),event(2,0,'invite',{'studio':1,'member':2},e()),
+            event(3,0,'join',{'studio':1},e(),2),event(4,0,'plan',{'deal':dict(studio=1,slot=10,deadline=100,fee_minor=7,patron=5,cast=cast)},e()),
+            event(5,1,'sign',{'project':4,'after_exit':True,'parts':[{'role':'author'}]},e()),
+            event(6,1,'sign',{'project':4,'after_exit':True,'parts':[{'role':'editor'}]},e(),2),
+            event(7,10,'record',{'project':4},e(45,{'lab':True})),
+            event(8,55,'release',{'project':4},e(pay=[(5,-7),(1,5),(2,2)]),5)]
 def film():
     link=dict(title_id=1,license_seq=1,service='youtube')
     def f(seq,t,k,data,actor,position=0,done=False,mins=0,amount=0):
@@ -26,7 +27,7 @@ def film():
             f(2,8,'start',dict(link=link.copy(),minutes=4,quoted_minor=19),2,mins=4),
             f(3,12,'confirm',dict(start_seq=2),2,4,True,amount=19)]
 class Checks(unittest.TestCase):
-    def test_weighted_rounding(self):self.assertEqual(shares(7,studio()[0][4]['deal']['cast']),{1:5,2:2})
+    def test_weighted_rounding(self):self.assertEqual(shares(7,studio()[3][4]['deal']['cast']),{1:5,2:2})
     def test_tie_by_member_not_order(self):self.assertEqual(shares(1,[dict(member=9,bps=5000),dict(member=2,bps=5000)]),{2:1,9:0})
     def test_duplicate_party(self):
         with self.assertRaises(Reject):shares(1,[dict(member=1,bps=5000)]*2)
@@ -38,10 +39,10 @@ class Checks(unittest.TestCase):
         x=studio();p=x[-1][5]['effect']['transfers'];p[1]['amount_minor']+=1;p[2]['amount_minor']-=1
         with self.assertRaisesRegex(Reject,'wrong coauthor'):artists(x)
     def test_duplicate_release(self):
-        x=studio();r=list(copy.deepcopy(x[-1]));r[0]=r[5]['seq']=6
+        x=studio();r=list(copy.deepcopy(x[-1]));r[0]=r[5]['seq']=9
         with self.assertRaisesRegex(Reject,'duplicate project'):artists(x+[r])
     def test_unsigned_performer(self):
-        x=studio();del x[2]
+        x=studio();del x[5]
         with self.assertRaisesRegex(Reject,'unsigned'):artists(x)
     def test_no_work_before_finish(self):
         x=studio();s=list(x[-1]);s[1]=54;x[-1]=s

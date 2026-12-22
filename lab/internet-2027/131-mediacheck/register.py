@@ -32,22 +32,40 @@ def shares(fee,cast):
 
 def artists(events):
     deals={};signs=defaultdict(dict);takes={};released=set();cancelled=set();register=[];minutes=0;busy_until={}
+    studios={};admitted={};grants={}
     for seq,t,q,actor,a,r in events:
         k=a['kind'];p=a.get('project');e=r['effect'];moves=e['transfers']
         need(r['seq']==seq and (not moves or k=='release'),'detached transfer')
-        if k=='plan':
-            d=a['deal'];shares(d['fee_minor'],d['cast']);deals[seq]=(actor,d)
+        if k=='found':
+            studios[seq]={'producer':actor,'members':{actor:seq},'invited':set()}
+        elif k in ('invite','join','leave'):
+            sid=a['studio'];need(sid in studios,'unknown studio');studio=studios[sid];members=studio['members'];invited=studio['invited']
+            if k=='invite':
+                i=a['member'];need(studio['producer']==actor and i not in members and i not in invited,'invalid invitation');invited.add(i)
+            elif k=='join':
+                need(actor in invited and actor not in members,'uninvited studio admission');invited.remove(actor);members[actor]=seq
+            else:
+                need(actor in members,'leave without admission');del members[actor]
+                if actor==studio['producer']:studio['producer']=min(members,default=None);invited.clear()
+        elif k=='plan':
+            d=a['deal'];shares(d['fee_minor'],d['cast']);sid=d['studio'];studio=studios.get(sid)
+            need(studio is not None and actor==studio['producer'] and all(c['member'] in studio['members'] for c in d['cast']),'cast not in studio')
+            admitted[seq]={c['member']:studio['members'][c['member']] for c in d['cast']};deals[seq]=(actor,d)
         elif k in ('sign','record','release','cancel'):
             need(p in deals and p not in cancelled,'unknown/cancelled project')
             producer,d=deals[p];cast=d['cast'];credits={c['member'] for c in cast}
+            active=studios[d['studio']]['members']
             if k=='cancel': cancelled.add(p)
             if k=='sign':
                 need(actor in credits and actor not in signs[p],'invalid signing actor')
+                need(active.get(actor)==admitted[p][actor] and type(a['after_exit']) is bool and t<=d['slot'] and p not in takes,'invalid signing grant')
+                grants[p,actor]=a['after_exit']
                 cc=next(c for c in cast if c['member']==actor)
                 need(sorted(z['role'] for z in a['parts'])==sorted(cc['roles']),'signature roles')
                 signs[p][actor]=seq
             if k=='record':
                 need(set(signs[p])==credits and p not in takes and t==d['slot'] and actor==producer,'unsigned/invalid take')
+                need(all(active.get(i)==admitted[p][i] for i in credits),'recording after changed admission')
                 need(e['mix'] is not None and e['minutes_per_member']==45,'recording duration')
                 need(all(busy_until.get(i,-1)<=t for i in credits),'overlapping studio bookings')
                 busy_until.update({i:t+45 for i in credits})
@@ -55,6 +73,7 @@ def artists(events):
             if k=='release':
                 need(p not in released,'duplicate project payment')
                 need(p in takes and d['slot']+45<=t<=d['deadline'],'release clock or take')
+                need(all(active.get(i)==admitted[p][i] or grants[p,i] for i in credits),'expired after-exit grant')
                 fee=d['fee_minor'];buyer=d['patron'] if fee else producer
                 need(actor==buyer,'unrelated payer')
                 split=shares(fee,cast);expected=([(buyer,-fee)]+sorted(split.items())) if fee else []
@@ -79,6 +98,7 @@ def music(events,works,published):
             refs=a['releases']
             need(tag=='collected' and refs and len(set(refs))==len(refs) and
                  all(v in catalog and v not in removed for v in refs),'invalid playlist')
+            need(type(a['public']) is bool and len({catalog[i][2] for i in refs})==1,'playlist visibility/service')
             playlists[seq]=(actor,refs,a['public'])
         elif k=='remove':
             rid=a['target'];obj=catalog.get(rid) or playlists.get(rid)
@@ -90,6 +110,7 @@ def music(events,works,published):
                  eff['until_minute']==t+a['limit_minutes'],'invalid music reservation')
             if pl is not None:
                 need(pl in playlists and pl not in removed and release in playlists[pl][1],'unrelated playlist')
+                need(playlists[pl][2] or playlists[pl][0]==actor,'private playlist access')
             need(actor not in pending,'overlapping music reservations');pending[actor]=seq
             starts[seq]=(actor,t,release,pl,a['limit_minutes'])
         elif k=='close':
@@ -116,6 +137,7 @@ def cinema(events):
     titles={};licenses={};windows={};starts={};used=set();progress=Counter();paid=set();register=[];pending={}
     for seq,t,q,actor,a,r in events:
         k=a['kind'];v=r['receipt'];need(v['seq']==seq,'receipt sequence')
+        need(type(v['amount_minor']) is int and 0<=v['amount_minor']<=1_000_000,'invalid receipt amount')
         link=v['link'];title=link['title_id'];target=(actor,title)
         if k=='release':
             need(title==seq and a['minutes']>0 and a['service']==link['service'],'invalid title')
@@ -125,12 +147,18 @@ def cinema(events):
             key=(title,a['service'])
             need(actor==v['author'] and (link['license_seq'],link['service'])==(seq,a['service']),'license creator')
             if k=='license': need(a['title_id']==title and a.get('previous')==licenses.get(key),'stale license')
-            licenses[key]=seq;windows[seq]=a['window']
+            w=a['window']
+            if w is not None:
+                need(type(w['price_minor']) is int and 0<=w['price_minor']<=1_000_000,'invalid license price')
+                need(type(w['premiere']) is int and type(w['until']) is int and t<=w['premiere']<w['until'],'invalid license window')
+            else:need(k=='license','release without window')
+            licenses[key]=seq;windows[seq]=w
         if k in ('start','confirm','review'):
             lic=link['license_seq'];w=windows.get(lic)
             need(lic==licenses.get((title,link['service'])) and w and w['premiere']<=t<w['until'],'inactive grant')
         amount=0;cost=0;completed=False
         if k=='start':
+            need(type(a['quoted_minor']) is int and 0<=a['quoted_minor']<=1_000_000,'invalid ticket quote')
             mins=a['minutes'];need(a['link']==link and a['quoted_minor']==w['price_minor'] and 0<mins<=titles[title][2]-progress[target],'start link/length')
             need(actor not in pending,'overlapping cinema reservations');pending[actor]=seq
             starts[seq]=(actor,t,link,mins,a['quoted_minor']);cost=mins
@@ -167,6 +195,9 @@ def audit(db,mode):
         if tag in TAGS or p.get('type') in TAGS: need(p.get('type')==tag,'event header')
         if tag!=mode: continue
         r=p['record'];q=r['request'];stamp=q.get('stamp',q);wid=stamp['world_id']
+        if mode=='cinema_v1' and q['action']['kind']=='release':
+            ref=(q['actor'],q['action']['work_id'])
+            need(ref in works and works[ref][0]=='film' and 0<works[ref][1]<published.get(ref,0)<seq,'native published film required')
         if 'stamp' in q: need(stamp['seed']==seed,'studio seed mismatch')
         if world is None: world=wid
         need(bool(wid) and wid==world and r['payload_version']==1 and stamp['expected_minute']==t and

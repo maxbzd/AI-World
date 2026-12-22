@@ -7,6 +7,7 @@
 ```sh
 L=lab/internet-2027/131-mediacheck
 python3 -B "$L/test_register.py" -v
+python3 -B "$L/qa_regressions.py" -v
 python3 -B "$L/verify.py" gate       # код 2: месяц НЕ принят
 ```
 
