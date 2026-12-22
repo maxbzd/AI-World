@@ -33,7 +33,7 @@ class Desk:
  def view(self,a):return self.query(dict(method='view',actor=a))
  def read(self,a,method,**kw):return self.query(dict(method=method,actor=a,scope=self.view(a)['scope'],**kw))
  def req(self,a,kind,**kw):
-  v=self.view(a);self.n+=1;return dict(method='act',scope=v['scope'],actor=a,expected_revision=v['revision'],expected_minute=v['minute'],request_id=f'request-{self.n}',op=dict(kind=kind,**kw))
+  v=self.view(a);self.n+=1;return dict(method='act',scope=v['scope'],actor=a,snapshot=v['snapshot'],expected_revision=v['revision'],expected_minute=v['minute'],request_id=f'request-{self.n}',op=dict(kind=kind,**kw))
  def act(self,a,kind,**kw):return self.query(self.req(a,kind,**kw))['seq']
  def no(self,q,err):
   before=digest(self.db);r=self.raw(q);assert r.returncode and err in r.stderr and digest(self.db)==before,(q,r.stdout,r.stderr);self.refused+=1
@@ -44,25 +44,32 @@ def experiment(home):
  legacy=digest(db);assert legacy==digest(control)
  city,(s,b,m,u)=roles(db);d=Desk(db)
  assert d.view(s)['apps']==[] and digest(db)==legacy and ok(proc(stock,'report','--db',db))==ok(proc(game,'report','--db',db))
+ with sqlite3.connect(db) as c:c.execute("insert into meta(key,value) values('studio','pending')")
+ d.no(dict(method='view',actor=s),'world not started')
+ with sqlite3.connect(db) as c:c.execute("delete from meta where key='studio'")
  seed_fixture(db,city,s,b);start=digest(db);cash=lambda a:d.view(a)['cash_minor']
  sale=lambda a,asset,price:d.act(a,'offer',asset=asset,price=price)
  def qt(q,actor):return next(z for z in d.view(actor)['my_offers'] if z['offer']==q)
- def acquire(asset,from_,to_,price):q=sale(to_,asset,price);d.act(from_,'accept',offer=q)
+ def acquire(asset,from_,to_,price):q=sale(to_,asset,price);d.act(from_,'accept',offer=q,approved_price=price)
+ stale=d.req(s,'launch',title='Ветка до восстановления',monthly_fee=0)
+ with sqlite3.connect(db) as c:c.execute("update events set payload=replace(payload,'assigned native test preconditions','assigned restored preconditions') where seq=?",(start[0],))
+ d.no(stale,'different saved continuation')
  app=d.act(s,'launch',title='Открытый справочник',company=881,monthly_fee=97)
  other=d.act(m,'launch',title='Другая мастерская',monthly_fee=0)
+ d.deny(s,'launch','upstream owns licence',title='Второй счёт',work=773,monthly_fee=97)
  src=d.act(s,'launch',title='Изданное приложение',work=773,monthly_fee=0)
  address=d.act(s,'address',app=app);asset=dict(type='app',app=app)
  d.deny(b,'offer','disputed or outstanding equity',asset=dict(type='company',company=882),price=250)
  d.deny(b,'close_service','not owner',app=app);d.deny(b,'bookmark','unpaid period',app=app,public_app=other)
  d.act(s,'invite',app=app,member=m);d.deny(u,'join','no invitation',app=app);d.act(m,'join',app=app)
  q=sale(b,asset,300);assert d.view(u)['my_offers']==[] and qt(q,s)['terms']['price']==300
- d.act(m,'dispute',app=app);d.deny(s,'accept','offer unavailable',offer=q);d.deny(b,'offer','disputed',asset=asset,price=250)
- d.act(m,'resolve',app=app);q=sale(b,asset,340);d.act(s,'counter',offer=q,price=400);d.deny(s,'accept','consent',offer=q)
+ d.act(m,'dispute',app=app);d.deny(s,'accept','offer unavailable',offer=q,approved_price=300);d.deny(b,'offer','disputed',asset=asset,price=250)
+ d.act(m,'resolve',app=app);q=sale(b,asset,340);d.act(s,'counter',offer=q,price=400);d.deny(s,'accept','consent',offer=q,approved_price=400)
  d.act(s,'license',app=app,author=s,work=773);d.act(m,'feature',app=app,public_app=other)
  d.act(u,'pay_period',app=app);d.act(u,'bookmark',app=app,public_app=other)
  x=d.read(u,'open_address',address=address);assert x['licensed_public_works'][0]['author']==s and x['featured_public_apps']==[other]
  d.deny(u,'pay_period','already covered',app=app)
- original=(cash(s),cash(b));req=d.req(b,'accept',offer=q)
+ original=(cash(s),cash(b));d.deny(b,'accept','explicit quoted price',offer=q);d.deny(b,'accept','quoted price changed',offer=q,approved_price=340);req=d.req(b,'accept',offer=q,approved_price=400)
  # Raise from the DB engine: ensure no success reported and no wallet/registry partial application.
  with sqlite3.connect(db) as c:c.execute("create trigger interrupted before insert on events when new.kind='ownership154' begin select raise(abort,'interrupted'); end;")
  d.no(req,'interrupted')

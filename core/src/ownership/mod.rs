@@ -41,6 +41,9 @@ pub enum Op {
     },
     Accept {
         offer: Id,
+        // Absent only in draft-v1 historical receipts. New decisions must bind the quote.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        approved_price: Option<i64>,
     },
     Cancel {
         offer: Id,
@@ -193,16 +196,28 @@ fn transfer(w: &World, t: SimTime, a: Who, b: Who, p: i64) -> Result<Payment> {
     })
 }
 fn published(w: &World, t: SimTime, author: Who, id: u32) -> Result<&crate::model::Work> {
-    w.residents
+    let author = w
+        .residents
         .get(&author)
-        .and_then(|r| {
-            r.works
-                .iter()
-                .find(|x| x.id == id && x.published.is_some_and(|p| p <= t))
-        })
-        .context("published work unavailable")
+        .filter(|r| !r.real)
+        .context("published work unavailable")?;
+    let mut matches = author.works.iter().filter(|x| x.id == id);
+    let item = matches
+        .next()
+        .filter(|x| x.published.is_some_and(|p| p <= t))
+        .context("published work unavailable")?;
+    ensure!(matches.next().is_none(), "ambiguous work id");
+    Ok(item)
 }
 impl Ledger {
+    /// Optional upstream adapter: #149/151 retains payment authority for its native work.
+    /// An unregistered work is outside this module; managed closure and membership are binding.
+    pub fn source_allows(&self, author: Who, work: u32, viewer: Who) -> bool {
+        self.apps
+            .values()
+            .find(|a| a.founder == author && a.work == Some(work))
+            .is_none_or(|a| !a.closed && !a.closed_accounts.contains(&viewer))
+    }
     fn app(&self, id: Id) -> Result<&App> {
         self.apps.get(&id).context("service unavailable")
     }
@@ -359,7 +374,8 @@ impl Ledger {
                 if let Some(id) = work {
                     let source = published(w, t, actor, id)?;
                     ensure!(
-                        source.kind == "app"
+                        crate::works::kind(&source.kind).is_some_and(|k| k.id == "app")
+                            && *self.rights.get(&(actor, id)).unwrap_or(&actor) == actor
                             && !self
                                 .apps
                                 .values()
@@ -386,7 +402,7 @@ impl Ledger {
                 let o = self.offers.get(&offer).context("offer unavailable")?;
                 ensure!(actor == o.seller || actor == o.buyer, "not a party");
             }
-            Op::Counter { offer, .. } | Op::Accept { offer } => {
+            Op::Counter { offer, .. } | Op::Accept { offer, .. } => {
                 let o = self.offers.get(&offer).context("offer unavailable")?;
                 ensure!(
                     o.consent_due == actor && t < o.expires,
@@ -400,6 +416,13 @@ impl Ledger {
                         ensure!(r.cash_minor >= price, "insufficient funds");
                     }
                 } else {
+                    if let Op::Accept {
+                        approved_price: Some(n),
+                        ..
+                    } = *op
+                    {
+                        ensure!(n == o.price, "quoted price changed");
+                    }
                     payment = Some(transfer(w, t, o.buyer, o.seller, o.price)?);
                 }
             }
@@ -503,7 +526,7 @@ pub fn validate(w: &World, t: SimTime, seq: Id, r: &Receipt) -> Result<()> {
     Ok(())
 }
 /// Called only for a validated receipt. Effects and the receipt are a *single* native event.
-pub fn apply(w: &mut World, t: SimTime, r: &Receipt) {
+pub(crate) fn apply(w: &mut World, t: SimTime, r: &Receipt) {
     let l = &mut w.ownership;
     let a = r.actor;
     let id = r.seq;
@@ -574,7 +597,7 @@ pub fn apply(w: &mut World, t: SimTime, r: &Receipt) {
             o.price = price;
             o.consent_due = if a == o.seller { o.buyer } else { o.seller };
         }
-        Op::Accept { offer } => {
+        Op::Accept { offer, .. } => {
             let o = l.offers.remove(&offer).unwrap();
             let b = o.buyer;
             match o.asset {

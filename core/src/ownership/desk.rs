@@ -26,6 +26,7 @@ pub enum Request {
     Act {
         scope: String,
         actor: Who,
+        snapshot: String,
         expected_revision: Id,
         expected_minute: i64,
         request_id: String,
@@ -65,18 +66,39 @@ pub fn call(path: &Path, q: Request) -> Result<Value> {
     } else {
         TransactionBehavior::Deferred
     })?;
+    ensure!(
+        !tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM meta WHERE key='studio' AND value='pending')",
+            [],
+            |r| r.get::<_, bool>(0)
+        )?,
+        "world not started"
+    );
     let head: String = tx.query_row("SELECT payload FROM events WHERE seq=1", [], |r| r.get(0))?;
     let tag = scope(path, &head)?;
     let mut world = World::default();
     let mut rev = 0;
+    // Optimistic concurrency token covers the actual history, not just its length.
+    // It guards against accidentally applying a quote after an in-place restore.
+    let mut history = std::collections::hash_map::DefaultHasher::new();
+    let mut original_snapshot = None;
     let mut replay = SavedReplay::read(&tx)?;
     {
         let mut st = tx.prepare("SELECT seq,t,kind,subject,payload FROM events ORDER BY seq")?;
         let mut rows = st.query([])?;
         while let Some(row) = rows.next()? {
-            let seq = row.get(0)?;
+            let seq: i64 = row.get(0)?;
             let t = SimTime(row.get(1)?);
-            let e: Event = serde_json::from_str(row.get_ref(4)?.as_str()?)?;
+            let bytes = row.get_ref(4)?.as_str()?;
+            let e: Event = serde_json::from_str(bytes)?;
+            if let (Request::Act { request_id, .. }, Event::Ownership154 { receipt }) = (&q, &e)
+                && request_id == &receipt.key
+            {
+                original_snapshot = Some(format!("{:016x}", history.finish()));
+            }
+            seq.hash(&mut history);
+            t.0.hash(&mut history);
+            bytes.hash(&mut history);
             ensure!(
                 e.kind() == row.get_ref(2)?.as_str()? && e.subject() == row.get(3)?,
                 "journal index mismatch"
@@ -90,6 +112,7 @@ pub fn call(path: &Path, q: Request) -> Result<Value> {
         Request::View { actor } => {
             let mut x = view(&world, actor)?;
             x["scope"] = json!(tag);
+            x["snapshot"] = json!(format!("{:016x}", history.finish()));
             x["revision"] = json!(rev);
             x
         }
@@ -108,6 +131,7 @@ pub fn call(path: &Path, q: Request) -> Result<Value> {
         Request::Act {
             scope,
             actor,
+            snapshot,
             expected_revision,
             expected_minute,
             request_id,
@@ -117,7 +141,8 @@ pub fn call(path: &Path, q: Request) -> Result<Value> {
             let now = world.now;
             if let Some((old_t, old)) = world.ownership.seen.get(&request_id) {
                 ensure!(
-                    old.actor == actor
+                    original_snapshot.as_deref() == Some(snapshot.as_str())
+                        && old.actor == actor
                         && old.op == op
                         && old.seq - 1 == expected_revision
                         && old_t.0 == expected_minute,
@@ -128,6 +153,25 @@ pub fn call(path: &Path, q: Request) -> Result<Value> {
                 ensure!(
                     expected_revision == rev && expected_minute == now.0,
                     "stale revision or clock"
+                );
+                ensure!(
+                    !matches!(
+                        op,
+                        Op::Accept {
+                            approved_price: None,
+                            ..
+                        }
+                    ),
+                    "explicit quoted price required"
+                );
+                // A bound upstream work already has a licence authority; never charge a parallel fee.
+                ensure!(
+                    !matches!(op,Op::Launch{work:Some(_),monthly_fee,..} if monthly_fee!=0),
+                    "upstream owns licence payment"
+                );
+                ensure!(
+                    snapshot == format!("{:016x}", history.finish()),
+                    "different saved continuation"
                 );
                 let seq = rev.checked_add(1).context("sequence exhausted")?;
                 let payment = world
