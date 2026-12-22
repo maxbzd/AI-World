@@ -34,10 +34,12 @@ STOCK="$T/stock-build/debug/aiworld"
 python3 "$D/matrix.py" "$R" >"$T/conflicts.json"
 JOINT="$T/joint"
 python3 "$D/compose.py" "$R" "$JOINT" >"$T/composition.json"
+python3 "$D/stamp.py" "$R" "$JOINT" "$T/composition.json" >"$T/runtime.json"
 (cd "$JOINT"; CARGO_TARGET_DIR="$T/joint-build" cargo build --locked -p aiworld-core --bins --example vacancy132_world --example creative139)
 BINS="$T/joint-build/debug"
 (cd "$D"; python3 -m unittest -v test_halfyear)
 python3 "$D/story.py" "$JOINT" "$BINS" 139301 >"$T/story.json"
+python3 "$D/story_check.py" "$T/story.json" --mutations
 ```
 
 `compose.py` экспортирует **только временное ядро** №132/133/134/136. Соседние файлы не входят в diff этого PR. Общие подключения сохраняют отдельную проверку каждого события при replay. Для пересекающихся проверок индекса `events` сверяется реальный тип **и** actor с индексом. Никакое соединение Desktop и сервера не объявлено готовым. Проверки ядра композиции:
@@ -49,8 +51,12 @@ for i in $(seq 1 12); do
   python3 "$D/halfyear.py" --pack "$R/data/world/kyiv-2019" --binary "$STOCK" --pair "$i" $opt
 done > "$T/controls.jsonl"
 python3 "$D/summarize.py" "$T/controls.jsonl" --require-all-pairs
-python3 "$D/halfyear.py" --binary "$STOCK" --second "$BINS/aiworld" --pair 1
+for i in $(seq 1 12); do
+  python3 "$D/halfyear.py" --pack "$R/data/world/kyiv-2019" --binary "$STOCK" --second "$BINS/aiworld" --pair "$i"
+done >"$T/contrasts.jsonl"
+python3 "$D/compare.py" "$T/controls.jsonl" "$T/contrasts.jsonl" --require-all-pairs
 python3 "$D/halfyear.py" --binary "$STOCK" --pair 1 --holdout --mutation
+python3 "$D/verify.py" # проверяет сохранённые доказательства стенда, не принимает полугодие
 ```
 
 На общей машине ресурсоёмкие вызовы выполняйте последовательно под общей блокировкой команды. Отдельные каталоги сборки на разные исходники обязательны. Полугодие пакета: **2019‑01‑01 → 2019‑07‑01**, а не календарные даты 2027. Для второй машины не ожидайте совпадения времени или размера файла бинарника; сравнивайте закреплённые исходники, игру, события/метрики и границы наблюдения.
