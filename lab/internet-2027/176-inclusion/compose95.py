@@ -29,9 +29,10 @@ with tempfile.TemporaryDirectory(prefix="compose176-") as tmp:
             if r.returncode:sys.exit("conflicting temporary composition: "+path)
             merged=r.stdout
         (out/path).write_bytes(merged)
-    for path in ["core/src/inclusion.rs",lab+"studio.rs",lab+"joint95.py",lab+"probe95.py"]:
+    for path in ["core/src/inclusion.rs",lab+"studio.rs",lab+"joint95.py",lab+"probe95.py",lab+"reverse95.py",lab+"reverse95.rs"]:
         (out/path).parent.mkdir(parents=True,exist_ok=True)
         (out/path).write_bytes(blob(candidate,path))
     subprocess.run([sys.executable,str(out/lab/"joint95.py"),str(out)],check=True)
+    subprocess.run([sys.executable,str(out/lab/"reverse95.py"),str(out)],check=True)
     subprocess.run([sys.executable,str(out/lab/"probe95.py"),str(out)],check=True)
 print("temporary only: #95",peer,"#176",candidate,"destination",out)
