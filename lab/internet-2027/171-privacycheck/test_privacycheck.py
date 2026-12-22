@@ -32,6 +32,11 @@ class TestGate(unittest.TestCase):
         self.check_mutation(k, lambda r:r.update(result={}),"invalid-view")
         self.check_mutation(k, lambda r:r["result"].update(error="disabled"),"invalid-view")
         self.check_mutation(k, lambda r:r["result"].update(items=[]),"no-public-control")
+    def test_envelope_is_closed(self):
+        k=("feed","hidden","revoked","visitor")
+        self.check_mutation(k,lambda r:r.update(extra=tokens(SEED)["hidden"]),"no-response")
+        self.check_mutation(k,lambda r:r.update(error="not available"),"no-response")
+        self.check_mutation(k,lambda r:r.update(code=200.0),"no-response")
     def test_not_metadata(self):
         k=("archive","hidden","joined","visitor")
         m=tokens(SEED)
