@@ -1,0 +1,14 @@
+{
+  "scope": "temporary Git identity, NOT a remote commit or an accepted desktop build",
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "runtime_tree": "0b8490b3235ce65e80f0da5f121f1f529590a44f",
+  "runtime_commit": "ea4bd0b634678f0f32ed8787d63be751a71bdecc",
+  "core_tree": "ae936f48c5e758ab51c43a9a8084c8a65e5a6573",
+  "adapter_sha256": "760b346e675b9bdbcdcd5e24bd1cb9374580b20fad67616f79aeaa34cb5710d5",
+  "pins": {
+    "132": "d340cde90bd8974ad0599ba1361f1ed8af8da5fa",
+    "133": "1f5bc90aa13ac7a22ef573cc06854b4956cec75c",
+    "134": "48ff64f15a7f750af9e451cda3d3ab044400bdeb",
+    "136": "518272ca458918a4d42d3210d52e3634b74366b9"
+  }
+}

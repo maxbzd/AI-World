@@ -1,0 +1,41 @@
+{
+  "scope": "four-module CLI sandbox; not Desktop/server or half-year",
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "pins": {
+    "132": "d340cde90bd8974ad0599ba1361f1ed8af8da5fa",
+    "133": "1f5bc90aa13ac7a22ef573cc06854b4956cec75c",
+    "134": "48ff64f15a7f750af9e451cda3d3ab044400bdeb",
+    "136": "518272ca458918a4d42d3210d52e3634b74366b9"
+  },
+  "files": {
+    "core/examples/vacancy132_world.rs": "4318494ca250d62b41b39da1ba1a735fbf8b7c42485d36942cabf0bce8538cdd",
+    "core/src/business.rs": "996c045f9717956c8dc58a5052cc6957f4173ead5611d21326094b45a3bcea65",
+    "core/src/events.rs": "4d09da18518409e528b938653b5842d7d6a225f43908eb076ddebec950e0b36f",
+    "core/src/lib.rs": "50ecbbe9f9b4b0ac9a856135f4dd0008d0489dd988e3d8d70e87c46e028898db",
+    "core/src/main.rs": "cbd59bdfc6ee85824daaa8228340dc81cb1abc6d8e1285b57d3256a9ddc24636",
+    "core/src/replay.rs": "df185378199fc3d4cf350ab051b5d4e7d68b817528b4cc4e9fbf6f500dd8e6fc",
+    "core/src/sim.rs": "29ae9a4d23fa1fb7d6ea032961d5a13a3fe06a826780dabe764ceae0f06382eb",
+    "core/src/store.rs": "65ae628253747c036a6581c89b0801e477f7995067d03b274c5fc8b89704a578",
+    "core/src/vacancies/mod.rs": "63b8540760b397fcb04120f80483e8b37a1cf16d520f0e88074d062cadb9f57d",
+    "core/src/vacancies/model.rs": "fc667703bb01d7282d36dc561367276ae0283fdf95ddd8d9c026d600d4db2d05",
+    "core/src/vacancy_cli.rs": "e241f4422f4e71a4dbcbc6f135fbc3ce73a33b430427b24379c1edbe5c467c95",
+    "core/src/world.rs": "72168ab978b05c23295ad56a3a73cb45fb221a5fe8f86239948e295dbe9754e0",
+    "core/Cargo.toml": "b0684ea708a863e1874c71a37892065ed10d033420c400f2b326dd8ec064e7d7",
+    "core/examples/freelance_clock.rs": "99ad49c397c5789b28bcf6f64a81ae6d9612c15aa9549237bab2aa44ea7d00a6",
+    "core/src/bin/aiworld-freelance.rs": "135ea252a532a9cdd25b31ac9cc671d8e2c0da925529a073947195cdce0c8c04",
+    "core/src/freelance/journal.rs": "a70f7b70562292f62c1ab8ac7a0c87ba13916ccad6b692b2d64d8d96fd53d997",
+    "core/src/freelance/mod.rs": "ebab30017d8ece37dfe00a9180bedc6c132cdcc35e5fa6086db5313781a0422c",
+    "core/tests/freelance133.rs": "32412f455abd22438c2a535f985f57e37aeeb4ad5a5a1f6275712cec91bb7cc1",
+    "core/examples/learn134.rs": "e5bf9b3b0f03e7072311a3e04ed23b66462e467dc80974529d2b0d454286c3fb",
+    "core/src/bin/aiworld-learn.rs": "603f211386fe35bf824e14a2b2ca68cca140af40b13ecc06e980574e81b2ea8f",
+    "core/src/learn/journal.rs": "e03b2d0f527182742c4fcda339af6cdab42478e293c6ff33afacbde012b91c3e",
+    "core/src/learn/mod.rs": "cba3ac5f43a5405b3e45a27b41ea16ea00a409fcfb01ee2e694db6f4d3f0e9bf",
+    "core/tests/learn134.rs": "9519e228d24c7367f26e5ce04770131c4a0fe41e08e0cad29de2f87ee380f94e",
+    "core/src/creative/catalog.rs": "2ae0cac01c54ec0b8bbcb9b1fbd85c827c57ba7e61aaadd9676c31fa1fbd3152",
+    "core/src/creative/journal.rs": "c6af1885cabead01f97d3bb0773fa5bf690b0934ac13fe59735fe1c93468a547",
+    "core/src/creative/mod.rs": "8548a8a896e95a7e54ccb5a2960c630a103d54db42e7d88ac96445163d9dd56d",
+    "core/src/creative/view.rs": "8f7c3b3752d585b0b05f77bfc4f631ab130bea217ae7a5945f11627403f43edb",
+    "core/src/studio.rs": "fca3d8822da7b46e45f46a7595ac22243fc1165162af59cbf1301a071346954d",
+    "core/tests/creative136.rs": "46e265cafdc6d5fa9ca9fb3c776acd5931e72b96ad404b7ca97ec7a06ceb52c5"
+  }
+}

@@ -1,0 +1,234 @@
+{
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "strategy": "git merge-tree with explicit common base; not a runtime test",
+  "pairs": [
+    {
+      "pair": [
+        132,
+        133
+      ],
+      "tree": "31b441cbf92ed1c9859a4d9b56cda1f4a2f94cae",
+      "conflicting_paths": [
+        "core/src/events.rs",
+        "core/src/replay.rs",
+        "core/src/sim.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "pair": [
+        132,
+        134
+      ],
+      "tree": "83670c1301c2e6714b953e4c87b66aba51b3d363",
+      "conflicting_paths": [
+        "core/src/events.rs",
+        "core/src/replay.rs",
+        "core/src/sim.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "pair": [
+        132,
+        135
+      ],
+      "tree": "47b7dfd2ec87a60dae52b6ba38db64392e99df2a",
+      "conflicting_paths": [
+        "app/src/api.rs",
+        "app/ui/menu.js",
+        "core/src/lib.rs"
+      ]
+    },
+    {
+      "pair": [
+        132,
+        136
+      ],
+      "tree": "34254342b4c2e3824d89ff2530c66ca9b429db78",
+      "conflicting_paths": [
+        "app/src/main.rs",
+        "app/ui/menu.js",
+        "core/src/events.rs",
+        "core/src/sim.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "pair": [
+        132,
+        137
+      ],
+      "tree": "5aa1cf3cb44f0285de54d0f3e55d46d106756b43",
+      "conflicting_paths": [
+        "app/src/api.rs",
+        "app/ui/menu.js",
+        "core/src/main.rs"
+      ]
+    },
+    {
+      "pair": [
+        132,
+        138
+      ],
+      "tree": "0f3e710a5db41eead47c92298ad161365a3e5871",
+      "conflicting_paths": [
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "pair": [
+        133,
+        134
+      ],
+      "tree": "14de843df17058240239c9b021d36365c5295970",
+      "conflicting_paths": [
+        "core/src/events.rs",
+        "core/src/replay.rs",
+        "core/src/sim.rs",
+        "core/src/store.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "pair": [
+        133,
+        135
+      ],
+      "tree": "6c395e45eb29b272800a15ba5808f0c64219c669",
+      "conflicting_paths": []
+    },
+    {
+      "pair": [
+        133,
+        136
+      ],
+      "tree": "e54b57a0fea74598c71a9166184bf2ece8c9c08c",
+      "conflicting_paths": [
+        "core/src/events.rs",
+        "core/src/sim.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "pair": [
+        133,
+        137
+      ],
+      "tree": "8cf81a126d87d54f85d628cdd78443d4377013d2",
+      "conflicting_paths": []
+    },
+    {
+      "pair": [
+        133,
+        138
+      ],
+      "tree": "ce3cd78b1b351eecacc18604e48c914fe8ecd21d",
+      "conflicting_paths": [
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "pair": [
+        134,
+        135
+      ],
+      "tree": "3f12dc1297018757ea6da78a1389f5e0f17b2a3c",
+      "conflicting_paths": []
+    },
+    {
+      "pair": [
+        134,
+        136
+      ],
+      "tree": "b36fa933659fba2ad5a15cdda211929eb01b55ed",
+      "conflicting_paths": [
+        "core/src/events.rs",
+        "core/src/sim.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "pair": [
+        134,
+        137
+      ],
+      "tree": "09e355e7575a3293f5986fb81be0617a555054e7",
+      "conflicting_paths": []
+    },
+    {
+      "pair": [
+        134,
+        138
+      ],
+      "tree": "782439dba0cd5cd9909dfced4688d7f385c700c7",
+      "conflicting_paths": [
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "pair": [
+        135,
+        136
+      ],
+      "tree": "a0285856018f8b8608f2e1c41a648dead142ae9b",
+      "conflicting_paths": [
+        "app/ui/menu.js"
+      ]
+    },
+    {
+      "pair": [
+        135,
+        137
+      ],
+      "tree": "1c61f0925ed7032aff32ee1f1a02f383213dd26b",
+      "conflicting_paths": [
+        "app/src/api.rs",
+        "app/ui/menu.js"
+      ]
+    },
+    {
+      "pair": [
+        135,
+        138
+      ],
+      "tree": "41068c77e581b57cd06cb300df9b6867453e3be3",
+      "conflicting_paths": []
+    },
+    {
+      "pair": [
+        136,
+        137
+      ],
+      "tree": "0ac418dff47db8a24aed157ced0d6dbee254bdb3",
+      "conflicting_paths": [
+        "app/ui/menu.js"
+      ]
+    },
+    {
+      "pair": [
+        136,
+        138
+      ],
+      "tree": "f0167e1ba7271c3230c4a34e0ed48a85c8bb38da",
+      "conflicting_paths": [
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "pair": [
+        137,
+        138
+      ],
+      "tree": "3baad55ddd09b284d84a9eebb5b66ccd5cf74e1d",
+      "conflicting_paths": []
+    }
+  ],
+  "conflicted": 15
+}

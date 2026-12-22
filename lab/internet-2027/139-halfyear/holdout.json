@@ -1,0 +1,327 @@
+{
+  "chain": [
+    {
+      "seq": 33,
+      "minute": 450,
+      "kind": "learn_v1",
+      "actor": 1,
+      "action": "publish",
+      "links": {},
+      "receipt": {
+        "seq": 33,
+        "course": 35,
+        "passed": null,
+        "amount_minor": 0,
+        "cost_minutes": 30
+      },
+      "completed_at": null
+    },
+    {
+      "seq": 34,
+      "minute": 450,
+      "kind": "learn_v1",
+      "actor": 4,
+      "action": "submit",
+      "links": {
+        "course": 35,
+        "module": 1
+      },
+      "receipt": {
+        "seq": 34,
+        "course": 35,
+        "passed": true,
+        "amount_minor": 345,
+        "cost_minutes": 30
+      },
+      "completed_at": null
+    },
+    {
+      "seq": 52,
+      "minute": 1890,
+      "kind": "learn_v1",
+      "actor": 4,
+      "action": "submit",
+      "links": {
+        "course": 35,
+        "module": 2
+      },
+      "receipt": {
+        "seq": 52,
+        "course": 35,
+        "passed": true,
+        "amount_minor": 0,
+        "cost_minutes": 30
+      },
+      "completed_at": 1890
+    },
+    {
+      "seq": 53,
+      "minute": 1935,
+      "kind": "vacancy132",
+      "actor": 4,
+      "action": "resume",
+      "links": {}
+    },
+    {
+      "seq": 54,
+      "minute": 1935,
+      "kind": "vacancy132",
+      "actor": 1,
+      "action": "post",
+      "links": {}
+    },
+    {
+      "seq": 55,
+      "minute": 1935,
+      "kind": "vacancy132",
+      "actor": 4,
+      "action": "apply",
+      "links": {
+        "vacancy": 54
+      }
+    },
+    {
+      "seq": 56,
+      "minute": 1935,
+      "kind": "vacancy132",
+      "actor": 1,
+      "action": "interview",
+      "links": {
+        "application": 55
+      }
+    },
+    {
+      "seq": 57,
+      "minute": 1980,
+      "kind": "vacancy132",
+      "actor": 1,
+      "action": "offer",
+      "links": {
+        "application": 55
+      }
+    },
+    {
+      "seq": 58,
+      "minute": 1980,
+      "kind": "vacancy132",
+      "actor": 4,
+      "action": "sign",
+      "links": {
+        "application": 55
+      },
+      "hire": {
+        "candidate": 4,
+        "company": 1,
+        "previous": null,
+        "wage_minor": 3500000
+      }
+    },
+    {
+      "seq": 89,
+      "minute": 2640,
+      "kind": "creative_v1",
+      "actor": 5,
+      "action": "draw",
+      "links": {}
+    },
+    {
+      "seq": 90,
+      "minute": 2640,
+      "kind": "creative_v1",
+      "actor": 5,
+      "action": "make",
+      "links": {
+        "tile": 89
+      }
+    },
+    {
+      "seq": 91,
+      "minute": 2640,
+      "kind": "creative_v1",
+      "actor": 5,
+      "action": "publish",
+      "links": {
+        "board": 90
+      }
+    },
+    {
+      "seq": 92,
+      "minute": 2640,
+      "kind": "creative_v1",
+      "actor": 1,
+      "action": "invite",
+      "links": {
+        "board": 90,
+        "recipient": 5
+      }
+    },
+    {
+      "seq": 93,
+      "minute": 2640,
+      "kind": "creative_v1",
+      "actor": 5,
+      "action": "answer",
+      "links": {
+        "invitation": 92
+      },
+      "accepted_invitation": true
+    },
+    {
+      "seq": 94,
+      "minute": 2640,
+      "kind": "freelance_v1",
+      "actor": 1,
+      "action": "open",
+      "links": {},
+      "request_key": "h139-139302-inv-92-ans-93-from-1-to-5"
+    },
+    {
+      "seq": 95,
+      "minute": 2640,
+      "kind": "freelance_v1",
+      "actor": 5,
+      "action": "offer",
+      "links": {
+        "order": 94
+      }
+    },
+    {
+      "seq": 96,
+      "minute": 2640,
+      "kind": "freelance_v1",
+      "actor": 1,
+      "action": "select",
+      "links": {
+        "order": 94,
+        "worker": 5
+      }
+    },
+    {
+      "seq": 97,
+      "minute": 2640,
+      "kind": "freelance_v1",
+      "actor": 5,
+      "action": "outline",
+      "links": {
+        "order": 94
+      }
+    },
+    {
+      "seq": 98,
+      "minute": 2670,
+      "kind": "freelance_v1",
+      "actor": 1,
+      "action": "approve",
+      "links": {
+        "order": 94
+      }
+    },
+    {
+      "seq": 116,
+      "minute": 4080,
+      "kind": "freelance_v1",
+      "actor": 5,
+      "action": "submit",
+      "links": {
+        "order": 94,
+        "for_order": 94
+      }
+    },
+    {
+      "seq": 117,
+      "minute": 4125,
+      "kind": "freelance_v1",
+      "actor": 1,
+      "action": "accept",
+      "links": {
+        "order": 94
+      },
+      "transfer": {
+        "buyer": 1,
+        "worker": 5,
+        "service": 3,
+        "gross_minor": 12345,
+        "fee_minor": 345
+      }
+    }
+  ],
+  "refusals": [
+    {
+      "module": 132,
+      "at": 1935,
+      "actor": 1,
+      "reason": "сначала завершите 45-минутное собеседование",
+      "revision": 56,
+      "mutated": false
+    }
+  ],
+  "scope": "four pinned modules, shared test market; staged, not autonomous",
+  "seed": 139302,
+  "learner": 4,
+  "employer": 1,
+  "market": 1,
+  "owner_assigned": true,
+  "header": {
+    "seed": 139302,
+    "residents": 24,
+    "pack": "kyiv-2019",
+    "pack_hash": 8264747651685679731,
+    "start": 0
+  },
+  "hire_observed": true,
+  "artist": 5,
+  "invitation_link": {
+    "kind": "owner_test_correlation_not_game_automation",
+    "key": "h139-139302-inv-92-ans-93-from-1-to-5"
+  },
+  "scenario": "accepted_owner_link",
+  "repeat": {
+    "seq": 117,
+    "reason": "already_recorded",
+    "cost_minutes": 0,
+    "transfer": null,
+    "new_rows": 0
+  },
+  "settlement_delta": [
+    -12345,
+    12000,
+    345
+  ],
+  "balances_before": [
+    15297130,
+    4838049,
+    16017340
+  ],
+  "balances_after": [
+    15284785,
+    4850049,
+    16017685
+  ],
+  "order": 94,
+  "board": 90,
+  "payment_seq": 117,
+  "service": 3,
+  "returned_to_leisure": {
+    "4": [
+      122,
+      4797,
+      "games",
+      100
+    ],
+    "5": [
+      197,
+      10777,
+      "exercise",
+      90
+    ]
+  },
+  "pupil_payroll": [
+    686,
+    44640,
+    4,
+    2827311
+  ],
+  "checks": "passed",
+  "calls": 74,
+  "final_clock": 50205
+}

@@ -1,0 +1,62 @@
+{
+  "runtime_commit": "ea4bd0b634678f0f32ed8787d63be751a71bdecc",
+  "host": "Linux x86_64",
+  "rustc": "1.100.1",
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "mode": "debug, debuginfo 0, --locked, --offline, 2 build jobs, serial test threads",
+  "rust": [
+    {
+      "suite": "core library",
+      "result": "ok",
+      "passed": 115,
+      "failed": 0,
+      "ignored": 2,
+      "seconds": 49.37
+    },
+    {
+      "suite": "creative136",
+      "result": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 4.28
+    },
+    {
+      "suite": "freelance133",
+      "result": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 12.22
+    },
+    {
+      "suite": "learn134",
+      "result": "ok",
+      "passed": 14,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 10.44
+    }
+  ],
+  "python_regressions": 26,
+  "recorded_projection_mutations_rejected": {
+    "139301": 20,
+    "139302": 20
+  },
+  "local_only": true,
+  "windows": "not run",
+  "desktop": "not run in shared candidate",
+  "scope": "full core library and creative136/freelance133/learn134; not whole workspace",
+  "game_mode": "local MockMind only",
+  "native_negative": {
+    "seed": 139303,
+    "kind": "decline_then_independent_paid_order",
+    "qualifies_as_assigned_invitation": false
+  },
+  "binaries": {
+    "aiworld_before": "568e1d3e47ca2a8c9539a25469ccb703f87cbfa031a35a97da3e1e23130b6353",
+    "aiworld_after": "568e1d3e47ca2a8c9539a25469ccb703f87cbfa031a35a97da3e1e23130b6353",
+    "recompiled_adapter_both": "a3187ed263dcb2c2a677321d217f2a26b03641532a1b3054008e543ad4a7eef0"
+  }
+}

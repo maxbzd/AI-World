@@ -1,0 +1,120 @@
+[
+  {
+    "seed": 139001,
+    "residents": 8,
+    "start_journal": "3c657ca36be789fe3ea67cdef5c9514d351f3b1d2502928cc48daa6710781074",
+    "binaries": [
+      "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+      "568e1d3e47ca2a8c9539a25469ccb703f87cbfa031a35a97da3e1e23130b6353"
+    ],
+    "scope": "three one-day turns from a fresh January world, CLI end-to-end; not UI latency",
+    "sides": [
+      {
+        "samples": [
+          {
+            "day": 1,
+            "run_ms": 231,
+            "events": 24,
+            "save_bytes": 53248
+          },
+          {
+            "day": 2,
+            "run_ms": 201,
+            "events": 29,
+            "save_bytes": 57344
+          },
+          {
+            "day": 3,
+            "run_ms": 187,
+            "events": 34,
+            "save_bytes": 61440
+          }
+        ],
+        "journal": "aa1cfec14b81b86b05c9c5c716d6140a6c6a004391b1e5b6d29bdf46d4e5245d"
+      },
+      {
+        "samples": [
+          {
+            "day": 1,
+            "run_ms": 186,
+            "events": 24,
+            "save_bytes": 53248
+          },
+          {
+            "day": 2,
+            "run_ms": 189,
+            "events": 29,
+            "save_bytes": 57344
+          },
+          {
+            "day": 3,
+            "run_ms": 179,
+            "events": 34,
+            "save_bytes": 61440
+          }
+        ],
+        "journal": "aa1cfec14b81b86b05c9c5c716d6140a6c6a004391b1e5b6d29bdf46d4e5245d"
+      }
+    ],
+    "same_history": true
+  },
+  {
+    "seed": 139012,
+    "residents": 500,
+    "start_journal": "7609ca68972d64ae3c1bb5c447aa34f1c9b28c9ad6c970bb013c83b23768217b",
+    "binaries": [
+      "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+      "568e1d3e47ca2a8c9539a25469ccb703f87cbfa031a35a97da3e1e23130b6353"
+    ],
+    "scope": "three one-day turns from a fresh January world, CLI end-to-end; not UI latency",
+    "sides": [
+      {
+        "samples": [
+          {
+            "day": 1,
+            "run_ms": 440,
+            "events": 871,
+            "save_bytes": 655360
+          },
+          {
+            "day": 2,
+            "run_ms": 725,
+            "events": 1249,
+            "save_bytes": 970752
+          },
+          {
+            "day": 3,
+            "run_ms": 540,
+            "events": 1597,
+            "save_bytes": 1277952
+          }
+        ],
+        "journal": "670574415f263f4651678dae7a195a140e642d27fe26ca47f6829d14b1a8265d"
+      },
+      {
+        "samples": [
+          {
+            "day": 1,
+            "run_ms": 486,
+            "events": 871,
+            "save_bytes": 655360
+          },
+          {
+            "day": 2,
+            "run_ms": 519,
+            "events": 1249,
+            "save_bytes": 970752
+          },
+          {
+            "day": 3,
+            "run_ms": 871,
+            "events": 1597,
+            "save_bytes": 1277952
+          }
+        ],
+        "journal": "670574415f263f4651678dae7a195a140e642d27fe26ca47f6829d14b1a8265d"
+      }
+    ],
+    "same_history": true
+  }
+]
