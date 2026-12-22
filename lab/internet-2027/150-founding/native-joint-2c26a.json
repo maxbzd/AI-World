@@ -1,0 +1,70 @@
+{
+  "pins": {
+    "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+    "founders85": "3d914c850b975f9204550f41f2304071871f098b",
+    "software137": "b505636ff6d8cae2c7eaa86e7c75e9bc95cc9b22",
+    "founding150": "2c26aa2b10df037ef610a49b982d1e5dfeeb420f",
+    "joint_test_commit": "3a9611ae443e95630931edb3da2aa5c80f2b378e"
+  },
+  "build": {
+    "commands": [
+      "cargo build --offline --locked -p aiworld-core --bin aiworld --example founders85"
+    ],
+    "combined_game_sha256": "38eb795dce7f05b2e18c1e4891be2b20247cb118ebfd34ccdd72eed79b8c5987",
+    "founders85_sha256": "22c073c69cd29d9f05a3804373485bb5bec3acbfb327631536898bf58293a779",
+    "joint_py_sha256": "5c1aed1f50439347981350a101f8cedee17e80ba4a17f3580fc54b1bd59d29d8"
+  },
+  "test": {
+    "command": "python3 lab/internet-2027/150-founding/joint.py --game /path/to/combined/aiworld --founders /path/to/combined/examples/founders85",
+    "world_seed": 137085,
+    "exit_code": 0,
+    "result": {
+      "app85": 1000000,
+      "source85": 8,
+      "repo137": 574,
+      "version137": 578,
+      "contract150": 588,
+      "work": {
+        "1": 30,
+        "2": 60
+      },
+      "sources": [
+        8,
+        574
+      ],
+      "cash": {
+        "1": 61,
+        "2": 40
+      },
+      "restored": true,
+      "workers": [
+        1,
+        2,
+        2
+      ],
+      "capacity_refusals": [
+        [
+          1,
+          "work"
+        ]
+      ],
+      "ordinary_days_waited": 0
+    },
+    "software_count_input": [
+      4,
+      8,
+      4
+    ],
+    "software_count_value": 3,
+    "founding_distinct_value": 2,
+    "reopened_software_count_input": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "reopened_software_count_value": 4,
+    "negative_control": "The first fixed two-block schedule for resident 1 failed honestly: insufficient energy. The revised test retries only availability refusals, asserts native event+private receipt snapshots stay identical, uses a willing coauthor and never modifies balances or energy. Final run actually refused resident 1 once; no extra simulation days were needed.",
+    "scope": "Controlled three-person composition on one real SQLite world with two real dependency modules. Not an autonomous monthly #155 end-to-end or a release."
+  }
+}

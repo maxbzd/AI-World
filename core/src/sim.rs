@@ -154,7 +154,9 @@ impl Sim {
         if saved { store.begin()?; }
         let mut sim = Sim::new(store, pack, brain);
         let mut check = saved.then(|| sim.store.saved_replay()).transpose()?;
+        let mut saw_founding=false;
         sim.store.visit_events(|seq, t, ev| {
+            saw_founding |= matches!(&ev, Event::Effects{cause,..} if cause==crate::founding::CAUSE);
             if let Event::WorldCreated { pack_hash, pack, .. } = &ev {
                 if *pack_hash != sim.pack.hash {
                     bail!(
@@ -173,6 +175,7 @@ impl Sim {
             sim.world.apply(t, &ev);
             Ok(())
         })?;
+        sim.store.validate_founding(saw_founding)?;
         if let Some(check) = check {
             check.finish(&mut sim.world)?;
             sim.store.commit()?;
@@ -294,7 +297,10 @@ impl Sim {
 
     /// Runs the world up to and including `until`. All-or-nothing: if anything fails (for example a
     /// model call), nothing from this run is kept and the file stays at its previous state.
-    pub fn run_until(&mut self, until: SimTime) -> Result<RunStats> {
+    pub fn run_until(&mut self, until: SimTime) -> Result<RunStats> { self.run_until_mode(until,false) }
+    /// Opt-in. A policy failure rolls back the same chunk as the ordinary game.
+    pub fn run_founding_until(&mut self, until: SimTime) -> Result<RunStats> { self.run_until_mode(until,true) }
+    fn run_until_mode(&mut self, until: SimTime, founding:bool) -> Result<RunStats> {
         self.stats = RunStats::default();
         // The run is committed one simulated month at a time, so a long and expensive run that
         // fails (rate limit, network) keeps everything before the failing month, and every model
@@ -304,9 +310,15 @@ impl Sim {
                 Some(d) => self.world.now.plus_days(d.max(1)),
                 None => self.world.now.next_monthly(1, 0),
             };
-            let chunk_end = step_end.min(until);
+            let evening=self.world.now.next_periodic(1440,1080);
+            let chunk_end = if founding { step_end.min(until).min(evening) }else{step_end.min(until)};
             self.store.begin()?;
-            match self.run_inner(chunk_end) {
+            match self.run_inner(chunk_end).and_then(|()|{
+                if founding && chunk_end==evening {
+                    self.store.meta_set("now",&chunk_end.0.to_string())?;
+                    if let Some(ev)=self.store.founding_turn()? { self.world.apply(chunk_end,&ev); self.stats.events+=1; self.stats.actions_ok+=1; }
+                } Ok(())
+            }) {
                 Ok(()) => {
                     self.store.meta_set("now", &chunk_end.0.to_string())?;
                     self.store.commit()?;

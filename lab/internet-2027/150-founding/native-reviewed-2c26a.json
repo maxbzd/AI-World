@@ -1,0 +1,19 @@
+{
+  "commit": "2c26aa2b10df037ef610a49b982d1e5dfeeb420f",
+  "command": "python3 lab/internet-2027/150-founding/review.py --game NEW --stock BASE",
+  "fixture": "local CLI / deterministic fictional people",
+  "result": {
+    "recovered_product": 4,
+    "desired_product": 4,
+    "selected_later_despite_first_closed": true,
+    "75_remaining_used_on_final_work": true,
+    "zero_cash_ready": true,
+    "employee_preference": {
+      "seed": 150052,
+      "eligible_control_started": true,
+      "after_restart_projects": 0,
+      "profession": "teacher",
+      "voluntary_reentry": true
+    }
+  }
+}
