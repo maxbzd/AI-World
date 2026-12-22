@@ -71,6 +71,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn ownership_receipt_is_not_a_public_export() {
+        let mut payload=json!({"type":"ownership154","receipt":{"actor":2,"key":"private-key","op":{"kind":"bookmark","public_app":44},"payment":{"from":2,"to":8,"minor":400}}});
+        public_effects(&mut payload);
+        assert_eq!(payload,json!({"type":"ownership154"}));
+    }
+
+    #[test]
     fn replay_only_research_values_are_absent_from_public_events() {
         let mut payload = json!({"actions":[{"effects":[
             [1,{"type":"cash","amount":-2000}],

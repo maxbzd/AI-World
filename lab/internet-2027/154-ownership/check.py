@@ -1,8 +1,7 @@
 """Actual native CLI on disposable generated worlds. Only seed_fixture injects tagged, public test preconditions."""
 import argparse,collections,concurrent.futures,hashlib,json,os,sqlite3,subprocess,tempfile,time
 from pathlib import Path
-P=argparse.ArgumentParser();P.add_argument('--game',required=True,type=Path);P.add_argument('--stock',required=True,type=Path);P.add_argument('--seed',required=True,type=int);args=P.parse_args()
-game,stock=args.game.resolve(),args.stock.resolve()
+game=stock=args=None
 def proc(bin,*cmd):return subprocess.run([bin,*map(str,cmd)],text=True,capture_output=True,timeout=120)
 def ok(r):assert r.returncode==0,(r.args,r.stderr);return r.stdout
 def digest(db):
@@ -109,5 +108,8 @@ def experiment(home):
  assert proc(game,'report','--db',copied).returncode
  e.refused+=2
  return dict(seed=args.seed,legacy_rows=legacy[0],roles=[s,b,m,u],source_revision=start[0],app=app,other=other,source_app=src,asset_sale_seq=received[0]['seq'],payment=400,refund=0,retry_payment=0,change_in_two_wallets=[new[0]-original[0],new[1]-original[1]],refusals=d.refused+e.refused,events=digest(db),read_write_calls=len(d.lat),median_cli_ms=round(sorted(d.lat)[len(d.lat)//2],2),archive_bytes=db.stat().st_size)
-with tempfile.TemporaryDirectory(prefix='net154-campaign-') as t:
- print(json.dumps(experiment(Path(t)),ensure_ascii=False))
+if __name__=="__main__":
+ P=argparse.ArgumentParser();P.add_argument('--game',required=True,type=Path);P.add_argument('--stock',required=True,type=Path);P.add_argument('--seed',required=True,type=int);args=P.parse_args()
+ game,stock=args.game.resolve(),args.stock.resolve()
+ with tempfile.TemporaryDirectory(prefix='net154-campaign-') as t:
+  print(json.dumps(experiment(Path(t)),ensure_ascii=False))
