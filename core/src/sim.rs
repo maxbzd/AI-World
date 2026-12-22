@@ -169,6 +169,7 @@ impl Sim {
             }
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
+                crate::innovation::check(&sim.world,*id,t,actions)?;
             }
             sim.world.apply(t, &ev);
             Ok(())

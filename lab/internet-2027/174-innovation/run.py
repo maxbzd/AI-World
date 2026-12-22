@@ -26,7 +26,7 @@ def measure(path):
           if len(refs)<8:refs.append([seq,t,subject,i['op'],i.get('owner')])
         for who,d in act['effects']:
           rec=d.get("record",{})
-          if d.get("kind")=='cash' and who==subject and i:m['cash_delta_minor']+=d['amount']
+          if d.get("type")=='cash' and who==subject and i:m['cash_delta_minor']+=d['amount']
           if rec.get('change')!='session' or not (e:=rec.get('entry')):continue
           if e['activity'] in ('book','video','practice'):
             m['learning_minutes']+=e['minutes']; m['learning_sessions']+=1; gains.append(e['change'])
