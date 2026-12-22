@@ -9,7 +9,7 @@ def git(*args,check=True,env=None):
     return r
 def main():
     p=argparse.ArgumentParser();p.add_argument("--out",type=pathlib.Path);p.add_argument("--fetch",action="store_true");a=p.parse_args()
-    if a.fetch:git("fetch","--depth=1","--filter=blob:none","origin",*[f"+refs/pull/{pr}/head:refs/verify163/n{n}" for n,pr,_ in PINS])
+    if a.fetch:git("fetch","--depth=1","--filter=blob:none","origin",*[f"+{sha}:refs/verify163/n{n}" for n,pr,sha in PINS])
     env=dict(os.environ,GIT_AUTHOR_NAME="Citycheck",GIT_AUTHOR_EMAIL="local@invalid",GIT_COMMITTER_NAME="Citycheck",GIT_COMMITTER_EMAIL="local@invalid",GIT_AUTHOR_DATE="2026-12-01T00:00:00Z",GIT_COMMITTER_DATE="2026-12-01T00:00:00Z")
     cur=BASE; rows=[]; paths={}
     for n,pr,sha in PINS:

@@ -1,7 +1,7 @@
 """Only generates temporary synthetic worlds. No external provider, import, or export."""
 import argparse, collections, contextlib, hashlib, json, os, pathlib, socket, sqlite3, subprocess, tempfile, time, urllib.error, urllib.request
 from citycheck import Appointment, Mismatch, demand, observe
-from copy import deepcopy
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 BASE="5f3e190d7498f94ad6a0635a7e2181822f46b224"
 FEATURE="b98a9ab481ab2909b3a2b714e5a55bd44a830990"
@@ -87,6 +87,15 @@ def run_case(app,game,stock,source,seed):
         origins={x["id"]:(x["city"],x["district"]) for x in start["people"]}
         act(on,k.host,"enable");act(on,k.host,"publish",service="Eventbrite",title="Семейный вечер",venue="Местный зал",artist=k.artist,start=k.start,minutes=k.duration,capacity=1,price_minor=k.price,work=None);act(on,k.artist,"confirm_set",concert=1)
         clone(on,remote);ticket=req(on,k.guest,"buy",concert=1)
+        race=top/"race.db";clone(on,race)
+        queries=[req(race,a,"buy",concert=1) for a in (k.guest,rival)]
+        def compete(q):return run(game,"concert160","--db",race,"--json",norm(q),ok=False)
+        with ThreadPoolExecutor(2) as ex:out=list(ex.map(compete,queries))
+        demand(sorted(x.returncode==0 for x in out)==[False,True],"racing one slot")
+        losing=queries[next(j for j,r in enumerate(out) if r.returncode!=0)]["actor"]
+        race_before=rows(race)
+        demand("Все места" in command(race,req(race,losing,"buy",concert=1),False) and race_before==rows(race),"race reconciliation")
+        demand(view(race,k.host)["concerts"][0]["sold"]==1,"race capacity")
         demand("Другой мир" in command(remote,ticket,False),"world crossing")
         act(remote,k.distant,"buy",concert=1)
         demand("не в городе" in command(remote,req(remote,k.distant,"plan",concert=1),False),"remote attendance")
@@ -100,11 +109,13 @@ def run_case(app,game,stock,source,seed):
         damaged=mutations(snap,scope)
         advance(game,on,6);advance(game,off,7);advance(stock,stockoff,7)
         off_rows=rows(off);ref=rows(stockoff);online=rows(on)
+        week=view(on,k.host);demand(week["now"]==start["now"]+7*1440==view(off,k.host)["now"],"seven-day horizon")
+        demand(observe(online,k,week["concerts"][0],view(on,k.guest)["concerts"][0],view(on,k.distant)["concerts"][0],origins)==evidence,"week reconciliation")
         # Exact byte-for-byte rows, not just matching counts. All reads completed after close/restart.
         demand(ref==off_rows,"off/stock divergence");demand(rows(base)==original,"original save changed")
         demand(not view(off,k.guest)["concerts"] and witness(off,k)==witness(on,k)==family_seq,"family retention")
         def counts(rr):return {str(a):dict(collections.Counter(row[2] for row in rr[len(original):] if row[3]==a)) for a in [k.host,k.guest]}
-        return {"seed":seed,"residents":24,"base":BASE,"isolated":FEATURE,"ordinary_unedited_stock_day":{"actor":first,"new_events":len(one)-len(orig_new),"actor_events":dict(ordinary)},"family_controlled":{"members":[k.host,k.guest],"relation_source_seq":family_seq,"before_events":len(original),"days":7,"off_equals_stock_exactly":True,"off_events":len(off_rows),"on_events":len(online),"off_family_events":counts(off_rows),"on_family_events":counts(online),"off_journal":hashed(norm(off_rows).encode()),"on_journal":hashed(norm(online).encode()),"source_unchanged":True},"day_one_ticket":dict(evidence,request_ref=paid["event_ref"],remote_plan_denied=True,remote_absent=True,second_seat_refused=True,repeat_same_ref=True),"damage":damaged,"whole_internet_on_off":None,"street_route":None,"month_accepted":False}
+        return {"seed":seed,"residents":24,"base":BASE,"isolated":FEATURE,"ordinary_unedited_stock_day":{"actor":first,"new_events":len(one)-len(orig_new),"actor_events":dict(ordinary)},"family_controlled":{"members":[k.host,k.guest],"relation_source_seq":family_seq,"before_events":len(original),"days":7,"minutes_elapsed":week["now"]-start["now"],"ticket_reconciled_through_day_7":True,"off_equals_stock_exactly":True,"off_events":len(off_rows),"on_events":len(online),"off_family_events":counts(off_rows),"on_family_events":counts(online),"off_journal":hashed(norm(off_rows).encode()),"on_journal":hashed(norm(online).encode()),"scope_seals":sum(row[2]=="god" and json.loads(row[4]).get("note","").startswith("Афиша №160 v1:") for row in online),"economic_and_other_nonseal_rows":hashed(norm([row for row in online if not (row[2]=="god" and json.loads(row[4]).get("note","").startswith("Афиша №160 v1:"))]).encode()),"source_unchanged":True},"day_one_ticket":dict(evidence,request_ref=paid["event_ref"],remote_plan_denied=True,remote_absent=True,second_seat_refused=True,concurrent_last_seat_winners=1,repeat_same_ref=True),"damage":damaged,"whole_internet_on_off":None,"street_route":None,"month_accepted":False}
 def mutations(rr,scope):
     k,host,guest,distant,orig=scope;tests={}
     def refuse(name,rows_,params):
@@ -115,7 +126,19 @@ def mutations(rr,scope):
     refuse("duplicate_charge",rr+[(rr[-1][0]+1,*cash[1:])],scope)
     refuse("missing_debit",[x for x in rr if x!=cash],scope)
     refuse("teleport_claim",rr,(k,host,guest,distant,{**orig,k.guest:orig[k.distant]}))
-    refuse("capacity",rr,(k,{**host,"sold":2},guest,distant,orig))
+    refuse("capacity",rr,(k,{**host,"sold":2},{**guest,"sold":2},{**distant,"sold":2},orig))
+    def visit_damage(name,tweak):
+        staged=[]
+        for row in rr:
+            seq,t,kind,subject,raw=row;e=json.loads(raw)
+            if kind=="action_resolved" and subject==k.guest and e.get("intent")=="Концерт":
+                tweak(e["actions"][0]);row=(seq,t,kind,subject,norm(e))
+            staged.append(row)
+        refuse(name,staged,scope)
+    visit_damage("checkout_fee_in_physical_visit",lambda a:a["effects"].append([k.guest,{"type":"cash","amount":-k.price}]))
+    visit_damage("visit_time_erased",lambda a:a.update(minutes=0))
+    visit_damage("visit_without_effect",lambda a:a.update(effects=[]))
+    refuse("projection_wrong_host",rr,(k,host,{**guest,"host":k.artist},distant,orig))
     refuse("empty",[],scope)
     return tests
 def main():

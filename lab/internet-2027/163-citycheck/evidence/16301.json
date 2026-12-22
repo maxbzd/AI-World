@@ -7,14 +7,19 @@
   },
   "damage": {
     "capacity": "capacity",
+    "checkout_fee_in_physical_visit": "visit charged again",
     "duplicate_charge": "single debit",
     "empty": "journal sequence",
     "missing_debit": "single debit",
-    "teleport_claim": "location"
+    "projection_wrong_host": "view mismatch",
+    "teleport_claim": "location",
+    "visit_time_erased": "visit duration",
+    "visit_without_effect": "visit has no effect"
   },
   "day_one_ticket": {
     "attended": 1,
     "capacity": 1,
+    "concurrent_last_seat_winners": 1,
     "locality_precision": "district (not a street address or route)",
     "minutes_each": 45,
     "net_minor": 0,
@@ -36,10 +41,12 @@
   "family_controlled": {
     "before_events": 51,
     "days": 7,
+    "economic_and_other_nonseal_rows": "1c8894996a1acc25b314e8cf2df98db3176a952c643cd16fec3499a792be0a94",
     "members": [
       1,
       3
     ],
+    "minutes_elapsed": 10080,
     "off_equals_stock_exactly": true,
     "off_events": 195,
     "off_family_events": {
@@ -72,9 +79,11 @@
         "reflected": 2
       }
     },
-    "on_journal": "89a52309e8173ea0f20d8a482b10eba1efc971d826ace611f30cc4873543ebac",
+    "on_journal": "151835fe6a47db5916b2840449934a75fa13b9fca5f9f71c4e37c166c04c2170",
     "relation_source_seq": 50,
-    "source_unchanged": true
+    "scope_seals": 7,
+    "source_unchanged": true,
+    "ticket_reconciled_through_day_7": true
   },
   "isolated": "b98a9ab481ab2909b3a2b714e5a55bd44a830990",
   "month_accepted": false,
