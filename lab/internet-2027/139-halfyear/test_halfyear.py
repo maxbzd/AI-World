@@ -3,6 +3,7 @@ import contextlib, copy, hashlib, json, sqlite3, tempfile, unittest
 from pathlib import Path
 from halfyear import END, Invalid, fork_copy, scan, settled
 from summarize import check_pair, summarize
+from compare import contrast
 
 def fake_pair(i=1):
     h=lambda s:hashlib.sha256(s.encode()).hexdigest()
@@ -25,6 +26,9 @@ class Summary(unittest.TestCase):
         r=summarize([fake_pair()]);self.assertIn(12,r["missing"]);self.assertFalse(r["includes_500"])
     def test_duplicate(self):
         with self.assertRaises(Invalid):summarize([fake_pair(),fake_pair()])
+    def test_copied_pair_for_another_seed(self):
+        a=fake_pair();b=copy.deepcopy(a);b['seed']=139002
+        with self.assertRaises(Invalid):summarize([a,b])
     def test_changed_same_counts(self):
         r=fake_pair();r["sides"][1]["journal"]="f"*64
         with self.assertRaises(Invalid):check_pair(r,1)
@@ -42,6 +46,23 @@ class Summary(unittest.TestCase):
             with self.assertRaises(Invalid):check_pair(r,1)
     def test_world_material_only_once(self):
         r=summarize([fake_pair()]);self.assertEqual((r["refusals_single_side"],r["optional_minutes_single_side"]),(1,5))
+
+class Contrast(unittest.TestCase):
+    def make(self):
+        origin=fake_pair();ab=copy.deepcopy(origin)
+        ab.update(scope="native-contrast",binary_sha256=[origin["binary_sha256"][0],"f"*64])
+        return origin,ab
+    def test_matching_source(self):
+        c,ab=self.make();r=contrast([c],[ab]);self.assertEqual(r["changed_pair_count"],0);self.assertFalse(r["halfyear_accepted"])
+    def test_false_equivalence(self):
+        c,ab=self.make();ab["sides"][1]["journal"]="b"*64
+        with self.assertRaises(Invalid):contrast([c],[ab])
+    def test_disagreement_remains_visible(self):
+        c,ab=self.make();ab["sides"][1]["journal"]="b"*64;ab["same_history"]=False
+        self.assertEqual(contrast([c],[ab])["changed_pair_count"],1)
+    def test_wrong_reference(self):
+        c,ab=self.make();ab["initial_journal"]="b"*64
+        with self.assertRaises(Invalid):contrast([c],[ab])
 
 class Journal(unittest.TestCase):
     def setUp(self):
