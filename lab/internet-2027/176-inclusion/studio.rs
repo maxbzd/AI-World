@@ -24,6 +24,10 @@ fn main() -> Result<()> {
         12,
         Brain::new(Box::new(MockMind), CacheMode::Record),
     )?;
+    // Same explicit draft lifecycle as app/src/worlds.rs; create_studio alone
+    // intentionally leaves the host metadata unset.
+    sim.store.meta_set("studio", "pending")?;
+    ensure!(sim.studio_open(), "studio did not enter its editable phase");
     let rev = format!("{:016x}", sim.world.digest());
     let mut people: Vec<_> = sim
         .world
