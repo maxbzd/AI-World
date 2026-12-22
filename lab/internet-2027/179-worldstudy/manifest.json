@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "game_sha256": "d5ab6783129c19cc0ca1d48699daa84a38ccc3982d43de2483bed2cbb709d94a",
+  "selected_recipe": "https://github.com/maxbzd/AI-World/blob/5143c31beab789177bd81056f7c53e9bfb8a7b09/lab/internet-2027/155-productcheck/README.md",
+  "november_heads": {
+    "171": {
+      "pr": 242,
+      "head": "ai/net-171-privacycheck",
+      "sha": "bfe8e90b1101acb19db31173533ec5cd70be460e",
+      "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+      "draft": true,
+      "state": "open"
+    },
+    "172": {
+      "pr": 240,
+      "head": "ai/net-172-choice",
+      "sha": "49824d96bae8ec48cae41c4c6c6fdeeff316ff94",
+      "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+      "draft": true,
+      "state": "open"
+    },
+    "173": {
+      "pr": 179,
+      "head": "ai/net-173-learning",
+      "sha": "16698ee89741024e5d5603ea506b794ae962342c",
+      "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+      "draft": true,
+      "state": "open"
+    },
+    "174": {
+      "pr": 244,
+      "head": "ai/net-174-innovation",
+      "sha": "6aaabd15fbf2dd935f50d809e5b78d9d6fb6f99c",
+      "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+      "draft": true,
+      "state": "open"
+    },
+    "175": {
+      "pr": 199,
+      "head": "ai/net-175-culture",
+      "sha": "9c82314a8cbf37ccecace250f7cc3f4b86b16e3a",
+      "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+      "draft": true,
+      "state": "open"
+    },
+    "176": {
+      "pr": 243,
+      "head": "ai/net-176-inclusion",
+      "sha": "b548b721704a7670335c838a7dfb32a6b786c31f",
+      "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+      "draft": true,
+      "state": "open"
+    },
+    "177": {
+      "pr": 241,
+      "head": "ai/net-177-interventions",
+      "sha": "5e6171e55597e24f035c02fb205746d086d9ffd4",
+      "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+      "draft": true,
+      "state": "open"
+    },
+    "178": {
+      "pr": 230,
+      "head": "ai/net-178-player",
+      "sha": "94f195249d2e2cc549219a101f1ddb2b08ef6e6b",
+      "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+      "draft": true,
+      "state": "open"
+    }
+  }
+}
