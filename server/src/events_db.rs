@@ -43,6 +43,10 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
 // The SQLite log is trusted replay input. The public event feed can show
 // an action and its costs, but never the hidden truth or individual verdict.
 fn public_effects(payload: &mut Value) {
+    if payload.get("type").and_then(Value::as_str) == Some("ownership154") {
+        *payload = json!({"type":"ownership154"});
+        return;
+    }
     fn redact(record: &mut Value) {
         if let Some(effects) = record.get_mut("effects").and_then(Value::as_array_mut) {
             for pair in effects {
@@ -65,6 +69,13 @@ fn public_effects(payload: &mut Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ownership_receipt_is_not_a_public_export() {
+        let mut payload=json!({"type":"ownership154","receipt":{"actor":2,"key":"private-key","op":{"kind":"bookmark","public_app":44},"payment":{"from":2,"to":8,"minor":400}}});
+        public_effects(&mut payload);
+        assert_eq!(payload,json!({"type":"ownership154"}));
+    }
 
     #[test]
     fn replay_only_research_values_are_absent_from_public_events() {

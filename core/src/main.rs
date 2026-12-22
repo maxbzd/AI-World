@@ -30,6 +30,8 @@ struct MindArgs {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Игровые сделки и личный экспорт; изменения только по явному запросу владельца мира.
+    Ownership { #[arg(long)] db: PathBuf, #[arg(long)] json: String },
     /// Показать, какие модели доступны по ключу провайдера из providers.toml
     Models {
         /// Имя провайдера из providers.toml
@@ -182,6 +184,11 @@ fn main() -> Result<()> {
             if counts.get("placeholder").copied().unwrap_or(0) > 0 {
                 println!("ВНИМАНИЕ: часть цен и зарплат — заглушки, а не реальные данные.");
             }
+        }
+        Cmd::Ownership { db, json } => {
+            anyhow::ensure!(json.len() <= 8192, "request too large");
+            let value = aiworld_core::ownership::desk::call(&db, serde_json::from_str(&json)?)?;
+            println!("{}", serde_json::to_string(&value)?);
         }
         Cmd::Models { provider, providers } => {
             let all = load_providers(&providers)?;

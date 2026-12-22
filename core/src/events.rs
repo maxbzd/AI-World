@@ -15,6 +15,8 @@ fn home_country() -> String {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Event {
+    /// Native, opt-in acquisition. Private terms are stripped from public feeds.
+    Ownership154 { receipt: Box<crate::ownership::Receipt> },
     WorldCreated {
         seed: u64,
         residents: u32,
@@ -151,6 +153,7 @@ impl Event {
             Event::BusinessMonthly { .. } => "business_monthly",
             Event::BusinessClosed { .. } => "business_closed",
             Event::CreatorIncome { .. } => "creator_income",
+            Event::Ownership154 { .. } => "ownership154",
             Event::Died { .. } => "died",
             Event::Bequest { .. } => "bequest",
             Event::Reseeded { .. } => "reseeded",
@@ -192,7 +195,7 @@ impl Event {
             | Event::Died { id, .. }
             | Event::Bequest { to: id, .. } => Some(*id),
             Event::BusinessMonthly { .. } | Event::BusinessClosed { .. } | Event::Quotes { .. } | Event::CoupleMonth { .. } | Event::Estate { .. } | Event::GroupMonthly { .. } => None,
-            Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } => None,
+            Event::WorldCreated { .. } | Event::Reseeded { .. } | Event::God { .. } | Event::Ownership154 { .. } => None,
         }
     }
 }

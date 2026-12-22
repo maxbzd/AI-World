@@ -43,6 +43,7 @@ pub mod rng;
 pub mod sim;
 pub mod stats;
 pub mod works;
+pub mod ownership;
 pub mod social;
 pub mod society;
 pub mod store;

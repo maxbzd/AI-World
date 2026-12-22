@@ -1,0 +1,4 @@
+{"case": "disabled-one-day", "n": 24, "events": 47, "stock": {"sec": 0.2269, "peak_kib": 25276}, "new": {"sec": 0.2096, "peak_kib": 26136}}
+{"case": "cold-report-and-read", "n": 24, "events": 47, "bytes": 69632, "stock_report": {"sec": 0.2439, "peak_kib": 25852}, "new_report": {"sec": 0.1874, "peak_kib": 26852}, "ownership_read": {"sec": 0.0106, "peak_kib": 19120}}
+{"case": "cold-report-and-read", "n": 500, "events": 501, "bytes": 397312, "stock_report": {"sec": 0.2133, "peak_kib": 24756}, "new_report": {"sec": 0.2369, "peak_kib": 25216}, "ownership_read": {"sec": 0.0411, "peak_kib": 19812}}
+{"case": "cold-report-and-read", "n": 1000, "events": 1001, "bytes": 753664, "stock_report": {"sec": 0.2795, "peak_kib": 27444}, "new_report": {"sec": 0.3044, "peak_kib": 28024}, "ownership_read": {"sec": 0.0527, "peak_kib": 22548}}

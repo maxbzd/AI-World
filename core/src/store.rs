@@ -140,6 +140,10 @@ impl Store {
         Ok(())
     }
 
+    pub(crate) fn has_ownership_receipt(&self) -> Result<bool> {
+        Ok(self.conn.query_row("SELECT EXISTS(SELECT 1 FROM events WHERE kind='ownership154')", [], |r|r.get(0))?)
+    }
+
     pub(crate) fn saved_replay(&self) -> Result<crate::replay::SavedReplay> {
         crate::replay::SavedReplay::read(&self.conn)
     }
@@ -147,12 +151,16 @@ impl Store {
     /// One ordered read snapshot. Borrow the SQLite text only until the next step;
     /// replay can drop each decoded event before reading the next one.
     pub(crate) fn visit_events(&self, mut visit: impl FnMut(i64, SimTime, Event) -> Result<()>) -> Result<()> {
-        let mut st = self.conn.prepare("SELECT t, payload, seq FROM events ORDER BY seq")?;
+        let mut st = self.conn.prepare("SELECT t, payload, seq, kind, subject FROM events ORDER BY seq")?;
         let mut rows = st.query([])?;
         while let Some(row) = rows.next()? {
             let t = SimTime(row.get(0)?);
             let payload = row.get_ref(1)?.as_str()?;
-            visit(row.get(2)?, t, serde_json::from_str(payload).context("corrupt event payload")?)?;
+            let ev: Event = serde_json::from_str(payload).context("corrupt event payload")?;
+            if row.get_ref(3)?.as_str()? == "ownership154" || matches!(ev, Event::Ownership154 { .. }) {
+                anyhow::ensure!(ev.kind() == row.get_ref(3)?.as_str()? && ev.subject() == row.get::<_,Option<u32>>(4)?, "ownership index mismatch");
+            }
+            visit(row.get(2)?, t, ev)?;
         }
         Ok(())
     }
