@@ -28,12 +28,15 @@ def replace(p,a,b,n=1):
 def main():
  p=argparse.ArgumentParser();p.add_argument('target',type=Path);q=p.parse_args();dst=q.target.resolve();assert not dst.exists()
  here=Path(git('rev-parse','--show-toplevel').strip());mine=git('rev-parse','HEAD').strip()
+ if git('status','--porcelain','--untracked-files=no').strip():raise SystemExit('Tracked source differs from reported pin. Commit or choose a clean checkout.')
  dst.mkdir(parents=True)
- paths=['Cargo.toml','Cargo.lock','providers.toml','core','data','server','app','lab']
- for name in paths:
-  src=here/name;out=dst/name
-  if src.is_dir():shutil.copytree(src,out,ignore=shutil.ignore_patterns('__pycache__'))
-  else:shutil.copy2(src,out)
+ # Copy only tracked input; do not import other lab runs, local saves or credentials from the checkout.
+ paths=['Cargo.toml','Cargo.lock','providers.toml','core','app/Cargo.toml','app/src/main.rs','server/Cargo.toml','server/src','data/initiative-needs','data/initiative-needs-atlas','data/world/kyiv-2019','data/world/cities','data/world/start_cities.toml','data/world/migration.toml','lab/fork_lab','lab/world_sketch','lab/idea_diversity','lab/initiatives','lab/fixtures.json','lab/study-v1.json','lab/internet-2027/154-ownership']
+ for name in git('ls-files','-z','--',*paths).split('\0'):
+  if not name:continue
+  src=here/name;out=dst/name;out.parent.mkdir(parents=True,exist_ok=True)
+  if src.is_file():shutil.copy2(src,out)
+  else:out.write_bytes(subprocess.check_output(['git','show',f'{mine}:{name}']))
  versions=[STORES,FOUND,mine];changed={v:set(changes(v)) for v in versions}
  for path in sorted(changed[STORES]|changed[FOUND]):
   mm=[v for v in versions if path in changed[v]]

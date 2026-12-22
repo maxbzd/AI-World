@@ -48,10 +48,18 @@ with tempfile.TemporaryDirectory(prefix='154-joint-') as tmp:
  res=perform(a,q);assert res['new_charge_minor']==77 and perform(a,q)['new_charge_minor']==0
  after=[bal(i) for i in (a,s,b,m)];diff=[v-u for u,v in zip(prior,after)]
  assert diff==[-77,0,0,77],diff;seqs['growth_paid_once']=res['event']
+ # Distinguish closure from the one-open-per-day policy: use a different eligible resident.
+ fresh=None
+ for seeker in range(1,25):
+  if seeker in (s,b,m,a):continue
+  try:before_close=plan(seeker)
+  except AssertionError:continue
+  if before_close.get('ticket') or before_close.get('eligible_offers',0)>0:fresh=seeker;break
+ assert fresh is not None,'no independent pre-closure audience'
  d.act(b,'close_service',app=managed)
- n=C.digest(db);assert plan(a).get('ticket') is None
+ n=C.digest(db);post=plan(fresh);assert post.get('ticket') is None and post.get('eligible_offers')==0,post
  appstore(u,dict(kind='open_web'),nok=True,approved=77);assert n==C.digest(db)
  C.ok(C.proc(game,'report','--db',db));assert seqs['new_founder150'] in [x['id'] for x in fview(m)['agreements']]
  with sqlite3.connect(db) as cx:cx.execute('delete from founding_150_data where seq=?',(seqs['original_founder150'],))
  err=d.raw(dict(method='view',actor=b));assert err.returncode and 'missing founding receipt' in err.stderr,err.stderr
- print(json.dumps(dict(seed=args.seed,founding='0126642822085266357525dc713bcdf193daaa58',growth='5aca0b2758dfc9770318776c12a505d63fe6f9f6',appstores='cfba6949b104835ec9c3340c4cbfc974f41fdc2c',scenario='assigned source work and firms; real negotiated transfer, independent upstream decision, payment, post-close refusal and damaged-sidecar rejection',seqs=seqs,growth_actor=a,licence_delta_for_buyer_author_operator_holder=diff,retry_debit=0,post_close_extra_events=0),ensure_ascii=False))
+ print(json.dumps(dict(seed=args.seed,founding='0126642822085266357525dc713bcdf193daaa58',growth='5aca0b2758dfc9770318776c12a505d63fe6f9f6',appstores='cfba6949b104835ec9c3340c4cbfc974f41fdc2c',scenario='assigned source work and firms; real negotiated transfer, independent upstream decision, payment, post-close refusal and damaged-sidecar rejection',seqs=seqs,growth_actor=a,unserved_actor_before_and_after_closure=fresh,eligible_after_closure=0,licence_delta_for_buyer_author_operator_holder=diff,retry_debit=0,post_close_extra_events=0),ensure_ascii=False))
