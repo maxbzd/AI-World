@@ -235,4 +235,3 @@ if __name__=="__main__":
     except (Invalid,OSError,ValueError,KeyError,StopIteration,IndexError,subprocess.TimeoutExpired) as e:
         trace.update(checks="blocked",reason=str(e));print(json.dumps(trace,ensure_ascii=False));sys.exit(2)
     print(json.dumps(trace,ensure_ascii=False))
-

@@ -62,4 +62,3 @@ def read_primary(db, observations):
     require(all(parts["ordinary"].values()),"no sourced discretionary activity")
     parts["settlement_request_seqs"]=[s for s,key in records if key==pay["request_id"]]
     return dict(schema=1,header=header,clock=clock,journal=h.hexdigest(),events=len(rows),source=parts,native_reads=observations)
-
