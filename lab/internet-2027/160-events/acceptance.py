@@ -11,8 +11,12 @@ def digest(path):
 bin_sha={'stock':digest(stock),'candidate':digest(game)}
 assert bin_sha['stock']!=bin_sha['candidate'] and 'concert160' not in run(stock,'--help').stdout and 'concert160' in run(game,'--help').stdout,'candidate/stock executable mixup'
 durations={}
+from contextlib import closing
+def clone_world(source,target):
+    with closing(sqlite3.connect('file:'+str(source)+'?mode=ro',uri=True)) as src, closing(sqlite3.connect(target)) as dst:
+        src.backup(dst)
 def dbread(db,sql,p=()):
-    with sqlite3.connect('file:'+str(db)+'?mode=ro',uri=True) as c:return c.execute(sql,p).fetchall()
+    with closing(sqlite3.connect('file:'+str(db)+'?mode=ro',uri=True)) as c:return c.execute(sql,p).fetchall()
 def view(db,a):return send(db,{'type':'view','actor':a})
 def send(db,body,expect=True):
     res=run(game,'concert160','--db',db,'--json',json.dumps(body,separators=(',',':')),ok=False)
@@ -34,7 +38,7 @@ def balance(db,who):return view(db,who)['cash_minor']
 with tempfile.TemporaryDirectory() as tmp:
     d=pathlib.Path(tmp);base=d/'stock.db'; main=d/'main.db'; control=d/'off.db'; reference=d/'ref.db';fork=d/'fork.db'; broken=d/'broken.db'
     before=time.monotonic();run(stock,'new','--db',base,'--pack',pack,'--seed',opts.seed,'--residents',opts.residents)
-    for path in (main,control,reference):shutil.copy(base,path)
+    for path in (main,control,reference):clone_world(base,path)
     births=[json.loads(v) for v, in dbread(base,"select payload from events where kind='born'")]
     groups=collections.defaultdict(list)
     for b in births:groups[(b.get('city') or 'kyiv',b['district'])].append(b)
@@ -49,10 +53,10 @@ with tempfile.TemporaryDirectory() as tmp:
     denied(main,b,'подтвердил','buy',concert=1)
     act(main,s,'confirm_set',concert=1);act(main,h,'invite',concert=1,friend=b);assert view(main,no)['concerts'][0]['invited_by'] is None
     orig=balance(main,b);req=request(main,b,'buy',concert=1)
-    shutil.copy(main,fork);assert 'Другой мир' in send(fork,req,False)
+    clone_world(main,fork);assert 'Другой мир' in send(fork,req,False)
     # Inject a storage failure only in a disposable copy. The charge is inserted
     # before the metadata write; rollback must restore both balance and seat.
-    fault=d/'fault.db';shutil.copy(main,fault)
+    fault=d/'fault.db';clone_world(main,fault)
     fq=request(fault,b,'buy',concert=1);before_fault=view(fault,b)
     with sqlite3.connect(fault) as cx:cx.execute("create trigger stop_update before update on meta when NEW.key='internet_160_v1' begin select raise(abort,'synthetic interrupted write'); end")
     assert 'synthetic interrupted write' in send(fault,fq,False) and view(fault,b)==before_fault
@@ -97,7 +101,7 @@ with tempfile.TemporaryDirectory() as tmp:
     employed=next(x for x in births if not free(x));wh=employed['id'];wa=next(x['id'] for x in births if x['id']!=wh)
     denied(main,wh,'сменой','publish',service='Ticketmaster',title='Рабочий полдень',venue='Зал',artist=wa,start=1440+620,minutes=50,capacity=1,price_minor=900,work=None)
     # In a fresh copy, the same performer and host may be free while a real buyer works.
-    shifted=d/'shift.db';shutil.copy(base,shifted)
+    shifted=d/'shift.db';clone_world(base,shifted)
     trio=next((xs for xs in groups.values() if sum(free(x) for x in xs)>=2 and any(not free(x) for x in xs)),None)
     assert trio is not None,'no natural co-located mix on holdout seed'
     sh,sa=[x['id'] for x in trio if free(x)][:2];sg=next(x['id'] for x in trio if not free(x))
@@ -108,12 +112,12 @@ with tempfile.TemporaryDirectory() as tmp:
     publish(main,'Отменённый концерт',1440+240);act(main,s,'confirm_set',concert=2)
     bc=balance(main,c);act(main,c,'buy',concert=2);act(main,h,'cancel',concert=2);assert balance(main,c)==bc
     act(main,h,'disable');assert not view(main,b)['enabled'];assert not run(stock,'report','--db',main,'--pack',pack,ok=False).returncode
-    ledger=d/'ledger.db';shutil.copy(main,ledger)
+    ledger=d/'ledger.db';clone_world(main,ledger)
     with sqlite3.connect(ledger) as cx:
         seq=cx.execute("select seq from events where kind='effects' and json_extract(payload,'$.cause')='Расчёт концерта' limit 1").fetchone()[0]
         cx.execute("update events set payload=json_set(payload,'$.effects[0][1].amount',0) where seq=?",(seq,))
     assert 'проводки' in send(ledger,dict(type='view',actor=b),False)
-    shutil.copy(main,broken)
+    clone_world(main,broken)
     with sqlite3.connect(broken) as cx:cx.execute("delete from meta where key='internet_160_v1'")
     assert 'Утеряно' in send(broken,dict(type='view',actor=b),False)
     print(json.dumps({'seed':opts.seed,'residents':opts.residents,'district':district,'group':len(g),'host':h,'artist':s,'spectator':b,'control_events':len(rows(control)),'ticket_price':1001,'partial_refund':800,'postponed_refund':1001,'organizer_income':1102,'artist_income':1101,'spectator_delta':-1001,'sum_delta_after_settlement':cashsum,'sold_out_denials':1,'concurrent_winners':1,'elapsed_minutes_each':[45,45,45],'registered_did_not_attend':c,'after_restart':'pass','day_wall_ms':durations,'bin_sha256':bin_sha,'max_child_rss_kib':resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,'world_bytes':main.stat().st_size,'stock_world_bytes':reference.stat().st_size,'elapsed_s':round(time.monotonic()-before,3)},ensure_ascii=False))
