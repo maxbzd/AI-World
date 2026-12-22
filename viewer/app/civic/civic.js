@@ -24,7 +24,7 @@ function draw(){
  $('roleInfo').textContent=mode?'Режим Бога: выберите участника или учреждение. Каждое действие требует подтверждения.':'Вы наблюдаете. Просмотр ничего не записывает.';
  if(!mode)return;const c=$('controls');c.replaceChildren();const a=actor();
  if(a===0){button(c,'Решение о финансировании',()=>choose({kind:'fund'},'Выделить '+v.cost_minor+' коп. на дополнительное место в каждом приёме'));}else{
- for(const [ch,title] of [['portal','Через сайт'],['in_person','Лично в учреждении']])button(c,title,()=>choose({kind:'apply',slot:Number($('slot').value),channel:ch},title+' · '+$('slot').selectedOptions[0].text+' · '+$('slotInfo').textContent+' · 30 минут, без оплаты. Ожидание тоже оставляет 30 мин. в календаре, но не гарантирует место'));
+ for(const [ch,title] of [['portal','Через сайт'],['in_person','Лично в учреждении']])button(c,title,()=>choose({kind:'apply',slot:Number($('slot').value),channel:ch},title+' · '+$('slot').selectedOptions[0].text+' · '+$('slotInfo').textContent+' · 30 минут, без оплаты. Начало строго в назначенную минуту. Ожидание тоже оставляет 30 мин. в календаре, но не гарантирует место'));
  button(c,'Предложить дополнительные места',()=>choose({kind:'propose'},'Открыть обсуждение; деньги не выделяются'));
  if(s.project&&!s.decision)for(const [point,label] of Object.entries(points))button(c,label,()=>choose({kind:'discuss',point},'Опубликовать мнение: '+label));}
  const list=$('tickets');list.replaceChildren();for(const row of (v.desk||[]).filter(x=>x.service===s.service)){
@@ -32,7 +32,7 @@ function draw(){
  if(['booked','waiting'].includes(row.status)&&v.now_minute<row.slot)button(li,'Отменить запись',()=>choose({kind:'cancel',ticket:row.ticket},'Отменить личную запись #'+row.ticket));
  if(row.status==='booked'&&v.now_minute<row.slot)button(li,'Перейти ко времени приёма',()=>{
  choose({kind:'advance',ticket:row.ticket},'Прокрутить весь игровой мир локально до '+time(row.slot)+' без внешних моделей. Это изменит день всех жителей, но НЕ отметит явку');});
- if(row.status==='booked'&&v.now_minute>=row.slot&&v.now_minute<row.slot+v.duration_minutes)button(li,'Получить услугу лично',()=>choose({kind:'attend',ticket:row.ticket},'Начать 30-минутный приём по записи #'+row.ticket));list.append(li)}
+ if(row.status==='booked'&&v.now_minute===row.slot)button(li,'Получить услугу лично',()=>choose({kind:'attend',ticket:row.ticket},'Начать 30-минутный приём по записи #'+row.ticket));list.append(li)}
  if(!list.childElementCount)list.textContent='Здесь пока нет ваших обращений.';
 }
 async function refresh(message=''){let e=++epoch;forget();$('portal').hidden=true;note('Загружаем условия…');

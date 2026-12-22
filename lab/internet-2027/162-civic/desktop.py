@@ -56,6 +56,7 @@ with tempfile.TemporaryDirectory(prefix='civic162-profile-') as profile, sync_pl
         v=view();a,b,c=[r['id'] for r in v['actors'][:3]];at=v['services'][0]['slots'][0]['minute'];initial=v['revision'];initial_db=sqlite_size(wid)
         pg.goto(base+'/#/world');entry=pg.get_by_role('link',name='Городской портал');entry.focus();pg.keyboard.press('Enter')
         pg.wait_for_url('**/civic.html');pg.locator('#portal').wait_for();assert view()['revision']==initial
+        assert pg.get_by_text('обычный экспорт мира включает базу',exact=False).is_visible()
         pg.get_by_role('button',name='Войти в режим Бога',exact=True).click();pg.locator('#desk').wait_for();assert pg.locator('#actor').input_value()==str(a)
         def click(name):pg.get_by_role('button',name=name,exact=True).click()
         def commit(name):
@@ -101,7 +102,10 @@ with tempfile.TemporaryDirectory(prefix='civic162-profile-') as profile, sync_pl
         civic=[e for e in evs if e['kind'].startswith('civic')];assert civic and all(e['subject'] is None and e['payload']=={'type':e['kind']} for e in civic)
         assert any(e['seq']==attendance['revision'] for e in civic)
         pg.set_viewport_size({'width':1440,'height':900});pg.reload();pg.locator('#portal').wait_for();click('Войти в режим Бога');pg.get_by_text('услуга оказана',exact=False).wait_for()
-        pg.screenshot(path=str(args.out/'1440-attended.jpg'),type='jpeg',quality=76,full_page=True);pg.locator('#back').click();entry.wait_for()
+        pg.screenshot(path=str(args.out/'1440-attended.jpg'),type='jpeg',quality=76,full_page=True)
+        pg.locator('#actor').select_option(str(winner));pg.get_by_text('время истекло без оказания услуги',exact=False).wait_for()
+        assert not pg.get_by_role('button',name='Получить услугу лично',exact=True).count()
+        pg.locator('#back').click();entry.wait_for()
         final_db=sqlite_size(wid);memory()
         other=api('/app/api/worlds',dict(seed=args.seed,name='Независимый мир',residents=18,open=True))['id'];assert other!=wid
         assert 'другой мир' in send(fund,409)['error'];assert view()['budget_minor']==10000

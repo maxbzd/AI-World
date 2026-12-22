@@ -346,3 +346,66 @@ fn replay_same_commands_on_same_seed_and_unaffected_control() {
         digests.iter().map(|x| x.1).collect::<Vec<_>>()
     );
 }
+
+#[test]
+fn exact_start_late_refusal_and_full_interval_survive_reopen() {
+    let d = Temp::new();
+    let mut s = start(&d);
+    let p = ids(&s);
+    let at = slots(s.world.now.0)[0];
+    let a = ok(&mut s, p[0], TOOL, apply(at, Channel::Portal))["ticket"].as_i64().unwrap();
+    let b = ok(&mut s, p[1], REPAIR, apply(at, Channel::InPerson))["ticket"].as_i64().unwrap();
+    s.run_until(SimTime(at)).unwrap();
+    let q = req(&s,p[0],TOOL,Action::Attend{ticket:a});
+    let receipt=s.civic_command("local",q.clone()).unwrap();
+    assert_eq!(desk(&s,p[0])[0]["status"],"in_service");
+    assert_eq!(desk(&s,p[1])[0]["status"],"booked");
+    s.run_until(SimTime(at+29)).unwrap();
+    drop(s);
+    let mut s=open(&d);
+    assert_eq!(desk(&s,p[0])[0]["status"],"in_service");
+    assert!(s.world.civic.overlaps(p[0],at+29,1));
+    assert_eq!(desk(&s,p[1])[0]["status"],"expired");
+    reject(&mut s,p[1],REPAIR,Action::Attend{ticket:b},"назначенную минуту");
+    let replay=s.civic_command("local",q).unwrap();
+    assert_eq!(replay["revision"],receipt["revision"]);
+    assert_eq!(replay["replayed"],true);
+    s.run_until(SimTime(at+30)).unwrap();
+    drop(s);
+    let mut s=open(&d);
+    assert_eq!(desk(&s,p[0])[0]["status"],"attended");
+    assert!(!s.world.civic.overlaps(p[0],at+30,1));
+    assert_eq!(desk(&s,p[1])[0]["status"],"expired");
+    reject(&mut s,p[1],REPAIR,Action::Attend{ticket:b},"назначенную минуту");
+}
+
+#[test]
+fn historic_draft_late_receipt_keeps_its_actual_duration() {
+    use aiworld_core::civic::{Effect, Record};
+    use aiworld_core::events::Event;
+    let d = Temp::new();
+    let mut s = start(&d);
+    let a = ids(&s)[0];
+    let at = slots(s.world.now.0)[0];
+    let t = ok(&mut s, a, TOOL, apply(at, Channel::Portal))["ticket"].as_i64().unwrap();
+    s.run_until(SimTime(at + 29)).unwrap();
+    let old = req(&s, a, TOOL, Action::Attend { ticket: t });
+    assert!(s.civic_command("local", old.clone()).is_err());
+    // Fixture in the previous draft's historical receipt format. No live command can create it.
+    let seq = old.expected_revision + 1;
+    s.store.append(SimTime(at + 29), &Event::Civic { record: Box::new(Record {
+        seq, request: old, effect: Effect::Attended
+    }) }).unwrap();
+    drop(s);
+    let mut s = open(&d);
+    s.run_until(SimTime(at + 30)).unwrap();
+    assert_eq!(desk(&s, a)[0]["status"], "in_service");
+    s.run_until(SimTime(at + 58)).unwrap();
+    assert!(s.world.civic.overlaps(a, at + 58, 1));
+    assert_eq!(desk(&s, a)[0]["status"], "in_service");
+    s.run_until(SimTime(at + 59)).unwrap();
+    drop(s);
+    let s = open(&d);
+    assert!(!s.world.civic.overlaps(a, at + 59, 1));
+    assert_eq!(desk(&s, a)[0]["status"], "attended");
+}

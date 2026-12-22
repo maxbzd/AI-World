@@ -79,7 +79,7 @@ struct Ticket {
     slot: i64,
     channel: Channel,
     cancelled: bool,
-    attended: bool,
+    attended_at: Option<i64>,
 }
 #[derive(Clone, Debug, Default, Serialize)]
 struct Project {
@@ -142,13 +142,13 @@ impl Civic {
     fn status(&self, id: i64, t: &Ticket, now: i64) -> &'static str {
         if t.cancelled {
             "cancelled"
-        } else if t.attended {
-            if now < t.slot + VISIT {
+        } else if let Some(started) = t.attended_at {
+            if now < started + VISIT {
                 "in_service"
             } else {
                 "attended"
             }
-        } else if now >= t.slot + VISIT {
+        } else if now > t.slot {
             "expired"
         } else if self.confirmed(id, t) {
             "booked"
@@ -159,7 +159,7 @@ impl Civic {
     pub fn overlaps(&self, actor: u32, start: i64, minutes: i64) -> bool {
         self.by_actor.get(&actor).into_iter().flatten().any(|id| {
             let t = &self.tickets[id];
-            !t.cancelled && t.slot < start.saturating_add(minutes) && start < t.slot + VISIT
+            !t.cancelled && t.slot < start.saturating_add(minutes) && start < t.attended_at.unwrap_or(t.slot) + VISIT
         })
     }
     fn receipt(&self, q: &Request) -> Result<Option<&Record>> {
@@ -183,7 +183,7 @@ impl Civic {
                         slot: *slot,
                         channel: *channel,
                         cancelled: false,
-                        attended: false,
+                        attended_at: None,
                     },
                 );
                 self.by_slot.entry((q.service, *slot)).or_default().push(id);
@@ -196,7 +196,7 @@ impl Civic {
             }
             (Action::Attend { ticket }, Effect::Attended) => {
                 if let Some(t) = self.tickets.get_mut(ticket) {
-                    t.attended = true;
+                    t.attended_at = Some(q.expected_minute);
                 }
             }
             (Action::Propose, Effect::Published) => {
@@ -222,7 +222,7 @@ fn eligible(w: &World, actor: u32) -> bool {
         .get(&actor)
         .is_some_and(|r| r.alive && !r.real && r.city == w.home_city_name)
 }
-fn validate(w: &World, q: &Request, at: i64) -> Result<Effect> {
+fn validate(w: &World, q: &Request, at: i64, historical: bool) -> Result<Effect> {
     let c = &w.civic;
     ensure!(
         !q.world_id.is_empty() && q.world_id.len() <= 128,
@@ -286,7 +286,7 @@ fn validate(w: &World, q: &Request, at: i64) -> Result<Effect> {
                 .tickets
                 .get(&ticket)
                 .filter(|t| {
-                    t.actor == q.actor && t.service == q.service && !t.cancelled && !t.attended
+                    t.actor == q.actor && t.service == q.service && !t.cancelled && t.attended_at.is_none()
                 })
                 .ok_or_else(|| fail("Активная личная заявка не найдена"))?;
             if matches!(q.action, Action::Cancel { .. }) {
@@ -294,8 +294,11 @@ fn validate(w: &World, q: &Request, at: i64) -> Result<Effect> {
                 Effect::Cancelled
             } else {
                 ensure!(
-                    at >= t.slot && at < t.slot + VISIT && c.confirmed(ticket, t),
-                    "Нет подтверждённой записи в текущее время"
+                    // Old prototype receipts could start late. Replay preserves their actual start;
+                    // new sessions cannot overrun the institution's staffed interval.
+                    (at == t.slot || (historical && at > t.slot && at < t.slot + VISIT))
+                        && c.confirmed(ticket, t),
+                    "Нет подтверждённой записи в текущее время: приём начинается в назначенную минуту"
                 );
                 Effect::Attended
             }
@@ -338,7 +341,7 @@ pub fn validate_record(w: &World, r: &Record, seq: i64, at: i64) -> Result<()> {
         "Повтор или нарушенная ссылка в журнале портала"
     );
     ensure!(
-        validate(w, &r.request, at)? == r.effect,
+        validate(w, &r.request, at, true)? == r.effect,
         "Эффект не соответствует состоянию города"
     );
     Ok(())
@@ -389,7 +392,7 @@ impl Sim {
             .filter(|t| {
                 t.actor == actor
                     && !t.cancelled
-                    && !t.attended
+                    && t.attended_at.is_none()
                     && self.world.civic.confirmed(ticket, t)
             })
             .ok_or_else(|| fail("Нет личной подтверждённой записи"))?;
@@ -424,7 +427,7 @@ impl Sim {
             q.expected_revision == head,
             "Журнал изменился: обновите условия"
         );
-        let effect = validate(&self.world, &q, self.world.now.0)?;
+        let effect = validate(&self.world, &q, self.world.now.0, false)?;
         let r = Record {
             seq: head.checked_add(1).ok_or_else(|| fail("Журнал заполнен"))?,
             request: q,
