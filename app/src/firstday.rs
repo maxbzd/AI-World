@@ -5,24 +5,11 @@ use aiworld_core::{casting::CastBrief, mind::{Brain, CacheMode}, mock::MockMind,
 use aiworld_server::{ApiError, adapter::RunSpec};
 use anyhow::{Result, anyhow, ensure};
 use axum::{Json, extract::{Path, State}, http::StatusCode};
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{fs, sync::Arc};
 
-const KEY: &str = "firstday.v1";
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all="snake_case")]
-pub enum Start { Worker, Service, FromZero }
-#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
-struct Origin {
-    version: u8,
-    kind: Start,
-    seed: u64,
-    focus: u32,
-    demonstration_ids: Vec<u32>,
-    natural_sample: bool,
-    initial_catalog: String,
-}
+use aiworld_server::firstday_provenance::{KEY, Origin, Start, from_sim};
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Request { kind: Start, token: String, seed: Option<u64> }
@@ -37,7 +24,7 @@ fn check(app:&App)->Result<(),ApiError>{
     }
     Ok(())
 }
-fn marker(sim:&Sim)->Result<Origin>{serde_json::from_str(&sim.store.meta_get(KEY)?.ok_or_else(||anyhow!("not a demonstration world"))?).map_err(Into::into)}
+fn marker(sim:&Sim)->Result<Origin>{from_sim(sim)?.ok_or_else(||anyhow!("not a demonstration world"))}
 fn token_id(token:&str)->Result<String>{
     ensure!(token.len()==32 && token.bytes().all(|x|x.is_ascii_digit()||(b'a'..=b'f').contains(&x)),"invalid request token");
     Ok(format!("demo-{token}"))
@@ -143,10 +130,14 @@ pub async fn view(State(app):State<Arc<App>>, Path(id):Path<String>)->Reply{
 pub async fn advance(State(app):State<Arc<App>>,Path(id):Path<String>)->Reply{
     check(&app)?;
     let _lock=app.switch.lock().await;
+    check(&app)?;
     let st=current(&app,&id)?;
     if st.is_running(){return Err(err(StatusCode::CONFLICT,"World busy • Идёт расчёт"));}
     let state=st.query(Box::new(|s|{
         marker(s).map_err(|e|(StatusCode::NOT_FOUND,e.to_string()))?;
+        // A settings change can precede reopening the active world. The native remote
+        // provider reports usage even before its first call; MockMind has no usage.
+        if !s.usage().is_empty(){return Err((StatusCode::CONFLICT,"Active engine is not offline".into()));}
         let target=s.world.start.plus_days(1);
         Ok(json!({"done":s.world.now>=target,"target":target.date_string()}))
     })).await?;

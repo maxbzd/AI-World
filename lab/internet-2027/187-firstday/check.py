@@ -83,6 +83,12 @@ def native(binary,d,seed):
         rows=c('/app/api/worlds')['worlds']
         guard(sum(w['demonstration'] is False for w in rows)==1 and len(rows)==10,'cohort mixed')
         guard(dbfacts(d/'worlds'/ordinary/'world.db')==control,'ordinary world changed')
+        # An unpublished, interrupted slot is repaired on retry, never included in the world list.
+        token=format(seed*30,'032x');stage=d/'firstday-pending'/('demo-'+token)
+        stage.mkdir();(stage/'partial').write_text('synthetic interrupted preparation')
+        guard(len(c('/app/api/worlds')['worlds'])==10,'unpublished save leaked')
+        fresh,_=create(c,'worker',seed*30,seed)
+        guard(not stage.exists() and dbfacts(d/'worlds'/fresh/'world.db')['origin']['kind']=='worker','failed recovery')
     with server(binary,d) as (_,c):
         select(c,first);guard(c(path(first))['day_done'],'lost first day on restart')
         copy=c('/app/api/worlds/'+first+'/duplicate',{'name':'Different label','reseed':False})['id']
@@ -91,6 +97,10 @@ def native(binary,d,seed):
         guard(not c('/app/api/state')['firstday_enabled'],'off flag')
         c('/app/api/firstday',{'kind':'worker','token':'a'*32},404);select(c,first);c(path(first),expected=404)
         guard(bool(c('/api/world').get('residents')),'ordinary game broken when disabled')
+    (d/'settings.json').write_text('{"mode":"models","check_updates":false}')
+    with server(binary,d) as (_,c):
+        c('/app/api/firstday',{'kind':'worker','token':'b'*32},409)
+        c(path(first)+'/advance',{},409)  # no credential, external call or payment
     return evidence
 def journeys(binary,tmp,out,chromium):
     metrics=[]
@@ -101,6 +111,7 @@ def journeys(binary,tmp,out,chromium):
             for i,(kind,width,locale) in enumerate((kind,w,l) for kind,w in zip(KINDS,(390,768,1440)) for l in ('ru','en')):
                 d=tmp/f'ui{i}';new_data(d);ctx=b.new_context(viewport={'width':width,'height':850},locale=locale,reduced_motion='reduce')
                 ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(('http://127.0.0.1:','data:','blob:')) else r.abort())
+                ctx.add_init_script("""document.addEventListener('click',e=>{const x=e.target.closest('[data-firstday],[data-start],#focus,#search,#advance'); if(!x)return; const key=x.hasAttribute('data-firstday')?'entrance':x.hasAttribute('data-start')?'create':x.id; const s=JSON.parse(sessionStorage.getItem('qa187')||'[]');s.push(key);sessionStorage.setItem('qa187',JSON.stringify(s))},true);document.addEventListener('input',e=>{if(e.target.id!=='search')return;const s=JSON.parse(sessionStorage.getItem('qa187')||'[]');s.push('typed');sessionStorage.setItem('qa187',JSON.stringify(s))},true)""")
                 page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_default_timeout(17000)
                 with server(binary,d) as (base,c):
                     page.goto(base+'/menu/');entry=page.locator('[data-firstday]');entry.focus();entry.press('Enter');page.locator('[data-start]').first.wait_for()
@@ -127,8 +138,20 @@ def journeys(binary,tmp,out,chromium):
                     page.get_by_role('button',name='Enter the full R6 world' if locale=='en' else 'Открыть полный мир R6').click()
                     page.wait_for_url(base+'/**');page.wait_for_selector('#play-tabs')
                     guard(c('/api/world')['world_id']==id,'landed in foreign world')
+                    focus=data['origin']['focus'];page.goto(base+'/#/people?r='+str(focus));page.locator('.rh-main h2').first.wait_for()
+                    guard(c('/api/resident/'+str(focus))['demonstration']==(kind!='from_zero'),'native API lost label')
+                    if kind!='from_zero':page.locator('[data-firstday-demo]').wait_for()
+                    else:guard(not page.locator('[data-firstday-demo]').count(),'ordinary resident marked as predefined')
+                    if i==3:page.screenshot(path=out/'r6-dossier-service.jpg',type='jpeg',quality=70)
+                    trace=page.evaluate("JSON.parse(sessionStorage.getItem('qa187')||'[]')")
+                    prefix=trace[:2];guard(prefix==['entrance','create'],'entrance gesture missing')
+                    measured={}
+                    for dest in ['focus','search','advance']:
+                        guard(dest in trace and trace.count(dest)==1,trace)
+                        measured[dest]=len(prefix)+trace.count(dest)
+                    guard('typed' in trace,'no real search input')
                     guard(not errors,f'browser errors: {errors}')
-                    metrics.append({'kind':kind,'width':width,'lang':locale,'seed':data['origin']['seed'],'entry_to_profile_activations':3,'entry_to_search_activations':3,'search_text_entries':1,'entry_to_confirmed_day_activations':3,'creation_ms':ms,'before_events':before['events'],'after_events':after['events'],'keyboard':True,'stock_viewer':True})
+                    metrics.append({'kind':kind,'width':width,'lang':locale,'seed':data['origin']['seed'],'entry_to_profile_activations':measured['focus'],'entry_to_search_activations':measured['search'],'search_text_entries_to_first_result':1,'entry_to_confirmed_day_activations':measured['advance'],'actual_gesture_trace':trace,'creation_ms':ms,'before_events':before['events'],'after_events':after['events'],'keyboard':True,'stock_viewer':True})
                 ctx.close()
         finally:b.close()
     return metrics
