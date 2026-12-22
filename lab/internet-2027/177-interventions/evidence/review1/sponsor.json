@@ -1,0 +1,17 @@
+{
+  "kind": "assigned_positive_control",
+  "seed": 17744,
+  "source_sha256": "e580316211fe1b10a8aad93a79208515202f07b0fbec4065e4970685f6b415c5",
+  "binary_sha256": "2157c09817f7e1918fe0a1d84b75485f9eb90047e984e6105d404fa5ccdb150d",
+  "results": {
+    "allow": [
+      {
+        "seq": 299,
+        "minute": 44640,
+        "minor": 112460,
+        "recipient": 1
+      }
+    ],
+    "deny": []
+  }
+}
