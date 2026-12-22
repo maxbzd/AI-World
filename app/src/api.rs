@@ -97,6 +97,7 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/worlds", get(list_worlds).post(create_world))
         .route("/compare/{left}/{right}", get(compare_worlds))
         .route("/worlds/{id}/experiment", post(experiment))
+        .route("/worlds/{id}/digital-fork", post(digital_fork).layer(axum::extract::DefaultBodyLimit::max(4096)))
         .route("/worlds/{id}/open", post(open_world))
         .route("/worlds/{id}/duplicate", post(duplicate_world))
         .route("/worlds/{id}/rename", post(rename_world))
@@ -148,6 +149,10 @@ async fn fallback(State(app): S, req: Request) -> Response {
         Ok(r) => r.map(Body::new),
         Err(e) => match e {},
     }
+}
+
+async fn digital_fork(State(app):S,Path(id):Path<String>,Json(req):Json<crate::interventions::Request>)->R{
+    Ok(Json(crate::interventions::handle(app,id,req).await.map_err(bad)?))
 }
 
 async fn ping(State(app): S) -> R {
