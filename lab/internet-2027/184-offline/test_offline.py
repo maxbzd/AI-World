@@ -99,6 +99,33 @@ class Contracts(unittest.TestCase):
             self.assertEqual((val["actions_seen"],val["actions_carried_out"]),(2,1))
             self.assertNotIn("PRIVATE-CONTENT",json.dumps(val))
             self.assertEqual(o.snapshot(path),val)
+    def test_snapshot_uses_one_read_transaction(self):
+        # A game may be progressing between queries. All report fields share a SQLite snapshot.
+        queries=[]
+        real=o.db_open
+        def watched(path):
+            con=real(path); con.set_trace_callback(queries.append); return con
+        with tempfile.TemporaryDirectory() as d:
+            db=Path(d)/"empty.sqlite"
+            sqlite3.connect(db).close()
+            with mock.patch.object(o,"db_open",watched), self.assertRaises(sqlite3.Error):
+                o.snapshot(db)
+            self.assertTrue(queries and queries[0]=="BEGIN")
+
+    def test_partial_native_failure_never_publishes_world(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as d:
+            d=Path(d); dest=d/"result"
+            args=SimpleNamespace(output=dest,binary=__file__,pack=d,residents=12,days=1,seed=5,
+                                 profile="rules",weights=None,hero="Вымышленная",about="условный пример")
+            def broken(binary,pack,db,cmd,args,env):
+                if cmd=="new":
+                    db.write_bytes(b"unfinished");return 1
+                raise o.OfflineError("injected native failure")
+            with mock.patch.object(o,"native",side_effect=broken), self.assertRaises(o.OfflineError):
+                o.play(args)
+            self.assertEqual(list(d.iterdir()),[])
+
     def test_missing_db_is_not_created(self):
         with tempfile.TemporaryDirectory() as d:
             missing=Path(d)/"missing.sqlite"

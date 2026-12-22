@@ -168,6 +168,8 @@ def db_open(path):
 def snapshot(db):
     """Owner-only summaries. Do not expose private names, biographies, thoughts, DMs or payloads."""
     with contextlib.closing(db_open(db)) as con:
+        # One consistent snapshot even if the live engine commits while read is open.
+        con.execute("BEGIN")
         root = con.execute("SELECT payload FROM events WHERE kind='world_created' ORDER BY seq LIMIT 1").fetchone()
         now = con.execute("SELECT value FROM meta WHERE key='now'").fetchone()
         if not root or not now:
