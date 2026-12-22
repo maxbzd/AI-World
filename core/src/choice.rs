@@ -36,7 +36,13 @@ pub enum Target {
     Join(u32),
 }
 pub const INTENT: &str = "Выбор жителя в сети";
-const REPLY: &str = "Спасибо, я получил сообщение.";
+const REPLIES: [&str; 2] = [
+    "Спасибо, я получил сообщение.",
+    "Понял, благодарю за новости.",
+];
+fn acknowledgement(s: &str) -> bool {
+    REPLIES.contains(&s)
+}
 impl Target {
     fn kind(self) -> usize {
         match self {
@@ -45,19 +51,32 @@ impl Target {
             Self::Join(_) => 2,
         }
     }
-    pub fn primitive(self) -> Primitive {
+    pub fn primitive_for(self, w: &World, actor: u32, at: SimTime) -> Primitive {
         match self {
             Self::Follow(who) => Primitive::Follow { who },
             Self::Join(group) => Primitive::JoinGroup { group },
             Self::Reply(to) => Primitive::Message {
                 to,
-                text: REPLY.into(),
+                // Native Judge rejects a duplicate recent utterance. Only change
+                // acknowledgement after a *new* non-ack incoming turn was projected.
+                text: if w
+                    .residents
+                    .get(&actor)
+                    .and_then(|r| r.threads.get(&to))
+                    .and_then(|th| th.iter().rev().find(|l| l.out && l.at <= at))
+                    .is_some_and(|l| l.text == REPLIES[0])
+                {
+                    REPLIES[1]
+                } else {
+                    REPLIES[0]
+                }
+                .into(),
             },
         }
     }
     fn minutes(self) -> i64 {
         match self {
-            Self::Reply(_) => 3 + REPLY.chars().count() as i64 / 30,
+            Self::Reply(_) => 3, // both acknowledgements have fewer than 30 characters
             Self::Follow(_) => 2,
             Self::Join(_) => 60,
         }
@@ -70,7 +89,7 @@ impl Target {
                 .get(&to)
                 .and_then(|r| r.threads.get(&who))
                 .and_then(|th| th.last())
-                .is_some_and(|m| !m.out && m.text == REPLY),
+                .is_some_and(|m| !m.out && acknowledgement(&m.text)),
             Self::Follow(x) => w
                 .residents
                 .get(&who)
@@ -83,7 +102,7 @@ impl Target {
             *id == who
                 && match (self, d) {
                     (Self::Reply(peer), Delta::Message { to, text }) => {
-                        peer == *to && text == REPLY
+                        peer == *to && acknowledgement(text)
                     }
                     (Self::Follow(peer), Delta::Follow { target }) => peer == *target,
                     (Self::Join(group), Delta::GroupJoin { id }) => group == *id,
@@ -205,12 +224,12 @@ fn offers(w: &World, r: &Resident, t: SimTime) -> BTreeMap<Target, i32> {
             .threads
             .get(&m.from)
             .and_then(|th| th.iter().rev().find(|l| l.at <= t));
-        if !round.is_some_and(|l| !l.out && l.at == m.at)
-            || r.threads
-                .get(&m.from)
-                .and_then(|th| th.iter().rev().find(|l| l.out && l.at <= t))
-                .is_some_and(|l| l.text == REPLY)
-        {
+        // Match the latest delivered line including contents (two different
+        // incoming messages may share a simulated minute). After our outgoing
+        // turn it is no longer actionable. Neither protocol ack starts a loop.
+        if !round.is_some_and(|l| {
+            !l.out && l.at == m.at && l.text == m.text && !acknowledgement(&l.text)
+        }) {
             continue;
         }
         let closeness = r

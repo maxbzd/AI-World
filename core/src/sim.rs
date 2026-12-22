@@ -1000,7 +1000,7 @@ impl Sim {
             let d = crate::choice::decide(&self.world, &self.store, id, clock, mode, Default::default())?;
             if let crate::choice::Outcome::Use(target) = d.outcome {
                 let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
-                let actions = judge.resolve(&self.world, id, crate::choice::INTENT, &[target.primitive()], clock, &context)?;
+                let actions = judge.resolve(&self.world, id, crate::choice::INTENT, &[target.primitive_for(&self.world,id,clock)], clock, &context)?;
                 if matches!(actions.as_slice(), [a] if a.ok && a.price.is_none() && a.minutes == d.minutes && target.matches(id, &a.effects)) {
                     self.emit(clock, Event::ActionResolved { id, intent: crate::choice::INTENT.into(), actions })?;
                     self.stats.actions_ok += 1;
