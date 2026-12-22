@@ -1,0 +1,69 @@
+{
+  "seed": 16273,
+  "initial_revision": 19,
+  "requests": 57,
+  "read_write_max_ms": 1523.736,
+  "total_client_errors": [],
+  "external_requests": [],
+  "booked": 20,
+  "attended": 3,
+  "stood_by": 6,
+  "last_budget": 2500,
+  "civic_events": 9,
+  "actual_visits": 1,
+  "visit_seq": 42,
+  "visit_minute": 1080,
+  "world_guard": 409,
+  "operator_guard": 403,
+  "off": 404,
+  "widths": [
+    390,
+    768,
+    1440
+  ],
+  "browser": "158.0.8127.0",
+  "desktop_peak_rss_kib": 65716,
+  "database_logical_bytes": [
+    49152,
+    81920
+  ],
+  "timings": {
+    "GET /api/civic": {
+      "n": 21,
+      "p50_ms": 1.511,
+      "p95_ms": 14.768
+    },
+    "UI Через сайт": {
+      "n": 1,
+      "p50_ms": 78.702,
+      "p95_ms": 78.702
+    },
+    "UI Лично в учреждении": {
+      "n": 1,
+      "p50_ms": 70.616,
+      "p95_ms": 70.616
+    },
+    "POST /api/civic": {
+      "n": 14,
+      "p50_ms": 1.508,
+      "p95_ms": 3.671
+    },
+    "UI Перейти ко времени приёма": {
+      "n": 1,
+      "p50_ms": 507.058,
+      "p95_ms": 507.058
+    },
+    "UI Получить услугу лично": {
+      "n": 1,
+      "p50_ms": 67.111,
+      "p95_ms": 67.111
+    },
+    "POST /api/run": {
+      "n": 1,
+      "p50_ms": 1523.736,
+      "p95_ms": 1523.736
+    }
+  },
+  "tested_code": "a9578d099cf5e1367789ce027c77727bb84628a1",
+  "desktop_sha256": "4e286b8a8f7ba9ae0fefc9c8404078538fd8be90e3f7a41967e22de10c1ae829"
+}
