@@ -358,7 +358,7 @@ impl Society {
         (!self.missions.contains_key(&group) || self.invites(id, t).any(|i| i.group == group))
             && !self.evenings.hired_worker(group, id, t, &self.deals)
     }
-    fn invites(&self, id: Id, t: SimTime) -> impl Iterator<Item = &Invitation> {
+    pub(crate) fn invites(&self, id: Id, t: SimTime) -> impl Iterator<Item = &Invitation> {
         self.invitations
             .get(&id)
             .into_iter()

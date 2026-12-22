@@ -79,6 +79,8 @@ pub struct Sim {
     scheduled: BTreeSet<ResidentId>,
     pub stats: RunStats,
     pub reading: social::reading::Reading,
+    /// Opt-in alternative to the Social80 spare weekly slot; never run both.
+    pub net_choice: Option<crate::choice::Mode>,
     /// Commit granularity of `run_until`, in simulated days. `None` commits once a month. A smaller
     /// step lets a viewer follow a slow run (real models) and bounds what a failure rolls back.
     pub chunk_days: Option<i64>,
@@ -107,7 +109,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
-        Sim { reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+        Sim { net_choice: crate::choice::Mode::from_env(), reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -987,6 +989,22 @@ impl Sim {
                 self.emit(clock, Event::ActionResolved { id, intent, actions: vec![action] })?;
                 clock = clock.plus_minutes(minutes);
                 self.stats.actions_ok += 1;
+            }
+        }
+        if weekly && offline && player.is_none() && self.reading.rule.is_none()
+            && clock.0.div_euclid(MIN_PER_DAY) == t.0.div_euclid(MIN_PER_DAY)
+            && let Some(mode) = self.net_choice
+        {
+            // The shortlist proposes only. Judge owns costs and admission; a rule/model
+            // disagreement cannot inject a different primitive or commit a refusal.
+            let d = crate::choice::decide(&self.world, &self.store, id, clock, mode, Default::default())?;
+            if let crate::choice::Outcome::Use(target) = d.outcome {
+                let judge = Judge { pack: &self.pack, brain: local.as_ref().unwrap_or(&self.brain), store: &self.store };
+                let actions = judge.resolve(&self.world, id, crate::choice::INTENT, &[target.primitive()], clock, &context)?;
+                if matches!(actions.as_slice(), [a] if a.ok && a.price.is_none() && a.minutes == d.minutes && target.matches(id, &a.effects)) {
+                    self.emit(clock, Event::ActionResolved { id, intent: crate::choice::INTENT.into(), actions })?;
+                    self.stats.actions_ok += 1;
+                }
             }
         }
         if weekly && offline && player.is_none() && self.reading.rule.is_some() {
