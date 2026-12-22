@@ -1,0 +1,86 @@
+[
+  {
+    "seed": 176401,
+    "n": 48,
+    "days": 14,
+    "cases": {
+      "stock": {
+        "milliseconds": 864.7,
+        "peak_rss_kib": 25508,
+        "events_sha256": "a9f5b9c9c3a1555e5f546367a3aeed15d7d7414e1cc7e83c47a05b615ef7c43d",
+        "attempts": 0,
+        "db_bytes": 569344
+      },
+      "off": {
+        "milliseconds": 545.1,
+        "peak_rss_kib": 25704,
+        "events_sha256": "a9f5b9c9c3a1555e5f546367a3aeed15d7d7414e1cc7e83c47a05b615ef7c43d",
+        "attempts": 0,
+        "db_bytes": 569344
+      },
+      "on": {
+        "milliseconds": 633.4,
+        "peak_rss_kib": 25872,
+        "events_sha256": "70993ad121ce42fdd41f89635f582a227d82107723f6ee590d802700f2d71ecc",
+        "attempts": 36,
+        "db_bytes": 565248
+      }
+    }
+  },
+  {
+    "seed": 176403,
+    "n": 48,
+    "days": 14,
+    "cases": {
+      "off": {
+        "milliseconds": 793.9,
+        "peak_rss_kib": 25700,
+        "events_sha256": "d791154267702775336fb70815b4956823766c602de741e4886af412b8cec96c",
+        "attempts": 0,
+        "db_bytes": 532480
+      },
+      "on": {
+        "milliseconds": 678.0,
+        "peak_rss_kib": 25700,
+        "events_sha256": "52c4d05996e0bbf4f493f665d9e457864ce0933565941d2a1320110e74c0be12",
+        "attempts": 34,
+        "db_bytes": 524288
+      },
+      "stock": {
+        "milliseconds": 749.0,
+        "peak_rss_kib": 25604,
+        "events_sha256": "d791154267702775336fb70815b4956823766c602de741e4886af412b8cec96c",
+        "attempts": 0,
+        "db_bytes": 532480
+      }
+    }
+  },
+  {
+    "seed": 176409,
+    "n": 48,
+    "days": 14,
+    "cases": {
+      "on": {
+        "milliseconds": 652.9,
+        "peak_rss_kib": 25684,
+        "events_sha256": "324461b5f32c29f4dd9471a27e13822644184b1622041ff40c1635d204c16143",
+        "attempts": 25,
+        "db_bytes": 499712
+      },
+      "stock": {
+        "milliseconds": 645.8,
+        "peak_rss_kib": 25396,
+        "events_sha256": "2871663b151a39066e195c9f3d993006ff752122ed085e4818d0cc2f91d3ba6c",
+        "attempts": 0,
+        "db_bytes": 532480
+      },
+      "off": {
+        "milliseconds": 805.5,
+        "peak_rss_kib": 25660,
+        "events_sha256": "2871663b151a39066e195c9f3d993006ff752122ed085e4818d0cc2f91d3ba6c",
+        "attempts": 0,
+        "db_bytes": 532480
+      }
+    }
+  }
+]
