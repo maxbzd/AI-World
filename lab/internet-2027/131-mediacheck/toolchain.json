@@ -1,0 +1,20 @@
+{
+  "binary_sha256": {
+    "artists": "ee478090a89a8ee1f7288904f1b917f08e0092448e924a4a873e0378c042340b",
+    "cinema": "2b915a0102b59b01425dc8b25c231b8cc67005201af9b02b95f167a088b112fd",
+    "cinema-base-driver": "2e815a773fc3f051727d9e8441802bec0ef39ea65ba064b6121b81c9eaa0af56",
+    "cinema-driver": "cc47deca298c193bfa39ee668ca75793bdfc14d81b3ca78e38dae5d46ec7a610",
+    "music": "7eac7a55c9029a222de158d5049ce6cbb29427e61b1bee8abc65d1b102a7a66d",
+    "pair-artists": "4cdf0b7c28cecd816a7d1bf2557f65bf7e292f222c85cd1394eb940d87e49e29",
+    "pair-world": "81ab74a93bacb3a20709ef45e6c9ed52ad30291c337e14e61a3885f9daeb9785",
+    "stock": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+    "world125": "c965c57b13fde25ae65e347d2a2418dd22b5765499f81ecf3190569b0c2bf78c",
+    "world127": "0ec4fa53972356f517366c2da0915691eed500d9ee51165b3faef204baef791b"
+  },
+  "git": "git version 2.56.1",
+  "other_binaries": "locally built from separate pinned worktrees; native artifacts shared only within same source checkout. No CI claimed.",
+  "platform": "Linux x86_64",
+  "python": "3.12.16",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "stock": "reused exact previously built binary; local stock checkout at manifest.base; matching published April stock artifact"
+}
