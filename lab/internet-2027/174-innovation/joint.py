@@ -47,5 +47,13 @@ if "[dev-dependencies]" not in text:
     manifest.write_text(text+"\n[dev-dependencies]\n"+test_dep+"\n")
 else:
     raise SystemExit("review changed dev dependencies before staging")
-s.run(["cargo","metadata","--offline","--format-version","1"],check=True,stdout=s.DEVNULL)
+# Cargo.lock already pins tempfile (used by the server). Add just its edge
+# to the temporary core package; do not resolve/download Windows-only crates.
+lock=Path("Cargo.lock")
+blocks=lock.read_text().split("[[package]]")
+core=next(i for i,b in enumerate(blocks) if b.startswith('\nname = "aiworld-core"\n'))
+mark=' "serde_json",\n'
+assert blocks[core].count(mark)==1 and ' "tempfile",' not in blocks[core]
+blocks[core]=blocks[core].replace(mark,mark+' "tempfile",\n')
+lock.write_text("[[package]]".join(blocks))
 print("staged pin 69 identical production module + 148",P148,"+ 172",P172)

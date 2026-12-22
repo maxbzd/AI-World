@@ -1,0 +1,212 @@
+[
+  {
+    "seed": 17401,
+    "events": 21417,
+    "residents_at_start": 32,
+    "rows": [
+      {
+        "seq": 8974,
+        "t": 438726,
+        "actor": 21,
+        "receipt": {
+          "op": "build",
+          "method": {
+            "subject": "hospitality",
+            "from": "book",
+            "to": "practice"
+          },
+          "proof": [
+            353756,
+            408586,
+            419056
+          ]
+        },
+        "minutes": 30,
+        "cash_delta_minor": 0,
+        "skill_delta": []
+      },
+      {
+        "seq": 9890,
+        "t": 482319,
+        "actor": 16,
+        "receipt": {
+          "op": "build",
+          "method": {
+            "subject": "coding",
+            "from": "book",
+            "to": "practice"
+          },
+          "proof": [
+            381455,
+            452045,
+            441995
+          ]
+        },
+        "minutes": 30,
+        "cash_delta_minor": 0,
+        "skill_delta": []
+      },
+      {
+        "seq": 12270,
+        "t": 595666,
+        "actor": 27,
+        "receipt": {
+          "op": "build",
+          "method": {
+            "subject": "marketing",
+            "from": "book",
+            "to": "practice"
+          },
+          "proof": [
+            494986,
+            585886,
+            575476
+          ]
+        },
+        "minutes": 30,
+        "cash_delta_minor": 0,
+        "skill_delta": []
+      },
+      {
+        "seq": 21279,
+        "t": 1042157,
+        "actor": 17,
+        "receipt": {
+          "op": "build",
+          "method": {
+            "subject": "hospitality",
+            "from": "book",
+            "to": "practice"
+          },
+          "proof": [
+            1001777,
+            1032497,
+            1021957
+          ]
+        },
+        "minutes": 30,
+        "cash_delta_minor": 0,
+        "skill_delta": []
+      }
+    ]
+  },
+  {
+    "seed": 17411,
+    "events": 22474,
+    "residents_at_start": 32,
+    "rows": [
+      {
+        "seq": 14882,
+        "t": 699601,
+        "actor": 10,
+        "receipt": {
+          "op": "build",
+          "method": {
+            "subject": "teamwork",
+            "from": "book",
+            "to": "practice"
+          },
+          "proof": [
+            638620,
+            653020,
+            659280
+          ]
+        },
+        "minutes": 30,
+        "cash_delta_minor": 0,
+        "skill_delta": []
+      },
+      {
+        "seq": 16429,
+        "t": 765536,
+        "actor": 20,
+        "receipt": {
+          "op": "build",
+          "method": {
+            "subject": "marketing",
+            "from": "book",
+            "to": "practice"
+          },
+          "proof": [
+            715166,
+            745436,
+            725276
+          ]
+        },
+        "minutes": 30,
+        "cash_delta_minor": 0,
+        "skill_delta": []
+      }
+    ]
+  },
+  {
+    "seed": 17412,
+    "events": 22282,
+    "residents_at_start": 32,
+    "rows": [
+      {
+        "seq": 1904,
+        "t": 90100,
+        "actor": 28,
+        "receipt": {
+          "op": "build",
+          "method": {
+            "subject": "teamwork",
+            "from": "book",
+            "to": "practice"
+          },
+          "proof": [
+            9450,
+            70060,
+            60460
+          ]
+        },
+        "minutes": 30,
+        "cash_delta_minor": 0,
+        "skill_delta": []
+      },
+      {
+        "seq": 9634,
+        "t": 464427,
+        "actor": 22,
+        "receipt": {
+          "op": "build",
+          "method": {
+            "subject": "hospitality",
+            "from": "book",
+            "to": "practice"
+          },
+          "proof": [
+            424161,
+            429921,
+            444381
+          ]
+        },
+        "minutes": 30,
+        "cash_delta_minor": 0,
+        "skill_delta": []
+      },
+      {
+        "seq": 15339,
+        "t": 727087,
+        "actor": 2,
+        "receipt": {
+          "op": "build",
+          "method": {
+            "subject": "law",
+            "from": "book",
+            "to": "practice"
+          },
+          "proof": [
+            676186,
+            681946,
+            696916
+          ]
+        },
+        "minutes": 30,
+        "cash_delta_minor": 0,
+        "skill_delta": []
+      }
+    ]
+  }
+]

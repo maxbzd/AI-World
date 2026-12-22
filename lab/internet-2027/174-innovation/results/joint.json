@@ -1,0 +1,35 @@
+{
+  "seed": 148001,
+  "days_after_fixture": 35,
+  "event_counts": {
+    "action_resolved": 265,
+    "bank_monthly": 1,
+    "born": 16,
+    "composer_v1": 7,
+    "consumption": 14,
+    "distress": 1,
+    "effects": 117,
+    "health_monthly": 3,
+    "living_costs": 16,
+    "payday": 32,
+    "reflected": 127,
+    "study_monthly": 1,
+    "work_monthly": 1,
+    "world_created": 1
+  },
+  "172_unique_actors": 0,
+  "172_first_refs": [],
+  "174_refs": [],
+  "172_accepted_with_effects": 0,
+  "composer_cases": 12,
+  "combined_tests": {
+    "composer148": 11,
+    "discovery": 16,
+    "innovation_public_feed": 4
+  },
+  "pins": {
+    "69": "75e1adf1676ef7bd44ac780916e0a42f81cb915f",
+    "148": "cd23bcaf005d18948f0334483646df6242bb8901",
+    "172": "3b997c19bb8c4d9bf0f9b72b0461c194bb87c2ad"
+  }
+}
