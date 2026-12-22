@@ -1,0 +1,58 @@
+"""Build a private CORE-only overlay on the reproducible #154 joint recipe. No merge or UI/server claim."""
+import argparse,difflib,json,shutil,subprocess
+from pathlib import Path
+from stage import version, git
+
+def weave(a,current,incoming):
+    a=a.splitlines(True); edits=[]
+    for src in [current,incoming]:
+        b=src.splitlines(True)
+        for tag,l,r,x,y in difflib.SequenceMatcher(a=a,b=b,autojunk=False).get_opcodes():
+            e=(l,r,b[x:y])
+            if tag!="equal" and e not in edits:edits.append(e)
+    out=[];end=0
+    for l,r,lines in sorted(edits,key=lambda e:(e[0],e[1])):
+        if l<end:raise ValueError(f"unresolved overlap at original line {l+1}")
+        out.extend(a[end:l]);out.extend(lines);end=r
+    return b"".join(out+a[end:])
+
+def replace(old,pattern,repl):
+    if old.count(pattern)!=1:raise ValueError("unrecognised pinned integration anchor: "+repr(pattern))
+    return old.replace(pattern,repl)
+
+def mix(staged,dst):
+    if dst.exists():raise FileExistsError(dst)
+    manifest=json.loads(Path(__file__).with_name("manifest.json").read_text())
+    # The input is an already privately staged, *unmodified* final #154 recipe, not an arbitrary workspace.
+    shutil.copytree(staged,dst,ignore=shutil.ignore_patterns("target",".git","__pycache__"))
+    base=manifest["base"]
+    for n,sha in [("148",manifest["cohort"]["148"]["sha"]),("152",manifest["cohort"]["152"]["sha"]),
+                  ("153",manifest["cohort"]["153"]["sha"]),("97",manifest["catalog97"]["sha"])]:
+        files=git("diff","--name-only",base,sha,"--","core/src").decode().splitlines()
+        for f in files:
+            p=dst/f; old=version(base,f); inc=version(sha,f)
+            try:
+                if old is None:
+                    if p.exists():raise ValueError("path already exists")
+                    p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(inc);continue
+                cur=p.read_bytes()
+                if f=="core/src/store.rs" and n=="153":
+                    # The query on the previous pin already fetches kind and subject at offsets 3,4.
+                    if b'SELECT t, payload, seq, kind, subject FROM events' not in cur:raise ValueError("unknown query")
+                    extra=inc.split(b"            let service_header=",1)[1].split(b"            visit(row.get(2)?, t, ev)?;",1)[0]
+                    anchor=b"            visit(row.get(2)?, t, ev)?;"
+                    out=replace(cur,anchor,b"            let service_header="+extra+anchor)
+                elif f=="core/src/events.rs" and n=="153":
+                    added=b"Event::ServiceTransferV1 { .. } | "
+                    rest=replace(inc,added,b"")
+                    out=weave(old,cur,rest)
+                    anchor=b"Event::WorldCreated { .. } | Event::Reseeded { .. }"
+                    out=replace(out,anchor,added+anchor)
+                else:out=weave(old,cur,inc)
+                p.write_bytes(out)
+            except Exception as e:raise RuntimeError(f"{n} {f}: {e}") from e
+    print("core overlay staged; catalogue is diagnostic; advertising checkout has NO live wallet adapter; server not composed")
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("upstream_stage",type=Path);p.add_argument("new_tree",type=Path)
+    a=p.parse_args();mix(a.upstream_stage,a.new_tree)

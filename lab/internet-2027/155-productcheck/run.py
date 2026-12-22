@@ -4,14 +4,15 @@ from collections import Counter,defaultdict
 from pathlib import Path
 import hashlib
 import json
+import os
 import subprocess
 import tempfile
 import time
 
 from productcheck import audit, need
 
-def cli(binary, *cmd, refuse=None):
-    p=subprocess.run([str(binary),*map(str,cmd)],text=True,capture_output=True,timeout=120)
+def cli(binary, *cmd, refuse=None, env=None):
+    p=subprocess.run([str(binary),*map(str,cmd)],text=True,capture_output=True,timeout=120,env=env)
     if refuse is not None:
         need(p.returncode!=0 and refuse in p.stderr,
              f"unexpected refusal for {cmd[0]}: {p.stderr[-250:]}")
@@ -61,12 +62,41 @@ def pair(stock,cat,game,seed):
             on=audit(db);again=audit(restart)
             need(digest(on)==digest(again),"uninterrupted != restarted")
             need(on["catalog"]==fresh["catalog"]==again["catalog"],"catalog lost on restart")
-            outputs[mode]={"before":initial[mode],"after":catalog_view(cat,db,mode),
+            market_env=dict(os.environ,AIWORLD_APPSTORES="1",AIWORLD_GROWTH="1")
+            growth=game.with_name("aiworld-growth")
+            summary=json.loads(cli(growth,"--db",db,"summary",env=market_env))
+            need(summary["revision"]==on["seq_end"] and summary["at"]==on["now"] and summary["simulation"],
+                 "growth snapshot not aligned with journal")
+            # Probe an actual nonfounder from a valid local resident view, not an invented id.
+            founders={x["founder"] for x in on["projects"]}
+            probe=None
+            for resident in range(1,21):
+                if resident in founders:continue
+                try:
+                    choice=json.loads(cli(growth,"--db",db,"plan","--actor",resident,"--max-minor",101,
+                                         "--policy","balanced",env=market_env))
+                except ValueError as e:
+                    # Upstream may reject a child or an unavailable resident. Other failures are bugs.
+                    if not any(k in str(e) for k in ("unavailable","недоступ","взросл","пользователь","житель")):raise
+                    continue
+                need(choice["now"]==on["now"] and choice["snapshot"]==summary["snapshot"]
+                     and choice["world_id"]==summary["world_id"], "wrong market observation")
+                probe={"resident":resident,"eligible_offers":choice["eligible_offers"],"ticket":choice["ticket"] is not None};break
+            need(probe is not None and digest(on)==digest(audit(db)),"no non-mutating nonfounder view")
+            outputs[mode]={"native_market":{"products":len(summary["products"]),"active_30d":summary["unique_active_30d"],
+                           "probe":probe},"before":initial[mode],"after":catalog_view(cat,db,mode),
                            "off_stock_sha256":off_record["event_sha256"],"restart_equal":True,
                            "on":reduced(on),"bytes":db.stat().st_size}
         need(initial["empty"]["eligibility"]!=initial["modern"]["eligibility"],
              "no configured catalog contrast")
-        return {"seed":seed,"days":10,"residents":20,"generation":{
+        ready=[p for p in outputs["empty"]["on"]["projects"] if p["ready_seq"]]
+        qualifies=any(p["founder"]!=q["founder"] and p["service"]!=q["service"] for p in ready for q in ready)
+        gates={"distinct_release_in_empty_world":qualifies,
+               "real_starter_competition":initial["modern"]["live_apps"]>initial["empty"]["live_apps"],
+               "founding_to_market_identity":"not provided by these pins",
+               "natural_repeat_with_verified_utility":"no auditable native receipt",
+               "monopoly":"not estimable without comparable active products and observation windows"}
+        return {"seed":seed,"assessment":gates,"days":10,"residents":20,"generation":{
                    "event_sha256":original["event_sha256"],"events":original["seq_end"]},
                 "stock":reduced(control),"modes":outputs,
                 "gameplay_event_equality":digest(outputs["empty"]["on"])==digest(outputs["modern"]["on"]),

@@ -33,6 +33,29 @@ def statement(row):
     return json.dumps(row, ensure_ascii=True, separators=(",", ":")).encode() + b"\n"
 
 
+def activity_windows(shops, start, now):
+    """Tracked opens only, not total market share: a multihomer counts once per app."""
+    windows=[]
+    for end in (now-43200, now):
+        begin=end-43200
+        pairs=Counter()
+        humans=set()
+        for key,shop in shops.items():
+            people={who for _,minute,who in shop["visits"] if begin<minute<=end}
+            if people:pairs[key]=len(people)
+            humans.update(people)
+        maximum=max(pairs.values(),default=0);total=sum(pairs.values())
+        leaders=[list(k) for k,n in sorted(pairs.items()) if n==maximum]
+        windows.append({"from_exclusive":begin,"to_inclusive":end,"fully_observed":begin>=start,
+            "active_people":len(humans),"active_app_people_pairs":total,"leaders":leaders,
+            "largest_share":None if not total else [maximum,total]})
+    # Two complete non-empty windows showing every observed user-app pair on ONE same service;
+    # not proof of a legal monopoly, commercial dominance, or zero unobserved users elsewhere.
+    usable=all(w["fully_observed"] and w["active_app_people_pairs"] for w in windows)
+    sustained=None if not usable else all(len(w["leaders"])==1 and w["largest_share"][0]==w["largest_share"][1]
+                  for w in windows) and windows[0]["leaders"]==windows[1]["leaders"]
+    return {"windows":windows,"all_tracked_activity_on_one_product_twice":sustained}
+
 def audit(path):
     """Does not infer a trusted causal origin from a request ID or caller label."""
     path = Path(path).resolve(strict=True)
@@ -59,10 +82,13 @@ def audit(path):
         for seq, minute, kind, subject, raw in db.execute(
                 "SELECT seq,t,kind,subject,payload FROM events ORDER BY seq"):
             e = strict_json(raw)
-            need(type(seq) is int and seq > seq_end and type(minute) is int, "bad seq/time")
+            need(type(seq) is int and seq == seq_end + 1 and type(minute) is int, "bad seq/time")
             seq_end = seq
             world_rows.update(statement([seq, minute, kind, subject, raw]))
             typ = e["type"]
+            watched={"world_created","reflected","action_resolved","effects","appstores_v1"}
+            if typ in watched or kind in watched:
+                need(kind==typ,f"payload/index mismatch at {seq}")
             types[kind] += 1
             if birth is None:
                 need(seq == 1 and typ == kind == "world_created", "missing initial world event")
@@ -130,15 +156,22 @@ def audit(path):
                 key=(q["product"]["owner"],q["product"]["work"])
                 if k=="open_shop":
                     need(key not in shops,"duplicate storefront")
-                    shops[key]={"visits":[],"editions":[]}
+                    shops[key]={"visits":[],"editions":[],"versions":set(),"recalled":set()}
                 s=shops.get(key)
                 if k in ("open_web","open_client","release","recall"):
                     need(s is not None, "store event before storefront")
                     if k in ("release","recall"):
-                        s["editions"].append([seq,k,q["intent"]["version"]])
+                        version=q["intent"]["version"]
+                        need(type(version) is int and version>0,"invalid edition")
+                        group="versions" if k=="release" else "recalled"
+                        need(version not in s[group] and (k=="release" or version in s["versions"]),
+                             "duplicate or nonexistent edition")
+                        s[group].add(version);s["editions"].append([seq,k,version])
                     elif q["actor"]!=key[0]:
-                        s["visits"].append([seq,minute//1440,q["actor"]])
+                        s["visits"].append([seq,minute,q["actor"]])
         need(birth is not None and not terms,"empty world or orphan founding receipt")
+        watermark = db.execute("SELECT seq FROM sqlite_sequence WHERE name='events'").fetchone()
+        need(watermark == (seq_end,), "native event watermark differs from last row")
         meta=dict(db.execute("SELECT key,value FROM meta WHERE key IN ('net97_catalog','now')"))
         need("now" in meta, "missing native clock")
         catalog = strict_json(meta["net97_catalog"]) if "net97_catalog" in meta else None
@@ -148,7 +181,7 @@ def audit(path):
         store_summary=[]
         for (owner,work),s in sorted(shops.items()):
             days=defaultdict(set)
-            for _,day,who in s["visits"]:days[who].add(day)
+            for _,minute,who in s["visits"]:days[who].add(minute//1440)
             store_summary.append(dict(owner=owner,work=work,explicit_opens=len(s["visits"]),
                 unique=len(days),repeat_different_days=sum(len(v)>=2 for v in days.values()),
                 editions=s["editions"],visit_refs=[x[0] for x in s["visits"]]))
@@ -156,8 +189,9 @@ def audit(path):
             event_sha256=world_rows.hexdigest(),terms_sha256=terms_hash.hexdigest(),terms=total,
             reflected_intent_strings=reflected,app_work_attempts=dict(native_app_attempts),
             projects=list(projects.values()),storefronts=store_summary,
+            market_activity=activity_windows(shops,birth["start"],int(meta["now"])),
             founding_uses=None,native_links_founding_to_store=None,
-            month_accepted=False,closed_before_ready=sum(bool(p["closed_seq"] and not p["ready_seq"]) for p in projects.values()))
+            closed_before_ready=sum(bool(p["closed_seq"] and not p["ready_seq"]) for p in projects.values()))
 
 
 if __name__=="__main__":
