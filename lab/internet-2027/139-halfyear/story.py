@@ -42,7 +42,22 @@ def play(repo, bindir, seed, trace):
             q=e[{"learn_v1":"request","vacancy132":"req","creative_v1":"request","freelance_v1":"command"}[k]]
             op=q.get("action",q.get("op")); verb=op.get("kind",op.get("op",op.get("type")))
             require(q["actor"]==who and verb==action,"receipt has wrong actor/action")
-            trace["chain"].append(dict(seq=seq,minute=t,kind=k,actor=who,action=action))
+            row=dict(seq=seq,minute=t,kind=k,actor=who,action=action)
+            # Keep numeric referents and charged effects only, never CV, course answer,
+            # image title, message, file scope, username or raw payload.
+            row["links"]={key:op[key] for key in ("application","vacancy","order","for_order","worker",
+                "board","recipient","invitation","course","module") if key in op}
+            if k=="learn_v1":
+                rc=e["receipt"]
+                row["receipt"]={key:rc[key] for key in ("seq","course","passed","amount_minor","cost_minutes")}
+                row["completed_at"]=(rc.get("progress") or {}).get("completed_at")
+            if k=="vacancy132" and e.get("hire"):
+                row["hire"]={key:e["hire"][key] for key in ("candidate","company","previous","wage_minor")}
+            if k=="creative_v1" and op.get("source",{}).get("kind")=="tile":
+                row["links"]["tile"]=op["source"]["id"]
+            if k=="freelance_v1" and e.get("transfer"):
+                row["transfer"]={key:e["transfer"][key] for key in ("buyer","worker","service","gross_minor","fee_minor")}
+            trace["chain"].append(row)
             return seq
         def snap():return call("examples/vacancy132_world","snapshot",db)
         def now():return int(sql("select value from meta where key='now'")[0][0])
@@ -104,7 +119,10 @@ def play(repo, bindir, seed, trace):
         eligible=[r["id"] for r in snap()["residents"] if r["id"] not in owners and r["employer"] is None]
         require(len(eligible)>=2,"too few independent residents")
         pupil=eligible[0]
-        trace.update(seed=seed,learner=pupil,employer=owner,market=company["id"],owner_assigned=True)
+        born=json.loads(sql("select payload from events where seq=1 and kind='world_created'")[0][0])
+        require(born["seed"]==seed and born["residents"]==24,"incorrect market origin")
+        trace.update(seed=seed,learner=pupil,employer=owner,market=company["id"],owner_assigned=True,
+                     header={k:born[k] for k in ("seed","residents","pack","pack_hash","start")})
         until(450)
         course=lesson(owner,"publish",brief=dict(title="Учебная мастерская",places=48,taken=19,ticket_minor=3840,fee_minor=345))["receipt"]["course"]
         first=lesson(pupil,"submit",course=course,module=1,copy="Свободно: 29",quoted_minor=345)
@@ -155,7 +173,7 @@ def play(repo, bindir, seed, trace):
         parties=[owner,artist,service];bals=lambda:[view(i)["cash_minor"] for i in parties]
         before=bals();paid=job(owner,"accept",order=order);after=bals()
         delta=[a-b for a,b in zip(after,before)];require(delta==[-12345,12000,345],"incorrect native payment")
-        trace.update(settlement_delta=delta,order=order,board=board,payment_seq=paid)
+        trace.update(settlement_delta=delta,balances_before=before,balances_after=after,order=order,board=board,payment_seq=paid,service=service)
         until(now()+32*1440)
         # Find an actual post-hire company payment and optional time after the order, not suggestions.
         for seq,t,k,who,raw in sql("select seq,t,kind,subject,payload from events where seq>? order by seq",(paid,)):
