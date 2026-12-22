@@ -67,6 +67,8 @@ def run_case(app,game,stock,source,seed):
         family_seq=witness(base,k);original=rows(base)
         new=top/"ordinary.db";run(stock,"new","--db",new,"--seed",seed,"--residents",24,"--pack",pack)
         orig_new=rows(new)
+        ordinary_off,ordinary_on=[top/(s+".db") for s in ["ordinary-off","ordinary-on"]]
+        clone(new,ordinary_off);clone(new,ordinary_on)
         def advance(exe,db,days):run(exe,"run","--db",db,"--pack",pack,"--mind","mock","--parallel",0,"--days",days)
         advance(stock,new,1);one=rows(new)
         first=next(json.loads(r[4])["id"] for r in orig_new if r[2]=="born");ordinary=collections.Counter(r[2] for r in one[len(orig_new):] if r[3]==first)
@@ -83,6 +85,10 @@ def run_case(app,game,stock,source,seed):
             v=view(db,a);i+=1
             return dict(type="act",actor=a,world_id=v["world_id"],expected_revision=v["revision"],expected_now=v["now"],request_id=f"city163-{i}",op=dict(kind=op,**kwargs))
         def act(db,a,op,**kwargs):return command(db,req(db,a,op,**kwargs))
+        advance(game,ordinary_off,1);demand(rows(ordinary_off)==one,"ordinary OFF mismatch")
+        act(ordinary_on,first,"enable");pre_day=len(rows(ordinary_on));advance(game,ordinary_on,1)
+        ord_after=rows(ordinary_on)[pre_day:];ord_view=view(ordinary_on,first)
+        day_compare={"only_intervention":"enable isolated #160 service; no appointments created by test","stock_off_journal_equal":True,"off_actor_events":dict(ordinary),"on_actor_events":dict(collections.Counter(row[2] for row in ord_after if row[3]==first)),"on_world_day_events":len(ord_after),"on_concerts":len(ord_view["concerts"]),"on_minutes":ord_view["now"]}
         start=view(on,k.host);demand(not start["enabled"] and not start["concerts"],"default off")
         origins={x["id"]:(x["city"],x["district"]) for x in start["people"]}
         act(on,k.host,"enable");act(on,k.host,"publish",service="Eventbrite",title="Семейный вечер",venue="Местный зал",artist=k.artist,start=k.start,minutes=k.duration,capacity=1,price_minor=k.price,work=None);act(on,k.artist,"confirm_set",concert=1)
@@ -115,7 +121,7 @@ def run_case(app,game,stock,source,seed):
         demand(ref==off_rows,"off/stock divergence");demand(rows(base)==original,"original save changed")
         demand(not view(off,k.guest)["concerts"] and witness(off,k)==witness(on,k)==family_seq,"family retention")
         def counts(rr):return {str(a):dict(collections.Counter(row[2] for row in rr[len(original):] if row[3]==a)) for a in [k.host,k.guest]}
-        return {"seed":seed,"residents":24,"base":BASE,"isolated":FEATURE,"ordinary_unedited_stock_day":{"actor":first,"new_events":len(one)-len(orig_new),"actor_events":dict(ordinary)},"family_controlled":{"members":[k.host,k.guest],"relation_source_seq":family_seq,"before_events":len(original),"days":7,"minutes_elapsed":week["now"]-start["now"],"ticket_reconciled_through_day_7":True,"off_equals_stock_exactly":True,"off_events":len(off_rows),"on_events":len(online),"off_family_events":counts(off_rows),"on_family_events":counts(online),"off_journal":hashed(norm(off_rows).encode()),"on_journal":hashed(norm(online).encode()),"scope_seals":sum(row[2]=="god" and json.loads(row[4]).get("note","").startswith("Афиша №160 v1:") for row in online),"economic_and_other_nonseal_rows":hashed(norm([row for row in online if not (row[2]=="god" and json.loads(row[4]).get("note","").startswith("Афиша №160 v1:"))]).encode()),"source_unchanged":True},"day_one_ticket":dict(evidence,request_ref=paid["event_ref"],remote_plan_denied=True,remote_absent=True,second_seat_refused=True,concurrent_last_seat_winners=1,repeat_same_ref=True),"damage":damaged,"whole_internet_on_off":None,"street_route":None,"month_accepted":False}
+        return {"seed":seed,"residents":24,"base":BASE,"isolated":FEATURE,"ordinary_unedited_stock_day":{"actor":first,"new_events":len(one)-len(orig_new),"actor_events":dict(ordinary),"paired_service_control":day_compare},"family_controlled":{"members":[k.host,k.guest],"relation_source_seq":family_seq,"before_events":len(original),"days":7,"minutes_elapsed":week["now"]-start["now"],"ticket_reconciled_through_day_7":True,"off_equals_stock_exactly":True,"off_events":len(off_rows),"on_events":len(online),"off_family_events":counts(off_rows),"on_family_events":counts(online),"off_journal":hashed(norm(off_rows).encode()),"on_journal":hashed(norm(online).encode()),"scope_seals":sum(row[2]=="god" and json.loads(row[4]).get("note","").startswith("Афиша №160 v1:") for row in online),"economic_and_other_nonseal_rows":hashed(norm([row for row in online if not (row[2]=="god" and json.loads(row[4]).get("note","").startswith("Афиша №160 v1:"))]).encode()),"source_unchanged":True},"day_one_ticket":dict(evidence,request_ref=paid["event_ref"],remote_plan_denied=True,remote_absent=True,second_seat_refused=True,concurrent_last_seat_winners=1,repeat_same_ref=True),"damage":damaged,"whole_internet_on_off":None,"street_route":None,"month_accepted":False}
 def mutations(rr,scope):
     k,host,guest,distant,orig=scope;tests={}
     def refuse(name,rows_,params):

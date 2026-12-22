@@ -79,7 +79,7 @@
         "reflected": 2
       }
     },
-    "on_journal": "151835fe6a47db5916b2840449934a75fa13b9fca5f9f71c4e37c166c04c2170",
+    "on_journal": "acf572772cd6770f9ab8376668fb73aec008c30b70019ae48aa45e63432fc2c2",
     "relation_source_seq": 50,
     "scope_seals": 7,
     "source_unchanged": true,
@@ -90,7 +90,16 @@
   "ordinary_unedited_stock_day": {
     "actor": 1,
     "actor_events": {},
-    "new_events": 19
+    "new_events": 19,
+    "paired_service_control": {
+      "off_actor_events": {},
+      "on_actor_events": {},
+      "on_concerts": 0,
+      "on_minutes": 1440,
+      "on_world_day_events": 19,
+      "only_intervention": "enable isolated #160 service; no appointments created by test",
+      "stock_off_journal_equal": true
+    }
   },
   "residents": 24,
   "seed": 16301,

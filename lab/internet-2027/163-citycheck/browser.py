@@ -35,8 +35,11 @@ def replay(app,source,chromium,seed,out,first="kyiv"):
                         demand(dims["width"]>0 and dims["height"]>0 and names[city] in dims["label"],"wrong canvas")
                         fn=f"{seed}-{w}-{city}.jpg";pg.screenshot(path=str(out/fn),type="jpeg",quality=60,timeout=25000)
                         steps.append({"width":w,"city":city,"map_visible":True,"canvas":dims,"image":fn,"sha256":hashlib.sha256((out/fn).read_bytes()).hexdigest()})
-                    # Browser back must restore the requested city, not just a URL fragment.
-                    pg.go_back(wait_until="commit");pg.wait_for_function("id=>document.querySelector('#wd-cities [data-id='+id+']')?.getAttribute('aria-pressed')==='true'",arg=first)
+                    # City filters use replaceState by contract. Back across a real page jump
+                    # should restore the selected city; do not fabricate a city-switch history.
+                    planet=pg.locator("#wd-planet");planet.focus();planet.press("Enter")
+                    pg.wait_for_url("**/#/planet*");pg.go_back(wait_until="commit")
+                    pg.wait_for_function("id=>document.querySelector('#wd-cities [data-id='+id+']')?.getAttribute('aria-pressed')==='true'",arg=second)
                     pg.goto(origin+"/#/world?city=citycheck_missing",wait_until="domcontentloaded")
                     pg.locator("#wd-status").get_by_text("нет 3D-модели",exact=False).wait_for()
                     demand(not pg.locator("#wd-frame").is_visible(),"fallback silently reused")
