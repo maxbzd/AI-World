@@ -42,6 +42,10 @@ python3 "$L/core_mix.py" "$D/selected" "$D/core-only"
 (cd "$D/core-only" && CARGO_TARGET_DIR="$D/tmix" cargo build --locked -p aiworld-core --bins)
 B="$D/tmix/debug"; S="$D/t0/debug/aiworld"
 (cd "$D/core-only" && CARGO_TARGET_DIR="$D/tmix" cargo test --locked -p aiworld-core --lib -- --test-threads=1)
+git show cd23bcaf005d18948f0334483646df6242bb8901:core/tests/composer148.rs > "$D/core-only/core/tests/composer148.rs"
+(cd "$D/core-only" && CARGO_TARGET_DIR="$D/tmix" cargo test --locked -p aiworld-core --test composer148 -- --test-threads=1)
+git show 8a3cf3e3ca707add5f9089192f3c66280a663f77:lab/internet-2027/153-services/campaign.py > "$D/153-native.py"
+python3 "$D/153-native.py" --stock "$S" --engine "$B/aiworld" --services "$B/aiworld-services" --seeds 155031
 for seed in 150001 155011 155021 155031 155041; do
   python3 "$L/run.py" --stock "$S" --catalog "$B/aiworld" --game "$B/aiworld" --seed "$seed" --manual > "$D/pair-$seed.json"
 done

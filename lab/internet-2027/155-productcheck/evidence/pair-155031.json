@@ -1,0 +1,560 @@
+{
+  "binaries": {
+    "stock": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+    "catalog": "d5ab6783129c19cc0ca1d48699daa84a38ccc3982d43de2483bed2cbb709d94a",
+    "game": "d5ab6783129c19cc0ca1d48699daa84a38ccc3982d43de2483bed2cbb709d94a"
+  },
+  "pair": {
+    "seed": 155031,
+    "assessment": {
+      "distinct_release_in_empty_world": true,
+      "real_starter_competition": false,
+      "founding_to_market_identity": "not provided by these pins",
+      "natural_repeat_with_verified_utility": "no auditable native receipt",
+      "monopoly": "not estimable without comparable active products and observation windows"
+    },
+    "days": 10,
+    "residents": 20,
+    "generation": {
+      "event_sha256": "ba76bc19d152c684863035ad6cf5f789b066ff99d252297b01b44064f70eab10",
+      "events": 21
+    },
+    "stock": {
+      "now": 14400,
+      "seq_end": 206,
+      "event_sha256": "51154a4cf43163d75d8c2a7e7b622a44f2e04a32d9a4b224a2190442a608bc56",
+      "terms_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "terms": 0,
+      "reflected_intent_strings": 65,
+      "app_work_attempts": {},
+      "projects": [],
+      "storefronts": [],
+      "market_activity": {
+        "windows": [
+          {
+            "from_exclusive": -72000,
+            "to_inclusive": -28800,
+            "fully_observed": false,
+            "active_people": 0,
+            "active_app_people_pairs": 0,
+            "leaders": [],
+            "largest_share": null
+          },
+          {
+            "from_exclusive": -28800,
+            "to_inclusive": 14400,
+            "fully_observed": false,
+            "active_people": 0,
+            "active_app_people_pairs": 0,
+            "leaders": [],
+            "largest_share": null
+          }
+        ],
+        "all_tracked_activity_on_one_product_twice": null
+      },
+      "founding_uses": null,
+      "native_links_founding_to_store": null,
+      "closed_before_ready": 0
+    },
+    "modes": {
+      "empty": {
+        "controlled_founder_use": [
+          {
+            "project": 22,
+            "founder_operator_probe": {
+              "result": 2,
+              "service": "distinct"
+            }
+          },
+          {
+            "project": 127,
+            "founder_operator_probe": {
+              "result": 3,
+              "service": "count"
+            }
+          }
+        ],
+        "native_market": {
+          "products": 0,
+          "active_30d": 0,
+          "probe": {
+            "resident": 1,
+            "visible_founding_products": [
+              22
+            ],
+            "eligible_offers": 0,
+            "ticket": false
+          }
+        },
+        "before": {
+          "mode": "empty",
+          "live_apps": 0,
+          "eligibility": {
+            "no_builtins": 79
+          },
+          "works": {
+            "in_progress": 0,
+            "published_not_necessarily_live": 0
+          }
+        },
+        "after": {
+          "mode": "empty",
+          "live_apps": 0,
+          "eligibility": {
+            "no_builtins": 79
+          },
+          "works": {
+            "in_progress": 0,
+            "published_not_necessarily_live": 0
+          }
+        },
+        "off_stock_sha256": "51154a4cf43163d75d8c2a7e7b622a44f2e04a32d9a4b224a2190442a608bc56",
+        "restart_equal": true,
+        "on": {
+          "now": 14400,
+          "seq_end": 218,
+          "event_sha256": "22349a8a8023c2a7f14f08c2e9a152ec36ef54280971d8bc580e501fea52ad60",
+          "terms_sha256": "7c65ab8608990b11d0900316d0ae86d693ef74f979b12cb05503499657a25406",
+          "terms": 10,
+          "reflected_intent_strings": 66,
+          "app_work_attempts": {},
+          "projects": [
+            {
+              "id": 22,
+              "founder": 11,
+              "service": "distinct",
+              "price_minor": 101,
+              "trace": [
+                {
+                  "seq": 22,
+                  "at": 360,
+                  "actor": 11,
+                  "op": "start"
+                },
+                {
+                  "seq": 37,
+                  "at": 1440,
+                  "actor": 11,
+                  "op": "work"
+                },
+                {
+                  "seq": 68,
+                  "at": 3600,
+                  "actor": 11,
+                  "op": "work"
+                },
+                {
+                  "seq": 83,
+                  "at": 4680,
+                  "actor": 11,
+                  "op": "work"
+                },
+                {
+                  "seq": 101,
+                  "at": 5760,
+                  "actor": 11,
+                  "op": "ready"
+                }
+              ],
+              "work_minutes": 90,
+              "materials_minor": 225,
+              "ready_seq": 101,
+              "closed_seq": null,
+              "buyers": []
+            },
+            {
+              "id": 127,
+              "founder": 5,
+              "service": "count",
+              "price_minor": 101,
+              "trace": [
+                {
+                  "seq": 127,
+                  "at": 7920,
+                  "actor": 5,
+                  "op": "start"
+                },
+                {
+                  "seq": 136,
+                  "at": 9000,
+                  "actor": 5,
+                  "op": "work"
+                },
+                {
+                  "seq": 142,
+                  "at": 10080,
+                  "actor": 5,
+                  "op": "work"
+                },
+                {
+                  "seq": 161,
+                  "at": 12240,
+                  "actor": 5,
+                  "op": "work"
+                },
+                {
+                  "seq": 197,
+                  "at": 13320,
+                  "actor": 5,
+                  "op": "ready"
+                }
+              ],
+              "work_minutes": 90,
+              "materials_minor": 225,
+              "ready_seq": 197,
+              "closed_seq": null,
+              "buyers": []
+            }
+          ],
+          "storefronts": [],
+          "market_activity": {
+            "windows": [
+              {
+                "from_exclusive": -72000,
+                "to_inclusive": -28800,
+                "fully_observed": false,
+                "active_people": 0,
+                "active_app_people_pairs": 0,
+                "leaders": [],
+                "largest_share": null
+              },
+              {
+                "from_exclusive": -28800,
+                "to_inclusive": 14400,
+                "fully_observed": false,
+                "active_people": 0,
+                "active_app_people_pairs": 0,
+                "leaders": [],
+                "largest_share": null
+              }
+            ],
+            "all_tracked_activity_on_one_product_twice": null
+          },
+          "founding_uses": null,
+          "native_links_founding_to_store": null,
+          "closed_before_ready": 0
+        },
+        "bytes": 208896
+      },
+      "modern": {
+        "controlled_founder_use": [
+          {
+            "project": 22,
+            "founder_operator_probe": {
+              "result": 2,
+              "service": "distinct"
+            }
+          },
+          {
+            "project": 127,
+            "founder_operator_probe": {
+              "result": 3,
+              "service": "count"
+            }
+          }
+        ],
+        "native_market": {
+          "products": 0,
+          "active_30d": 0,
+          "probe": {
+            "resident": 1,
+            "visible_founding_products": [
+              22
+            ],
+            "eligible_offers": 0,
+            "ticket": false
+          }
+        },
+        "before": {
+          "mode": "modern",
+          "live_apps": 0,
+          "eligibility": {
+            "candidate": 79
+          },
+          "works": {
+            "in_progress": 0,
+            "published_not_necessarily_live": 0
+          }
+        },
+        "after": {
+          "mode": "modern",
+          "live_apps": 0,
+          "eligibility": {
+            "candidate": 79
+          },
+          "works": {
+            "in_progress": 0,
+            "published_not_necessarily_live": 0
+          }
+        },
+        "off_stock_sha256": "51154a4cf43163d75d8c2a7e7b622a44f2e04a32d9a4b224a2190442a608bc56",
+        "restart_equal": true,
+        "on": {
+          "now": 14400,
+          "seq_end": 218,
+          "event_sha256": "22349a8a8023c2a7f14f08c2e9a152ec36ef54280971d8bc580e501fea52ad60",
+          "terms_sha256": "7c65ab8608990b11d0900316d0ae86d693ef74f979b12cb05503499657a25406",
+          "terms": 10,
+          "reflected_intent_strings": 66,
+          "app_work_attempts": {},
+          "projects": [
+            {
+              "id": 22,
+              "founder": 11,
+              "service": "distinct",
+              "price_minor": 101,
+              "trace": [
+                {
+                  "seq": 22,
+                  "at": 360,
+                  "actor": 11,
+                  "op": "start"
+                },
+                {
+                  "seq": 37,
+                  "at": 1440,
+                  "actor": 11,
+                  "op": "work"
+                },
+                {
+                  "seq": 68,
+                  "at": 3600,
+                  "actor": 11,
+                  "op": "work"
+                },
+                {
+                  "seq": 83,
+                  "at": 4680,
+                  "actor": 11,
+                  "op": "work"
+                },
+                {
+                  "seq": 101,
+                  "at": 5760,
+                  "actor": 11,
+                  "op": "ready"
+                }
+              ],
+              "work_minutes": 90,
+              "materials_minor": 225,
+              "ready_seq": 101,
+              "closed_seq": null,
+              "buyers": []
+            },
+            {
+              "id": 127,
+              "founder": 5,
+              "service": "count",
+              "price_minor": 101,
+              "trace": [
+                {
+                  "seq": 127,
+                  "at": 7920,
+                  "actor": 5,
+                  "op": "start"
+                },
+                {
+                  "seq": 136,
+                  "at": 9000,
+                  "actor": 5,
+                  "op": "work"
+                },
+                {
+                  "seq": 142,
+                  "at": 10080,
+                  "actor": 5,
+                  "op": "work"
+                },
+                {
+                  "seq": 161,
+                  "at": 12240,
+                  "actor": 5,
+                  "op": "work"
+                },
+                {
+                  "seq": 197,
+                  "at": 13320,
+                  "actor": 5,
+                  "op": "ready"
+                }
+              ],
+              "work_minutes": 90,
+              "materials_minor": 225,
+              "ready_seq": 197,
+              "closed_seq": null,
+              "buyers": []
+            }
+          ],
+          "storefronts": [],
+          "market_activity": {
+            "windows": [
+              {
+                "from_exclusive": -72000,
+                "to_inclusive": -28800,
+                "fully_observed": false,
+                "active_people": 0,
+                "active_app_people_pairs": 0,
+                "leaders": [],
+                "largest_share": null
+              },
+              {
+                "from_exclusive": -28800,
+                "to_inclusive": 14400,
+                "fully_observed": false,
+                "active_people": 0,
+                "active_app_people_pairs": 0,
+                "leaders": [],
+                "largest_share": null
+              }
+            ],
+            "all_tracked_activity_on_one_product_twice": null
+          },
+          "founding_uses": null,
+          "native_links_founding_to_store": null,
+          "closed_before_ready": 0
+        },
+        "bytes": 208896
+      }
+    },
+    "gameplay_event_equality": true,
+    "live_platform_contrast": false,
+    "origin": "closed temporary directory; only new/fork/catalog/run/report; no manual founder",
+    "elapsed_seconds": 7.175
+  },
+  "manual": {
+    "seed": 155031,
+    "assigned": true,
+    "visitor": 6,
+    "project": 34,
+    "other": 35,
+    "purchase_seq": 41,
+    "scope_from_other_save_refused": true,
+    "two_operator_invoked_uses": [
+      {
+        "at": 0,
+        "seq_before_and_after": 41,
+        "result": 2
+      },
+      {
+        "at": 1440,
+        "seq_before_and_after": 79,
+        "result": 2
+      }
+    ],
+    "label": "controlled functional use, NOT independent repeat use",
+    "result": {
+      "now": 1440,
+      "seq_end": 79,
+      "event_sha256": "aef137408c04f2360ee52f9012446aaf84849c4ec516dc6b55d7e67817305414",
+      "terms_sha256": "6215cca33b6b49790f738f76fd06517d64f16bde9b7b1fe4290f0cd63397ee7c",
+      "terms": 8,
+      "reflected_intent_strings": 14,
+      "app_work_attempts": {},
+      "projects": [
+        {
+          "id": 34,
+          "founder": 2,
+          "service": "distinct",
+          "price_minor": 101,
+          "trace": [
+            {
+              "seq": 34,
+              "at": 0,
+              "actor": 2,
+              "op": "start"
+            },
+            {
+              "seq": 36,
+              "at": 0,
+              "actor": 2,
+              "op": "work"
+            },
+            {
+              "seq": 37,
+              "at": 0,
+              "actor": 2,
+              "op": "work"
+            },
+            {
+              "seq": 38,
+              "at": 0,
+              "actor": 2,
+              "op": "work"
+            },
+            {
+              "seq": 39,
+              "at": 0,
+              "actor": 2,
+              "op": "ready"
+            },
+            {
+              "seq": 41,
+              "at": 0,
+              "actor": 6,
+              "op": "buy"
+            }
+          ],
+          "work_minutes": 90,
+          "materials_minor": 225,
+          "ready_seq": 39,
+          "closed_seq": null,
+          "buyers": [
+            6
+          ]
+        },
+        {
+          "id": 35,
+          "founder": 3,
+          "service": "count",
+          "price_minor": 101,
+          "trace": [
+            {
+              "seq": 35,
+              "at": 0,
+              "actor": 3,
+              "op": "start"
+            },
+            {
+              "seq": 40,
+              "at": 0,
+              "actor": 3,
+              "op": "close"
+            }
+          ],
+          "work_minutes": 0,
+          "materials_minor": 0,
+          "ready_seq": null,
+          "closed_seq": 40,
+          "buyers": []
+        }
+      ],
+      "storefronts": [],
+      "market_activity": {
+        "windows": [
+          {
+            "from_exclusive": -84960,
+            "to_inclusive": -41760,
+            "fully_observed": false,
+            "active_people": 0,
+            "active_app_people_pairs": 0,
+            "leaders": [],
+            "largest_share": null
+          },
+          {
+            "from_exclusive": -41760,
+            "to_inclusive": 1440,
+            "fully_observed": false,
+            "active_people": 0,
+            "active_app_people_pairs": 0,
+            "leaders": [],
+            "largest_share": null
+          }
+        ],
+        "all_tracked_activity_on_one_product_twice": null
+      },
+      "founding_uses": null,
+      "native_links_founding_to_store": null,
+      "closed_before_ready": 1
+    }
+  }
+}
