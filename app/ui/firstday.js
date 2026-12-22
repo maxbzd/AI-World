@@ -30,7 +30,7 @@ function locationTo(params,replace=true){
  history[replace?'replaceState':'pushState'](null,'',url);
 }
 function plain(){return link(tr('normal'),'/menu/#new')}
-function heading(title,sub){root.append(element('div',tr('eyebrow'),'kicker'),element('h1',title));if(sub)root.append(element('p',sub,'subtle'))}
+function heading(title,sub){const h=element('h1',title);h.tabIndex=-1;root.append(element('div',tr('eyebrow'),'kicker'),h);if(sub)root.append(element('p',sub,'subtle'))}
 function setHints(){hints=!hints;save('hints',hints?'on':'off');render();root.querySelector('[data-hints]')?.focus()}
 function hintsButton(){const b=button(hints?tr('hide'):tr('show'),setHints);b.dataset.hints='1';b.setAttribute('aria-pressed',String(hints));return b}
 function chooser(){
@@ -108,7 +108,10 @@ async function reload(){
  try{const app=await api('/state');if(seq!==generation)return;state=app;
  if(!state.firstday_enabled){screen='disabled';return}
  const id=url.searchParams.get('world');if(id){if(!/^[A-Za-z0-9_-]{1,60}$/.test(id))throw Error('Invalid world');
- if(app.world?.id!==id){screen='open';return}const w=await readWorld(id);if(seq!==generation)return;world=w}
+ if(app.world?.id!==id){
+ const saved=await api('/worlds');if(seq!==generation)return;
+ if(!saved.worlds.some(w=>w.id===id && w.demonstration===true))throw Error(lang==='en'?'Not a demonstration save':'Это не демонстрационное сохранение');
+ screen='open';return}const w=await readWorld(id);if(seq!==generation)return;world=w}
  }catch(e){if(seq===generation){screen='error';notes(tr('broken')+' '+e.message,true)}}finally{if(seq===generation){busy=false;render()}}
 }
 $('lang').onchange=e=>{lang=e.target.value;save('lang',lang);render()};
