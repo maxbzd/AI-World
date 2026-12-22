@@ -155,7 +155,7 @@ def audit(db, witness=None):
             need(type(r['schema']) is int and r['schema']==2 and integer(r['seq']) and r['seq']==seq and integer(inp['expected']) and inp['expected']==seq-1,'record_id_or_revision',seq)
             need(integer(inp['minute'],-(2**63)) and inp['minute']==t and request['minute']==t,'unexpected_time',seq)
             need(inp['world']==w['world']==request['world'],'wrong_world',seq)
-            need(integer(actor,1) and actor in residents and actor==s['actor'],'wrong_actor',seq)
+            need(integer(actor,1) and actor in residents and integer(s['actor'],1) and actor==s['actor'],'wrong_actor',seq)
             key=inp['key'];need(isinstance(key,str) and re.fullmatch(r'[A-Za-z0-9_-]{1,64}',key) and (actor,key) not in keys,'duplicate_or_invalid_request',seq)
             keys.add((actor,key))
             legs=[];rounding=0;basis=None
@@ -197,6 +197,8 @@ def audit(db, witness=None):
             ops[tag]+=1
         need(n==end,'truncated_window',n)
         seal=c.execute("select value from meta where key='licensing170-seal'").fetchone()
+        minute=c.execute("select value from meta where key='now'").fetchone()
+        need(integer(w['now'],-(2**63)) and minute==(str(w['now']),),'world_clock_disagreement',n)
         need(isinstance(w['seal'],str) and seal==(w['seal'],),'unsealed_end',n)
         need(ops['grant']>0 and ops['use']>0,'no_verified_payout',n)
         return {'status':'verified_window','seed':w['seed'],'start_seq':begin,'end_seq':end,'rows':n,'checked_ops':dict(ops),

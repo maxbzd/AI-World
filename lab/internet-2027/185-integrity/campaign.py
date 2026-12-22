@@ -57,7 +57,7 @@ def compare(db,w):
 
 
 def change(db,seq,func,at=None):
-    with sqlite3.connect(db) as c:
+    with closing(sqlite3.connect(db)) as c, c:
         (s,)=c.execute('select payload from events where seq=?',(seq,)).fetchone()
         e=json.loads(s);func(e['record'])
         c.execute('update events set payload=? where seq=?',(json.dumps(e),seq))
@@ -78,7 +78,7 @@ def trial(seed,bin,fix,td,days,storage=None,checker=None,trade=None):
     h=hashlib.sha256()
     with closing(check.read_copy(db)) as cn:
         for row in cn.execute('select seq,t,kind,subject,payload from events order by seq'):check.prefix_update(h,row)
-    w=dict(schema='integrity185.witness/1',seed=seed,start_seq=begin,world=init['world'],prefix_sha256=h.hexdigest(),opening=bag(fix,db),steps=[])
+    w=dict(schema='integrity185.witness/1',now=now,seed=seed,start_seq=begin,world=init['world'],prefix_sha256=h.hexdigest(),opening=bag(fix,db),steps=[])
     def make(i,key,op):
         obs=desk(i);return dict(key=key,minute=obs['minute'],expected=obs['revision'],world=obs['world'],op=op)
     def put(i,key,op):
@@ -111,11 +111,11 @@ def trial(seed,bin,fix,td,days,storage=None,checker=None,trade=None):
     rev,_=put(a,'revoke',{'op':'revoke','grant':g})
     w['end_seq']=rev;after=td/'reopened.sqlite';backup(db,after)
     # Fresh OS processes for every engine and audit step. Verify base save was not written.
+    with open(db,'rb') as src:retained=(hashlib.file_digest(src,'sha256').hexdigest(),os.stat(db).st_size)
     t0=time.monotonic_ns();original=readout(db,w,td,0);ms=(time.monotonic_ns()-t0)/1e6
     restored=readout(after,w,td,0)
     if original!=restored or bag(fix,after)!=w['steps'][-1]['observed']:raise AssertionError('reopen changed evidence')
     if original['refundable_minor']!=12345 or original['refundable_sales']!=1:raise AssertionError(original)
-    with open(db,'rb') as src:retained=(hashlib.file_digest(src,'sha256').hexdigest(),os.stat(db).st_size)
     dependencies={}
     if storage:
         # Real #181 archive open + mandatory strict replay + checked restore in another process.
@@ -159,11 +159,14 @@ def trial(seed,bin,fix,td,days,storage=None,checker=None,trade=None):
     mutant('intermediate_wallet',hidden,'wallet_disagreement')
     mutant('changed_receipt_checksum',lambda p,w:change(p,s1,lambda r:r.update(checksum=0)),'record_image_changed')
     def damage_seal(p,w):
-        with sqlite3.connect(p) as cn:cn.execute("update meta set value='damaged' where key='licensing170-seal'")
+        with closing(sqlite3.connect(p)) as cn, cn:cn.execute("update meta set value='damaged' where key='licensing170-seal'")
     mutant('changed_book_seal',damage_seal,'unsealed_end')
+    def damage_clock(p,w):
+        with closing(sqlite3.connect(p)) as cn, cn:cn.execute("update meta set value='999999' where key='now'")
+    mutant('changed_clock',damage_clock,'world_clock_disagreement')
     mutant('wrong_world',lambda p,w:w.update(world='0'*32+'-'+'1'*16),'wrong_world')
     def truncate(p,w):
-        with sqlite3.connect(p) as conn:conn.execute('delete from events where seq=?',(rev,))
+        with closing(sqlite3.connect(p)) as conn, conn:conn.execute('delete from events where seq=?',(rev,))
     mutant('truncation',truncate,'truncated_window')
     with open(db,'rb') as src:
         if retained!=(hashlib.file_digest(src,'sha256').hexdigest(),os.stat(db).st_size):raise AssertionError('audit modified input')
