@@ -79,6 +79,7 @@ pub struct Sim {
     scheduled: BTreeSet<ResidentId>,
     pub stats: RunStats,
     pub reading: social::reading::Reading,
+    pub inclusion_window: Option<fn(&World, ResidentId, SimTime, i64) -> bool>,
     /// Commit granularity of `run_until`, in simulated days. `None` commits once a month. A smaller
     /// step lets a viewer follow a slow run (real models) and bounds what a failure rolls back.
     pub chunk_days: Option<i64>,
@@ -107,7 +108,7 @@ fn norm(rng: &mut Rng, mean: f64, sd: f64, lo: f64, hi: f64) -> f32 {
 impl Sim {
     fn new(store: Store, pack: Pack, brain: Brain) -> Sim {
         let decision_limit=store.meta_get("decision_limit").ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0);
-        Sim { reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
+        Sim { inclusion_window: None, reading: social::reading::Reading::from_env(), decision_limit, world: World::default(), store, pack, brain, queue: BinaryHeap::new(), queued: BTreeSet::new(), scheduled: BTreeSet::new(), stats: RunStats::default(), chunk_days: None, prefetch: 0, asked_ahead: BTreeSet::new() }
     }
 
     /// Creates a new world file with a founding population drawn from the pack's statistics.
@@ -983,7 +984,7 @@ impl Sim {
             let me = &self.world.residents[&id];
             let alternative = if offline && crate::inclusion::enabled() {
                 let judge=Judge {pack:&self.pack,brain:local.as_ref().unwrap_or(&self.brain),store:&self.store};
-                crate::inclusion::offer(&self.world,id,clock,t.plus_days(1),&judge,&context)?
+                crate::inclusion::offer(&self.world,id,clock,t.plus_days(1),&judge,&context,self.inclusion_window)?
             } else {None};
             let routine = match alternative {
                 Some(a) => Some(a),

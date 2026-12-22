@@ -229,6 +229,12 @@ impl Store {
         Ok(out)
     }
 
+    /// Index-only presence check: an optional module with no adapter for an
+    /// external reservation system must not act on top of its reservations.
+    pub(crate) fn has_event_kind(&self, kind: &str) -> Result<bool> {
+        Ok(self.conn.query_row("SELECT EXISTS(SELECT 1 FROM events WHERE kind=?1)", [kind], |r| r.get(0))?)
+    }
+
     pub fn event_counts(&self) -> Result<Vec<(String, i64)>> {
         let mut st = self.conn.prepare("SELECT kind, COUNT(*) FROM events GROUP BY kind ORDER BY COUNT(*) DESC")?;
         let rows = st.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
