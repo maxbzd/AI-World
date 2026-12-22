@@ -88,7 +88,7 @@ def scoped_grant(t, who, now, residents, works, available, seq):
     need(isinstance(svc,dict) and set(svc)=={'operator','key'} and integer(svc['operator'],1)
          and svc['operator'] in residents and isinstance(svc['key'],str) and re.fullmatch(r'[A-Za-z0-9_-]{1,64}',svc['key']), 'invalid_service',seq)
     need(integer(t['work'],1) and (who,t['work']) in works, 'unpublished_or_wrong_owner',seq)
-    need(integer(t['start']) and integer(t['end']) and now<=t['start']<t['end'], 'invalid_term',seq)
+    need(integer(t['start'],-(2**63)) and integer(t['end'],-(2**63)) and now<=t['start']<t['end'], 'invalid_term',seq)
     rights=t['rights']; need(isinstance(rights,list) and 1<=len(rights)<=4 and len(set(rights))==len(rights) and set(rights)<={'show','adapt','translate','distribute'},'invalid_rights',seq)
     price=t['price_minor'];need(integer(price,0,10**12), 'invalid_price',seq)
     team=t['team'];need(isinstance(team,list) and len(team)<=16, 'invalid_team',seq)
@@ -124,7 +124,7 @@ def audit(db, witness=None):
         need(isinstance(w['world'],str) and re.fullmatch(r'[0-9a-f]{32}-[0-9a-f]{16}',w['world']),'invalid_world_scope')
         nonce=c.execute("select value from meta where key='licensing170-instance'").fetchone()
         need(nonce==(w['world'].split('-')[0],),'wrong_world')
-        checkpoints=iter(w['steps']);h=hashlib.sha256();n=0
+        checkpoints=iter(w['steps']);h=hashlib.sha256();n=0;genesis=False
         residents=set();works=set();grants={};sales={};paid=set();revoked=set();refunded=set();keys=set();ops=Counter()
         open_minor=0
         for row in rows:
@@ -136,14 +136,15 @@ def audit(db, witness=None):
                 # closed prefix is trusted; do not claim to replay its wider economy.
                 if k in ('world_created','born','died','work_monthly','licensing170'):
                     e=json_in(raw);need(e['type']==k,'prefix_header',seq)
-                    if k=='world_created':need(seq==1 and e['seed']==w['seed'],'wrong_genesis',seq)
+                    if k=='world_created':
+                        need(seq==1 and integer(w['seed'],0,2**64-1) and e['seed']==w['seed'],'wrong_genesis',seq);genesis=True
                     if k=='born':
                         need(e['id']==subject and e.get('real',False) is False,'non_synthetic_or_bad_birth',seq)
                         residents.add(subject)
                     if k=='died':residents.discard(subject)
                     if k=='work_monthly' and e['finished_quality'] is not None:works.add((e['id'],e['work']))
                     need(k!='licensing170','unsupported_existing_book',seq)
-                if seq==begin:need(h.hexdigest()==w['prefix_sha256'],'prefix_mismatch',seq)
+                if seq==begin:need(genesis and h.hexdigest()==w['prefix_sha256'],'prefix_mismatch',seq)
                 continue
             need(seq<=end,'unwitnessed_tail',seq)
             need(k=='licensing170' and subject is None,'unsupported_or_wrong_event_header',seq)
@@ -160,6 +161,9 @@ def audit(db, witness=None):
             legs=[];rounding=0;basis=None
             if tag=='grant':
                 tms=op['terms']; l,rr=scoped_grant(tms,actor,t,residents,works,balances,seq)
+                for prev,(other,gg,_,_) in grants.items():
+                    overlap=(gg['start']<tms['end'] and tms['start']<gg['end'] and set(gg['rights']) & set(tms['rights']))
+                    need(not (prev not in revoked and other==actor and gg['work']==tms['work'] and gg['service']==tms['service'] and overlap),'overlapping_grant',seq,prev)
                 grants[seq]=(actor,tms,l,rr)
             elif tag in ('use','revoke'):
                 basis=op['grant'];need(integer(basis,1) and basis in grants,'unknown_grant_id',seq)
@@ -189,8 +193,11 @@ def audit(db, witness=None):
                 need(a in balances,'unknown_wallet',seq,basis);balances[a]+=v
                 need(integer(balances[a],-(2**63)) and (v>=0 or balances[a]>=0),'insufficient_funds_or_overflow',seq,basis)
             need(balances==wallet_map(s['observed']),'wallet_disagreement',seq,basis)
+            need(hashlib.sha256(raw.encode()).hexdigest()==s['record_sha256'],'record_image_changed',seq,basis)
             ops[tag]+=1
         need(n==end,'truncated_window',n)
+        seal=c.execute("select value from meta where key='licensing170-seal'").fetchone()
+        need(isinstance(w['seal'],str) and seal==(w['seal'],),'unsealed_end',n)
         need(ops['grant']>0 and ops['use']>0,'no_verified_payout',n)
         return {'status':'verified_window','seed':w['seed'],'start_seq':begin,'end_seq':end,'rows':n,'checked_ops':dict(ops),
                 'refundable_sales':len(sales)-len(refunded),'refundable_minor':open_minor,'wallets_checked':len(balances),
