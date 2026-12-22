@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory(prefix='civic162-profile-') as profile, sync_pl
             assert resp.value.ok,resp.value.text();pg.wait_for_function("!document.querySelector('#confirm').disabled && !document.querySelector('#portal').hidden")
             record("UI "+name,(time.perf_counter()-started)*1000);return resp.value.json()
         t=commit('Через сайт')['ticket'];assert commit('Лично в учреждении')['ticket']==t
-        assert len(desk(a))==1 and view()['revision']==initial+2
+        assert len(desk(a))==1 and desk(a)[0]['date'] and view()['revision']==initial+2
         shot=args.out/'390-confirm.jpg';pg.set_viewport_size({'width':390,'height':850});click('Предложить дополнительные места');pg.locator('#confirm').focus()
         assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), pg.evaluate("[innerWidth,document.documentElement.scrollWidth,Array.from(document.querySelectorAll('body *')).filter(x=>x.getBoundingClientRect().right>innerWidth+1).map(x=>[x.tagName,x.id,Math.round(x.getBoundingClientRect().right)]).slice(0,12)]");pg.screenshot(path=str(shot),type='jpeg',quality=76,full_page=True);click('Отмена')
         assert view()['revision']==initial+2
@@ -78,7 +78,13 @@ with tempfile.TemporaryDirectory(prefix='civic162-profile-') as profile, sync_pl
         with concurrent.futures.ThreadPoolExecutor(2) as ex:raceout=list(ex.map(race,qs))
         assert sum(x is not None for x in raceout)==1;idx=next(i for i,x in enumerate(raceout) if x);winner=[b,c][idx];loser=[b,c][1-idx]
         assert desk(winner)[0]['status']=='waiting';assert 'заполнены' in send(req(view(),loser,'apply',slot=at,channel='portal'),409)['error']
-        stale=req(view(),a,'propose');op(b,'propose');assert 'Журнал' in send(stale,409)['error']
+        # Keep a real confirmation open while a second operator changes the world.
+        with pg.expect_response(lambda r:r.url==base+'/api/civic/desk') as refresh_request:click('Обновить')
+        assert refresh_request.value.ok;pg.locator('#portal').wait_for();click('Предложить дополнительные места');pg.locator('#terms').wait_for()
+        stale=req(view(),a,'propose');op(b,'propose');receipt_before=view()['revision']
+        with pg.expect_response(lambda r:r.url==base+'/api/civic' and r.request.method=='POST') as stale_response:click('Подтвердить')
+        assert stale_response.value.status==409;pg.get_by_text('Отказ: Журнал',exact=False).wait_for()
+        assert view()['revision']==receipt_before and 'Журнал' in send(stale,409)['error']
         before=view();op(a,'discuss',point='accessible_venue');after=view();assert before['budget_minor']==after['budget_minor']==10000 and before['services'][0]['capacity']==after['services'][0]['capacity']==1
         fund=req(after,0,'fund');assert 'Подтвердите' in api('/api/civic',fund,None,403)['error'];accepted=send(fund);assert send(fund)['replayed']
         balance=view()['budget_minor'];assert balance==2500 and accepted['assigned_minor']==7500 and desk(winner)[0]['status']=='booked'
