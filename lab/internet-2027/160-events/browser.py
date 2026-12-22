@@ -22,6 +22,7 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
         host,artist,buyer=max(groups.values(),key=len)[:3]
         pg.goto(base+'/menu/#worlds');entry=pg.get_by_role('button',name='Афиша',exact=True);entry.focus();pg.keyboard.press('Enter')
         pg.wait_for_url('**/concert160.html?world=*');pg.get_by_text('Афиша выключена. Просмотр ничего не меняет.').wait_for()
+        assert pg.locator('#actor').input_value()=='0' and pg.locator('#god').is_disabled()
         def updated(fn):
             with pg.expect_response(lambda r:r.url.endswith('/concert160') and '"type":"view"' in (r.request.post_data or '')) as result:fn()
             assert result.value.ok;v=result.value.json();pg.wait_for_function("!document.querySelector('#status').textContent.includes('Загружаем')");return v

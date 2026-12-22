@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s),world=new URLSearchParams(location.search).get('world');
 const endpoint='/app/api/worlds/'+encodeURIComponent(world||'')+'/concert160';
 let row=null,loading=false,serial=0;
-const actor=()=>Number($('#actor').value||1),god=()=>$('#god').checked;
+const actor=()=>Number($('#actor').value||0),god=()=>$('#god').checked;
 function node(type,text){const x=document.createElement(type);if(text!==undefined)x.textContent=text;return x}
 function people(sel,who){sel.replaceChildren(...row.people.map(p=>{const x=node('option',p.name+' · '+p.city+'/'+p.district+' (#'+p.id+')');x.value=p.id;return x}));sel.value=String(who)}
 async function api(body){
@@ -9,15 +9,15 @@ async function api(body){
   const o=await resp.json();if(!resp.ok)throw Error(o.error||'Мир недоступен');return o;
 }
 async function load(status=''){const n=++serial;const a=actor();row=null;draw();$('#status').textContent='Загружаем афишу…';
-  try{const fresh=await api({type:'view',actor:a});if(n!==serial)return;row=fresh;people($('#actor'),a);draw();$('#status').textContent=status||'Афиша обновлена.'}catch(e){if(n===serial)$('#status').textContent=e.message}
+  try{const fresh=await api({type:'view',actor:a});if(n!==serial)return;row=fresh;people($('#actor'),a);const observer=node('option','Открытая афиша · наблюдатель');observer.value='0';$('#actor').prepend(observer);$('#actor').value=String(a);draw();$('#status').textContent=status||'Афиша обновлена.'}catch(e){if(n===serial)$('#status').textContent=e.message}
 }
 async function act(op){if(!row||loading||!god())return;const a=actor();const q={type:'act',actor:a,world_id:row.world_id,expected_revision:row.revision,expected_now:row.now,request_id:crypto.randomUUID(),op};loading=true;draw();let result;
   try{await api(q);result='Изменение сохранено.'}catch(e){result=e.message}finally{loading=false;await load(result)}
 }
 const states={sale:'Продажа',live:'Идёт',finished:'Завершён',cancelled:'Отменён',registered:'Куплен',planned:'Запланировано',inside:'В зале',attended:'Посещён',absent:'Не пришёл',returned:'Возвращён'};
 function action(parent,label,fn){let b=node('button',label);b.type='button';b.disabled=!god()||loading;b.onclick=fn;parent.append(b);return b}
-function draw(){const sw=$('#switch'),board=$('#board');sw.replaceChildren();board.replaceChildren();$('#publish').hidden=true;$('#summary').textContent='';$('#actor').disabled=loading;$('#refresh').disabled=loading;$('#god').disabled=loading;if(!row)return;
-  const a=actor();$('#summary').textContent='Минута мира: '+row.now+' · Баланс: '+(row.cash_minor??'неизвестно')+' коп.';
+function draw(){const sw=$('#switch'),board=$('#board');sw.replaceChildren();board.replaceChildren();$('#publish').hidden=true;$('#summary').textContent='';$('#actor').disabled=loading;$('#refresh').disabled=loading;$('#god').disabled=loading||!actor()||!row;if(!row)return;
+  const a=actor();$('#summary').textContent='Минута мира: '+row.now+(a?' · Баланс: '+(row.cash_minor??'неизвестно')+' коп.':' · Открытый просмотр');
   action(sw,row.enabled?'Выключить афишу':'Включить афишу',()=>act({kind:row.enabled?'disable':'enable'}));
   if(!row.enabled){board.append(node('p','Афиша выключена. Просмотр ничего не меняет.'));return;}
   $('#publish').hidden=!god();const form=$('#create');people(form.elements.artist,Number(form.elements.artist.value)||row.people.find(p=>p.id!==a)?.id);form.querySelector('button').disabled=loading;
