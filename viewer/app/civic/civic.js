@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id), names={tool_library:'Прокат инструментов',repair_desk:'Консультация мастерской'},
  points={more_hours:'Нужны дополнительные часы',accessible_venue:'Важен доступный вход',keep_budget:'Сберечь бюджет'},
- statuses={booked:'место подтверждено',waiting:'лист ожидания',cancelled:'отменено',attended:'услуга оказана',expired:'время истекло без оказания услуги'};
+ statuses={booked:'место подтверждено',waiting:'лист ожидания',cancelled:'отменено',in_service:'житель на приёме',attended:'услуга оказана',expired:'время истекло без оказания услуги'};
 let v,mode=false,epoch=0,pending=null,sending=false;
 function option(parent,value,label){parent.add(new Option(label,value))}
 function button(parent,label,fn){let e=document.createElement('button');e.textContent=label;e.onclick=fn;parent.append(e);return e}
@@ -31,7 +31,7 @@ function draw(){
  if(['booked','waiting'].includes(row.status)&&v.now_minute<row.slot)button(li,'Отменить запись',()=>choose({kind:'cancel',ticket:row.ticket},'Отменить личную запись #'+row.ticket));
  if(row.status==='booked'&&v.now_minute<row.slot)button(li,'Перейти ко времени приёма',()=>{
  choose({kind:'advance',ticket:row.ticket},'Прокрутить весь игровой мир локально до '+time(row.slot)+' без внешних моделей. Это изменит день всех жителей, но НЕ отметит явку');});
- if(row.status==='booked'&&v.now_minute>=row.slot&&v.now_minute<row.slot+v.duration_minutes)button(li,'Получить услугу лично',()=>choose({kind:'attend',ticket:row.ticket},'Подтвердить явку и оказание услуги по записи #'+row.ticket));list.append(li)}
+ if(row.status==='booked'&&v.now_minute>=row.slot&&v.now_minute<row.slot+v.duration_minutes)button(li,'Получить услугу лично',()=>choose({kind:'attend',ticket:row.ticket},'Начать 30-минутный приём по записи #'+row.ticket));list.append(li)}
  if(!list.childElementCount)list.textContent='Здесь пока нет ваших обращений.';
 }
 async function refresh(message=''){let e=++epoch;forget();$('portal').hidden=true;note('Загружаем условия…');

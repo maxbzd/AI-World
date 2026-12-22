@@ -143,7 +143,11 @@ impl Civic {
         if t.cancelled {
             "cancelled"
         } else if t.attended {
-            "attended"
+            if now < t.slot + VISIT {
+                "in_service"
+            } else {
+                "attended"
+            }
         } else if now >= t.slot + VISIT {
             "expired"
         } else if self.confirmed(id, t) {

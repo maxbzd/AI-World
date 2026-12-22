@@ -165,6 +165,7 @@ fn shared_queues_budget_and_explicit_timed_visit() {
     s.run_until(SimTime(to)).unwrap();
     assert_eq!(desk(&s, b)[0]["status"], "booked");
     ok(&mut s, b, TOOL, Action::Attend { ticket: target });
+    assert_eq!(desk(&s, b)[0]["status"], "in_service");
     s.run_until(SimTime(at + 31)).unwrap();
     assert_eq!(desk(&s, b)[0]["status"], "attended");
     assert_eq!(desk(&s, a)[0]["status"], "expired");

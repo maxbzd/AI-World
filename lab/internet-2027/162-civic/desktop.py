@@ -76,7 +76,7 @@ with tempfile.TemporaryDirectory(prefix='civic162-profile-') as profile, sync_pl
         pg.set_viewport_size({'width':768,'height':850});assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), pg.evaluate("[innerWidth,document.documentElement.scrollWidth,Array.from(document.querySelectorAll('body *')).filter(x=>x.getBoundingClientRect().right>innerWidth+1).map(x=>[x.tagName,x.id,Math.round(x.getBoundingClientRect().right)]).slice(0,12)]")
         pg.screenshot(path=str(args.out/'768-funded.jpg'),type='jpeg',quality=76,full_page=True)
         time_receipt=commit('Перейти ко времени приёма');assert time_receipt['arrived_at']==at and not time_receipt['attended'] and desk(a)[0]['status']=='booked'
-        attendance=commit('Получить услугу лично');assert attendance['effect']=='attended' and desk(a)[0]['status']=='attended'
+        attendance=commit('Получить услугу лично');assert attendance['effect']=='attended' and desk(a)[0]['status']=='in_service'
         fresh=view();stop();launch();api(f'/app/api/worlds/{wid}/open',{});assert fresh==view();assert send(fund)['replayed']
         api('/api/run',{'days':1});assert desk(a)[0]['status']=='attended' and desk(winner)[0]['status']=='expired'
         stream=api('/api/events?limit=5000');evs=stream.get('events',[]) if isinstance(stream,dict) else stream
