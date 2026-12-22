@@ -280,6 +280,7 @@ def play(a):
 def main(argv=None):
     p = argparse.ArgumentParser(description="Автономный профиль AI World. Не загружает модели и не использует облако.")
     sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("profiles",help="Сравнить требования и происхождение ответов до запуска.")
     x = sub.add_parser("play",help="Создать отдельный вымышленный мир, героя и запустить игру.")
     x.add_argument("--output",required=True)
     x.add_argument("--binary",default=str(ROOT/"target"/"release"/("aiworld.exe" if os.name=="nt" else "aiworld")))
@@ -295,7 +296,14 @@ def main(argv=None):
     r.add_argument("--world",required=True,type=Path)
     a=p.parse_args(argv)
     try:
-        if a.cmd=="play":
+        if a.cmd=="profiles":
+            obj={"rules":{"weights_required":False,"network":"none","source":"mock-v1 / rules"},
+                 "cpu":{"weights_required":"local GGUF + llama-cpp-python","threads":2,
+                        "context_tokens":8192,"gpu_layers":0,"network":"private loopback"},
+                 "gpu":{"weights_required":"local GGUF + GPU-capable llama-cpp-python","threads":2,
+                        "context_tokens":8192,"gpu_layers_requested":"all","vram_measured":False,
+                        "network":"private loopback"}}
+        elif a.cmd=="play":
             obj=play(a)
         else:
             world=snapshot(a.world)
