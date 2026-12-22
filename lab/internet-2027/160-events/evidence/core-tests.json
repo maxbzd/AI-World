@@ -1,0 +1,14 @@
+{
+  "passed": 111,
+  "failed": 0,
+  "ignored": 2,
+  "measured": 0,
+  "filtered_out": 0,
+  "duration_s": 25.93,
+  "ignored_cases": [
+    "business::tests::print_economics ... ignored",
+    "identity::trials::paired_worlds ... ignored, explicit protocol: full 2-year paired worlds; run with --ignored --nocapture"
+  ],
+  "sha": "eab76be6a0d49dbd7fe2bac468174a2fda034b92",
+  "command": "cargo test --locked -p aiworld-core --lib"
+}
