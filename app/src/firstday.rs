@@ -7,7 +7,7 @@ use anyhow::{Result, anyhow, ensure};
 use axum::{Json, extract::{Path, State}, http::StatusCode};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::{fs, path::Path as FsPath, sync::Arc};
+use std::{fs, sync::Arc};
 
 const KEY: &str = "firstday.v1";
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -125,7 +125,8 @@ fn current(app:&App,id:&str)->Result<aiworld_server::AppState,ApiError>{
 }
 fn read(sim:&Sim)->Result<Value>{
     let o=marker(sim)?;
-    let residents=sim.world.residents.values().map(|p|json!({"id":p.id,"name":p.name,"profession":p.profession,"alive":p.alive,
+    let residents=sim.world.residents.values().map(|p|json!({"id":p.id,"name":p.name,"profession":p.profession,"alive":p.alive,"age":p.age(sim.world.now),"city":p.city,
+        "hobbies":if o.demonstration_ids.contains(&p.id) {p.portrait.as_ref().map(|it|&it.daily_life.hobbies)} else {None},
         "demonstration":o.demonstration_ids.contains(&p.id)})).collect::<Vec<_>>();
     let next=sim.world.start.plus_days(1);
     Ok(json!({"origin":o,"residents":residents,"now":sim.world.now.0,"start":sim.world.start.0,"date":sim.world.now.date_string(),
@@ -155,9 +156,4 @@ pub async fn advance(State(app):State<Arc<App>>,Path(id):Path<String>)->Reply{
     }
     let mut actual=st.query(Box::new(|s|read(s).map_err(|e|(StatusCode::INTERNAL_SERVER_ERROR,e.to_string())))).await?;
     actual["world_id"]=json!(id); Ok(Json(actual))
-}
-/// Read-only provenance detection used by ordinary-save sampling and evidence tooling.
-pub fn demo_save(dir:&FsPath)->bool{
-    let Ok(db)=rusqlite::Connection::open_with_flags(dir.join("world.db"),rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY) else{return false};
-    db.query_row("SELECT EXISTS(SELECT 1 FROM meta WHERE key=?1)",[KEY],|r|r.get(0)).unwrap_or(false)
 }
