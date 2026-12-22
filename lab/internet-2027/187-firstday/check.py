@@ -93,6 +93,13 @@ def native(binary,d,seed):
         select(c,first);guard(c(path(first))['day_done'],'lost first day on restart')
         copy=c('/app/api/worlds/'+first+'/duplicate',{'name':'Different label','reseed':False})['id']
         select(c,copy);guard(c(path(copy))['origin']==evidence['worker']['after']['origin'],'duplicate lost provenance')
+    # Damage only our test copy: navigation still works, while firstday must refuse it.
+    with sqlite3.connect(d/'worlds'/copy/'world.db') as db:
+        db.execute("UPDATE meta SET value=? WHERE key=?",('{"version":2}','firstday.v1'))
+    with server(binary,d) as (_,c):
+        select(c,copy)
+        guard(c('/api/resident/'+str(evidence['worker']['after']['origin']['focus'])).get('demonstration_status')=='unknown','optional metadata broke the dossier')
+        c(path(copy),expected=404);c(path(copy)+'/advance',{},404)
     with server(binary,d,{'AIWORLD_DISABLE_FIRSTDAY':'1'}) as (_,c):
         guard(not c('/app/api/state')['firstday_enabled'],'off flag')
         c('/app/api/firstday',{'kind':'worker','token':'a'*32},404);select(c,first);c(path(first),expected=404)
