@@ -1,0 +1,82 @@
+{
+  "seed": 16319,
+  "scope": "isolated #160 desktop, base 3D viewer; not a combined city",
+  "steps": [
+    {
+      "width": 390,
+      "city": "warsaw",
+      "map_visible": true,
+      "canvas": {
+        "width": 390,
+        "height": 589,
+        "label": "Варшава в 3D"
+      },
+      "image": "16319-390-warsaw.jpg",
+      "sha256": "69cb0b441878befb3d94423a8433ea918b931f52659a3bdfe35fca1c06dc34f7"
+    },
+    {
+      "width": 390,
+      "city": "kyiv",
+      "map_visible": true,
+      "canvas": {
+        "width": 390,
+        "height": 589,
+        "label": "Киев в 3D"
+      },
+      "image": "16319-390-kyiv.jpg",
+      "sha256": "89b0e1f76d5b56a6be2fe6954e649bf95200cc58ef9b219657b3fb829d6ef839"
+    },
+    {
+      "width": 768,
+      "city": "warsaw",
+      "map_visible": true,
+      "canvas": {
+        "width": 768,
+        "height": 589,
+        "label": "Варшава в 3D"
+      },
+      "image": "16319-768-warsaw.jpg",
+      "sha256": "738f26fbd44292520517351d67dd327d26d8ea3dedcbdd28945db2fc6896986f"
+    },
+    {
+      "width": 768,
+      "city": "kyiv",
+      "map_visible": true,
+      "canvas": {
+        "width": 768,
+        "height": 589,
+        "label": "Киев в 3D"
+      },
+      "image": "16319-768-kyiv.jpg",
+      "sha256": "8e5aa097ccb5f9fe2f790efa2233801dac0abde60350036b4fa58a5ad1070f8c"
+    },
+    {
+      "width": 1440,
+      "city": "warsaw",
+      "map_visible": true,
+      "canvas": {
+        "width": 1440,
+        "height": 604,
+        "label": "Варшава в 3D"
+      },
+      "image": "16319-1440-warsaw.jpg",
+      "sha256": "b9edbcada3b1016de3db41068bf210e2de30ccf70d1acbd573fe771a46257155"
+    },
+    {
+      "width": 1440,
+      "city": "kyiv",
+      "map_visible": true,
+      "canvas": {
+        "width": 1440,
+        "height": 604,
+        "label": "Киев в 3D"
+      },
+      "image": "16319-1440-kyiv.jpg",
+      "sha256": "e7f8b2c80fbf5bc48621493e7b53c3612c4dcffa1992fa131d08de3031344cbf"
+    }
+  ],
+  "unknown_city_rejected": true,
+  "observer_journal_unchanged": true,
+  "external_blocked": [],
+  "page_errors": []
+}
