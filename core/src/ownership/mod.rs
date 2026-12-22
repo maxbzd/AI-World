@@ -114,8 +114,8 @@ pub struct Receipt {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Payment {
-    from: Who,
-    to: Who,
+    pub(crate) from: Who,
+    pub(crate) to: Who,
     minor: i64,
 }
 #[derive(Clone, Debug)]
@@ -210,6 +210,16 @@ fn published(w: &World, t: SimTime, author: Who, id: u32) -> Result<&crate::mode
     Ok(item)
 }
 impl Ledger {
+    /// Stable work key is always (original author, work); a sale never renumbers a page.
+    pub fn source_operator(&self, author: Who, work: u32) -> Who {
+        self.apps
+            .values()
+            .find(|a| a.founder == author && a.work == Some(work))
+            .map_or(author, |a| a.owner)
+    }
+    pub fn source_recipient(&self, author: Who, work: u32) -> Who {
+        self.rights.get(&(author, work)).copied().unwrap_or(author)
+    }
     /// Optional upstream adapter: #149/151 retains payment authority for its native work.
     /// An unregistered work is outside this module; managed closure and membership are binding.
     pub fn source_allows(&self, author: Who, work: u32, viewer: Who) -> bool {

@@ -52,6 +52,10 @@ fn scope(path: &Path, raw: &str) -> Result<String> {
 }
 pub fn call(path: &Path, q: Request) -> Result<Value> {
     let write = matches!(q, Request::Act { .. });
+    ensure!(
+        !write || std::env::var_os("AIWORLD_OWNERSHIP").is_none_or(|v| v != "0"),
+        "ownership mutations disabled"
+    );
     let mut c = Connection::open_with_flags(
         path,
         if write {

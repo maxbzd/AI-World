@@ -151,6 +151,7 @@ impl Sim {
 
     fn open_inner(db: &Path, pack: Pack, brain: Brain, saved: bool) -> Result<Sim> {
         let store = Store::open(db)?;
+        let saved = saved || store.has_ownership_receipt()?;
         if saved { store.begin()?; }
         let mut sim = Sim::new(store, pack, brain);
         let mut check = saved.then(|| sim.store.saved_replay()).transpose()?;

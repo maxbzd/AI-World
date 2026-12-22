@@ -70,6 +70,9 @@ def experiment(home):
  x=d.read(u,'open_address',address=address);assert x['licensed_public_works'][0]['author']==s and x['featured_public_apps']==[other]
  d.deny(u,'pay_period','already covered',app=app)
  original=(cash(s),cash(b));d.deny(b,'accept','explicit quoted price',offer=q);d.deny(b,'accept','quoted price changed',offer=q,approved_price=340);req=d.req(b,'accept',offer=q,approved_price=400)
+ os.environ['AIWORLD_OWNERSHIP']='0'
+ try:d.no(req,'mutations disabled');assert d.view(b)['revision']==req['expected_revision']
+ finally:os.environ.pop('AIWORLD_OWNERSHIP',None)
  # Raise from the DB engine: ensure no success reported and no wallet/registry partial application.
  with sqlite3.connect(db) as c:c.execute("create trigger interrupted before insert on events when new.kind='ownership154' begin select raise(abort,'interrupted'); end;")
  d.no(req,'interrupted')
@@ -100,6 +103,11 @@ def experiment(home):
  with sqlite3.connect(copied) as c:
   seq=received[0]['seq'];raw=c.execute('select payload from events where seq=?',(seq,)).fetchone()[0];row=json.loads(raw);row['receipt']['payment']['minor']+=1;c.execute('update events set payload=? where seq=?',(json.dumps(row),seq))
  e.no(dict(method='view',actor=b),'receipt mismatch');assert proc(game,'report','--db',copied).returncode
+ with sqlite3.connect(copied) as c:c.execute('update events set payload=?,kind=? where seq=?',(raw,'other_header',seq))
+ assert 'ownership index mismatch' in proc(game,'report','--db',copied).stderr
+ with sqlite3.connect(copied) as c:c.execute("update events set kind='ownership154' where seq=?",(seq,));c.execute('delete from events where seq=(select max(seq) from events)')
+ assert proc(game,'report','--db',copied).returncode
+ e.refused+=2
  return dict(seed=args.seed,legacy_rows=legacy[0],roles=[s,b,m,u],source_revision=start[0],app=app,other=other,source_app=src,asset_sale_seq=received[0]['seq'],payment=400,refund=0,retry_payment=0,change_in_two_wallets=[new[0]-original[0],new[1]-original[1]],refusals=d.refused+e.refused,events=digest(db),read_write_calls=len(d.lat),median_cli_ms=round(sorted(d.lat)[len(d.lat)//2],2),archive_bytes=db.stat().st_size)
 with tempfile.TemporaryDirectory(prefix='net154-campaign-') as t:
  print(json.dumps(experiment(Path(t)),ensure_ascii=False))

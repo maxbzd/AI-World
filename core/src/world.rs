@@ -1566,6 +1566,7 @@ impl World {
         }
         // Peaks of wealth and audience, noted wherever money or followers may just have changed.
         let touched: Vec<ResidentId> = match ev {
+            Event::Ownership154 { receipt } => receipt.payment.map_or_else(Vec::new, |p| vec![p.from,p.to]),
             Event::BusinessMonthly { wages, dividends, .. } => wages.iter().chain(dividends.iter()).map(|(r, _)| *r).collect(),
             Event::ActionResolved { actions, .. } => actions.iter().flat_map(|a| a.effects.iter().map(|(r, _)| *r)).collect(),
             Event::God { targets, .. } => targets.clone(),
