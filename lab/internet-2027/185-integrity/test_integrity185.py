@@ -82,6 +82,19 @@ class Test(unittest.TestCase):
         self.w['steps'][0]['request']['op']['terms']['source']=None
         self.assertEqual(self.call(self.w)[0],0)
 
+    def test_omitted_empty_publisher_normalizes_but_named_wallet_required(self):
+        # First, dropping a real company from the authored intent must still fail.
+        del self.w['steps'][0]['request']['op']['terms']['publisher']
+        self.assertEqual(self.call(self.w)[1]['reason'],'intent_changed')
+        def grant(r,step):
+            r['input']['op']['terms'].update(publisher=None,author_bp=7500)
+            step['request']=copy.deepcopy(r['input']);del step['request']['op']['terms']['publisher']
+        def use(r,step):
+            r['rounding']=1;r['transfers'].pop();r['transfers'][1]['minor']=2
+            step['observed'].update({'resident:1':3,'company:9':0})
+        self.update_receipt(7,grant);self.update_receipt(8,use)
+        self.assertEqual(self.call(self.w)[0],0)
+
     def test_null_on_other_input_not_normalized(self):
         self.w['steps'][1]['request']['op']['usage']=None
         self.assertEqual(self.call(self.w)[1]['reason'],'intent_changed')

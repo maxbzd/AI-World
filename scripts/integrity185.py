@@ -204,8 +204,13 @@ def audit(db, witness=None):
             # quietly discard null or absent values for any other operation/field.
             if tag=='grant' and isinstance(request.get('op'),dict) and request['op'].get('op')=='grant':
                 terms_in=request['op'].get('terms')
-                if isinstance(terms_in,dict) and 'source' in terms_in and terms_in['source'] is None:
-                    normalized=request|{'op':request['op']|{'terms':{k:v for k,v in terms_in.items() if k!='source'}}}
+                if isinstance(terms_in,dict):
+                    norm=terms_in.copy()
+                    if norm.get('source') is None:norm.pop('source',None)
+                    # Unlike source, Grant::publisher serializes None as explicit null.
+                    # A named publisher is retained verbatim and its split must match.
+                    if 'publisher' not in norm:norm['publisher']=None
+                    normalized=request|{'op':request['op']|{'terms':norm}}
             need(canonical(inp)==canonical(normalized),'intent_changed',seq,basis)
             transfers=r['transfers'];need(isinstance(transfers,list),'invalid_transfers',seq,basis)
             actual=[]
