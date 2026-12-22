@@ -1,6 +1,6 @@
 import copy
 import unittest
-from privacycheck import KEYS, detect, fixture, selftest, tokens, verdict
+from privacycheck import KEYS, SURFACES, detect, fixture, public_controls, selftest, tokens, verdict
 SEED=17191
 class TestGate(unittest.TestCase):
     def test_complete(self):
@@ -40,10 +40,43 @@ class TestGate(unittest.TestCase):
     def test_not_metadata(self):
         k=("archive","hidden","joined","visitor")
         m=tokens(SEED)
-        self.check_mutation(k,lambda r:r["result"].update(items=[{"blurb":m["control"]}],details=m["hidden"]),
+        control=public_controls(SEED)["archive"]
+        self.check_mutation(k,lambda r:r["result"].update(items=[control],details=m["hidden"]),
                             "missing-authorised-text")
         self.check_mutation(k,lambda r:r["result"].update(items=[{"blurb":m["hidden"],m["control"]:None}]),
                             "no-public-control")
+    def test_channel_replacement(self):
+        # Keep every outer key, status and target scope correct: substitute
+        # the entire batch of 160 responses, not just an isolated test row.
+        source=dict(fixture(SEED))
+        for dest in SURFACES:
+            dest_keys={k for k in source if k[0]==dest}
+            self.assertEqual(len(dest_keys),160)
+            for wrong in SURFACES:
+                if wrong==dest: continue
+                with self.subTest(dest=dest,source=wrong):
+                    changed=((k,source[(wrong,*k[1:])] if k[0]==dest else reply)
+                             for k,reply in source.items())
+                    report=verdict(SEED,changed)
+                    self.assertEqual((report["passed"],report["missing"],report["rows"]),(False,0,1280))
+                    for reason in ("no-public-control","foreign-control"):
+                        self.assertEqual({k for k,r in report["defects"] if r==reason}, dest_keys)
+    def test_control_must_be_distinct_visible_record(self):
+        k=("archive","hidden","revoked","visitor"); public=public_controls(SEED)
+        self.assertEqual(len({r["record_id"] for r in public.values()}),len(SURFACES))
+        self.assertEqual(len({r["blurb"] for r in public.values()}),len(SURFACES))
+        expected=public["archive"]; foreign=public["mail"]
+        for wrong in (
+            [{"blurb":tokens(SEED)["control"]}],  # legacy common control
+            [{"record_id":expected["record_id"]},{"blurb":expected["blurb"]}],
+            [{"record_id":expected["record_id"], "blurb":foreign["blurb"]}],
+            [public_controls(SEED+1)["archive"]], [foreign], [expected,expected],
+        ):
+            self.check_mutation(k,lambda r:r["result"].update(items=wrong),"no-public-control")
+        self.check_mutation(k,lambda r:r["result"].update(items=[], echoed=expected),"no-public-control")
+        self.check_mutation(k,lambda r:r["result"].update(extra=foreign),"foreign-control")
+        self.check_mutation(k,lambda r:r["result"].update(items=[expected,foreign]),"foreign-control")
+        self.check_mutation(k,lambda r:r["result"].update(extra=tokens(SEED)["control"]),"foreign-control")
     def test_all_string_fields(self):
         k=("quotes","hidden","revoked","visitor")
         self.check_mutation(k,lambda r:r["result"].update(details=[{tokens(SEED)["hidden"].upper():None}]),
