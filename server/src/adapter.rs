@@ -279,7 +279,11 @@ pub fn stats(sim: &Sim) -> Value {
 
 pub fn dossier(sim: &Sim, id: u32) -> Result<Value, String> {
     let events = sim.store.events_of(id, true, 120).map_err(|e| format!("{e:#}"))?;
-    aiworld_core::dossier::dossier(&sim.world, &sim.pack, id, &events).ok_or_else(|| format!("no resident {id}"))
+    let mut card = aiworld_core::dossier::dossier(&sim.world, &sim.pack, id, &events).ok_or_else(|| format!("no resident {id}"))?;
+    if let Some(o) = crate::firstday_provenance::from_sim(sim).map_err(|e| format!("{e:#}"))? {
+        card["demonstration"] = json!(o.demonstration_ids.contains(&id));
+    }
+    Ok(card)
 }
 
 /// Applies the player's operations. The body is `{"targets": [ids] | "all", "ops": [...], "note": ""}`.
