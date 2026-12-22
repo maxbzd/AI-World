@@ -117,7 +117,7 @@ class Contracts(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             d=Path(d); dest=d/"result"
             args=SimpleNamespace(output=dest,binary=__file__,pack=d,residents=12,days=1,seed=5,
-                                 profile="rules",weights=None,hero="Вымышленная",about="условный пример")
+                                 profile="rules",weights=None,age=29,sex="female",hero="Вымышленная",about="условный пример")
             def broken(binary,pack,db,cmd,args,env):
                 if cmd=="new":
                     db.write_bytes(b"unfinished");return 1

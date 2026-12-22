@@ -239,6 +239,8 @@ def play(a):
     if not binary.is_file():
         raise OfflineError("Не найден бинарник aiworld. Соберите cargo build --locked -p aiworld-core --bin aiworld.")
     pack = Path(a.pack).resolve()
+    if not 14 <= a.age <= 100:
+        raise OfflineError("Возраст нового персонажа: от 14 до 100 лет.")
     if not 1 <= a.residents <= 3000 or not 1 <= a.days <= 365 or not 0 <= a.seed < 2**64:
         raise OfflineError("Допустимо: 1–3000 жителей, 1–365 дней и seed u64.")
     backend = Backend(a.profile, a.weights, a.seed)
@@ -252,7 +254,7 @@ def play(a):
         with engine_profile(backend, tmp) as (flags, env):
             timings["new"] = native(binary, pack, db, "new", ["--seed",str(a.seed),"--residents",str(a.residents)], env)
             timings["hero"] = native(binary, pack, db, "add-person",
-                ["--name",a.hero,"--invented","--sex","female","--age","29","--about",a.about,*flags], env)
+                ["--name",a.hero,"--invented","--sex",a.sex,"--age",str(a.age),"--about",a.about,*flags], env)
             with contextlib.closing(db_open(db)) as con:
                 hero = con.execute("SELECT subject,seq FROM events WHERE kind='born' ORDER BY seq DESC LIMIT 1").fetchone()
                 portrait = con.execute("SELECT seq FROM events WHERE kind='portrait' AND subject=?",(hero[0],)).fetchone()
@@ -293,6 +295,8 @@ def main(argv=None):
     x.add_argument("--residents",type=int,default=12)
     x.add_argument("--days",type=int,default=1)
     x.add_argument("--hero",default="Мира Ветрова")
+    x.add_argument("--age",type=int,default=29,help="Возраст, заданный явно (14–100); из текста не угадывается.")
+    x.add_argument("--sex",choices=("female","male"),default="female")
     x.add_argument("--about",default="Вымышленная жительница: рисует и хочет открыть мастерскую.")
     r=sub.add_parser("read",help="Перечитать фактический журнал ранее созданного мира, не продвигая время.")
     r.add_argument("--world",required=True,type=Path)
