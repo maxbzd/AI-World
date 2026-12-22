@@ -1,0 +1,191 @@
+{
+  "chain": [
+    {
+      "seq": 33,
+      "minute": 450,
+      "kind": "learn_v1",
+      "actor": 3,
+      "action": "publish"
+    },
+    {
+      "seq": 34,
+      "minute": 450,
+      "kind": "learn_v1",
+      "actor": 1,
+      "action": "submit"
+    },
+    {
+      "seq": 55,
+      "minute": 1890,
+      "kind": "learn_v1",
+      "actor": 1,
+      "action": "submit"
+    },
+    {
+      "seq": 56,
+      "minute": 1935,
+      "kind": "vacancy132",
+      "actor": 1,
+      "action": "resume"
+    },
+    {
+      "seq": 57,
+      "minute": 1935,
+      "kind": "vacancy132",
+      "actor": 3,
+      "action": "post"
+    },
+    {
+      "seq": 58,
+      "minute": 1935,
+      "kind": "vacancy132",
+      "actor": 1,
+      "action": "apply"
+    },
+    {
+      "seq": 59,
+      "minute": 1935,
+      "kind": "vacancy132",
+      "actor": 3,
+      "action": "interview"
+    },
+    {
+      "seq": 60,
+      "minute": 1980,
+      "kind": "vacancy132",
+      "actor": 3,
+      "action": "offer"
+    },
+    {
+      "seq": 61,
+      "minute": 1980,
+      "kind": "vacancy132",
+      "actor": 1,
+      "action": "sign"
+    },
+    {
+      "seq": 90,
+      "minute": 2640,
+      "kind": "creative_v1",
+      "actor": 2,
+      "action": "draw"
+    },
+    {
+      "seq": 91,
+      "minute": 2640,
+      "kind": "creative_v1",
+      "actor": 2,
+      "action": "make"
+    },
+    {
+      "seq": 92,
+      "minute": 2640,
+      "kind": "creative_v1",
+      "actor": 2,
+      "action": "publish"
+    },
+    {
+      "seq": 93,
+      "minute": 2640,
+      "kind": "creative_v1",
+      "actor": 3,
+      "action": "invite"
+    },
+    {
+      "seq": 94,
+      "minute": 2640,
+      "kind": "creative_v1",
+      "actor": 2,
+      "action": "answer"
+    },
+    {
+      "seq": 95,
+      "minute": 2640,
+      "kind": "freelance_v1",
+      "actor": 3,
+      "action": "open"
+    },
+    {
+      "seq": 96,
+      "minute": 2640,
+      "kind": "freelance_v1",
+      "actor": 2,
+      "action": "offer"
+    },
+    {
+      "seq": 97,
+      "minute": 2640,
+      "kind": "freelance_v1",
+      "actor": 3,
+      "action": "select"
+    },
+    {
+      "seq": 98,
+      "minute": 2640,
+      "kind": "freelance_v1",
+      "actor": 2,
+      "action": "outline"
+    },
+    {
+      "seq": 99,
+      "minute": 2670,
+      "kind": "freelance_v1",
+      "actor": 3,
+      "action": "approve"
+    },
+    {
+      "seq": 120,
+      "minute": 4080,
+      "kind": "freelance_v1",
+      "actor": 2,
+      "action": "submit"
+    },
+    {
+      "seq": 121,
+      "minute": 4125,
+      "kind": "freelance_v1",
+      "actor": 3,
+      "action": "accept"
+    }
+  ],
+  "refusals": [],
+  "scope": "four pinned modules, shared test market; staged, not autonomous",
+  "seed": 139301,
+  "learner": 1,
+  "employer": 3,
+  "market": 1,
+  "owner_assigned": true,
+  "hire_observed": true,
+  "artist": 2,
+  "settlement_delta": [
+    -12345,
+    12000,
+    345
+  ],
+  "order": 95,
+  "board": 91,
+  "payment_seq": 121,
+  "returned_to_leisure": {
+    "1": [
+      294,
+      16955,
+      "series",
+      95
+    ],
+    "2": [
+      212,
+      10906,
+      "exercise",
+      90
+    ]
+  },
+  "pupil_payroll": [
+    661,
+    44640,
+    1,
+    2827311
+  ],
+  "checks": "passed",
+  "calls": 68,
+  "final_clock": 50205
+}
