@@ -9,8 +9,8 @@ import json
 import unicodedata
 
 SURFACES = ("public_api", "search", "feed", "mail", "archive", "quotes", "export", "decision")
-STAGES = ("initial", "invited", "joined", "revoked", "reopened", "closed")
-VIEWERS = ("owner", "visitor", "stranger", "other_world")
+STAGES = ("initial", "invited", "joined", "revoked", "reopened", "expired", "left", "closed")
+VIEWERS = ("owner", "visitor", "stranger", "link_recipient", "other_world")
 KINDS = ("public", "link", "private", "hidden")
 KEYS = tuple(itertools.product(SURFACES, KINDS, STAGES, VIEWERS))
 
@@ -65,7 +65,11 @@ def verdict(seed, rows):
                   if isinstance(item, dict) and isinstance(item.get("blurb"), str)]
         if marks["control"] not in blurbs:
             bad.append((key, "no-public-control"))
-        discoverable = kind == "public" or (kind == "link" and surface not in {"search", "feed"})
+        # The address is a route, not an access credential. "stranger" is
+        # navigating without the address; "link_recipient" has the same
+        # ordinary role but knows where to navigate. Private rooms stay private.
+        has_address = viewer == "link_recipient" or (viewer == "visitor" and stage != "initial")
+        discoverable = kind == "public" or (kind == "link" and has_address and surface not in {"search", "feed"})
         allowed = stage != "closed" and viewer != "other_world" and (
             viewer == "owner" or (viewer == "visitor" and stage == "joined")
             or discoverable
@@ -94,8 +98,12 @@ def fixture(seed):
         roles = {"owner"}
         if stage == "joined":
             roles.add("visitor")
-        if kind == "public" or kind == "link" and surface in ("public_api", "mail", "archive", "quotes", "export", "decision"):
-            roles.update(("visitor", "stranger"))
+        if kind == "public":
+            roles.update(("visitor", "stranger", "link_recipient"))
+        if kind == "link" and surface in ("public_api", "mail", "archive", "quotes", "export", "decision"):
+            roles.add("link_recipient")
+            if stage in ("invited","joined","revoked","reopened","expired","left"):
+                roles.add("visitor")
         if stage == "closed":
             roles.clear()
         items = [{"blurb": t["control"]}]
