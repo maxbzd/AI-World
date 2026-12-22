@@ -1,0 +1,13 @@
+✔ old dossiers and unrelated clubs do not gain a charter panel (27.382352ms)
+✔ version, actual right, effective time, turnout and the accessible disclosure (11.625742ms)
+✔ different failed outcomes remain distinguishable (4.025282ms)
+✔ restricted fields are never rendered; displayed date and names are escaped (8.811828ms)
+✔ an effective charter does not look like it expired at the earlier voting deadline (4.558429ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1189.693901

@@ -168,6 +168,7 @@ impl Sim {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }
             if let Event::ActionResolved { id, actions, .. } = &ev {
+                crate::society::institutions::check_replay(&sim.world,*id,t,actions)?;
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
             sim.world.apply(t, &ev);
@@ -950,6 +951,7 @@ impl Sim {
                 recalled,
                 lookup,
                 source: Some(source),
+                internal_club: plans.iter().flatten().any(crate::society::institutions::internal_primitive).then_some(true),
                 intents: intents.clone(),
             },
         )?;

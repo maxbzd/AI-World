@@ -1,0 +1,125 @@
+Tested source SHA: 591e724066ec6a341a2eb395292b154fdbbb6837
+Git tree: dc538e0b4d3aec0788765cb1b48a02083247235d
+Command: RUST_TEST_THREADS=1 cargo test --offline --locked -p aiworld-server
+Exit code: 0
+Fresh checkout of relevant source; fresh target; only third-party dependency cache reused. No aiworld package or application executable copied. Both aiworld-core and aiworld-server compiled. Only machine-specific path prefixes are replaced in the transcript.
+
+warning: unused build dependency `winres`
+  --> app/Cargo.toml:29:1
+   |
+29 | winres = "0.1"
+   | ^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `winres`
+warning: `aiworld-app` (manifest) generated 1 warning
+   Compiling typenum v1.20.1
+   Compiling generic-array v0.14.7
+   Compiling futures-macro v0.3.34
+   Compiling futures-util v0.3.34
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling bitflags v2.13.2
+   Compiling cpufeatures v0.3.2
+   Compiling digest v0.10.7
+   Compiling hybrid-array v0.4.16
+   Compiling getrandom v0.4.4
+   Compiling rand_core v0.10.1
+   Compiling sha1 v0.10.7
+   Compiling tungstenite v0.29.0
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.2
+   Compiling const-oid v0.10.3
+   Compiling rusqlite v0.44.0
+   Compiling digest v0.11.3
+   Compiling tokio-tungstenite v0.29.0
+   Compiling tower v0.5.3
+   Compiling chacha20 v0.10.2
+   Compiling rustix v1.1.6
+   Compiling axum v0.8.9
+   Compiling tower-http v0.7.1
+   Compiling rand v0.10.5
+   Compiling aiworld-core v0.1.0 (<fresh-checkout>/core)
+warning: constant `MAX_PAYMENT_SHARE` is never used
+  --> core/src/bank.rs:12:7
+   |
+12 | const MAX_PAYMENT_SHARE: f64 = 0.4;
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `categories` is never read
+   --> core/src/llm.rs:136:5
+    |
+135 | pub struct WorldMenu {
+    |            --------- field in this struct
+136 |     categories: Vec<(String, Vec<(Tier, f64)>)>,
+    |     ^^^^^^^^^^
+
+warning: method `text` is never used
+   --> core/src/llm.rs:167:8
+    |
+145 | impl WorldMenu {
+    | -------------- method in this implementation
+...
+167 |     fn text(&self) -> String {
+    |        ^^^^
+
+warning: method `chat` is never used
+    --> core/src/llm.rs:1169:8
+     |
+1019 | impl OpenAiCompat {
+     | ----------------- method in this implementation
+...
+1169 |     fn chat(&self, kind: &str, user: &str) -> Result<String> {
+     |        ^^^^
+
+warning: `aiworld-core` (lib) generated 4 warnings
+   Compiling sha1 v0.11.0
+   Compiling linux-raw-sys v0.12.1
+   Compiling tungstenite v0.30.0
+   Compiling fastrand v2.5.0
+   Compiling tempfile v3.27.0
+   Compiling tokio-tungstenite v0.30.0
+   Compiling aiworld-server v0.1.0 (<fresh-checkout>/server)
+    Finished `test` profile [unoptimized] target(s) in 3m 49s
+     Running unittests src/lib.rs (<fresh-target>/debug/build/aiworld-server/ec51ba2d6cb9cd55/out/aiworld_server-ec51ba2d6cb9cd55)
+
+running 6 tests
+test adapter::scene_tests::scene_is_a_projection_of_current_shared_plans_only ... ok
+test events_db::tests::club_ballot_hides_member_and_free_text_from_public_feed ... ok
+test events_db::tests::public_page_redacts_private_sqlite_rows_but_preserves_cursor_and_unrelated_subject ... ok
+test events_db::tests::replay_only_research_values_are_absent_from_public_events ... ok
+test overview::tests::bounded_latest_first_with_stable_ties ... ok
+test overview::tests::only_published_and_already_visible ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running unittests src/main.rs (<fresh-target>/debug/build/aiworld-server/883d291eeac7b637/out/aiworld_server-883d291eeac7b637)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (<fresh-target>/debug/build/aiworld-server/df43ad038f42bc71/out/api-df43ad038f42bc71)
+
+running 10 tests
+test adding_a_real_person_over_http ... ok
+test concurrent_run_gets_409 ... ok
+test events_paging_and_validation ... ok
+test news_and_exchange_endpoints ... ok
+test rankings_dossier_and_god_endpoints ... ok
+test residents_can_have_photos ... ok
+test run_endpoint_and_errors ... ok
+test static_files_and_cors ... ok
+test websocket_flow ... ok
+test world_snapshot_shape ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 230.98s
+
+   Doc-tests aiworld_server
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

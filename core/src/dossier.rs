@@ -95,6 +95,8 @@ pub fn biography(world: &World, pack: &Pack, r: &Resident) -> String {
 fn timeline_entry(pack: &Pack, t: SimTime, ev: &Event, who: ResidentId) -> Option<Value> {
     let (icon, text) = match ev {
         Event::Born { .. } => ("🎂", "Появился в мире".to_string()),
+        // A placeholder in a named resident's timeline would still identify a participant.
+        Event::ActionResolved { actions, .. } if crate::society::institutions::internal_receipt(actions) => return None,
         Event::ActionResolved { intent, actions, .. } => {
             let ok = actions.iter().any(|a| a.ok);
             let notes: Vec<&str> = actions.iter().filter(|a| !a.note.is_empty()).map(|a| a.note.as_str()).collect();
@@ -110,6 +112,7 @@ fn timeline_entry(pack: &Pack, t: SimTime, ev: &Event, who: ResidentId) -> Optio
         Event::CreatorIncome { amount_minor, followers, .. } => ("💸", format!("Спонсоры заплатили {:.0} грн ({followers} подписчиков)", *amount_minor as f64 / 100.0)),
         Event::Died { cause, .. } => ("✝", format!("Умер: {cause}")),
         Event::God { ops, note, targets, .. } if targets.contains(&who) => ("⚡", format!("Вмешательство Бога: {}{}", ops.iter().map(|o| o.describe()).collect::<Vec<_>>().join(", "), if note.is_empty() { String::new() } else { format!(" ({note})") })),
+        Event::Reflected { internal_club:Some(true), .. } => return None,
         Event::Reflected { thought, .. } => ("💭", thought.clone()),
         _ => return None,
     };
@@ -143,12 +146,21 @@ pub fn dossier(world: &World, pack: &Pack, id: ResidentId, events: &[(SimTime, E
     let timeline: Vec<Value> = events.iter().rev().filter_map(|(t, e)| timeline_entry(pack, *t, e, id)).take(80).collect();
     let languages: Vec<Value> = r.languages.iter().map(|(c, v)| json!({"code": c, "name": lang_name(c), "level": v})).collect();
     let country = pack.country(&r.citizenship).map(|c| c.name.clone()).unwrap_or_else(|| r.citizenship.clone());
+    let mut society = world.society.view(world,id,now,true);
+    // Spectator dossiers contain aggregate outcomes only. Individual ballots and the
+    // member discussion belong to the non-public decision context.
+    let charters:Vec<_>=std::mem::take(&mut society.charters).into_iter().filter(|x|x.serial>0).map(|v|json!({
+        "group":v.group,"version":v.current.number,"floor":v.current.floor,"since":v.current.since.date_string(),
+        "phase":v.phase,"proposed_floor":v.proposed_floor,"quorum_percent":v.quorum_percent,"deadline":v.deadline.map(|d|d.to_string()),
+        "effective_if_passed":v.effective_if_passed.map(|d|d.to_string()),
+        "yes":v.yes,"no":v.no,"abstained":v.abstained,"required":v.required
+    })).collect();
     Some(json!({
         "id": r.id, "name": r.name, "sex": r.sex, "age": r.age(now), "born": r.born.date_string(), "alive": r.alive, "died": r.died.map(|d| d.date_string()),
         "biography": r.portrait.as_ref().map(|p| p.biography.clone()).filter(|b| !b.is_empty()).unwrap_or_else(|| biography(world, pack, r)),
         "facts": biography(world, pack, r),
         "portrait": r.portrait,
-        "society":world.society.view(world,id,now,true),
+        "society":society, "club_charters":charters,
         "initiatives":world.initiatives.personal(id).filter(|i|i.card.updated<=now).take(24).collect::<Vec<_>>(),
         "initiative_details":crate::initiative_runtime::details(world,id,now),
         "initiative_sources":world.initiatives.source_ids(id,now),
@@ -165,7 +177,7 @@ pub fn dossier(world: &World, pack: &Pack, id: ResidentId, events: &[(SimTime, E
         "stipend":r.stipend,"observed":r.observed, "attention":r.attention,
         "mail": r.inbox.iter().rev().filter(|m|m.at<=now).take(12).map(|m|json!({"sender":name(m.from),"text":m.text,"date":m.at.date_string()})).collect::<Vec<_>>(),
         "reflection": events.iter().rev().find_map(|(t,e)|match e{
-            Event::Reflected{id:who,thought,intents,reason,recalled,source,lookup} if *who==id=>Some(json!({"date":t.date_string(),"reason":reason,"lookup":lookup,"recalled":recalled,"source":source,"thought":thought,"intents":intents})),
+            Event::Reflected{id:who,thought,intents,reason,recalled,source,lookup,internal_club} if *who==id && *internal_club!=Some(true)=>Some(json!({"date":t.date_string(),"reason":reason,"lookup":lookup,"recalled":recalled,"source":source,"thought":thought,"intents":intents})),
             _=>None
         }),
         "local_market": local_market,

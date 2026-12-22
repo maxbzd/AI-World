@@ -1,0 +1,51 @@
+{
+  "gameplay_source_sha": "591e724066ec6a341a2eb395292b154fdbbb6837",
+  "external_heads": {
+    "121": "1a68706d0d41ee8ba38c7e827bc73d12df853784",
+    "166": "c4fdcf9d04d0bf9dda007b740647f3973e36ac0d"
+  },
+  "joint_fixture_seed": 16991,
+  "genuine_combined_binary": true,
+  "scope": "Temporary combined core; five exact overlapping insertion sites reviewed, no dependency merge into PR. #121 regional communities and native R6 clubs are separate namespaces, not mirrored. Simulated residents only.",
+  "exit_code": 0,
+  "observation": {
+    "delegated_chair_visible_and_authorized_in_166": true,
+    "journal_counts": {
+      "action_resolved": 12,
+      "born": 12,
+      "god": 1,
+      "local121": 1,
+      "moderation_v1": 1,
+      "world_created": 1
+    },
+    "local121_receipt": 28,
+    "local121_replayed": true,
+    "moderation_receipt": {
+      "accepted": true,
+      "amount_minor": 0,
+      "cost_minutes": 5,
+      "event_ids": [
+        27
+      ],
+      "reason": "applied",
+      "replayed": false,
+      "revision": 27
+    },
+    "old_chair_nomination_rejected": true,
+    "unchanged_charter_tally": {
+      "abstained": 1,
+      "deadline": "2019-01-02 00:00",
+      "effective_if_passed": "2019-01-03 00:00",
+      "floor": "members",
+      "group": 1,
+      "no": 1,
+      "phase": "voting",
+      "proposed_floor": "chair",
+      "quorum_percent": 50,
+      "required": 2,
+      "since": "2019-01-01",
+      "version": 0,
+      "yes": 2
+    }
+  }
+}

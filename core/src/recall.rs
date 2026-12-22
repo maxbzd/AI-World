@@ -60,7 +60,9 @@ pub fn search(
             actions,
         } = ev
         {
-            if id != view.id {
+            // One intent is shared by the complete resolution. Its private receipt
+            // must never become a quoted source in a later *ordinary* reflection.
+            if id != view.id || crate::society::institutions::internal_receipt(&actions) {
                 continue;
             }
             for a in &actions {

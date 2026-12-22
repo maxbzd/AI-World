@@ -1,0 +1,82 @@
+AIWORLD_169_TEST_SEED=16979; RUST_TEST_THREADS=1. Application code unchanged after 59c0295; later commit corrects its mixed-receipt test. Machine-specific paths normalized. The test harness spawns an opt-in child; duplicate child/parent summaries describe one test, not two unique tests.
+
+SOURCE 59c029556759ccd0f1974a9a149614400d8ad439 | original test fixture, expected failure: Noop removed by actual Judge | failed before the privacy assertion
+     Running tests/institutions169.rs (<target>/debug/build/aiworld-core/08735e487609d24e/out/institutions169-08735e487609d24e)
+
+running 1 test
+test active_archive_lookup_cannot_republish_private_or_mixed_intentions ... 
+running 1 test
+test active_archive_lookup_cannot_republish_private_or_mixed_intentions ... 
+thread 'active_archive_lookup_cannot_republish_private_or_mixed_intentions' (379) panicked at core/tests/institutions169.rs:733:5:
+assertion `left == right` failed
+  left: 1
+ right: 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    active_archive_lookup_cannot_republish_private_or_mixed_intentions
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.16s
+
+
+thread 'active_archive_lookup_cannot_republish_private_or_mixed_intentions' (377) panicked at core/tests/institutions169.rs:174:5:
+assertion failed: s.success()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    active_archive_lookup_cannot_republish_private_or_mixed_intentions
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.16s
+
+error: test failed, to rerun pass `-p aiworld-core --test institutions169`
+
+
+SOURCE cb3809f5fbdf07d800149941b4b9a09c38f6252c | active-lookup regression: ordinary, private, and mixed intents | exit 0
+     Running tests/institutions169.rs (<target>/debug/build/aiworld-core/08735e487609d24e/out/institutions169-08735e487609d24e)
+
+running 1 test
+test active_archive_lookup_cannot_republish_private_or_mixed_intentions ... 
+running 1 test
+test active_archive_lookup_cannot_republish_private_or_mixed_intentions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.55s
+
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.55s
+
+
+
+SOURCE cb3809f5fbdf07d800149941b4b9a09c38f6252c | distinct worlds and full public projection | exit 0
+     Running tests/institutions169.rs (<target>/debug/build/aiworld-core/08735e487609d24e/out/institutions169-08735e487609d24e)
+
+running 1 test
+test distinct_worlds_and_public_projection ... 
+running 1 test
+test distinct_worlds_and_public_projection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.65s
+
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.66s
+
+
+
+SOURCE cb3809f5fbdf07d800149941b4b9a09c38f6252c | all four events_db public/privacy tests | exit 0
+     Running unittests src/lib.rs (<target>/debug/build/aiworld-server/ec51ba2d6cb9cd55/out/aiworld_server-ec51ba2d6cb9cd55)
+
+running 4 tests
+test events_db::tests::club_ballot_hides_member_and_free_text_from_public_feed ... ok
+test events_db::tests::only_structurally_private_reflections_hide_the_identity_and_thought ... ok
+test events_db::tests::public_page_redacts_private_sqlite_rows_but_preserves_cursor_and_unrelated_subject ... ok
+test events_db::tests::replay_only_research_values_are_absent_from_public_events ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+

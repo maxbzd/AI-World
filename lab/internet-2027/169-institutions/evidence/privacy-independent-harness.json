@@ -1,0 +1,15 @@
+{
+  "dossiers": 5,
+  "exact_git_commit": "59c029556759ccd0f1974a9a149614400d8ad439",
+  "fixture_sha256": "93b22161ff7046eac45f6f35ee2c6fa39fc7ff759630dd650fe6cc0a12eac82e",
+  "http_rows": 26,
+  "old_runtime_red": false,
+  "ordinary_rows_identical": 18,
+  "owner_rows_intact": true,
+  "redacted_private_rows": 8,
+  "restarts": 2,
+  "seed": 16922531,
+  "server_sha256": "f3dfd688b826e6c6c674c65a2a1dcb0dff57c654d9dd9859076980b849d61506",
+  "execution": "author reran independent reviewer-authored script unchanged; not a separate reviewer verdict",
+  "script_sha256": "7959b28fe7825f61c9c566b238f76bb50ee3a0e7fb72e3d07eb36cc41a1e68c1"
+}

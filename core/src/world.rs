@@ -355,13 +355,17 @@ pub struct Group {
     pub name: String,
     pub topic: String,
     pub founder: ResidentId,
+    /// Optional elected/delegated organizer. Founding authorship is historical.
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub organizer: Option<ResidentId>,
     pub members: BTreeSet<ResidentId>,
     pub founded: SimTime,
 }
 
 impl Group {
     pub fn chair(&self) -> Option<ResidentId> {
-        if self.members.contains(&self.founder) { Some(self.founder) } else { self.members.first().copied() }
+        self.organizer.filter(|id|self.members.contains(id)).or_else(||
+            if self.members.contains(&self.founder) { Some(self.founder) } else { self.members.first().copied() })
     }
 }
 
@@ -405,6 +409,7 @@ impl World {
     fn leave_group(&mut self, group: u32, id: ResidentId) {
         if let Some(g) = self.groups.get_mut(&group) {
             g.members.remove(&id);
+            if g.organizer == Some(id) { g.organizer=None; }
             self.society.leave(group, id, g.members.is_empty());
             if g.members.is_empty() {
                 self.groups.remove(&group);
@@ -690,7 +695,7 @@ impl World {
             }
             Delta::GroupCreate { id, name, topic } => {
                 self.last_group = self.last_group.max(*id);
-                self.groups.insert(*id, Group { id: *id, name: name.clone(), topic: topic.clone(), founder: rid, members: [rid].into_iter().collect(), founded: t });
+                self.groups.insert(*id, Group { id: *id, name: name.clone(), topic: topic.clone(), founder: rid, organizer:None, members: [rid].into_iter().collect(), founded: t });
                 if let Some(r) = self.residents.get_mut(&rid) {
                     r.body.mood = clamp100(r.body.mood + 3.0);
                 }
@@ -699,7 +704,7 @@ impl World {
             }
             Delta::GroupJoin { id } => {
                 let name = self.groups.get_mut(id).map(|g| {
-                    g.members.insert(rid);
+                    if g.members.insert(rid) {self.society.institutions.joined(*id);}
                     g.name.clone()
                 });
                 if let (Some(n), Some(r)) = (name, self.residents.get_mut(&rid)) {
@@ -1105,7 +1110,7 @@ impl World {
                     let _ = by;
                 }
             }
-            Event::Reflected { id, reason, thought, .. } => {
+            Event::Reflected { id, reason, thought, internal_club, .. } => {
                 if let Some(r) = self.residents.get_mut(id) {
                     if *reason == WakeReason::Message {
                         let day = t.0.div_euclid(MIN_PER_DAY);
@@ -1121,7 +1126,9 @@ impl World {
                     let first_future = r.inbox.iter().filter(|m| m.at > t).map(|m| m.at).min();
                     r.wake_at = first_future.map(|f| r.wake_at.filter(|w| *w > t).unwrap_or_else(|| message_wake_time(f, *id)));
                 }
-                self.push_diary(*id, format!("{}: I thought: {}", t.date_string(), thought));
+                if *internal_club != Some(true) {
+                    self.push_diary(*id, format!("{}: I thought: {}", t.date_string(), thought));
+                }
             }
             Event::ActionResolved { id, intent, actions } => {
                 // Raw projections can be built without SavedReplay. A repeated or
@@ -1132,7 +1139,10 @@ impl World {
                         crate::intent_planner::IntentPlan::record(&mut self.initiative_plans, *id, a);
                     }
                     self.society.record(&self.residents, &self.groups, *id, t, a);
+                    if a.ok && let Primitive::Society { action:crate::society::Action::Charter{group,change:crate::society::institutions::Move::Transfer{to},..} }=&a.primitive
+                        && let Some(g)=self.groups.get_mut(group) {g.organizer=Some(*to);}
                 }
+                let public_receipt = !crate::society::institutions::internal_receipt(actions);
                 for a in actions {
                     if let Some(project) = self.projects.record(*id, t, a) {
                         if let Primitive::Contribute { entry, .. } = &a.primitive {
@@ -1141,7 +1151,7 @@ impl World {
                             self.agendas.entry(peer).or_default().remember(t, update, Some(*id), 4);
                         }
                     }
-                    self.agendas.entry(*id).or_default().record(t, intent, a);
+                    self.agendas.entry(*id).or_default().record_receipt(t, intent, a, public_receipt);
                     if a.ok && matches!(a.primitive, Primitive::Plan { .. } | Primitive::Review { .. }) {
                         for (_, delta) in &a.effects {
                             if let Delta::Message { to, .. } = delta {
@@ -1171,7 +1181,9 @@ impl World {
                         }
                     })
                     .collect();
-                self.push_diary(*id, format!("{}: I wanted to '{}' -> {}", t.date_string(), intent, summary.join("; ")));
+                if public_receipt {
+                    self.push_diary(*id, format!("{}: I wanted to '{}' -> {}", t.date_string(), intent, summary.join("; ")));
+                }
             }
             Event::Payday { id, amount_minor } => {
                 self.apply_delta(t, *id, &Delta::Cash { amount: *amount_minor });

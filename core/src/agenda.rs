@@ -78,6 +78,13 @@ impl Agenda {
         Ok(())
     }
     pub fn record(&mut self, t: SimTime, intent: &str, a: &ResolvedAction) {
+        let public = !crate::society::institutions::internal_receipt(std::slice::from_ref(a));
+        self.record_receipt(t, intent, a, public);
+    }
+    /// Apply mechanical plan/evidence changes even when the shared intent cannot
+    /// enter general biography, episodes, or future recall. The SQLite receipt
+    /// remains the complete owner record; do not search or censor user-supplied text.
+    pub(crate) fn record_receipt(&mut self, t: SimTime, intent: &str, a: &ResolvedAction, public: bool) {
         use Primitive::*;
         self.experience.record(t, a);
         let (peer, importance) = match &a.primitive {
@@ -128,6 +135,7 @@ impl Agenda {
             Noop => return,
             _ => (None, if a.ok { 3 } else { 2 }),
         };
+        if !public { return; }
         let text = format!(
             "{} · {} · {}",
             if a.ok {
