@@ -213,6 +213,7 @@ impl<'a> Feed<'a> {
         // Same bounded 400-post cache as World::view. Never break on an old
         // timestamp: steps of earlier turns can have non-monotone timestamps.
         for p in w.posts.iter().rev() {
+            if !w.digital_visible(r,t,p,!r.following.contains(&p.author)) {continue;}
             if p.at > t || p.at < t.plus_days(-21) || p.author == r.id {
                 continue;
             }

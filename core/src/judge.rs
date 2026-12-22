@@ -845,6 +845,8 @@ impl Judge<'_> {
     }
 
     fn post(&self, c: &Ctx, rng: &mut Rng, alloc: &mut Alloc, text: &str, topic: &str, a: &mut ResolvedAction) {
+        let Some(route)=c.world.digital_route(c.me,c.at) else {a.note="Публикация недоступна в этом городе по правилам развилки".into();return;};
+        if c.cash < i64::from(route.fee) && route.fee!=0 {a.note="Не хватает средств на публикацию".into();return;}
         if c.me.posts_today(c.at) >= self.pack.social.max_posts_per_day {
             a.note = "has already posted enough today".into();
             return;
@@ -859,6 +861,8 @@ impl Judge<'_> {
         let e = social::engagement_at(&self.pack.social, c.me, craft, c.world.seed, rng);
         a.ok = true;
         a.minutes = (15 + text.chars().count() as i64 / 12).min(90);
+        if c.world.digital_window.is_some() {a.digital_service=Some(route.service);}
+        if route.fee>0 {a.effects.push((c.me.id,Delta::Cash{amount:-i64::from(route.fee)}));}
         let id = alloc.post;
         alloc.post += 1;
         a.effects.push((c.me.id, Delta::Post { id, text, topic: clip(topic, 40), likes: e.likes, comments: e.comments, new_followers: e.new_followers }));
@@ -1755,6 +1759,7 @@ impl Judge<'_> {
     }
 
     fn follow(&self, c: &Ctx, who: ResidentId, a: &mut ResolvedAction) {
+        if c.world.digital_route(c.me,c.at).is_none(){a.note="Подписки недоступны по правилам развилки".into();return;}
         match c.world.residents.get(&who) {
             Some(t) if t.alive && who != c.me.id => {
                 if c.me.following.contains(&who) {

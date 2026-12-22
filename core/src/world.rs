@@ -378,6 +378,8 @@ pub struct PostRec {
 
 #[derive(Clone, Debug, Default)]
 pub struct World {
+    pub digital_window: Option<crate::interventions::Window>,
+    pub independent_posts: BTreeSet<PostId>,
     pub pilots: crate::business::pilot::Ledger,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
@@ -1158,6 +1160,7 @@ impl World {
                     for (rid, d) in &a.effects {
                         self.apply_delta(t, *rid, d);
                     }
+                    self.digital_record(a);
                 }
                 let summary: Vec<String> = actions
                     .iter()
@@ -1312,6 +1315,7 @@ impl World {
                 }
                 self.push_diary(*id, format!("{}: died ({cause})", t.date_string()));
             }
+            Event::DigitalWindow { window } => self.digital_window=Some(window.clone()),
             Event::Reseeded { seed } => self.seed = *seed,
             Event::Quotes { .. } => {}
             Event::GroupMonthly { group, pairs } => {
@@ -1819,6 +1823,7 @@ impl World {
         let mut feed: Vec<PostView> = Vec::new();
         let mut seen: BTreeSet<ResidentId> = BTreeSet::new();
         for p in self.posts.iter().rev() {
+            if !self.digital_visible(r,now,p,false) {continue;}
             if posts_as_of && (p.at > now || p.at < cutoff) {
                 continue;
             }
@@ -1830,7 +1835,7 @@ impl World {
             }
         }
         let week = now.plus_days(-7);
-        if let Some(p) = self.posts.iter().filter(|p| p.at >= week && (!posts_as_of || p.at <= now) && p.author != id && !seen.contains(&p.author)).max_by_key(|p| (p.likes, p.id)) {
+        if let Some(p) = self.posts.iter().filter(|p| self.digital_visible(r,now,p,true) && p.at >= week && (!posts_as_of || p.at <= now) && p.author != id && !seen.contains(&p.author)).max_by_key(|p| (p.likes, p.id)) {
             feed.push(PostView { author_id: p.author, author: name_of(p.author), text: p.text.clone(), likes: p.likes, date: p.at.date_string(), trending: true });
         }
 
