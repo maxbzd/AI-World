@@ -18,6 +18,8 @@ struct LlmRow {
 
 pub struct Store {
     conn: Connection,
+    /// SQLite changes this only when another connection commits.
+    opened_data_version: i64,
     in_tx: Cell<bool>,
     /// Model answers received but not yet written. They are written at commit, and also after a
     /// rollback, so a failed run never loses answers that were already paid for.
@@ -63,7 +65,24 @@ impl Store {
     fn connect(path: &Path) -> Result<Store> {
         let conn = Connection::open(path).with_context(|| format!("opening {}", path.display()))?;
         conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;")?;
-        Ok(Store { conn, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
+        let opened_data_version=conn.query_row("PRAGMA data_version",[],|r|r.get(0))?;
+        Ok(Store { conn, opened_data_version, in_tx: Cell::new(false), pending: RefCell::new(HashMap::new()) })
+    }
+
+    /// The role projection is owned by this sim. If a second game host advanced
+    /// the same file, fail closed rather than reading a revoked membership.
+    pub fn club_snapshot_current(&self) -> bool {
+        self.conn.query_row("PRAGMA data_version", [], |row| row.get::<_, i64>(0))
+            .is_ok_and(|v| v == self.opened_data_version)
+    }
+
+    pub(crate) fn append_club_current(&self, at: SimTime, event: &Event) -> Result<()> {
+        anyhow::ensure!(!self.in_tx.get() && matches!(event, Event::ClubMove { .. }), "Расчёт занят");
+        let txn = rusqlite::Transaction::new_unchecked(&self.conn, rusqlite::TransactionBehavior::Immediate)?;
+        anyhow::ensure!(self.club_snapshot_current(), "Мир изменён другим процессом. Переоткройте его");
+        self.append(at, event)?;
+        txn.commit()?;
+        Ok(())
     }
 
     pub fn begin(&self) -> Result<()> {

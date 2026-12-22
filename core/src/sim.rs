@@ -164,6 +164,7 @@ impl Sim {
                     );
                 }
             }
+            if let Event::ClubMove { record } = &ev { social::hidden::check(&sim.world,t,record)?; }
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }

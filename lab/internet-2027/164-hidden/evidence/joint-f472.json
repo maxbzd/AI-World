@@ -1,0 +1,42 @@
+{
+  "pins": {
+    "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+    "policy": "cecf59ed282840a0f1580a3e5c0981c8fc394854",
+    "addresses": "adbee3f6a642a713d0453d8220cc146ef2ecaa34",
+    "communities": "2edfb838643b2c19e064c407250ea9ba740f4a8c",
+    "candidate": "f4728b0649d204726e62eeae076afda8f72cfe65"
+  },
+  "local_joint_tree": "35471df33411cdaae97243c5eafd2b1f67cd24a6",
+  "driver_blob": "73802cadde8b36abb93bf5cc6e7d4b22cfad7c6c",
+  "check164_sha256": "8375b169f4a41abee26d0c62d76d3ba7a00f0b0b93affe3b5cf9ed4a657faa17",
+  "worlds": {
+    "16401": {
+      "max_seq": 56,
+      "types": {
+        "action_resolved": 1,
+        "address": 1,
+        "born": 48,
+        "club_move": 3,
+        "community": 2,
+        "world_created": 1
+      },
+      "bytes": 73728
+    },
+    "16571": {
+      "max_seq": 56,
+      "types": {
+        "action_resolved": 1,
+        "address": 1,
+        "born": 48,
+        "club_move": 3,
+        "community": 2,
+        "world_created": 1
+      },
+      "bytes": 73728
+    }
+  },
+  "runtime": [
+    "seed=16401 revision=56 public_post=1 96-open/search,100-lease/lookup,118-board,164-member/observer,strict-replay=ok",
+    "seed=16571 revision=56 public_post=1 96-open/search,100-lease/lookup,118-board,164-member/observer,strict-replay=ok"
+  ]
+}

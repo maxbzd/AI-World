@@ -33,6 +33,13 @@ pub fn events_after(db: &Path, after: i64, limit: i64) -> Result<(Vec<Value>, i6
     for row in rows {
         let (seq, t, kind, subject, payload) = row.map_err(|e| e.to_string())?;
         let mut payload: Value = serde_json::from_str(&payload).map_err(|e| format!("corrupt payload at seq {seq}: {e}"))?;
+        // Keep the public cursor moving without a club, author, time or text.
+        // Either discriminator is sufficient: a damaged row must fail closed.
+        if kind == "club_move" || payload["type"] == "club_move" {
+            out.push(json!({"seq":seq, "kind":"private", "subject":null, "payload":{"type":"private"}}));
+            last = seq;
+            continue;
+        }
         public_effects(&mut payload);
         out.push(json!({"seq": seq, "t": t, "date": format_time(t), "kind": kind, "subject": subject, "payload": payload}));
         last = seq;
@@ -65,6 +72,25 @@ fn public_effects(payload: &mut Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hidden_rows_remain_opaque_on_either_discriminator_and_do_not_stall_cursor() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = dir.path().join("probe.db");
+        let c = Connection::open(&db).unwrap();
+        c.execute_batch("CREATE TABLE events(seq INTEGER PRIMARY KEY,t INTEGER,kind TEXT,subject INTEGER,payload TEXT)").unwrap();
+        for (idx,(kind,tag)) in [("club_move","club_move"),("other","club_move"),("club_move","unknown")].into_iter().enumerate() {
+            c.execute("INSERT INTO events VALUES(?1, 12345, ?2, 7, ?3)",
+                params![idx as i64 + 1,kind,json!({"type":tag,"text":"private-marker"}).to_string()]).unwrap();
+        }
+        let (rows,cursor)=events_after(&db,0,2).unwrap();
+        assert_eq!(cursor,2);
+        let (rest,last)=events_after(&db,cursor,2).unwrap();
+        assert_eq!(last,3);
+        for (i,row) in rows.iter().chain(rest.iter()).enumerate() {
+            assert_eq!(row,&json!({"seq":i+1,"kind":"private","subject":null,"payload":{"type":"private"}}));
+        }
+    }
 
     #[test]
     fn replay_only_research_values_are_absent_from_public_events() {
