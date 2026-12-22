@@ -1,0 +1,52 @@
+{
+  "runtime_commit": "5621e747fdd718efb007e3e4ca32279da9b7fb13",
+  "host": "Linux x86_64",
+  "rustc": "1.100.1",
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "mode": "debug, debuginfo 0, --locked, --offline, 2 build jobs, serial test threads",
+  "rust": [
+    {
+      "suite": "core library",
+      "result": "ok",
+      "passed": 115,
+      "failed": 0,
+      "ignored": 2,
+      "seconds": 51.4
+    },
+    {
+      "suite": "creative136",
+      "result": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 3.9
+    },
+    {
+      "suite": "freelance133",
+      "result": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 11.48
+    },
+    {
+      "suite": "learn134",
+      "result": "ok",
+      "passed": 14,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 9.77
+    }
+  ],
+  "python_regressions": 22,
+  "recorded_projection_mutations_rejected": {
+    "139301": 8,
+    "139302": 8
+  },
+  "local_only": true,
+  "windows": "not run",
+  "desktop": "not run in shared candidate",
+  "scope": "full core library and creative136/freelance133/learn134; not whole workspace",
+  "game_mode": "local MockMind only"
+}
