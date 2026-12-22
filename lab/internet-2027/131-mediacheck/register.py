@@ -96,7 +96,7 @@ def music(events,works,published):
                  (st,rid,pl,author,song,service),'misattributed listen')
             need(v['end']=='complete','non-completion in this positive path')
             need(not a['cancel'] and rid not in removed and (pl is None or pl not in removed) and
-                 author!=who and limit==3 and begin+3<=t<=begin+3+1440 and v['cost_minutes']==3,'short/removed/cancelled listen')
+                 author!=who and limit==3 and begin+3<=t<begin+3+1440 and v['cost_minutes']==3,'short/removed/cancelled listen')
             curator=playlists[pl][0] if pl is not None else None
             if curator in (actor,author): curator=None
             c=int(curator is not None)
@@ -146,9 +146,11 @@ def cinema(events):
 
 TAGS={'artists_v1','music','cinema_v1'}
 def audit(db,mode):
-    group=[];seen=set();world=None;works={};published={}
+    group=[];seen=set();world=None;works={};published={};seed=None
     for expected,(seq,t,tag,subject,p) in enumerate(rows(db),1):
         need(seq==expected,'gapped sequence')
+        if tag=='world_created':
+            need(seed is None,'multiple world roots');seed=p['seed']
         if tag=='action_resolved':
             for act in p['actions']:
                 if act['ok']:
@@ -156,17 +158,19 @@ def audit(db,mode):
                         if e['type']=='start_work': works[(actor,e['work']['id'])]=e['work']['kind'],seq
         elif tag=='work_monthly' and p.get('finished_quality') is not None:
             published.setdefault((p['id'],p['work']),seq)
+        if tag in TAGS or p.get('type') in TAGS: need(p.get('type')==tag,'event header')
         if tag!=mode: continue
         r=p['record'];q=r['request'];stamp=q.get('stamp',q);wid=stamp['world_id']
+        if 'stamp' in q: need(stamp['seed']==seed,'studio seed mismatch')
         if world is None: world=wid
         need(bool(wid) and wid==world and r['payload_version']==1 and stamp['expected_minute']==t and
              stamp['expected_revision']==seq-1,'world/revision/clock/version mismatch')
         key=q['request_id'];need(bool(key) and key not in seen,'duplicate request');seen.add(key)
         need(p['type']==tag and subject is None,'event header')
         group.append((seq,t,q,q['actor'],q['action'],r))
-    need(group,'no events of selected type')
+    need(group and seed is not None,'no events of selected type or world root')
     if mode=='artists_v1': result=artists(group);need(result['releases'],'no studio release')
-    elif mode=='music': result=music(group,works,published);need(result['listened'] and result['withdrawn'],'incomplete music path')
+    elif mode=='music': result=music(group,works,published);need(any(w['ref']==p['release'] and w['seq']>p['paid_seq'] for p in result['listened'] for w in result['withdrawn']),'paid material not subsequently removed')
     elif mode=='cinema_v1': result=cinema(group);need(any(v['completed'] for v in result['views']),'no full film')
     else: raise Reject('unknown mode')
-    return {'world_id':world,'scope':mode,'events':len(group),'register':result}
+    return {'world_id':world,'seed':seed,'scope':mode,'events':len(group),'register':result}
