@@ -22,4 +22,4 @@ def evaluate(world=None):
         # Never join by title, integer ID or wallet balance. #127 release is an
         # artists project seq; #124 requires a specific resident-owned song Work.
         reasons.append('no verified mapping of recorded studio take to R6 song, live performance and listener settlement')
-    return dict(may_accepted=False,predecessor=pins['123'],conflicting_pairs=conflicts,unresolved=paths,reasons=reasons)
+    return dict(may_accepted=not reasons,predecessor=pins['123'],conflicting_pairs=conflicts,unresolved=paths,reasons=reasons)

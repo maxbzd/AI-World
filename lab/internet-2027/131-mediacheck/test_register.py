@@ -1,5 +1,7 @@
 """Small, deterministic synthetic unit controls; NOT labeled as native exercise."""
-import copy, unittest
+import copy, unittest, tempfile, sqlite3
+from pathlib import Path
+from verify import clock
 from register import Reject, artists,cinema,shares
 from gate import evaluate
 
@@ -60,6 +62,15 @@ class Checks(unittest.TestCase):
     def test_wrong_work_same_author(self):
         x=film();x[-1][5]['receipt']['work_id']=2
         with self.assertRaisesRegex(Reject,'wrong film'):cinema(x)
+    def test_clock_unknown_is_not_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/'empty.db'
+            with sqlite3.connect(db) as con:con.execute('create table events(seq,t,kind,subject,payload)')
+            with self.assertRaisesRegex(Reject,'missing world'):clock(db)
+            with sqlite3.connect(db) as con:con.execute("insert into events values(1,0,'world_created',null,'{}')")
+            with self.assertRaisesRegex(Reject,'beyond'):clock(db,2)
+            with self.assertRaisesRegex(Reject,'negative'):clock(db,-1)
+            self.assertEqual(clock(db,1)['domestic_chores_minutes'],0)
     def test_gate_is_not_component_pass(self):
         x=evaluate();self.assertFalse(x['may_accepted']);self.assertEqual(x['conflicting_pairs'],21)
 if __name__=='__main__':unittest.main()

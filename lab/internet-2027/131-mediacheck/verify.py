@@ -2,11 +2,15 @@
 import argparse, json, sqlite3, sys
 from collections import Counter
 from pathlib import Path
-from register import audit,rows
+from register import audit,rows,need
 from gate import evaluate
 def clock(db,after=0):
-    c=Counter();acts=Counter();extra=0
+    need(type(after) is int and after>=0,"negative starting cursor")
+    c=Counter();acts=Counter();extra=0;last=0;root=False
     for seq,t,k,s,p in rows(db):
+        need(seq==last+1,'gapped calendar journal');last=seq
+        if k=='world_created':
+            need(not root,'multiple calendar worlds');root=True
         if seq<=after or k!='action_resolved': continue
         for a in p['actions']:
             if not a['ok']: continue
@@ -15,6 +19,7 @@ def clock(db,after=0):
             for _,e in a['effects']:
                 if e['type']=='life' and e['record']['change']=='session':
                     step=e['record']['entry'];c[step['activity']]+=step['minutes']
+    need(root and after<=last,'missing world or starting cursor beyond last event')
     return dict(domestic_chores_minutes=c['chores'], recorded_work_session_minutes=c['work'],
                 extra_work_action_minutes=extra,
                 leisure_action_minutes=acts['leisure'],nonwork_life_session_minutes=sum(v for k,v in c.items() if k not in ('work','experience')))
