@@ -729,8 +729,13 @@ fn active_archive_lookup_cannot_republish_private_or_mixed_intentions() {
     let serial=c.view(g,2).unwrap().serial;
     let prop=Primitive::Society{action:Action::Charter{group:g,serial,change:Move::Propose{target:Target::Set(Floor::Chair),reason:"Срок вопроса".into(),quorum:50,days:2}}};
     assert!(c.sim.act_now(2,secret,vec![prop.clone()],now).unwrap()[0].ok);
-    let receipt=c.sim.act_now(2,mixed,vec![Primitive::Noop,prop],now).unwrap();
-    assert_eq!(receipt.len(),2);assert!(!receipt[1].ok);
+    // Judge intentionally drops explicit Noop plans. Use a genuine ordinary action:
+    // the mixed receipt must contain an accepted non-charter and a denied stale charter.
+    let ordinary_step=Primitive::SpendTime{activity:aiworld_core::model::Activity::Relax,minutes:15};
+    let receipt=c.sim.act_now(2,mixed,vec![ordinary_step,prop],now).unwrap();
+    assert_eq!(receipt.len(),2);
+    assert!(matches!(receipt[0].primitive,Primitive::SpendTime{..}) && receipt[0].ok);
+    assert!(matches!(receipt[1].primitive,Primitive::Society{action:Action::Charter{..}}) && !receipt[1].ok);
     let rows=c.sim.store.events_of(2,false,512).unwrap();let raw=serde_json::to_string(&rows).unwrap();
     assert!(raw.contains(secret)&&raw.contains(mixed)); // owner's original record is untouched
     c.sim=Sim::open_saved(&c.path,pack(),Brain::new(Box::new(ArchiveReader),CacheMode::Record)).unwrap();
