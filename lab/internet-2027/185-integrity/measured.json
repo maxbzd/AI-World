@@ -1,0 +1,663 @@
+{
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "campaign": [
+    {
+      "days_before_staging": 7,
+      "denial_unchanged": true,
+      "dependencies": {
+        "storage181": {
+          "checked_archive": true,
+          "rows": 598,
+          "world_digest": "6f4e54bc98e4f005"
+        },
+        "trade147": "no qualified trade evidence; exit 2"
+      },
+      "mid_refundable_minor": 12345,
+      "msec_cli": 63.467,
+      "mutants": [
+        {
+          "at_seq": 595,
+          "basis_seq": 594,
+          "case": "amount",
+          "reason": "wrong_allocation",
+          "terminal_wallets_detected": true,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 594,
+          "basis_seq": null,
+          "case": "owner",
+          "reason": "wrong_actor",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 595,
+          "basis_seq": 594,
+          "case": "deadline",
+          "reason": "expired_or_early",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 595,
+          "basis_seq": null,
+          "case": "reference",
+          "reason": "unknown_grant_id",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 595,
+          "basis_seq": 594,
+          "case": "context",
+          "reason": "access_context",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 596,
+          "basis_seq": 594,
+          "case": "repeat",
+          "reason": "duplicate_payment",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 595,
+          "basis_seq": 594,
+          "case": "compensated",
+          "reason": "wrong_allocation",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 595,
+          "basis_seq": 594,
+          "case": "intermediate_wallet",
+          "reason": "wallet_disagreement",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 595,
+          "basis_seq": 594,
+          "case": "changed_receipt_checksum",
+          "reason": "record_image_changed",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 598,
+          "basis_seq": null,
+          "case": "changed_book_seal",
+          "reason": "unsealed_end",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 598,
+          "basis_seq": null,
+          "case": "changed_clock",
+          "reason": "world_clock_disagreement",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": null,
+          "basis_seq": null,
+          "case": "wrong_world",
+          "reason": "wrong_world",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 597,
+          "basis_seq": null,
+          "case": "truncation",
+          "reason": "truncated_window",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        }
+      ],
+      "refund": {
+        "outcome": "paid",
+        "shortfalls": {}
+      },
+      "replay_idempotent": true,
+      "scope": "assigned native R6 licensing window; not autonomous trade",
+      "seed": 185001,
+      "stock_control": {
+        "licensing_rows": 0,
+        "reason": "independent_witness_required",
+        "rows": 108,
+        "status": "unverified"
+      },
+      "verified": {
+        "checked_ops": {
+          "grant": 1,
+          "refund": 1,
+          "revoke": 1,
+          "use": 2
+        },
+        "end_seq": 598,
+        "net_minor": {
+          "company:5": 2058,
+          "resident:1": 6172,
+          "resident:2": -12345,
+          "resident:3": 4115
+        },
+        "refundable_minor": 12345,
+        "refundable_sales": 1,
+        "rows": 598,
+        "seed": 185001,
+        "start_seq": 593,
+        "status": "verified_window",
+        "wallets_checked": 22
+      },
+      "verified_reopened": true
+    },
+    {
+      "days_before_staging": 7,
+      "denial_unchanged": true,
+      "dependencies": {
+        "storage181": {
+          "checked_archive": true,
+          "rows": 619,
+          "world_digest": "9252d41a96ef3690"
+        },
+        "trade147": "no qualified trade evidence; exit 2"
+      },
+      "mid_refundable_minor": 12345,
+      "msec_cli": 47.818,
+      "mutants": [
+        {
+          "at_seq": 616,
+          "basis_seq": 615,
+          "case": "amount",
+          "reason": "wrong_allocation",
+          "terminal_wallets_detected": true,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 615,
+          "basis_seq": null,
+          "case": "owner",
+          "reason": "wrong_actor",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 616,
+          "basis_seq": 615,
+          "case": "deadline",
+          "reason": "expired_or_early",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 616,
+          "basis_seq": null,
+          "case": "reference",
+          "reason": "unknown_grant_id",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 616,
+          "basis_seq": 615,
+          "case": "context",
+          "reason": "access_context",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 617,
+          "basis_seq": 615,
+          "case": "repeat",
+          "reason": "duplicate_payment",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 616,
+          "basis_seq": 615,
+          "case": "compensated",
+          "reason": "wrong_allocation",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 616,
+          "basis_seq": 615,
+          "case": "intermediate_wallet",
+          "reason": "wallet_disagreement",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 616,
+          "basis_seq": 615,
+          "case": "changed_receipt_checksum",
+          "reason": "record_image_changed",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 619,
+          "basis_seq": null,
+          "case": "changed_book_seal",
+          "reason": "unsealed_end",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 619,
+          "basis_seq": null,
+          "case": "changed_clock",
+          "reason": "world_clock_disagreement",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": null,
+          "basis_seq": null,
+          "case": "wrong_world",
+          "reason": "wrong_world",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 618,
+          "basis_seq": null,
+          "case": "truncation",
+          "reason": "truncated_window",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        }
+      ],
+      "refund": {
+        "outcome": "paid",
+        "shortfalls": {}
+      },
+      "replay_idempotent": true,
+      "scope": "assigned native R6 licensing window; not autonomous trade",
+      "seed": 185017,
+      "stock_control": {
+        "licensing_rows": 0,
+        "reason": "independent_witness_required",
+        "rows": 126,
+        "status": "unverified"
+      },
+      "verified": {
+        "checked_ops": {
+          "grant": 1,
+          "refund": 1,
+          "revoke": 1,
+          "use": 2
+        },
+        "end_seq": 619,
+        "net_minor": {
+          "company:4": 2058,
+          "resident:1": 6172,
+          "resident:2": -12345,
+          "resident:3": 4115
+        },
+        "refundable_minor": 12345,
+        "refundable_sales": 1,
+        "rows": 619,
+        "seed": 185017,
+        "start_seq": 614,
+        "status": "verified_window",
+        "wallets_checked": 21
+      },
+      "verified_reopened": true
+    },
+    {
+      "days_before_staging": 7,
+      "denial_unchanged": true,
+      "dependencies": {
+        "storage181": {
+          "checked_archive": true,
+          "rows": 610,
+          "world_digest": "157041df987c6f61"
+        },
+        "trade147": "no qualified trade evidence; exit 2"
+      },
+      "mid_refundable_minor": 12345,
+      "msec_cli": 45.669,
+      "mutants": [
+        {
+          "at_seq": 608,
+          "basis_seq": 607,
+          "case": "amount",
+          "reason": "wrong_allocation",
+          "terminal_wallets_detected": true,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 607,
+          "basis_seq": null,
+          "case": "owner",
+          "reason": "wrong_actor",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 608,
+          "basis_seq": 607,
+          "case": "deadline",
+          "reason": "expired_or_early",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 608,
+          "basis_seq": null,
+          "case": "reference",
+          "reason": "unknown_grant_id",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 608,
+          "basis_seq": 607,
+          "case": "context",
+          "reason": "access_context",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 609,
+          "basis_seq": 607,
+          "case": "repeat",
+          "reason": "duplicate_payment",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 608,
+          "basis_seq": 607,
+          "case": "compensated",
+          "reason": "wrong_allocation",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 608,
+          "basis_seq": 607,
+          "case": "intermediate_wallet",
+          "reason": "wallet_disagreement",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 608,
+          "basis_seq": 607,
+          "case": "changed_receipt_checksum",
+          "reason": "record_image_changed",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 610,
+          "basis_seq": null,
+          "case": "changed_book_seal",
+          "reason": "unsealed_end",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 610,
+          "basis_seq": null,
+          "case": "changed_clock",
+          "reason": "world_clock_disagreement",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": null,
+          "basis_seq": null,
+          "case": "wrong_world",
+          "reason": "wrong_world",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 609,
+          "basis_seq": null,
+          "case": "truncation",
+          "reason": "truncated_window",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        }
+      ],
+      "refund": {
+        "outcome": "refused_insufficient",
+        "shortfalls": {
+          "resident:3": {
+            "available": -2445837,
+            "refund_due": 4115
+          }
+        }
+      },
+      "replay_idempotent": true,
+      "scope": "assigned native R6 licensing window; not autonomous trade",
+      "seed": 185043,
+      "stock_control": {
+        "licensing_rows": 0,
+        "reason": "independent_witness_required",
+        "rows": 106,
+        "status": "unverified"
+      },
+      "verified": {
+        "checked_ops": {
+          "grant": 1,
+          "revoke": 1,
+          "use": 2
+        },
+        "end_seq": 610,
+        "net_minor": {
+          "company:2": 4116,
+          "resident:1": 12344,
+          "resident:2": -24690,
+          "resident:3": 8230
+        },
+        "refundable_minor": 24690,
+        "refundable_sales": 2,
+        "rows": 610,
+        "seed": 185043,
+        "start_seq": 606,
+        "status": "verified_window",
+        "wallets_checked": 19
+      },
+      "verified_reopened": true
+    },
+    {
+      "days_before_staging": 7,
+      "denial_unchanged": true,
+      "dependencies": {
+        "storage181": {
+          "checked_archive": true,
+          "rows": 618,
+          "world_digest": "5f6c01d1c6c14b7b"
+        },
+        "trade147": "no qualified trade evidence; exit 2"
+      },
+      "mid_refundable_minor": 12345,
+      "msec_cli": 49.369,
+      "mutants": [
+        {
+          "at_seq": 615,
+          "basis_seq": 614,
+          "case": "amount",
+          "reason": "wrong_allocation",
+          "terminal_wallets_detected": true,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 614,
+          "basis_seq": null,
+          "case": "owner",
+          "reason": "wrong_actor",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 615,
+          "basis_seq": 614,
+          "case": "deadline",
+          "reason": "expired_or_early",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 615,
+          "basis_seq": null,
+          "case": "reference",
+          "reason": "unknown_grant_id",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 615,
+          "basis_seq": 614,
+          "case": "context",
+          "reason": "access_context",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 616,
+          "basis_seq": 614,
+          "case": "repeat",
+          "reason": "duplicate_payment",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 615,
+          "basis_seq": 614,
+          "case": "compensated",
+          "reason": "wrong_allocation",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 615,
+          "basis_seq": 614,
+          "case": "intermediate_wallet",
+          "reason": "wallet_disagreement",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 615,
+          "basis_seq": 614,
+          "case": "changed_receipt_checksum",
+          "reason": "record_image_changed",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 618,
+          "basis_seq": null,
+          "case": "changed_book_seal",
+          "reason": "unsealed_end",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 618,
+          "basis_seq": null,
+          "case": "changed_clock",
+          "reason": "world_clock_disagreement",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": null,
+          "basis_seq": null,
+          "case": "wrong_world",
+          "reason": "wrong_world",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        },
+        {
+          "at_seq": 617,
+          "basis_seq": null,
+          "case": "truncation",
+          "reason": "truncated_window",
+          "terminal_wallets_detected": false,
+          "zero_sum_detected": false
+        }
+      ],
+      "refund": {
+        "outcome": "paid",
+        "shortfalls": {}
+      },
+      "replay_idempotent": true,
+      "scope": "assigned native R6 licensing window; not autonomous trade",
+      "seed": 185059,
+      "stock_control": {
+        "licensing_rows": 0,
+        "reason": "independent_witness_required",
+        "rows": 112,
+        "status": "unverified"
+      },
+      "verified": {
+        "checked_ops": {
+          "grant": 1,
+          "refund": 1,
+          "revoke": 1,
+          "use": 2
+        },
+        "end_seq": 618,
+        "net_minor": {
+          "company:3": 2058,
+          "resident:1": 6172,
+          "resident:2": -12345,
+          "resident:3": 4115
+        },
+        "refundable_minor": 12345,
+        "refundable_sales": 1,
+        "rows": 618,
+        "seed": 185059,
+        "start_seq": 613,
+        "status": "verified_window",
+        "wallets_checked": 20
+      },
+      "verified_reopened": true
+    }
+  ],
+  "declared_repeat": {
+    "equal_fields": [
+      "verified",
+      "mutants",
+      "dependencies",
+      "refund",
+      "verified_reopened",
+      "denial_unchanged",
+      "replay_idempotent"
+    ],
+    "matched": 4,
+    "prior_functional_sha": "b07422fa4fd35e80679ab4298e2b379817479132"
+  },
+  "format": "185-integrity-evidence/1",
+  "functional_sha": "22271bae35d3b12b75d02e8b1583d625934eba99",
+  "selected": {
+    "licensing170": "4dd4f14002e05e30c10026a710c4ea8480e8f1ed",
+    "storage181": "30b018922062b61c117ccb043cc24c8993473cf2",
+    "trade147": "b9073b64c36b5baeff5d4de7245189b43b0baaa2"
+  },
+  "stock_40_days": {
+    "calls": 0,
+    "clock": 57600,
+    "events": 594,
+    "history": null,
+    "residents": 16,
+    "seed": 185001,
+    "wallet_total": "153757271",
+    "world_digest": "3ffaa8d02689eff3"
+  }
+}
