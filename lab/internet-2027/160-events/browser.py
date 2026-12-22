@@ -1,5 +1,5 @@
 """Black-box R6 test. Uses a fresh synthetic profile, local API and real Chromium."""
-import argparse,collections,json,os,pathlib,socket,subprocess,tempfile,time,urllib.request,urllib.error
+import io,zipfile,argparse,collections,json,os,pathlib,socket,subprocess,tempfile,time,urllib.request,urllib.error
 from playwright.sync_api import sync_playwright
 p=argparse.ArgumentParser();p.add_argument('--app',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--seed',type=int,default=160101);opt=p.parse_args()
 root=pathlib.Path(__file__).resolve().parents[3];opt.out.mkdir(parents=True,exist_ok=True)
@@ -43,6 +43,12 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
         except urllib.error.HTTPError as e:assert e.code==409
         api('/api/run',dict(days=1));api('/app/api/world/close',{});v=click('Обновить');assert v['concerts'][0]['own']['seat']=='attended',v['concerts']
         pg.reload();pg.get_by_role('heading',name='Малый зал: первый вечер').wait_for();pg.get_by_role('link',name='← Миры').click();entry.wait_for()
+        for full in [False,True]:
+            opts=dict(world=world)
+            if full:opts['include_db']=True
+            url=api('/app/api/export',opts)['url']
+            with urllib.request.urlopen(base+url,timeout=60) as resp,zipfile.ZipFile(io.BytesIO(resp.read())) as archive:
+                assert ('world/world.db' in archive.namelist())==full
         assert not errors and not external,(errors,external);print(json.dumps(dict(seed=opt.seed,widths=[390,768,1440],ticket=v['concerts'][0]['own'],errors=errors,external=external,guard=409),ensure_ascii=False))
     finally:
         browser.close();proc.terminate()
