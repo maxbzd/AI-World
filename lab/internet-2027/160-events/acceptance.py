@@ -95,6 +95,11 @@ with tempfile.TemporaryDirectory() as tmp:
     publish(main,'Отменённый концерт',1440+240);act(main,s,'confirm_set',concert=2)
     bc=balance(main,c);act(main,c,'buy',concert=2);act(main,h,'cancel',concert=2);assert balance(main,c)==bc
     act(main,h,'disable');assert not view(main,b)['enabled'];assert not run(stock,'report','--db',main,'--pack',pack,ok=False).returncode
+    ledger=d/'ledger.db';shutil.copy(main,ledger)
+    with sqlite3.connect(ledger) as cx:
+        seq=cx.execute("select seq from events where kind='effects' and json_extract(payload,'$.cause')='Расчёт концерта' limit 1").fetchone()[0]
+        cx.execute("update events set payload=json_set(payload,'$.effects[0][1].amount',0) where seq=?",(seq,))
+    assert 'проводки' in send(ledger,dict(type='view',actor=b),False)
     shutil.copy(main,broken)
     with sqlite3.connect(broken) as cx:cx.execute("delete from meta where key='internet_160_v1'")
     assert 'Утеряно' in send(broken,dict(type='view',actor=b),False)
