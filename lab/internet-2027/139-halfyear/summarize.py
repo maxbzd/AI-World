@@ -40,11 +40,13 @@ def check_pair(r,index,holdout=False):
 
 def summarize(rows):
     require(isinstance(rows,list) and len(rows)>0,"empty sample")
-    seen=set(); sides=[]; hashes=set(); packs=set()
+    seen=set(); sides=[]; hashes=set(); packs=set(); initial=set(); final=set()
     for row in rows:
         index=row["seed"]-139000
         require(1<=index<=12 and index not in seen,"invalid or duplicate seed")
         seen.add(index); a,b=check_pair(row,index)
+        require(row['initial_journal'] not in initial and a['journal'] not in final, 'world history reused for a different seed')
+        initial.add(row['initial_journal']);final.add(a['journal'])
         hashes.add(row["binary_sha256"][0]);packs.add(a["pack_hash"]);sides+= [a,b]
     require(len(hashes)==len(packs)==1,"mixed packs/binaries in one group")
     measured=[x["run_ms"] for x in sides]; sizes=[x["save_bytes"] for x in sides]
