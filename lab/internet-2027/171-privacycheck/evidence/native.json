@@ -1,0 +1,194 @@
+{
+  "harness_sha": "27717ec6be41b9b9732195a15834ec500839eb7e",
+  "adapter_git_blob": "e98fb68b808279f816726bdecc288a9f63b430b4",
+  "elapsed_seconds": 29.969,
+  "max_child_rss_kib": 38188,
+  "results": [
+    {
+      "checks": {
+        "positive_private": 4,
+        "public_event_receipts": 2,
+        "room_views": 36,
+        "search": 27
+      },
+      "club_events": 12,
+      "month_accepted": false,
+      "private_event_seqs": [
+        13,
+        14
+      ],
+      "runtime_sha": "f4728b0649d204726e62eeae076afda8f72cfe65",
+      "scope": "isolated #164 actual local game",
+      "seed": 17101,
+      "server_sha256": "010b5316cbf2a60d8a5c642646af2fc37d3993d46c14257a8560a5aa872cd6d2",
+      "sqlite_bytes": 45056,
+      "stages": [
+        "invited",
+        "joined",
+        "owner",
+        "revoked",
+        "outsider",
+        "observer",
+        "reopened",
+        "expired_invitation",
+        "closed_owner"
+      ],
+      "stock_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238"
+    },
+    {
+      "checks": {
+        "positive_private": 4,
+        "public_event_receipts": 2,
+        "room_views": 36,
+        "search": 27
+      },
+      "club_events": 12,
+      "month_accepted": false,
+      "private_event_seqs": [
+        13,
+        14
+      ],
+      "runtime_sha": "f4728b0649d204726e62eeae076afda8f72cfe65",
+      "scope": "isolated #164 actual local game",
+      "seed": 17101,
+      "server_sha256": "010b5316cbf2a60d8a5c642646af2fc37d3993d46c14257a8560a5aa872cd6d2",
+      "sqlite_bytes": 45056,
+      "stages": [
+        "invited",
+        "joined",
+        "owner",
+        "revoked",
+        "outsider",
+        "observer",
+        "reopened",
+        "expired_invitation",
+        "closed_owner"
+      ],
+      "stock_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238"
+    },
+    {
+      "checks": {
+        "positive_private": 4,
+        "public_event_receipts": 2,
+        "room_views": 36,
+        "search": 27
+      },
+      "club_events": 12,
+      "month_accepted": false,
+      "private_event_seqs": [
+        13,
+        14
+      ],
+      "runtime_sha": "f4728b0649d204726e62eeae076afda8f72cfe65",
+      "scope": "isolated #164 actual local game",
+      "seed": 17102,
+      "server_sha256": "010b5316cbf2a60d8a5c642646af2fc37d3993d46c14257a8560a5aa872cd6d2",
+      "sqlite_bytes": 45056,
+      "stages": [
+        "invited",
+        "joined",
+        "owner",
+        "revoked",
+        "outsider",
+        "observer",
+        "reopened",
+        "expired_invitation",
+        "closed_owner"
+      ],
+      "stock_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238"
+    },
+    {
+      "checks": {
+        "positive_private": 4,
+        "public_event_receipts": 2,
+        "room_views": 36,
+        "search": 27
+      },
+      "club_events": 12,
+      "month_accepted": false,
+      "private_event_seqs": [
+        13,
+        14
+      ],
+      "runtime_sha": "f4728b0649d204726e62eeae076afda8f72cfe65",
+      "scope": "isolated #164 actual local game",
+      "seed": 17191,
+      "server_sha256": "010b5316cbf2a60d8a5c642646af2fc37d3993d46c14257a8560a5aa872cd6d2",
+      "sqlite_bytes": 45056,
+      "stages": [
+        "invited",
+        "joined",
+        "owner",
+        "revoked",
+        "outsider",
+        "observer",
+        "reopened",
+        "expired_invitation",
+        "closed_owner"
+      ],
+      "stock_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238"
+    },
+    {
+      "checks": {
+        "positive_private": 4,
+        "public_event_receipts": 2,
+        "room_views": 36,
+        "search": 27
+      },
+      "club_events": 12,
+      "month_accepted": false,
+      "private_event_seqs": [
+        13,
+        14
+      ],
+      "runtime_sha": "f4728b0649d204726e62eeae076afda8f72cfe65",
+      "scope": "isolated #164 actual local game",
+      "seed": 17191,
+      "server_sha256": "010b5316cbf2a60d8a5c642646af2fc37d3993d46c14257a8560a5aa872cd6d2",
+      "sqlite_bytes": 45056,
+      "stages": [
+        "invited",
+        "joined",
+        "owner",
+        "revoked",
+        "outsider",
+        "observer",
+        "reopened",
+        "expired_invitation",
+        "closed_owner"
+      ],
+      "stock_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238"
+    },
+    {
+      "checks": {
+        "positive_private": 4,
+        "public_event_receipts": 2,
+        "room_views": 36,
+        "search": 27
+      },
+      "club_events": 12,
+      "month_accepted": false,
+      "private_event_seqs": [
+        13,
+        14
+      ],
+      "runtime_sha": "f4728b0649d204726e62eeae076afda8f72cfe65",
+      "scope": "isolated #164 actual local game",
+      "seed": 17192,
+      "server_sha256": "010b5316cbf2a60d8a5c642646af2fc37d3993d46c14257a8560a5aa872cd6d2",
+      "sqlite_bytes": 45056,
+      "stages": [
+        "invited",
+        "joined",
+        "owner",
+        "revoked",
+        "outsider",
+        "observer",
+        "reopened",
+        "expired_invitation",
+        "closed_owner"
+      ],
+      "stock_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238"
+    }
+  ]
+}
