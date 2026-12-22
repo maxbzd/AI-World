@@ -63,6 +63,9 @@ def scan(path, seed, n, now):
             last = seq
             stamp([seq,t,k,who,raw], h)
             if t > now:
+                require(who == e["id"] and isinstance(e["actions"],list) and all(
+                    type(a["ok"]) is bool and type(a["minutes"]) is int and a["minutes"] >= 0
+                    for a in e["actions"]), "invalid scheduled action")
                 metrics["scheduled_after_endpoint"] += 1
                 witnesses.setdefault("scheduled", [seq,t,who])
                 continue
