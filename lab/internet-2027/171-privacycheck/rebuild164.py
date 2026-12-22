@@ -13,10 +13,12 @@ def export_project(repo, ref, dest):
     need(sha==ref,"checkout version mismatch")
     src=dest/"source"; src.mkdir(parents=True)
     # Only the pinned project trees; not a user's worktree, DB or dotfiles.
-    names=[".cargo","Cargo.toml","Cargo.lock","core","server","app","data","viewer","providers.toml",
+    names=[".cargo","Cargo.toml","Cargo.lock","core","server","app/Cargo.toml","app/src",
+           "data/world/kyiv-2019","data/initiative-needs","data/initiative-needs-atlas",
+           "viewer/index.html","viewer/app.js","viewer/app","providers.toml",
            "lab/idea_diversity", "lab/study-v1.json", "lab/fixtures.json",
            "lab/initiatives/weights.json", "lab/world-v6/80-social/run.rs"]
-    with tempfile.TemporaryFile() as archive:
+    with tempfile.TemporaryFile(dir=dest) as archive:
         subprocess.run(["git","-C",repo,"archive",sha,"--",*names],stdout=archive,check=True)
         archive.seek(0)
         subprocess.run(["tar","-xf","-","-C",str(src)],stdin=archive,check=True)
