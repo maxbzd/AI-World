@@ -42,6 +42,22 @@ pub async fn handle(app: Arc<App>, id: String, req: Request) -> Result<Value> {
                     copy_dir(&source.join(part), &dir.join(part))?;
                 }
             }
+            let local_pack = dir.join("pack");
+            let pack = aiworld_core::pack::Pack::load(&if local_pack.is_dir() {
+                local_pack
+            } else {
+                app.pack_src()
+            })?;
+            let brain = aiworld_core::mind::Brain::new(
+                Box::new(aiworld_core::mock::MockMind),
+                aiworld_core::mind::CacheMode::Record,
+            );
+            // The launcher must be able to replay the exact copy with its actual pack before publishing it.
+            drop(aiworld_core::sim::Sim::open_saved(
+                &dir.join("world.db"),
+                pack,
+                brain,
+            )?);
             // Metadata is the publication marker; a failed copy never becomes playable.
             let meta = WorldMeta {
                 id: child.clone(),

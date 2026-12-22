@@ -157,3 +157,33 @@ fn readonly_identity_preview_and_clone_guard() {
     assert_eq!(s.world.now, SimTime(0));
     assert!(s.world.digital_window.is_none());
 }
+#[test]
+fn preview_refuses_unimplemented_side_ledger_and_stale_catalog() {
+    let d = Temp::new();
+    let src = d.0.join("origin.db");
+    drop(Sim::create(&src, pack(), 17780, 8, brain()).unwrap());
+    let p = rule();
+    let b = q::preview(&src, "origin", &p).unwrap();
+    let db = rusqlite::Connection::open(&src).unwrap();
+    db.execute(
+        "INSERT INTO meta(key,value) VALUES('net97_catalog','{\"version\":1,\"mode\":\"empty\"}')",
+        [],
+    )
+    .unwrap();
+    assert_ne!(q::preview(&src, "origin", &p).unwrap().token, b.token);
+    db.execute(
+        "CREATE TABLE another_game_module(invoice INTEGER NOT NULL)",
+        [],
+    )
+    .unwrap();
+    db.execute("INSERT INTO another_game_module VALUES(235)", [])
+        .unwrap();
+    drop(db);
+    assert!(
+        q::preview(&src, "origin", &p)
+            .err()
+            .unwrap()
+            .to_string()
+            .contains("дополнительный игровой модуль")
+    );
+}

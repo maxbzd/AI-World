@@ -1,0 +1,35 @@
+{
+  "binary_sha256": {
+    "current": "114997ea7f1329d657a60dd8676f382dc7e39321647daeebd9f2f7e3c5cf50b3",
+    "97": "d114049a3ebe70a03ca8d0ad689c567c306429c0e8760b750693ae5975458d1c",
+    "155": "d5ab6783129c19cc0ca1d48699daa84a38ccc3982d43de2483bed2cbb709d94a"
+  },
+  "empty": {
+    "from_97": true,
+    "copied_catalog": {
+      "version": 1,
+      "mode": "empty"
+    },
+    "source_unchanged": true,
+    "read_only_observation": 21,
+    "new_fork_ran_days": 1
+  },
+  "modern": {
+    "from_97": true,
+    "copied_catalog": {
+      "version": 1,
+      "mode": "modern"
+    },
+    "source_unchanged": true,
+    "read_only_observation": 21,
+    "new_fork_ran_days": 1
+  },
+  "august": {
+    "founding_visible_ids": [
+      22
+    ],
+    "preview_accepted": true,
+    "diagnostic": "",
+    "source_unchanged": true
+  }
+}

@@ -261,6 +261,16 @@ pub fn preview(path: &Path, source: &str, rule: &Policy) -> Result<Preview> {
     rule.validate()?;
     let mut c = readonly(path)?;
     let tx = c.transaction()?;
+    // A valid base journal can coexist with a second feature's obligations.
+    // Recognizing its table name is not sufficient to execute those obligations.
+    let extended: bool = tx.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*' AND name NOT IN ('meta','events','llm_calls'))",
+        [], |row| row.get(0),
+    )?;
+    ensure!(
+        !extended,
+        "В сохранении есть дополнительный игровой модуль. Для этой развилки нужна совместимая сборка; исходный мир не изменён"
+    );
     let pending: bool = tx.query_row(
         "SELECT EXISTS(SELECT 1 FROM meta WHERE key='studio' AND value='pending')",
         [],
@@ -271,6 +281,15 @@ pub fn preview(path: &Path, source: &str, rule: &Policy) -> Result<Preview> {
     let mut w = World::default();
     let mut rev = 0;
     let mut stamp = 0u64;
+    {
+        let mut meta = tx.prepare("SELECT key,value FROM meta ORDER BY key")?;
+        let mut rows = meta.query([])?;
+        while let Some(row) = rows.next()? {
+            let key: String = row.get(0)?;
+            let value: String = row.get(1)?;
+            stamp = mix(stamp, mix(fnv1a(key.as_bytes()), fnv1a(value.as_bytes())));
+        }
+    }
     {
         let mut st = tx.prepare("SELECT seq,t,payload FROM events ORDER BY seq")?;
         let mut rows = st.query([])?;

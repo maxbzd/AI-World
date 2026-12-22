@@ -22,5 +22,5 @@ with tempfile.TemporaryDirectory(prefix='dep177-') as s:
     run(a.august155,'run','--db',db,'--days',10,'--parallel',0,'--mind','mock','--founding')
     before=sha(db);before_view=json.loads(run(a.august155,'founding','--db',db,'--json','{"method":"view","actor":1}').stdout)
     res=run(a.current,*cmd(db),expect=False);r['august']={'founding_visible_ids':[p['id'] for p in before_view['catalog']],'preview_accepted':res.returncode==0,'diagnostic':res.stderr.strip()[:350],'source_unchanged':before==sha(db)}
-    assert before==sha(db)
+    assert before==sha(db) and res.returncode!=0 and "дополнительный игровой модуль" in res.stderr and r["august"]["founding_visible_ids"], r["august"]
 pathlib.Path(a.out).write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n')
