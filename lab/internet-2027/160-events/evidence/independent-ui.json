@@ -1,0 +1,64 @@
+{
+  "tested_sha": "f7dfdec3542da0a8bcd0c5762bde8b8b7279a363",
+  "binary_sha256": "16e00a47a30289f0b9e9f6ac6f98a754080351f7019e4ea94339dc3ee65443b1",
+  "seed": 160843,
+  "browser": "158.0.8127.0",
+  "actors": [
+    10,
+    1,
+    30
+  ],
+  "response_blobs": {
+    "menu.js": "3830e5ee60f3b882a8f83c239c87960769530954",
+    "concert160.html": "9a82b08017fcae6e04cffd487dd8f6f470d77a7a",
+    "concert160.js": "2c45793f746a5573512eb00e781dcb6fdf46ffc7"
+  },
+  "cross_role_draft_leaks": 0,
+  "checked_body_count": 19,
+  "closed_reset_consent": true,
+  "b_after_switch": {
+    "title": "",
+    "venue": "",
+    "artist": "30",
+    "start": "120",
+    "minutes": "60",
+    "capacity": "20",
+    "price_minor": "1000",
+    "work": "",
+    "service": "Eventbrite"
+  },
+  "b_self_performer_error": null,
+  "actions": [
+    [
+      10,
+      "enable"
+    ],
+    [
+      1,
+      "publish"
+    ],
+    [
+      30,
+      "confirm_set"
+    ],
+    [
+      10,
+      "buy"
+    ],
+    [
+      10,
+      "return"
+    ]
+  ],
+  "ticket_price": 1000,
+  "actual_refund": 800,
+  "offered_for_first_resident": [
+    30,
+    10,
+    23
+  ],
+  "singleton_actor": 21,
+  "keyboard_only_no_post": true,
+  "errors": [],
+  "blocked_external": []
+}
