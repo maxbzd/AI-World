@@ -1,0 +1,53 @@
+archetype,businesses_per_100k_inhabitants,typical_employees,typical_monthly_revenue_local,typical_gross_margin_pct,startup_cost_local,licence_or_registration_note,year,source_url,confidence
+local_service,8.1,,,,,Ukraine NACE S other services 3429 enterprises; country proxy; Kyiv city sector не найдено,2019,https://ukrstat.gov.ua/operativ/operativ2013/fin/kp_ed/kp_ed_e/kp_ed_e_2019.htm,0.5
+local_service,28876.2,,,,,All Kyiv registered taxpayer entities 852000 incl sole proprietors; not local-service only,2019,https://minio.kyivcity.gov.ua/kyivcity/sites/22/richnui%20zvit/2019/kmda_zvit_2019_EN-web.pdf,1.0
+food_venue,80.9,,,,,Kyiv 2387 restaurants cafes bars at beginning 2020; neighbouring year,2020,https://www.researchgate.net/publication/365353527_Development_of_the_infrastructure_of_Turkish_restaurants_in_the_tourist_center_of_Eastern_Europe_the_case_of_Kyiv,0.5
+food_venue,18.7,,,,,Ukraine NACE I accommodation and food 7885 enterprises; country proxy,2019,https://ukrstat.gov.ua/operativ/operativ2013/fin/kp_ed/kp_ed_e/kp_ed_e_2019.htm,0.5
+retail_shop,240.8,,,,,Ukraine NACE G wholesale retail repair 101427 enterprises; country proxy,2019,https://ukrstat.gov.ua/operativ/operativ2013/fin/kp_ed/kp_ed_e/kp_ed_e_2019.htm,0.5
+retail_shop,,,,,,Kyiv retail turnover Jan-Jul 2019 UAH 115.506bn aggregate; per-business revenue не найдено,2019,https://open4business.com.ua/en/tag/trade-turnover/page/4/,0.5
+wholesale_trade,,,,,,Wholesale 42pct of new LLC registrations 2017-2019; count не найдено,2019,https://voxukraine.org/en/land-of-entrepreneurs-it-and-beauty-new-businesses-analysis,0.2
+wholesale_trade,,,,,,Ukraine wholesale turnover Jan-Mar 2019 UAH 500.32bn aggregate; per-business не найдено,2019,https://open4business.com.ua/en/tag/trade-turnover/page/4/,0.5
+online_store,,,,,,Ukraine e-commerce market over UAH 97bn in 2019; store count не найдено,2019,https://ibimapublishing.com/articles/JFSR/2021/104815/,0.2
+software_startup,10.9,,,,,Kyiv 321 startups of 386 in Ukraine; official city report,2019,https://minio.kyivcity.gov.ua/kyivcity/sites/22/richnui%20zvit/2019/kmda_zvit_2019_EN-web.pdf,1.0
+software_startup,9.5,46.3,,,,Ukraine about 4000 tech companies and 185000 developers; employees derived mean,2019,https://en.ain.ua/2019/01/30/unit-city-report-on-the-it-sector-of-ukraine/,0.2
+software_startup,1.3,,,,,Clutch listed only 567 development firms in Ukraine; contradicts 4000 above; listed subset,2019,https://clutch.co/press-releases/ukraine-s-highest-rated-business-service-providers-revealed-new-report,0.2
+consulting,72.9,,,,,Ukraine NACE M professional scientific technical 30704 enterprises; country proxy,2019,https://ukrstat.gov.ua/operativ/operativ2013/fin/kp_ed/kp_ed_e/kp_ed_e_2019.htm,0.5
+consulting,0.2,,,,,Clutch listed 72 IT or business support firms; listed subset only,2019,https://clutch.co/press-releases/ukraine-s-highest-rated-business-service-providers-revealed-new-report,0.2
+manufacturing,113.2,,,,,Ukraine industry B-E 47679 enterprises; country proxy,2019,https://ukrstat.gov.ua/operativ/operativ2013/fin/kp_ed/kp_ed_e/kp_ed_e_2019.htm,0.5
+manufacturing,271.1,,2427083,,,Kyiv over 8000 industry entities; sales UAH 233.0bn 2019; revenue derived mean upper bound,2019,https://minio.kyivcity.gov.ua/kyivcity/sites/22/richnui%20zvit/2019/kmda_zvit_2019_EN-web.pdf,1.0
+real_estate,92.5,,,,,Ukraine NACE L real estate 38980 enterprises; country proxy,2019,https://ukrstat.gov.ua/operativ/operativ2013/fin/kp_ed/kp_ed_e/kp_ed_e_2019.htm,0.5
+real_estate,,,,,,Kyiv new-build price May 2019 UAH 24000 per sq m; 289 new-builds for sale Jan 2019; agency count не найдено,2019,https://voxukraine.org/en/prices-are-gradually-increasing-but-there-are-a-lot-of-homes-what-is-going-on-with-residential-estate-market,0.2
+education,6.3,,,,,Ukraine NACE P education 2642 enterprises; country proxy,2019,https://ukrstat.gov.ua/operativ/operativ2013/fin/kp_ed/kp_ed_e/kp_ed_e_2019.htm,0.5
+education,1.5,,,,,Ukraine 281 universities and 338 colleges 2019/20; higher education only,2019,http://www.ukrstat.gov.ua/operativ/operativ2005/osv_rik/osv_e/vuz_%20rik_e.htm,0.5
+agency,0.1,,,,,Clutch listed 34 advertising marketing companies; listed subset only,2019,https://clutch.co/press-releases/ukraine-s-highest-rated-business-service-providers-revealed-new-report,0.2
+creative_studio,0.2,,,,,Clutch listed 82 creative design agencies; listed subset only,2019,https://clutch.co/press-releases/ukraine-s-highest-rated-business-service-providers-revealed-new-report,0.2
+creative_studio,,,,,,Dezeen profiled six Ukrainian design studios 2019; census count не найдено,2019,https://www.dezeen.com/2019/08/16/six-ukrainian-design-studios/,0.2
+hardware_maker,,1800,,,,Ajax Systems Kyiv example employees mid-2021; outside 2018-2020 because 2019 figure не найдено; two Kyiv factories,2021,https://project.liga.net/projects/30_products_ukraine_en/,0.2
+media_company,,,,,,Ukraine advertising media market UAH 24771m 2019 aggregate; company count and per-business revenue не найдено,2019,https://czasopisma.prz.edu.pl/hss/article/download/639/502,0.2
+bank_fintech,0.2,,265350000,,,76 solvent banks 1 Jul 2019; H1 income UAH 121bn; revenue derived mean per bank-month,2019,https://bank.gov.ua/en/news/all/pributok-bankivskoyi-sistemi-u-i-pivrichchi-perevischiv-30-mlrd-grn,0.5
+game_studio,1.1,,,,,Derived Kyiv about 32 of at least 80 Ukraine studios; 40pct offices in Kyiv,2019,https://wnhub.io/news/other/item-14469,0.2
+game_studio,0.2,250,,,,Ukraine at least 80 studios and 20000 employed; employees derived mean skewed,2019,https://wnhub.io/news/other/item-14469,0.2
+logistics,41.5,,,,,Ukraine NACE H transport storage postal 17487 enterprises; logistics-only не найдено,2019,https://ukrstat.gov.ua/operativ/operativ2013/fin/kp_ed/kp_ed_e/kp_ed_e_2019.htm,0.5
+agriculture,119.3,,,,,Ukraine NACE A agriculture 50239 enterprises; country proxy for Kyiv,2019,https://ukrstat.gov.ua/operativ/operativ2013/fin/kp_ed/kp_ed_e/kp_ed_e_2019.htm,0.5
+agriculture,,,,,,Agricultural enterprises figure fell UAH 71.2bn 2018 to UAH 31bn 2019; wording revenue or profit ambiguous so cell empty,2019,https://www.apk-inform.com/en/news/1507775,0.2
+construction,75.7,,,,,Ukraine NACE F construction 31869 enterprises; country proxy,2019,https://ukrstat.gov.ua/operativ/operativ2013/fin/kp_ed/kp_ed_e/kp_ed_e_2019.htm,0.5
+construction,,,,,,Kyiv construction work Jan-Nov 2019 UAH 35.55bn aggregate; per-business не найдено,2019,https://open4business.com.ua/en/tag/construction-work/page/5/,0.5
+hospitality,3.4,,,,,Kyiv about 100 hotels over 20 rooms end-2018; about 10800 rooms; neighbouring year agency,2018,https://docslib.org/download/9151020/hotel-market-overview-colliers-international,0.2
+hospitality,,,,,,Kyiv 5-star occupancy 45-50pct and ADR about EUR 150 end-2018; not converted; margin не найдено,2018,https://docslib.org/download/9151020/hotel-market-overview-colliers-international,0.2
+clinic,16.5,,,,,Ukraine NACE Q health social 6942 enterprises; country proxy,2019,https://ukrstat.gov.ua/operativ/operativ2013/fin/kp_ed/kp_ed_e/kp_ed_e_2019.htm,0.5
+clinic,8.4,,,,,Medical licences table 2019: 1540 businesses plus 1989 sole proprietors; valid-at-publication caveat,2019,https://opendatabot.ua/en/analytics/moz-licenses-2025,0.5
+transport_service,,,,,,Uber Shuttle Kyiv from May 2019 fare UAH 15-30; route licence dispute reported; business count не найдено,2019,https://en.ain.ua/2019/10/16/uber-shuttle-check/,0.2
+energy_utility,0.5,,,,,Over 210 day-ahead electricity market participants after 1 Jul 2019 reform; participants not all utilities,2019,https://www.lowcarbonukraine.com/wp-content/uploads/MEMO_2_eng.pdf,0.2
+repair_workshop,240.8,,,,,Ukraine NACE G includes repair; repair-only count не найдено,2019,https://ukrstat.gov.ua/operativ/operativ2013/fin/kp_ed/kp_ed_e/kp_ed_e_2019.htm,0.5
+entertainment_venue,1.2,,,,,About 500 cinemas in Ukraine; year and definition unclear,2019,https://www.britishcouncil.org.ua/en/arthouse-club,0.2
+entertainment_venue,0.5,,,,,About 200 film clubs in Ukraine,2019,https://www.britishcouncil.org.ua/en/arthouse-club,0.2
+fitness_club,,,,,,Kyiv fitness club count 2019 не найдено; 2025 listings not used,2019,https://ukrstat.gov.ua/operativ/operativ2013/fin/kp_ed/kp_ed_e/kp_ed_e_2019.htm,0.5
+beauty_salon,,,,,,Hairdressing 6891 new registrations in Ukraine Oct 2018 peak month; stock count не найдено,2018,https://voxukraine.org/en/land-of-entrepreneurs-it-and-beauty-new-businesses-analysis,0.2
+local_service,2140,,,,,Kyiv 139646 new businesses Aug 2017-Sep 2019; 2140 per 100k over whole period not annual,2019,https://voxukraine.org/en/land-of-entrepreneurs-it-and-beauty-new-businesses-analysis,0.2
+pharmacy,23,,,,,About 23 pharmacy points per 100000 in Ukraine averaged 2019-2021; World Bank via media,2019,https://unn.ua/en/news/the-myth-of-excess-pharmacies-why-ukraine-should-not-reduce-its-pharmacy-network,0.2
+telecom,, ,1943000000,64.7,,Kyivstar Q3 2019 income UAH 5.828bn; monthly derived; EBITDA margin not gross margin,2019,https://open4business.com.ua/en/tag/mobile-operator/page/4/,0.2
+telecom,,,509700000,53,,lifecell Q3 2019 income UAH 1.529bn; monthly derived; EBITDA margin,2019,https://open4business.com.ua/en/tag/mobile-operator/page/4/,0.2
+telecom,,,1267000000,51.7,,Vodafone Ukraine Q2 2019 revenue UAH 3.8bn; monthly derived; OIBDA margin,2019,https://open4business.com.ua/en/tag/mobile-operator/page/4/,0.2
+local_service,,,,,0,Ukraine LLC state fee UAH 0 and no minimum capital in 2026 guide; 2019 fee не найдено so year shown,2026,https://corpsec.io/jurisdiction/ukraine/guides/how-to-register-a-company,0.2
+local_service,44.9,,,,,Ukraine NACE N admin support 18917 enterprises; country proxy,2019,https://ukrstat.gov.ua/operativ/operativ2013/fin/kp_ed/kp_ed_e/kp_ed_e_2019.htm,0.5
+bank_fintech,9.8,,,,,Ukraine NACE K finance insurance 4129 enterprises; contradicts 76 banks row by definition,2019,https://ukrstat.gov.ua/operativ/operativ2013/fin/kp_ed/kp_ed_e/kp_ed_e_2019.htm,0.5

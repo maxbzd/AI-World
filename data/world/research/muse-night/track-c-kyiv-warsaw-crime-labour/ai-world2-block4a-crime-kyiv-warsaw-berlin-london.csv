@@ -1,0 +1,214 @@
+city,category,item,value,unit,year,source_url,confidence,comment
+Kyiv,population,resident population 1 Jan,2950819,persons,2019,https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%9A%D0%B8%D0%B5%D0%B2%D0%B0,0.2,secondary page citing Derzhstat; denominator for calculated rates
+Kyiv,total,registered criminal offences Kyiv city,53.8,thousand offences,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,1.0,Derzhstat yearbook table 9.2; Prosecutor General data
+Kyiv,total,registered offences per 100k Kyiv city,1824,per 100000,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.9,calculated 53800/2950819*100000
+Kyiv,total,registered criminal offences Kyiv city,60.0,thousand offences,2018,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.7,neighbouring year
+Kyiv,total,registered criminal offences Kyiv city,39.3,thousand offences,2020,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.7,neighbouring year; COVID year
+Kyiv,theft,registered theft Kyiv city,,offences,2019,,0,не найдено; city by-type table not found in opened sources
+Kyiv,burglary,registered burglary Kyiv city,,offences,2019,,0,не найдено; no separate burglary category found for Kyiv 2019
+Kyiv,robbery,registered robbery Kyiv city,,offences,2019,,0,не найдено; city by-type table not found
+Kyiv,fraud,registered fraud Kyiv city,,offences,2019,,0,не найдено; city by-type table not found
+Kyiv,assault_violence,registered assault Kyiv city,,offences,2019,,0,не найдено; city by-type table not found
+Kyiv,homicide,registered homicide Kyiv city,,offences,2019,,0,не найдено; city by-type table not found
+Kyiv,vehicle_theft,registered vehicle theft Kyiv city,,offences,2019,,0,не найдено; city by-type table not found
+Kyiv,drugs,registered drug offences Kyiv city,,offences,2019,,0,не найдено; city by-type table not found
+Kyiv,clearance,clearance rate by type Kyiv city,,percent,2019,,0,не найдено; Form No.1 Kyiv Dec 2019 not located in opened sources
+Kyiv,total,registered offences Ukraine total,444.1,thousand offences,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,country level not Kyiv city
+Kyiv,total,registered offences per 100k Ukraine,1052,per 100000,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,calculated with population 42.2m 1 Jan 2019 same yearbook; country level
+Kyiv,homicide,intentional homicide and attempts Ukraine,1.5,thousand offences,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,country level; includes attempts
+Kyiv,homicide,homicide and attempts per 100k Ukraine,3.6,per 100000,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,calculated; country level
+Kyiv,assault_violence,intentional grave bodily injury Ukraine,2.0,thousand offences,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,country level
+Kyiv,assault_violence,grave bodily injury per 100k Ukraine,4.7,per 100000,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,calculated; country level
+Kyiv,other,rape and attempted rape Ukraine,0.4,thousand offences,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,country level
+Kyiv,other,hooliganism Ukraine,3.4,thousand offences,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,country level
+Kyiv,robbery,rozboy armed robbery Art187 Ukraine,1.9,thousand offences,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,country level
+Kyiv,robbery,rozboy per 100k Ukraine,4.5,per 100000,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,calculated; country level
+Kyiv,robbery,grabezh snatching robbery Art186 Ukraine,11.2,thousand offences,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,country level; open theft with possible violence
+Kyiv,robbery,grabezh per 100k Ukraine,26.5,per 100000,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,calculated; country level
+Kyiv,other,extortion Ukraine,0.7,thousand offences,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,country level
+Kyiv,drugs,drug offences total Ukraine,28774,offences,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,country level table 9.3
+Kyiv,drugs,drug offences per 100k Ukraine,68.2,per 100000,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,calculated; country level
+Kyiv,drugs,illegal production purchase storage sale of drugs Ukraine,25005,offences,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,country level; main drug category
+Kyiv,drugs,organising drug dens Ukraine,509,offences,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,country level
+Kyiv,sentencing,convicted persons Kyiv city,3782,persons,2019,https://mr.pl.court.gov.ua/userfiles/media/new_folder_for_uploads/main_site/ogl_2019.pdf,1.0,court review 2019; sentences in force
+Kyiv,sentencing,conviction coefficient Kyiv city,12.8,per 10000 population,2019,https://mr.pl.court.gov.ua/userfiles/media/new_folder_for_uploads/main_site/ogl_2019.pdf,1.0,city official court statistics
+Kyiv,sentencing,convicted persons Ukraine,70375,persons,2019,https://mr.pl.court.gov.ua/userfiles/media/new_folder_for_uploads/main_site/ogl_2019.pdf,0.5,country level
+Kyiv,sentencing,convicted for theft Ukraine,32.1,thousand persons,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,country level; convictions not registered crimes
+Kyiv,sentencing,convicted for grabezh Ukraine,3.5,thousand persons,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,country level
+Kyiv,sentencing,convicted for rozboy Ukraine,0.6,thousand persons,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,country level
+Kyiv,sentencing,convicted for homicide and attempts Ukraine,0.4,thousand persons,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,country level
+Kyiv,sentencing,convicted for grave bodily injury Ukraine,1.1,thousand persons,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,country level
+Kyiv,sentencing,modal imprisonment term Ukraine,3-5,years,2019,https://sud.ua/ru/news/publication/188207-denis-malyuska-bazhaye-schob-vsi-zasudzheni-mali-plan-vidbuvannya-pokarannya-ta-rozshiryaye-zastosuvannya-zastavi-ta-probatsiyi,0.2,media citing State Judicial Administration 2019; mode not median
+Kyiv,sentencing,median imprisonment term Ukraine,,months,2019,,0,не найдено; only modal band 3-5 years found
+Kyiv,sentencing,share suspended sentences Ukraine,,percent,2019,,0,не найдено; probation release share not found in opened sources
+Kyiv,other,persons serving sentence Ukraine end year,34.9,thousand persons,2019,https://istmat.org/files/uploads/68816/statisticheskiy_ezhegodnik_ukrainy_2020_ukr.pdf,0.5,country level
+Kyiv,other,criminal proceedings before courts property crimes Ukraine,94033,cases,2019,https://mr.pl.court.gov.ua/userfiles/media/new_folder_for_uploads/main_site/ogl_2019.pdf,0.5,country level; court caseload not registered crime
+Kyiv,other,criminal proceedings life and health Ukraine,33139,cases,2019,https://mr.pl.court.gov.ua/userfiles/media/new_folder_for_uploads/main_site/ogl_2019.pdf,0.5,country level; court caseload
+Kyiv,other,criminal proceedings drug offences Ukraine,22424,cases,2019,https://mr.pl.court.gov.ua/userfiles/media/new_folder_for_uploads/main_site/ogl_2019.pdf,0.5,country level; court caseload
+Warsaw,population,resident population 31 Dec,1790658,persons,2019,https://www.wikidata.org/wiki/Q270,0.2,secondary citing GUS estimate; denominator for calculated rates
+Warsaw,total,ascertained crimes total,50387,offences,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,Warsaw Statistical Yearbook; KSP and KGP data
+Warsaw,total,ascertained crimes rate published,283,per 10000 population,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,equals 2830 per 100000
+Warsaw,total,ascertained crimes per 100k calculated,2815,per 100000,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,0.9,calculated with 1790658 population; differs from published due denominator date
+Warsaw,clearance,detectability rate total,49.4,percent,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,Polish wykrywalnosc definition; not identical to Berlin AQ
+Warsaw,total,criminal nature crimes,37413,offences,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,clearance,detectability criminal nature,42.0,percent,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,total,economic nature crimes,9776,offences,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,clearance,detectability economic nature,63.0,percent,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,theft,property theft Art275 278 279b,14387,offences,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,includes car theft by burglary component per footnote
+Warsaw,theft,property theft per 100k,803,per 100000,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,0.9,calculated count/population*100000
+Warsaw,clearance,detectability property theft,19.4,percent,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,burglary,burglary Art279,3960,offences,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,excludes car theft by burglary
+Warsaw,burglary,burglary per 100k,221,per 100000,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,0.9,calculated
+Warsaw,clearance,detectability burglary,25.1,percent,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,robbery,robbery Art280,274,offences,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,robbery,robbery per 100k,15.3,per 100000,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,0.9,calculated
+Warsaw,clearance,detectability robbery,47.7,percent,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,fraud,fraud Art286-287,8669,offences,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,fraud,fraud per 100k,484,per 100000,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,0.9,calculated
+Warsaw,clearance,detectability fraud,58.7,percent,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,assault_violence,damage to health Art156-157,266,offences,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,assault_violence,damage to health per 100k,14.9,per 100000,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,0.9,calculated
+Warsaw,clearance,detectability damage to health,74.2,percent,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,assault_violence,participation in fight or assault Art158-159,120,offences,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,clearance,detectability fight assault,70.5,percent,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,homicide,homicide Art148,25,offences,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,homicide,homicide per 100k,1.4,per 100000,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,0.9,calculated
+Warsaw,clearance,detectability homicide,92.0,percent,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,vehicle_theft,automobile theft,2477,offences,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,subset of property theft row
+Warsaw,vehicle_theft,automobile theft per 100k,138,per 100000,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,0.9,calculated
+Warsaw,clearance,detectability automobile theft,5.3,percent,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,vehicle_theft,short-term vehicle taking Art289,271,offences,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,clearance,detectability short-term vehicle taking,3.0,percent,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,drugs,drug law offences,3993,offences,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,Counteracting Drug Addiction Act
+Warsaw,drugs,drug offences per 100k,223,per 100000,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,0.9,calculated
+Warsaw,clearance,detectability drug offences,97.1,percent,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,other,against property total Art278-295,32906,offences,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,clearance,detectability against property,32.2,percent,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,other,rape Art197,68,offences,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,clearance,detectability rape,39.7,percent,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,other,drink or drug driving Art178a,1470,offences,2019,https://warszawa.stat.gov.pl/files/gfx/warszawa/pl/defaultstronaopisowa/939/1/1/23_wwa_wymiar_sprawiedliwosci.pdf,1.0,city official
+Warsaw,total,ascertained crimes Poland total,796557,offences,2019,"https://isws.ms.gov.pl/pl/english-version/download,3886,22.html",0.5,country level; Statistical Yearbook of Poland 2020
+Warsaw,clearance,detectability Poland total,73.1,percent,2019,"https://isws.ms.gov.pl/pl/english-version/download,3886,22.html",0.5,country level; police ascertained only
+Warsaw,homicide,homicide Poland,524,offences,2019,"https://isws.ms.gov.pl/pl/english-version/download,3886,22.html",0.5,country level
+Warsaw,clearance,detectability homicide Poland,97.7,percent,2019,"https://isws.ms.gov.pl/pl/english-version/download,3886,22.html",0.5,country level
+Warsaw,sentencing,adults validly sentenced Poland,275768,persons,2018,"https://isws.ms.gov.pl/pl/english-version/download,3886,22.html",0.5,country level; neighbouring year because 2020 yearbook convicted tables lag to 2018
+Warsaw,sentencing,imprisonment sentences Poland,103814,persons,2018,"https://isws.ms.gov.pl/pl/english-version/download,3886,22.html",0.5,country neighbouring year
+Warsaw,sentencing,suspended imprisonment Poland,54302,persons,2018,"https://isws.ms.gov.pl/pl/english-version/download,3886,22.html",0.5,country neighbouring year
+Warsaw,sentencing,suspended share of imprisonment Poland,52.3,percent,2018,"https://isws.ms.gov.pl/pl/english-version/download,3886,22.html",0.5,calculated 54302/103814
+Warsaw,sentencing,suspended share of all sentenced Poland,19.7,percent,2018,"https://isws.ms.gov.pl/pl/english-version/download,3886,22.html",0.5,calculated 54302/275768
+Warsaw,sentencing,absolute imprisonment Poland,49512,persons,2018,"https://isws.ms.gov.pl/pl/english-version/download,3886,22.html",0.5,country neighbouring year
+Warsaw,sentencing,median imprisonment term Poland approx,8,months,2018,"https://isws.ms.gov.pl/pl/english-version/download,3886,22.html",0.5,interpolated from duration bands; median band over 6 months below 1 year
+Warsaw,sentencing,fine as main penalty Poland,90491,persons,2018,"https://isws.ms.gov.pl/pl/english-version/download,3886,22.html",0.5,country neighbouring year
+Warsaw,sentencing,restriction of liberty Poland,78172,persons,2018,"https://isws.ms.gov.pl/pl/english-version/download,3886,22.html",0.5,country neighbouring year
+Berlin,population,population used for HZ,3644826,persons,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,official population 31 Dec previous year in PKS
+Berlin,total,all offences,513426,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,Polizei Berlin PKS 2019
+Berlin,total,all offences HZ published,14086,per 100000,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,published Haeufigkeitszahl
+Berlin,clearance,clearance AQ total,44.7,percent,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,Aufklaerungsquote cleared/known
+Berlin,theft,theft total,207106,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,theft,theft per 100k,5682,per 100000,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,0.9,calculated count/3644826*100000
+Berlin,clearance,AQ theft total,22.3,percent,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,burglary,residential burglary Wohnraumeinbruch,7965,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,subset of theft
+Berlin,burglary,residential burglary per 100k,219,per 100000,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,0.9,calculated
+Berlin,clearance,AQ residential burglary,11.7,percent,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,robbery,robbery and extortionate robbery 210000,4473,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,robbery,robbery per 100k,123,per 100000,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,0.9,calculated
+Berlin,clearance,AQ robbery,44.5,percent,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,robbery,street robbery,2479,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,clearance,AQ street robbery,35.8,percent,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,fraud,fraud Betrug 510000,87494,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,includes fare evasion
+Berlin,fraud,fraud per 100k,2401,per 100000,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,0.9,calculated; includes fare evasion
+Berlin,clearance,AQ fraud,42.6,percent,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,fraud,fare evasion obtaining services,16168,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,subset of fraud
+Berlin,assault_violence,bodily harm total Koerperverletzung,43485,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,assault_violence,bodily harm per 100k,1193,per 100000,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,0.9,calculated
+Berlin,clearance,AQ bodily harm,81.7,percent,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,assault_violence,dangerous serious bodily harm,10894,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,clearance,AQ dangerous bodily harm,72.2,percent,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,assault_violence,simple intentional bodily harm,30315,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,homicide,murder and manslaughter,106,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,includes attempts; completed 41
+Berlin,homicide,murder manslaughter per 100k,2.9,per 100000,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,0.9,calculated; includes attempts
+Berlin,clearance,AQ murder manslaughter,90.6,percent,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,homicide,fatally injured victims,38,persons,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,plus 3 mis-recorded noted in source
+Berlin,vehicle_theft,theft of motor vehicles incl unauthorised use,5775,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,vehicle_theft,vehicle theft per 100k,159,per 100000,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,0.9,calculated
+Berlin,clearance,AQ vehicle theft,10.9,percent,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,vehicle_theft,theft from at motor vehicles,26295,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,clearance,AQ theft from vehicles,4.0,percent,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,drugs,drug offences BtMG NpSG,18950,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,drugs,drug offences per 100k,520,per 100000,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,0.9,calculated
+Berlin,clearance,AQ drug offences,88.8,percent,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,drugs,general drug offences possession type,14961,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,section 29 BtMG mainly possession
+Berlin,drugs,cannabis general offences,9296,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,drugs,drug trafficking smuggling,3140,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,other,sexual offences total,4809,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,clearance,AQ sexual offences,65.9,percent,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,other,shoplifting total,34718,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,clearance,AQ shoplifting,89.6,percent,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,other,pickpocketing,17738,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,clearance,AQ pickpocketing,3.7,percent,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,other,bicycle theft,28711,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,clearance,AQ bicycle theft,4.0,percent,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,other,criminal damage,43935,offences,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,other,suspects total,136704,persons,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,other,victims total,82954,persons,2019,https://Www.berlin.de/polizei/_assets/verschiedenes/pks/pks_berlin_2019.pdf,1.0,city official
+Berlin,sentencing,convicted persons Germany,728868,persons,2019,https://www.destatis.de/DE/Presse/Pressemitteilungen/2020/10/PD20_429_243.html,0.5,country level Destatis
+Berlin,sentencing,fine share of convicted Germany,77.8,percent,2019,https://www.destatis.de/DE/Presse/Pressemitteilungen/2020/10/PD20_429_243.html,0.5,country level
+Berlin,sentencing,imprisonment sentences Germany,102541,persons,2019,https://www.destatis.de/DE/Presse/Pressemitteilungen/2020/10/PD20_429_243.html,0.5,country level; 14.1 percent of convicted
+Berlin,sentencing,convicted theft embezzlement Germany,111914,persons,2019,https://www.destatis.de/DE/Presse/Pressemitteilungen/2020/10/PD20_429_243.html,0.5,country level
+Berlin,sentencing,convicted fraud breach trust Germany,136501,persons,2019,https://www.destatis.de/DE/Presse/Pressemitteilungen/2020/10/PD20_429_243.html,0.5,country level
+Berlin,sentencing,convicted bodily harm Germany,60157,persons,2019,https://www.destatis.de/DE/Presse/Pressemitteilungen/2020/10/PD20_429_243.html,0.5,country level
+Berlin,sentencing,convicted offences against life Germany,853,persons,2019,https://www.destatis.de/DE/Presse/Pressemitteilungen/2020/10/PD20_429_243.html,0.5,country level
+Berlin,sentencing,convicted drug law Germany,69471,persons,2019,https://www.destatis.de/DE/Presse/Pressemitteilungen/2020/10/PD20_429_243.html,0.5,country level
+Berlin,sentencing,median imprisonment term Germany,,months,2019,,0,не найдено; duration bands not extracted from opened Destatis release
+Berlin,sentencing,share suspended imprisonment Germany,,percent,2019,,0,не найдено for 2019 in opened sources; 2017 yearbook snippet gave 67 percent but not used as 2019
+London,population,mid-year population,8961989,persons,2019,https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/bulletins/annualmidyearpopulationestimates/mid2019,1.0,ONS London region; denominator for calculated rates
+London,total,total notifiable offences first vintage,914428,offences,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_report_260220.pdf,1.0,MOPAC Q3 2019/20 calendar Jan-Dec 2019
+London,total,total notifiable offences revised vintage,921211,offences,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,1.0,MOPAC Q3 2020/21 revised calendar 2019; contradicts first vintage
+London,total,TNO per 100k revised,10280,per 100000,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,0.9,calculated with ONS population; excludes most fraud
+London,assault_violence,violence against the person revised,222048,offences,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,1.0,calendar 2019 revised
+London,assault_violence,violence against person per 100k,2478,per 100000,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,0.9,calculated
+London,assault_violence,violence with injury Nov-Oct rolling,71465,offences,2019/20,"https://meetings.london.gov.uk/documents/s94487/04c Appendix 3 - MOPAC Report Amendment.pdf",0.7,Nov-Oct period as printed; not calendar 2019
+London,robbery,total robbery first vintage,39716,offences,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_report_260220.pdf,1.0,calendar 2019
+London,robbery,total robbery revised vintage,39928,offences,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,1.0,calendar 2019 revised; contradicts first vintage
+London,robbery,robbery per 100k revised,446,per 100000,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,0.9,calculated
+London,burglary,total burglary first vintage,80465,offences,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_report_260220.pdf,1.0,calendar 2019
+London,burglary,total burglary revised vintage,80694,offences,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,1.0,calendar 2019 revised
+London,burglary,burglary per 100k revised,901,per 100000,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,0.9,calculated
+London,burglary,residential burglary Nov-Oct rolling,49432,offences,2019/20,"https://meetings.london.gov.uk/documents/s94487/04c Appendix 3 - MOPAC Report Amendment.pdf",0.7,Nov-Oct period as printed
+London,theft,theft offences total Nov-Oct rolling,188588,offences,2019/20,"https://meetings.london.gov.uk/documents/s94487/04c Appendix 3 - MOPAC Report Amendment.pdf",0.7,Nov-Oct period; calendar theft total not found in opened MOPAC tables
+London,theft,theft from person revised,54735,offences,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,1.0,calendar 2019 revised
+London,theft,theft from person per 100k,611,per 100000,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,0.9,calculated
+London,theft,shoplifting Nov-Oct rolling,37318,offences,2019/20,"https://meetings.london.gov.uk/documents/s94487/04c Appendix 3 - MOPAC Report Amendment.pdf",0.7,Nov-Oct period
+London,theft,bicycle theft Nov-Oct rolling,22939,offences,2019/20,"https://meetings.london.gov.uk/documents/s94487/04c Appendix 3 - MOPAC Report Amendment.pdf",0.7,Nov-Oct period
+London,vehicle_theft,theft taking motor vehicle revised,30901,offences,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,1.0,calendar 2019 revised
+London,vehicle_theft,vehicle theft per 100k,345,per 100000,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,0.9,calculated
+London,vehicle_theft,theft from motor vehicle revised,80358,offences,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,1.0,calendar 2019 revised
+London,vehicle_theft,theft from MV per 100k,897,per 100000,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,0.9,calculated
+London,homicide,homicide offences Met,149,offences,2019,https://www.met.police.uk/SysSiteAssets/media/downloads/force-content/met/about-us/q3-progress-report-met-business-plan-2019-20.pdf,1.0,Met Q3 report; increased 16 percent
+London,homicide,homicide per 100k,1.7,per 100000,2019,https://www.met.police.uk/SysSiteAssets/media/downloads/force-content/met/about-us/q3-progress-report-met-business-plan-2019-20.pdf,0.9,calculated with ONS population
+London,drugs,drug offences total Nov-Oct rolling,54881,offences,2019/20,"https://meetings.london.gov.uk/documents/s94487/04c Appendix 3 - MOPAC Report Amendment.pdf",0.7,Nov-Oct period; calendar total not found opened
+London,fraud,fraud reports London two years,104,per 10000 population,2017-2019,https://www.scottishfinancialnews.com/articles/uk-s-fraud-hotspots-revealed,0.2,Which analysis of Action Fraud; two years to Apr 2019; media
+London,fraud,online shopping auction fraud reports London,17,per 10000 population,2017-2019,https://www.scottishfinancialnews.com/articles/uk-s-fraud-hotspots-revealed,0.2,Action Fraud via Which; period as above
+London,fraud,ticket fraud reports London,4.5,per 10000 population,2017-2019,https://www.scottishfinancialnews.com/articles/uk-s-fraud-hotspots-revealed,0.2,Action Fraud via Which
+London,fraud,investment fraud reports London,1.9,per 10000 population,2017-2019,https://www.scottishfinancialnews.com/articles/uk-s-fraud-hotspots-revealed,0.2,Action Fraud via Which
+London,clearance,sanction detection rate end FY2019/20,8.3,percent,2019/20,https://www.london.gov.uk/sites/default/files/mopac_quarterly_performance_update_report_q4_0.pdf,0.7,financial year; one point lower than 2018/19
+London,clearance,sanction detection rate Q3 2019/20,7.2,percent,2019/20,https://www.london.gov.uk/sites/default/files/mopac_q3_report_260220.pdf,0.7,quarterly level not calendar year
+London,clearance,clearance by type London,,percent,2019,,0,не найдено; type sanction detection not extracted from opened MOPAC charts
+London,other,knife crime revised,15562,offences,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,1.0,calendar 2019 revised
+London,other,gun crime revised,2018,offences,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,1.0,calendar 2019 revised
+London,other,sexual offences revised,20025,offences,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,1.0,calendar 2019 revised
+London,other,domestic abuse revised,89473,offences,2019,https://www.london.gov.uk/sites/default/files/mopac_q3_2020-21_monitoring.pdf,1.0,calendar 2019 revised
+London,total,TNO FY2019/20,912760,offences,2019/20,https://www.london.gov.uk/sites/default/files/mopac_quarterly_performance_update_report_q4_0.pdf,0.7,Apr2019-Mar2020
+London,robbery,robbery FY2019/20,40032,offences,2019/20,https://www.london.gov.uk/sites/default/files/mopac_quarterly_performance_update_report_q4_0.pdf,0.7,financial year
+London,burglary,burglary FY2019/20,78016,offences,2019/20,https://www.london.gov.uk/sites/default/files/mopac_quarterly_performance_update_report_q4_0.pdf,0.7,financial year
+London,sentencing,average custodial sentence length overall England Wales,18.9,months,2019,https://assets.publishing.service.gov.uk/media/5ecfc25cd3bf7f45fb32143d/criminal-justice-statistics-quarterly-december-2019.pdf,0.5,country level; mean not median
+London,sentencing,ACSL indictable offences,21.4,months,2019,https://assets.publishing.service.gov.uk/media/5ecfc25cd3bf7f45fb32143d/criminal-justice-statistics-quarterly-december-2019.pdf,0.5,country level mean
+London,sentencing,ACSL fraud offences,23.1,months,2019,https://assets.publishing.service.gov.uk/media/5ecfc25cd3bf7f45fb32143d/criminal-justice-statistics-quarterly-december-2019.pdf,0.5,country level mean
+London,sentencing,ACSL sexual offences,58.1,months,2019,https://assets.publishing.service.gov.uk/media/5ecfc25cd3bf7f45fb32143d/criminal-justice-statistics-quarterly-december-2019.pdf,0.5,country level mean
+London,sentencing,share immediate custody 6 months or less,53,percent,2019,https://assets.publishing.service.gov.uk/media/5ecfc25cd3bf7f45fb32143d/criminal-justice-statistics-quarterly-december-2019.pdf,0.5,implies median immediate custody term at most 6 months
+London,sentencing,median custodial term upper bound,6,months,2019,https://assets.publishing.service.gov.uk/media/5ecfc25cd3bf7f45fb32143d/criminal-justice-statistics-quarterly-december-2019.pdf,0.5,derived from 53 percent at 6 months or less; exact median не найдено
+London,sentencing,suspended sentence share indictable,15,percent,2019,https://assets.publishing.service.gov.uk/media/5ecfc25cd3bf7f45fb32143d/criminal-justice-statistics-quarterly-december-2019.pdf,0.5,country level; share of indictable sentences
+London,sentencing,custody rate indictable,32,percent,2019,https://assets.publishing.service.gov.uk/media/5ecfc25cd3bf7f45fb32143d/criminal-justice-statistics-quarterly-december-2019.pdf,0.5,country level
+London,sentencing,custody rate robbery,65,percent,2019,https://assets.publishing.service.gov.uk/media/5ecfc25cd3bf7f45fb32143d/criminal-justice-statistics-quarterly-december-2019.pdf,0.5,country level
+London,sentencing,fine share all sentences,78,percent,2019,https://assets.publishing.service.gov.uk/media/5ecfc25cd3bf7f45fb32143d/criminal-justice-statistics-quarterly-december-2019.pdf,0.5,country level
+London,sentencing,immediate custodial sentences England Wales,76000,sentences,2019,https://assets.publishing.service.gov.uk/media/5ecfc25cd3bf7f45fb32143d/criminal-justice-statistics-quarterly-december-2019.pdf,0.5,country level rounded

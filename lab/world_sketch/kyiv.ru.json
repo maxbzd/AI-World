@@ -1,0 +1,24 @@
+{
+  "schema": "world-sketch/1",
+  "add": [
+    {"id":"@lada", "name":"Лада Прут", "sex":"female", "age":34, "city":"kyiv", "district":"podilskyi", "biography":"Реставрирует настольные лампы. Уговорила друзей открыть «Третий винт»."},
+    {"id":"@mark", "name":"Марк Рута", "sex":"male", "age":35, "city":"kyiv", "district":"podilskyi", "biography":"Один из трёх основателей мастерской. Ведёт переговоры с поставщиками."},
+    {"id":"@ira", "name":"Ира Шелест", "sex":"female", "age":31, "city":"kyiv", "district":"podilskyi", "biography":"Придумала название мастерской. Хочет проводить занятия по ремонту."},
+    {"id":"@olha", "name":"Ольга Клён", "sex":"female", "age":54, "city":"kyiv", "district":"obolonskyi", "biography":"Вместе с сыном возвращает к жизни старые радиоприёмники."},
+    {"id":"@son", "name":"Лев Клён", "sex":"male", "age":27, "city":"kyiv", "district":"obolonskyi", "biography":"У матери учился разбирать приёмники. Отвечает за выставки."}
+  ],
+  "edit": [],
+  "links": [
+    {"from":"@lada","to":"@mark","kind":"friends","story":"Дружат со школы. Первую лампу собрали на кухне."},
+    {"from":"@ira","to":"@lada","kind":"colleagues","story":"Нашли помещение в бывшем ателье."},
+    {"from":"@mark","to":"@ira","kind":"colleagues","story":"Вместе придумали обмен запчастями."},
+    {"from":"@son","to":"@olha","kind":"child_of","story":"Мать подарила Льву его первый набор инструментов."},
+    {"from":"@olha","to":"@lada","kind":"rivals","story":"Обе мастерские претендуют на заказ театра."}
+  ],
+  "firms": [
+    {"name":"Третий винт","kind":"repair_workshop","owner":"@lada"},
+    {"name":"Семейное радио","kind":"repair_workshop","owner":"@olha"}
+  ],
+  "assumptions": ["Единственные владельцы: Лада и Ольга. Остальные сооснователи и помощники отражены в историях, без долей и трудовых договоров.", "Соперничество задано между людьми, не контрактом фирм."],
+  "questions": []
+}

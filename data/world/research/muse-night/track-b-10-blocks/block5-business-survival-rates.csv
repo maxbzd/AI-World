@@ -1,0 +1,59 @@
+city,category,item,value,unit,year,source_url,confidence,comment
+EU,all,survival_1y,82,%,2019,https://ec.europa.eu/eurostat/cache/htmlpub/key-figures-on-european-business-2022/business_dynamics.html,0.95,cohort born 2018 observed 2019; Eurostat bd_9bd_sz_cl_r2
+EU,all,survival_5y,45,%,2019,https://ec.europa.eu/eurostat/cache/htmlpub/key-figures-on-european-business-2022/business_dynamics.html,0.95,cohort born 2014 observed 2019
+EU,all,survival_5y,46.1,%,2020,https://www.equidam.com/startup-survival-rates-risk-factor-valuation-startups-investment/,0.8,cohort born 2015 observed 2020; Eurostat bd_9bd_sz_cl_r2 via Equidam
+USA,all,survival_1y,79.2,%,2019,https://docket.capital/articles/business-survival-bls-business-employment-dynamics,0.9,cohort opened year ended Mar 2019; BLS BED Table 7 total private via Docket
+USA,all,survival_2y,70.2,%,2019,https://docket.capital/articles/business-survival-bls-business-employment-dynamics,0.9,cohort opened year ended Mar 2019; BLS BED Table 7 via Docket
+USA,all,survival_5y,51.5,%,2019,https://docket.capital/articles/business-survival-bls-business-employment-dynamics,0.9,cohort opened year ended Mar 2019; BLS BED Table 7 via Docket
+USA,all,survival_5y,50.2,%,2015,https://www.equidam.com/startup-survival-rates-risk-factor-valuation-startups-investment/,0.85,cohort opened year ended Mar 2015; BLS Table 7 via Equidam
+USA,all,survival_10y,34.7,%,2015,https://www.equidam.com/startup-survival-rates-risk-factor-valuation-startups-investment/,0.85,cohort opened year ended Mar 2015; BLS Table 7 via Equidam
+USA,all,survival_2y,67.7,%,2022,https://docket.capital/articles/business-survival-bls-business-employment-dynamics,0.85,average over cohorts 1994-2022; SBA Office of Advocacy FAQ 2026 via Docket
+USA,all,survival_5y,49.2,%,2022,https://docket.capital/articles/business-survival-bls-business-employment-dynamics,0.85,average over cohorts 1994-2022; SBA FAQ 2026 via Docket
+USA,all,survival_10y,33.9,%,2022,https://docket.capital/articles/business-survival-bls-business-employment-dynamics,0.85,average over cohorts 1994-2022; SBA FAQ 2026 via Docket
+USA,food service,survival_1y,85.3,%,2024,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.8,accommodation and food services; cohort opened Apr 2023-Mar 2024; BLS Table 7 via Mainstay
+USA,food service,survival_5y,59.3,%,2020,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.85,cohort opened Apr 2019-Mar 2020 observed Mar 2025; BLS Table 7 via Mainstay
+USA,food service,survival_10y,41.6,%,2015,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.8,cohort opened Apr 2014-Mar 2015; BLS Table 7 via Mainstay
+USA,retail,survival_1y,84.4,%,2024,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.8,cohort opened Apr 2023-Mar 2024; BLS Table 7 via Mainstay
+USA,retail,survival_5y,59.8,%,2020,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.85,cohort opened Apr 2019-Mar 2020 observed Mar 2025; BLS Table 7 via Mainstay
+USA,retail,survival_10y,44.2,%,2015,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.8,cohort opened Apr 2014-Mar 2015; BLS Table 7 via Mainstay
+USA,manufacturing,survival_1y,80.1,%,2024,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.8,cohort opened Apr 2023-Mar 2024; BLS Table 7 via Mainstay
+USA,manufacturing,survival_5y,58.4,%,2020,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.85,cohort opened Apr 2019-Mar 2020 observed Mar 2025; BLS Table 7 via Mainstay
+USA,manufacturing,survival_10y,45.3,%,2015,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.8,cohort opened Apr 2014-Mar 2015; BLS Table 7 via Mainstay
+USA,construction,survival_1y,79.7,%,2024,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.8,cohort opened Apr 2023-Mar 2024; BLS Table 7 via Mainstay
+USA,construction,survival_5y,56.5,%,2020,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.85,cohort opened Apr 2019-Mar 2020 observed Mar 2025; BLS Table 7 via Mainstay
+USA,construction,survival_10y,42.6,%,2015,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.8,cohort opened Apr 2014-Mar 2015; BLS Table 7 via Mainstay
+USA,IT,survival_1y,71.6,%,2024,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.8,Information sector (incl. software publishing); cohort opened Apr 2023-Mar 2024; BLS Table 7 via Mainstay
+USA,IT,survival_5y,45.7,%,2020,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.85,Information sector; cohort opened Apr 2019-Mar 2020 observed Mar 2025; BLS Table 7 via Mainstay
+USA,IT,survival_10y,30.0,%,2015,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.8,Information sector; cohort opened Apr 2014-Mar 2015; BLS Table 7 via Mainstay
+USA,services,survival_1y,82.6,%,2024,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.8,other services excl. public admin; cohort opened Apr 2023-Mar 2024; BLS Table 7 via Mainstay
+USA,services,survival_5y,60.0,%,2020,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.85,other services excl. public admin; cohort opened Apr 2019-Mar 2020 observed Mar 2025; BLS Table 7 via Mainstay
+USA,services,survival_10y,42.1,%,2015,https://www.mainstayfiling.com/research/business-survival-rates-by-industry/,0.8,other services excl. public admin; cohort opened Apr 2014-Mar 2015; BLS Table 7 via Mainstay
+UK,all,survival_1y,94.6,%,2019,https://standardsdesk.com/blog/uk-business-survival-rates,0.85,cohort born 2019 observed 2020; ONS Table 4.1 via StandardsDesk; VAT/PAYE-registered only
+UK,all,survival_2y,74.7,%,2019,https://standardsdesk.com/blog/uk-business-survival-rates,0.85,cohort born 2019 observed 2021; ONS Table 4.1 via StandardsDesk
+UK,all,survival_3y,55.9,%,2019,https://standardsdesk.com/blog/uk-business-survival-rates,0.85,cohort born 2019 observed 2022; ONS Table 4.1 via StandardsDesk
+UK,all,survival_4y,45.0,%,2019,https://standardsdesk.com/blog/uk-business-survival-rates,0.85,cohort born 2019 observed 2023; ONS Table 4.1 via StandardsDesk
+UK,all,survival_5y,38.4,%,2019,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2025/11/Business-demography-UK-2024.pdf,0.95,cohort born 2019 observed 2024; ONS Business demography UK 2024
+UK,food service,survival_5y,38.1,%,2019,https://standardsdesk.com/blog/uk-business-survival-rates,0.85,accommodation and food services; ONS Table 4.2 via StandardsDesk
+UK,retail,survival_5y,34.5,%,2019,https://standardsdesk.com/blog/uk-business-survival-rates,0.85,ONS Table 4.2 via StandardsDesk
+UK,manufacturing,survival_5y,41.1,%,2019,https://standardsdesk.com/blog/uk-business-survival-rates,0.85,Production (ONS broad group); ONS Table 4.2 via StandardsDesk
+UK,construction,survival_5y,43.3,%,2019,https://standardsdesk.com/blog/uk-business-survival-rates,0.85,ONS Table 4.2 via StandardsDesk
+UK,IT,survival_5y,37.0,%,2019,https://standardsdesk.com/blog/uk-business-survival-rates,0.85,information and communication; ONS Table 4.2 via StandardsDesk
+UK,services,survival_5y,20.5,%,2019,https://standardsdesk.com/blog/uk-business-survival-rates,0.85,transport and storage incl. postal (lowest UK industry); ONS Table 4.2 via StandardsDesk
+Germany,all,survival_1y,77.2,%,2024,https://www.equidam.com/startup-survival-rates-risk-factor-valuation-startups-investment/,0.75,cohort born 2023; Eurostat bd_size via Equidam; break-in-series flag on some DE figures
+Germany,all,survival_2y,64.9,%,2024,https://www.equidam.com/startup-survival-rates-risk-factor-valuation-startups-investment/,0.75,cohort born 2022; Eurostat bd_size via Equidam
+Germany,all,survival_3y,57.8,%,2024,https://www.equidam.com/startup-survival-rates-risk-factor-valuation-startups-investment/,0.75,cohort born 2021; Eurostat bd_size via Equidam
+Germany,all,survival_1y,80,%,2019,https://ec.europa.eu/eurostat/cache/htmlpub/key-figures-on-european-business-2022/business_dynamics.html,0.4,approx. read from Eurostat chart CH1_GR05.png (no numeric labels); do not use as exact
+Germany,all,survival_5y,40,%,2019,https://ec.europa.eu/eurostat/cache/htmlpub/key-figures-on-european-business-2022/business_dynamics.html,0.35,approx. read from Eurostat chart CH1_GR05.png (no numeric labels); conflicts with White Paper 35.5 below
+Germany,all,survival_5y,35.5,%,2023,https://japandesk.co.nz/japan-stability-market-new-zealand-companies/,0.5,SMEA 2023 White Paper col. 2-2-3 via Japan Desk; cohort year not stated; definitions differ by country
+Poland,all,survival_1y,82.1,%,2024,https://www.equidam.com/startup-survival-rates-risk-factor-valuation-startups-investment/,0.75,cohort born 2023; Eurostat bd_size via Equidam
+Poland,all,survival_2y,69.8,%,2024,https://www.equidam.com/startup-survival-rates-risk-factor-valuation-startups-investment/,0.75,cohort born 2022; Eurostat bd_size via Equidam
+Poland,all,survival_3y,58.1,%,2024,https://www.equidam.com/startup-survival-rates-risk-factor-valuation-startups-investment/,0.75,cohort born 2021; Eurostat bd_size via Equidam
+Poland,all,survival_1y,83,%,2019,https://ec.europa.eu/eurostat/cache/htmlpub/key-figures-on-european-business-2022/business_dynamics.html,0.4,approx. read from Eurostat chart CH1_GR05.png (no numeric labels); do not use as exact
+Poland,all,survival_5y,39,%,2019,https://ec.europa.eu/eurostat/cache/htmlpub/key-figures-on-european-business-2022/business_dynamics.html,0.35,approx. read from Eurostat chart CH1_GR05.png (no numeric labels); 5y rate reflects break in series per Eurostat note
+Japan,all,survival_5y,80.7,%,2023,https://japandesk.co.nz/japan-stability-market-new-zealand-companies/,0.5,SMEA 2023 White Paper via Japan Desk; White Paper itself warns figure may be overstated (database lag) and not comparable across countries
+Ukraine,retail,closure_reason,77705,closures,2025,https://opendatabot.ua/en/analytics/fops-midage-2025,0.8,retail FOP closures Jan-Nov 2025, about 1/3 of all FOP closures; Unified State Register via Opendatabot; not a survival rate
+Ukraine,IT,closure_reason,28668,closures,2025,https://opendatabot.ua/en/analytics/fops-midage-2025,0.8,IT FOP closures Jan-Nov 2025, every 9th closed FOP; Unified State Register via Opendatabot
+Ukraine,all,closure_reason,2.4,years,2025,https://opendatabot.ua/en/analytics/fops-midage-2025,0.7,average lifetime (age at closure) of closed sole traders (FOPs); NOT a survival rate, proxy only; wartime year
+USA,all,closure_reason,42,%,2019,https://www.inc.com/young-entrepreneur-council/avoid-these-4-big-reasons-small-businesses-fail.html,0.6,no market need; CB Insights 101 startup post-mortems via Inc.com; shares sum >100% (multiple reasons per case)
+USA,all,closure_reason,29,%,2019,https://www.inc.com/young-entrepreneur-council/avoid-these-4-big-reasons-small-businesses-fail.html,0.6,ran out of cash; CB Insights 101 startup post-mortems via Inc.com
+USA,all,closure_reason,74,%,2019,https://www.inc.com/young-entrepreneur-council/avoid-these-4-big-reasons-small-businesses-fail.html,0.5,premature scaling; Startup Genome, high-growth startups only, via Inc.com

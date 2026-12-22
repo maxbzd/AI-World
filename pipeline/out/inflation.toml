@@ -1,0 +1,11 @@
+# Фрагмент для world.toml [inflation]. provenance = derived.
+# Источник: World Bank API, FP.CPI.TOTL (Украина, CPI 2010=100, среднегодовой), https://api.worldbank.org/v2/country/UKR/indicator/FP.CPI.TOTL
+# Метод: уровень на 1 января Y = sqrt(CPI[Y-1] * CPI[Y]), делённый на то же для 2019 (см. build_pack.inflation_anchors).
+# Значения CPI: 2018=261.07, 2019=281.66, 2020=289.35, 2021=316.45, 2022=380.32
+[inflation]
+2019 = 1.0000
+2020 = 1.0528
+2021 = 1.1159
+2022 = 1.2793
+
+# provenance = derived

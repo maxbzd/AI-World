@@ -1,0 +1,120 @@
+{
+  "seed": 80101,
+  "mode": "C",
+  "before": {
+    "reader": 42,
+    "week": 5332,
+    "start": 5457,
+    "following": [],
+    "recommendation": 6,
+    "alternatives": 6,
+    "opened": true,
+    "read": 6,
+    "minutes": 2,
+    "requested": true
+  },
+  "after": {
+    "reader": 42,
+    "week": 5332,
+    "start": 5457,
+    "following": [],
+    "recommendation": 4,
+    "alternatives": 5,
+    "opened": true,
+    "read": null,
+    "minutes": 0,
+    "requested": false
+  },
+  "other_views": {
+    "reflections": 13,
+    "ordinary_neighbor": [],
+    "stock_popular": []
+  },
+  "source": {
+    "id": 6,
+    "seq": 234,
+    "at": 5114,
+    "author": 8,
+    "likes": 4,
+    "topic": "daily life",
+    "audience_before": 0
+  },
+  "alternative": {
+    "id": 4,
+    "seq": 216,
+    "at": 4837,
+    "author": 4,
+    "likes": 18,
+    "topic": "fitness",
+    "audience_before": 0
+  },
+  "main": {
+    "normal": [],
+    "via_post": {
+      "reader": 42,
+      "author": 8,
+      "post": 6,
+      "published": 5114,
+      "week": 5332,
+      "decision": "follow:42:8:6:5114:5332:5459",
+      "at": 5459,
+      "seq": 256,
+      "return7": {
+        "post": 22,
+        "seq": 616,
+        "start": 15577
+      },
+      "return30": null
+    },
+    "later_recommendations": []
+  },
+  "removed": {
+    "normal": [],
+    "via_post": null,
+    "later_recommendations": [
+      {
+        "week": 116212,
+        "post": 125,
+        "opened": true,
+        "read": true
+      }
+    ]
+  },
+  "ignored": {
+    "reader": 30,
+    "week": 660,
+    "start": 940,
+    "following": [],
+    "recommendation": 2,
+    "alternatives": 1,
+    "opened": true,
+    "read": null,
+    "minutes": 0,
+    "requested": false
+  },
+  "ignored_post": {
+    "id": 2,
+    "seq": 78,
+    "at": 616,
+    "author": 38,
+    "likes": 0,
+    "topic": "food",
+    "audience_before": 0
+  },
+  "popular_without_follow": {
+    "id": 66,
+    "seq": 2211,
+    "at": 54086,
+    "author": 50,
+    "likes": 41,
+    "topic": "the city",
+    "audience_before": 0
+  },
+  "popular_slots": {
+    "recommended": 4,
+    "feed_opened": 1,
+    "read_as_recommendation": 0
+  },
+  "journal": "38489d216361fd731cdde0ad7733561b986f9ac3598164ce82d0ca2c2344a827",
+  "counterfactual": "d738e8b29857dbceb39f3d3809f261fae1bde9bd3f412004b4a83f62db24cf94"
+}

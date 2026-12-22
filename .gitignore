@@ -1,0 +1,15 @@
+/target
+*.db
+*.db-wal
+*.db-shm
+/worlds/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+node_modules/
+.venv/
+/dist/
+/target-win/
+
+/lab/run/

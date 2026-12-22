@@ -1,0 +1,806 @@
+country,indicator,item,year,value,unit,source_url,confidence,comment
+AE,office_rent,dubai_rent_range_2019_high,2019,175,AED_per_sqft_year,https://www.cbre.ae/insights/articles/is-there-a-supply-crisis-in-dubai-s-office-market,0.7,верхняя граница диапазона 2019
+AE,office_rent,dubai_rent_range_2019_low,2019,90,AED_per_sqft_year,https://www.cbre.ae/insights/articles/is-there-a-supply-crisis-in-dubai-s-office-market,0.7,"CBRE диапазон 2019 для Prime/Grade A, нижняя граница"
+AE,lockdown,dubai_24h_movement_restriction_start,2020,20200404,date_yyyymmdd,https://afridi-angell.com/category/inbriefs/page/22/,0.3,только сниппет поиска; 24-часовое ограничение на 2 недели с 04.04
+AE,lockdown,dubai_24h_restriction_duration_initial,2020,14,days,https://afridi-angell.com/category/inbriefs/page/22/,0.3,только сниппет поиска; первоначальный срок две недели
+AE,lockdown,dubai_easing_start,2020,20200424,date_yyyymmdd,https://www.nishimura.com/sites/default/files/images/en_71475.pdf,0.5,первая фаза смягчения в Дубае с 24.04.2020
+AE,lockdown,dubai_mall_capacity_easing,2020,30,percent,https://www.nishimura.com/sites/default/files/images/en_71475.pdf,0.5,моллы/рестораны 30% capacity
+AE,lockdown,dubai_no_mask_fine,2020,1000,AED,https://www.nishimura.com/sites/default/files/images/en_71475.pdf,0.5,штраф за отсутствие маски
+AE,lockdown,dubai_office_workforce_max_easing,2020,30,percent,https://www.nishimura.com/sites/default/files/images/en_71475.pdf,0.5,"макс 30% в офисах, остальные из дома при смягчении"
+AE,lockdown,dubai_stay_home_night_start,2020,20200326,date_yyyymmdd,https://afridi-angell.com/category/inbriefs/page/22/,0.3,только сниппет поиска; Stay Home/стерилизация 20:00-06:00 с 26.03
+AE,office_rent,dubai_rent_drop_business_bay_jlt_barsha,2020,-20,percent_yoy,https://www.cushwake.ae/en/news/dubai-office-space-to-remain-pivotal-in-2021-despite-boom-in-remote-working,0.7,steep 20% drop average rentals
+AE,office_rent,dubai_rent_drop_old_dubai_high,2020,-25,percent_yoy,https://www.cushwake.ae/en/news/dubai-office-space-to-remain-pivotal-in-2021-despite-boom-in-remote-working,0.7,верхняя по модулю граница диапазона
+AE,office_rent,dubai_rent_drop_old_dubai_low,2020,-20,percent_yoy,https://www.cushwake.ae/en/news/dubai-office-space-to-remain-pivotal-in-2021-despite-boom-in-remote-working,0.7,"Deira/Bur Dubai/Garhoud диапазон -20..-25%, нижняя по модулю"
+AE,office_stock,dubai_new_supply,2020,1700000,sqft,https://www.insider-realestate.com/en/offices,0.5,Bright Rich/CORFAC через сводку
+AE,office_stock,dubai_new_supply_downtown_difc,2020,1.5,million_sqft,https://www.cushwake.ae/en/news/dubai-office-space-to-remain-pivotal-in-2021-despite-boom-in-remote-working,0.7,nearly 1.5m в Downtown/DIFC
+AE,office_stock,dubai_total_stock,2020,104.9,million_sqft,https://www.cushwake.ae/en/news/dubai-office-space-to-remain-pivotal-in-2021-despite-boom-in-remote-working,0.7,общий сток после вводов 2020
+AE,office_vacancy,dubai_grade_a_vacancy_q4,2020,22,percent,https://www.cushwake.ae/en/news/dubai-office-space-to-remain-pivotal-in-2021-despite-boom-in-remote-working,0.7,"Cushman: over 22%, значение нижняя граница"
+AE,office_vacancy,dubai_grade_b_vacancy_q4,2020,25,percent,https://www.cushwake.ae/en/news/dubai-office-space-to-remain-pivotal-in-2021-despite-boom-in-remote-working,0.7,Grade B стабильно 25%
+AE,office_vacancy,dubai_total_vacancy,2020,24,percent,https://www.cushwake.ae/en/news/dubai-office-space-to-remain-pivotal-in-2021-despite-boom-in-remote-working,0.7,доля всего стока вакантна
+AE,office_vacancy,dubai_vacancy_insider,2020,20,percent,https://www.insider-realestate.com/en/offices,0.5,вторичная сводка; противоречит Cushman 24% всего стока - разный охват
+AE,office_stock,dubai_new_supply,2021,1300000,sqft,https://www.insider-realestate.com/en/offices,0.5,серия вводов
+AE,four_day_week,dubai_government_friday_hours,2022,4.5,hours_per_day,https://gulfnews.com/amp/story/uae/government/uae-weekend-change-abu-dhabi-dubai-sharjah-ajman-fujairah-ras-al-khaimah-umm-al-quwain-announce-new-work-week-1.1638892364852,0.3,только сниппет поиска; Дубай госсектор пт до 12:00
+AE,four_day_week,government_hours_friday,2022,4.5,hours_per_day,https://www.khaleejtimes.com/uae/government/new-uae-weekend-and-working-hours-in-2022-all-your-questions-answered,0.3,пт 7:30-12:00
+AE,four_day_week,government_hours_mon_thu,2022,8,hours_per_day,https://www.khaleejtimes.com/uae/government/new-uae-weekend-and-working-hours-in-2022-all-your-questions-answered,0.3,пн-чт 7:30-15:30
+AE,four_day_week,government_weekend_days,2022,2.5,days_per_week,https://www.khaleejtimes.com/uae/government/new-uae-weekend-and-working-hours-in-2022-all-your-questions-answered,0.3,сб-вс + половина пт
+AE,four_day_week,government_workweek_days,2022,4.5,days_per_week,https://www.khaleejtimes.com/uae/government/new-uae-weekend-and-working-hours-in-2022-all-your-questions-answered,0.3,с 01.01.2022 для госслужащих; СМИ
+AE,four_day_week,sharjah_government_workdays,2022,4,days_per_week,https://gulfnews.com/amp/story/uae/government/uae-weekend-change-abu-dhabi-dubai-sharjah-ajman-fujairah-ras-al-khaimah-umm-al-quwain-announce-new-work-week-1.1638892364852,0.3,"только сниппет поиска; Шарджа: 4 дня пн-чт для госсектора, не Дубай"
+AE,four_day_week,workweek_change_effective,2022,20220101,date_yyyymmdd,https://www.khaleejtimes.com/uae/government/new-uae-weekend-and-working-hours-in-2022-all-your-questions-answered,0.3,вступление в силу
+AE,office_stock,dubai_new_supply,2022,900000,sqft,https://www.insider-realestate.com/en/offices,0.5,серия вводов
+AE,remote_preference,companies_support_flexible_request_poly,2022,88,percent,https://hiringjet.com/blog/jet-remote-for-dubai-and-uae-job-seekers,0.5,Poly 2022
+AE,remote_share,companies_redesigning_office_hybrid_poly,2022,83,percent,https://hiringjet.com/blog/jet-remote-for-dubai-and-uae-job-seekers,0.5,"Poly 2022 через Khaleej Times, vendor survey"
+AE,freelance_permit,corporate_tax_zero_threshold,2023,375000,AED_taxable_income,https://worldcompanysetup.com/en/blog/obtaining-a-freelance-license-in-dubai/,0.3,"только сниппет поиска; 0% до порога, закон 2022; контекст фриланса"
+AE,freelance_permit,natural_person_tax_turnover_threshold,2023,1000000,AED_turnover,https://worldcompanysetup.com/en/blog/obtaining-a-freelance-license-in-dubai/,0.3,только сниппет поиска; Cabinet Decision 49/2023
+AE,office_occupancy,dubai_institutional_occupancy,2023,92.4,percent,https://www.cbre.ae/insights/articles/is-there-a-supply-crisis-in-dubai-s-office-market,0.7,"CBRE institutional grade, контекст Q3 2023"
+AE,office_rent,dubai_grade_a_rent_average,2023,178,AED_per_sqft_year,https://www.cbre.ae/insights/articles/is-there-a-supply-crisis-in-dubai-s-office-market,0.7,CBRE Grade A average
+AE,office_rent,dubai_prime_rent_average,2023,249,AED_per_sqft_year,https://www.cbre.ae/insights/articles/is-there-a-supply-crisis-in-dubai-s-office-market,0.7,CBRE Prime average
+AE,office_rent,one_zaabeel_rent_high,2023,325,AED_per_sqft_year,https://www.cbre.ae/insights/articles/is-there-a-supply-crisis-in-dubai-s-office-market,0.7,One Zaabeel верх диапазона
+AE,office_rent,one_zaabeel_rent_low,2023,275,AED_per_sqft_year,https://www.cbre.ae/insights/articles/is-there-a-supply-crisis-in-dubai-s-office-market,0.7,One Zaabeel запуск
+AE,office_stock,dubai_new_supply,2023,800000,sqft,https://www.insider-realestate.com/en/offices,0.5,серия вводов
+AE,office_stock,dubai_supply_next_3_years_from_2023,2023,1.4,million_sqft,https://www.cbre.ae/insights/articles/is-there-a-supply-crisis-in-dubai-s-office-market,0.7,CBRE прогноз ввода на ~3 года
+AE,coworking_price,difc_dedicated_desk_year,2024,25680,AED_per_year,https://edge.sitecorecloud.io/dubaiintern0078-difcexperie96c5-production-3253/media/project/difcexperiences/difc/difcwebsite/documents/media-section/publications/real-estate-brochures/difc-coworking-spaces-24sep24.pdf,0.3,только сниппет поиска; DIFC dedicated
+AE,coworking_price,difc_flexi_desk_year,2024,22200,AED_per_year,https://edge.sitecorecloud.io/dubaiintern0078-difcexperie96c5-production-3253/media/project/difcexperiences/difc/difcwebsite/documents/media-section/publications/real-estate-brochures/difc-coworking-spaces-24sep24.pdf,0.3,только сниппет поиска; DIFC coworking brochure 2024
+AE,coworking_price,difc_private_office_year_high,2024,145000,AED_per_year,https://edge.sitecorecloud.io/dubaiintern0078-difcexperie96c5-production-3253/media/project/difcexperiences/difc/difcwebsite/documents/media-section/publications/real-estate-brochures/difc-coworking-spaces-24sep24.pdf,0.3,только сниппет поиска; DIFC private office верх
+AE,coworking_price,difc_private_office_year_low,2024,46500,AED_per_year,https://edge.sitecorecloud.io/dubaiintern0078-difcexperie96c5-production-3253/media/project/difcexperiences/difc/difcwebsite/documents/media-section/publications/real-estate-brochures/difc-coworking-spaces-24sep24.pdf,0.3,только сниппет поиска; DIFC private office низ
+AE,digital_nomad_visa,dubai_virtual_working_fee,2024,287,USD,https://www.legal500.com/intelligence/united-arab-emirates/immigration/uae's-remote-work-revolution-the-virtual-visa-advantage,0.5,fee per person без медстраховки
+AE,digital_nomad_visa,dubai_virtual_working_income_employee,2024,5000,USD_per_month,https://www.legal500.com/intelligence/united-arab-emirates/immigration/uae's-remote-work-revolution-the-virtual-visa-advantage,0.5,Dubai GDRFA порог выше федерального - противоречие маршрутов
+AE,digital_nomad_visa,dubai_virtual_working_income_owner,2024,5000,USD_per_month,https://www.legal500.com/intelligence/united-arab-emirates/immigration/uae's-remote-work-revolution-the-virtual-visa-advantage,0.5,владельцы компаний средний доход
+AE,digital_nomad_visa,ica_remote_visa_fee,2024,300,AED,https://www.legal500.com/intelligence/united-arab-emirates/immigration/uae's-remote-work-revolution-the-virtual-visa-advantage,0.5,"ICA Dh300, другие эмираты"
+AE,digital_nomad_visa,remote_work_visa_duration,2024,1,years,https://www.legal500.com/intelligence/united-arab-emirates/immigration/uae's-remote-work-revolution-the-virtual-visa-advantage,0.5,"один год, продление повторной подачей"
+AE,digital_nomad_visa,remote_work_visa_entry_permit,2024,60,days,https://www.legal500.com/intelligence/united-arab-emirates/immigration/uae's-remote-work-revolution-the-virtual-visa-advantage,0.5,60-day entry permit через ICA
+AE,digital_nomad_visa,remote_work_visa_income_federal,2024,3500,USD_per_month,https://www.legal500.com/intelligence/united-arab-emirates/immigration/uae's-remote-work-revolution-the-virtual-visa-advantage,0.5,"порог в USD как в источнике, не пересчитывался в AED; публикация 2024"
+AE,hybrid_days,most_common_office_days,2024,3,days_per_week,https://hiringjet.com/blog/jet-remote-for-dubai-and-uae-job-seekers,0.5,тот же паттерн
+AE,hybrid_days,most_common_remote_days,2024,2,days_per_week,https://hiringjet.com/blog/jet-remote-for-dubai-and-uae-job-seekers,0.5,GulfTalent 2024 через открытую страницу: 2 дня дома / 3 в офисе самый частый паттерн
+AE,office_demand,dubai_chamber_new_members,2024,70500,companies,https://www.insider-realestate.com/en/offices,0.5,"Dubai Chamber новые члены, +4.6% к 2023"
+AE,office_demand,new_office_demand,2024,1280000,sqft,https://www.knightfrank.ae/newsroom/article/2025/3/dubai-office-market-review---h2-2024,0.3,"только сниппет поиска; Knight Frank recorded demand, +64% к 2023"
+AE,office_occupancy,prime_occupancy_difc_business_bay_over,2024,95,percent,https://www.knightfrank.ae/newsroom/article/2025/3/dubai-office-market-review---h2-2024,0.3,только сниппет поиска; above 95% prime
+AE,office_occupancy,sheikh_zayed_grade_a_occupancy,2024,95.4,percent,https://www.knightfrank.ae/newsroom/article/2025/3/dubai-office-market-review---h2-2024,0.3,только сниппет поиска; 17 Grade-A assets SZR Q4 2024
+AE,office_rent,business_bay_rent_growth,2024,46,percent,https://www.knightfrank.ae/newsroom/article/2025/3/dubai-office-market-review---h2-2024,0.3,"только сниппет поиска; рост аренд Business Bay, период в сниппете не уточнён"
+AE,office_rent,dubai_rent_growth_h2,2024,9.1,percent_half_year,https://www.knightfrank.ae/newsroom/article/2025/3/dubai-office-market-review---h2-2024,0.3,только сниппет поиска; Knight Frank H2 2024 average lease rates
+AE,office_rent,trade_centre_rent_growth_h2,2024,96,percent_half_year,https://www.knightfrank.ae/newsroom/article/2025/3/dubai-office-market-review---h2-2024,0.3,только сниппет поиска; самый высокий рост Trade Center District
+AE,office_stock,dubai_new_supply,2024,500000,sqft,https://www.insider-realestate.com/en/offices,0.5,серия вводов
+AE,remote_preference,would_switch_hybrid_no_pay_rise,2024,70,percent,https://hiringjet.com/blog/jet-remote-for-dubai-and-uae-job-seekers,0.5,офисные сотрудники готовы перейти на гибрид без прибавки
+AE,remote_preference,would_switch_hybrid_pay_cut,2024,9,percent,https://hiringjet.com/blog/jet-remote-for-dubai-and-uae-job-seekers,0.5,готовы даже со снижением оплаты; размер снижения не указан
+AE,remote_share,hybrid_companies_plan_expand,2024,33,percent,https://hiringjet.com/blog/jet-remote-for-dubai-and-uae-job-seekers,0.5,около трети гибридных компаний планируют расширять; значение округлено из about a third
+AE,remote_share,hybrid_companies_plan_scale_back,2024,13,percent,https://hiringjet.com/blog/jet-remote-for-dubai-and-uae-job-seekers,0.5,планируют сокращать гибрид
+AE,remote_share,remote_hybrid_share_gcc,2024,18,percent,https://www.gulftalent.com/resources/employment-news/remote-work-trends-in-the-gulf-97,0.3,"только сниппет поиска; среднее по GCC для контекста, не только AE"
+AE,remote_share,remote_hybrid_share_professionals_gulftalent,2024,21,percent,https://www.gulftalent.com/resources/employment-news/remote-work-trends-in-the-gulf-97,0.3,только сниппет поиска; GulfTalent: UAE лидирует в GCC; опрос 4000 профессионалов и 1000 менеджеров GCC
+AE,coworking_price,co_spaces_10_day_pass,2025,675,AED_per_10_days,https://theco-spaces.com/downtown-dubai-coworking/,0.5,"без НДС, 30 дней валидность"
+AE,coworking_price,co_spaces_day_pass,2025,75,AED_per_day,https://theco-spaces.com/downtown-dubai-coworking/,0.5,"цена на открытой странице, год присвоен как последний периода"
+AE,coworking_price,co_spaces_dedicated_desk_month_from,2025,2250,AED_per_month,https://theco-spaces.com/downtown-dubai-coworking/,0.5,dedicated desk from
+AE,coworking_price,co_spaces_hot_desk_month_from,2025,1400,AED_per_month,https://theco-spaces.com/downtown-dubai-coworking/,0.5,hot desk membership from
+AE,coworking_price,jetset_day_pass,2025,80,AED_per_day,https://www.jetsetbc.com/blog/shared-office-space-in-dubai-what-youre-actually-paying-for,0.3,только сниппет поиска; day pass
+AE,coworking_price,jetset_dedicated_desk_month,2025,2400,AED_per_month,https://www.jetsetbc.com/blog/shared-office-space-in-dubai-what-youre-actually-paying-for,0.3,только сниппет поиска; dedicated
+AE,coworking_price,jetset_hot_desk_month,2025,1800,AED_per_month,https://www.jetsetbc.com/blog/shared-office-space-in-dubai-what-youre-actually-paying-for,0.3,"только сниппет поиска; Business Bay, цена оператора"
+AE,digital_nomad_visa,dubai_virtual_working_fee_aed_equiv,2025,1054,AED,https://www.ohmydesk.com/blog-dubai-downtown/remote-work-visa-dubai,0.3,"только сниппет поиска; USD287 approx AED1054 в сводке; дата чтения источника в сниппете 2026, год условно 2025 - осторожно"
+AE,freelance_permit,dmcc_freelance_license_no_visa,2025,4020,AED_per_year,https://worldcompanysetup.com/en/blog/obtaining-a-freelance-license-in-dubai/,0.3,только сниппет поиска; DMCC FreelanceUAE без визы
+AE,freelance_permit,gofreelance_establishment_card,2025,2000,AED,https://worldcompanysetup.com/en/blog/obtaining-a-freelance-license-in-dubai/,0.3,только сниппет поиска; establishment card
+AE,freelance_permit,gofreelance_license_year,2025,7500,AED_per_year,https://worldcompanysetup.com/en/blog/obtaining-a-freelance-license-in-dubai/,0.3,только сниппет поиска; TECOM GoFreelance
+AE,freelance_permit,gofreelance_visa_1y,2025,4600,AED,https://worldcompanysetup.com/en/blog/obtaining-a-freelance-license-in-dubai/,0.3,только сниппет поиска; резидентская виза 1 год
+AE,freelance_permit,gofreelance_visa_2y,2025,5042,AED,https://worldcompanysetup.com/en/blog/obtaining-a-freelance-license-in-dubai/,0.3,только сниппет поиска; виза 2 года
+AE,freelance_permit,mohre_freelance_permit_northern_emirates,2025,320,AED_per_year,https://worldcompanysetup.com/en/blog/obtaining-a-freelance-license-in-dubai/,0.3,"только сниппет поиска; базовая схема MOHRE, северные эмираты, не Дубай"
+AE,office_demand,difc_active_businesses,2025,7700,companies,https://www.insider-realestate.com/en/offices,0.5,DIFC active businesses
+AE,office_demand,difc_new_companies_h1,2025,1081,companies,https://www.insider-realestate.com/en/offices,0.5,DIFC H1 2025
+AE,office_occupancy,difc_occupancy,2025,98,percent,https://www.insider-realestate.com/en/offices,0.5,DIFC occupancy up at 98%
+AE,office_rent,business_bay_rent_high,2025,180,AED_per_sqft_year,https://dubaiofficefinder.com/cost-of-renting-an-office-in-dubai-2025/,0.3,только сниппет поиска; диапазон
+AE,office_rent,business_bay_rent_low,2025,140,AED_per_sqft_year,https://dubaiofficefinder.com/cost-of-renting-an-office-in-dubai-2025/,0.3,"только сниппет поиска; гид 2025 со ссылкой на CBRE, вторичный"
+AE,office_rent,difc_rent_high,2025,280,AED_per_sqft_year,https://dubaiofficefinder.com/cost-of-renting-an-office-in-dubai-2025/,0.3,только сниппет поиска; DIFC верх
+AE,office_rent,difc_rent_low,2025,220,AED_per_sqft_year,https://dubaiofficefinder.com/cost-of-renting-an-office-in-dubai-2025/,0.3,только сниппет поиска; DIFC диапазон; противоречит более высоким prime оценкам других источников
+AE,office_rent,downtown_rent_high,2025,240,AED_per_sqft_year,https://dubaiofficefinder.com/cost-of-renting-an-office-in-dubai-2025/,0.3,только сниппет поиска; Downtown верх
+AE,office_rent,downtown_rent_low,2025,180,AED_per_sqft_year,https://dubaiofficefinder.com/cost-of-renting-an-office-in-dubai-2025/,0.3,только сниппет поиска; Downtown диапазон
+AE,office_rent,dubai_average_rent_growth,2025,26.2,percent_yoy,https://www.insider-realestate.com/en/offices,0.5,средний рост по 22 субрынкам по заголовку; в тексте также 45% average - противоречие внутри страницы
+AE,office_rent,dubai_grade_a_rent,2025,238,AED_per_sqft_year,https://www.insider-realestate.com/en/offices,0.5,"Grade A, +21% yoy без НДС и service charge"
+AE,office_rent,dubai_grade_a_rent_growth,2025,21,percent_yoy,https://www.insider-realestate.com/en/offices,0.5,рост Grade A
+AE,office_stock,dubai_new_supply_forecast,2025,705000,sqft,https://www.insider-realestate.com/en/offices,0.5,прогноз 2025 в тексте; заголовок даёт 1.9m - противоречие
+AE,office_vacancy,dubai_market_vacancy_headline,2025,6.1,percent,https://www.insider-realestate.com/en/offices,0.5,заголовочная вакантность; противоречит around 5% на той же странице - разные методики/даты
+AE,office_vacancy,dubai_vacancy_start,2025,5,percent,https://www.insider-realestate.com/en/offices,0.5,around 5% на начало 2025
+DE,self_employed_share,total_employment,2018,9.92,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",0.5,"World Bank SL.EMP.SELF.ZS модельная оценка ILO, открытая таблица"
+DE,office_vacancy_rate,berlin_beginning,2019,1.3,percent,https://www.cushmanwakefield.com/en/germany/news/2023/10/bueromarkt-berlin,0.7,Cushman & Wakefield Q3 2023
+DE,self_employed_share,total_employment,2019,9.58,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",0.5,"World Bank SL.EMP.SELF.ZS модельная оценка ILO, открытая таблица"
+DE,wfh_share,employed_usually_or_sometimes_home,2019,12.9,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,"Destatis LFS, занятые 15+, обычно или иногда дома"
+DE,wfh_share,employees_home,2019,9.6,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,наёмные работники
+DE,wfh_share_any,employed_persons,2019,12.9,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,"destatis LFS; обычно или иногда из дома, 15+ лет"
+DE,wfh_share_any,employees,2019,9.6,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,наёмные работники до пандемии
+DE,wfh_share_any_rounded,employed_persons,2019,13,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"destatis Mikrozensus, округлено; противоречие с точным рядом — отдельная строка"
+DE,lockdown_end,germany_first_nationwide,2020,2020-06-02,date,https://pmc.ncbi.nlm.nih.gov/articles/PMC9322333/,0.7,дата как в открытой странице; Лондон/Берлин под национальными правилами
+DE,lockdown_light_start,germany,2020,2020-11-02,date,https://pmc.ncbi.nlm.nih.gov/articles/PMC9322333/,0.7,дата как в открытой странице; Лондон/Берлин под национальными правилами
+DE,lockdown_start,germany_first_nationwide,2020,2020-03-27,date,https://pmc.ncbi.nlm.nih.gov/articles/PMC9322333/,0.7,дата как в открытой странице; Лондон/Берлин под национальными правилами
+DE,lockdown_start,germany_second_national,2020,2020-12-16,date,https://pmc.ncbi.nlm.nih.gov/articles/PMC9322333/,0.7,дата как в открытой странице; Лондон/Берлин под национальными правилами
+DE,office_prime_rent,berlin_end,2020,38.0,EUR_per_sqm_month,https://www.cushmanwakefield.com/en/germany/news/2021/01/buerovermietungsmarkt-berlin,0.3,только сниппет поиска; Cushman
+DE,office_vacancy_rate,berlin_end,2020,2.7,percent,https://www.cushmanwakefield.com/en/germany/news/2021/01/buerovermietungsmarkt-berlin,0.3,только сниппет поиска; Cushman конец 2020
+DE,remote_hybrid_job_postings_share,indeed_postings_feb,2020,5.1,percent,https://amoryjobs.work/blog/remote-jobs-from-jordan-egypt-turkey,0.3,только сниппет поиска; Indeed Hiring Lab через вторичный блог
+DE,self_employed_share,total_employment,2020,8.88,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",0.5,"World Bank SL.EMP.SELF.ZS модельная оценка ILO, открытая таблица"
+DE,wfh_share,employed_usually_or_sometimes_home,2020,21.0,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,Destatis LFS первый год пандемии
+DE,wfh_share_any,distance_25_50km,2020,23,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"destatis Mikrozensus 2024, разбивка"
+DE,wfh_share_any,distance_50km_plus,2020,34,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"destatis Mikrozensus 2024, разбивка"
+DE,wfh_share_any,employed_persons,2020,21.0,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,"destatis LFS; обычно или иногда из дома, 15+ лет"
+DE,self_employed_share,total_employment,2021,8.99,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",0.5,"World Bank SL.EMP.SELF.ZS модельная оценка ILO, открытая таблица"
+DE,wfh_exclusively_share_of_users,homeoffice_users,2021,40,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"доля пользователей homeoffice, работавших исключительно из дома"
+DE,wfh_less_than_half_share_of_users,homeoffice_users,2021,31,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"меньше половины дней / не чаще, чем в офисе"
+DE,wfh_share_peak_ifo,employees_march,2021,32.3,percent,https://www.reuters.com/de/wirtschaft/ifo-fast-jeder-vierte-beschftigte-im-homeoffice-ist-und-bleibt-etabliert-2026-03-02/,0.3,только сниппет поиска; ifo пик март 2021 через Reuters
+DE,coworking_spaces_count,berlin_bng,2022,192,spaces,https://www.freemalaysiatoday.com/category/leisure/money/2022/09/27/london-emerges-as-top-global-city-for-coworking,0.3,только сниппет поиска; BNG 2022; противоречит Berlin Partner 250 в 2024 — разные годы/методики
+DE,office_prime_rent,berlin_q4,2022,43.5,EUR_per_sqm_month,https://www.cushmanwakefield.com/en/germany/news/2023/01/bueromarkt-berlin-q4-2022,0.3,только сниппет поиска; Cushman
+DE,office_vacancy_rate,berlin_aengevelt,2022,3.2,percent,https://www.aengevelt.com/en/research/city-shorty-berlin/,0.3,"только сниппет поиска; Aengevelt, другая методика/без субаренды"
+DE,office_vacancy_rate,berlin_q4,2022,4.7,percent,https://www.cushmanwakefield.com/en/germany/news/2023/01/bueromarkt-berlin-q4-2022,0.3,"только сниппет поиска; Cushman Q4 2022, включая субаренду; противоречит Aengevelt 3.2% — см. след. строку"
+DE,self_employed_share,total_employment,2022,8.48,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",0.5,"World Bank SL.EMP.SELF.ZS модельная оценка ILO, открытая таблица"
+DE,wfh_share_any_rounded,employed_persons,2022,24,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"destatis Mikrozensus, округлено; противоречие с точным рядом — отдельная строка"
+DE,office_average_rent,berlin,2023,29.25,EUR_per_sqm_month,https://www.cushmanwakefield.com/en/germany/news/2025/01/buerovermietung-deutschland-top-5-einzelmaerkte,0.7,Cushman & Wakefield конец года
+DE,office_average_rent,berlin_q3,2023,29.05,EUR_per_sqm_month,https://www.cushmanwakefield.com/en/germany/news/2023/10/bueromarkt-berlin,0.7,Cushman & Wakefield Q3 2023
+DE,office_prime_rent,berlin_q3,2023,44.5,EUR_per_sqm_month,https://www.cushmanwakefield.com/en/germany/news/2023/10/bueromarkt-berlin,0.7,Cushman & Wakefield Q3 2023
+DE,office_vacancy_rate,berlin,2023,6.9,percent,https://www.cushmanwakefield.com/en/germany/news/2025/01/buerovermietung-deutschland-top-5-einzelmaerkte,0.7,Cushman & Wakefield конец года
+DE,office_vacancy_rate,berlin_q3,2023,6.1,percent,https://www.cushmanwakefield.com/en/germany/news/2023/10/bueromarkt-berlin,0.7,Cushman & Wakefield Q3 2023
+DE,office_vacant_space,berlin_q3,2023,1250000,sqm,https://www.cushmanwakefield.com/en/germany/news/2023/10/bueromarkt-berlin,0.7,Cushman & Wakefield Q3 2023
+DE,remote_hybrid_job_postings_peak_share,indeed_postings_apr,2023,16.9,percent,https://amoryjobs.work/blog/remote-jobs-from-jordan-egypt-turkey,0.3,только сниппет поиска; пик Германии апр 2023
+DE,self_employed_share,total_employment,2023,8.3,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",0.5,"World Bank SL.EMP.SELF.ZS модельная оценка ILO, открытая таблица"
+DE,wfh_days_per_week,fulltime_employees,2023,1.0,days_per_week,https://www.ifo.de/en/press-release/2023-07-18/people-united-states-work-14-days-week-home-average,0.7,"ifo/G-SWA апр-май 2023, полная занятость"
+DE,wfh_exclusively_share_of_users,homeoffice_users,2023,26,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"доля пользователей homeoffice, работавших исключительно из дома"
+DE,wfh_less_than_half_share_of_users,homeoffice_users,2023,44,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"меньше половины дней / не чаще, чем в офисе"
+DE,wfh_share,employed_sometimes_home_under_half,2023,10.4,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,меньше половины рабочих дней
+DE,wfh_share,employed_usually_home_over_half_time,2023,13.2,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,ежедневно или больше половины времени
+DE,wfh_share,employed_usually_or_sometimes_home,2023,23.5,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,Destatis LFS
+DE,wfh_share,employees_home,2023,21.4,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,наёмные работники
+DE,wfh_share,self_employed_with_employees_home,2023,39.3,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,самозанятые с работниками
+DE,wfh_share,solo_self_employed_home,2023,53.4,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,соло-самозанятые
+DE,wfh_share_any,age_35_44,2023,27.8,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,"destatis 2023, разбивка"
+DE,wfh_share_any,employed_persons,2023,23.5,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,"destatis LFS; обычно или иногда из дома, 15+ лет"
+DE,wfh_share_any,employees,2023,21.4,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,"destatis 2023, разбивка"
+DE,wfh_share_any,men,2023,24.1,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,"destatis 2023, разбивка"
+DE,wfh_share_any,self_employed_with_employees,2023,39.3,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,"destatis 2023, разбивка"
+DE,wfh_share_any,solo_self_employed,2023,53.4,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,"destatis 2023, разбивка"
+DE,wfh_share_any,women,2023,23.0,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,"destatis 2023, разбивка"
+DE,wfh_share_any_rounded,employed_persons,2023,23,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"destatis Mikrozensus, округлено; противоречие с точным рядом — отдельная строка"
+DE,wfh_share_by_occupation,clerical_support,2023,26.2,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,destatis LFS по профессиям
+DE,wfh_share_by_occupation,craft_trades,2023,5.0,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,destatis LFS по профессиям
+DE,wfh_share_by_occupation,elementary_occupations,2023,1.9,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,destatis LFS по профессиям
+DE,wfh_share_by_occupation,managers,2023,40.5,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,destatis LFS по профессиям
+DE,wfh_share_by_occupation,plant_machine_operators,2023,1.5,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,destatis LFS по профессиям
+DE,wfh_share_by_occupation,professionals_academics,2023,48.9,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,destatis LFS по профессиям
+DE,wfh_share_by_occupation,service_sales,2023,5.5,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,destatis LFS по профессиям
+DE,wfh_share_by_occupation,skilled_agriculture_forestry_fishery,2023,24.2,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,destatis LFS по профессиям
+DE,wfh_share_by_occupation,technicians_associate,2023,26.3,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,Destatis LFS по профессиям
+DE,wfh_share_by_occupation,technicians_associate_professionals,2023,26.3,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,destatis LFS по профессиям
+DE,wfh_share_sometimes,employed_persons,2023,10.4,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,меньше половины рабочих дней
+DE,wfh_share_usually,employed_persons,2023,13.2,percent,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,1.0,ежедневно или больше половины рабочего времени
+DE,coworking_growth_since_2020,germany_total,2024,41.5,percent,https://www.berlin-partner.de/en/news/detail/coworking-in-berlin?tx_news_pi1%5BcurrentPage%5D=8&cHash=613183f4f93048bf4ea8f14672bc559e,0.7,рост числа коворкингов с обследования 2020
+DE,coworking_per_inhabitants,berlin,2024,16992,inhabitants_per_space,https://www.berlin-partner.de/en/news/detail/coworking-in-berlin?tx_news_pi1%5BcurrentPage%5D=8&cHash=613183f4f93048bf4ea8f14672bc559e,0.7,один коворкинг на столько жителей
+DE,coworking_spaces_count,berlin,2024,250,spaces,https://www.berlin-partner.de/en/news/detail/coworking-in-berlin?tx_news_pi1%5BcurrentPage%5D=8&cHash=613183f4f93048bf4ea8f14672bc559e,0.7,"Berlin Partner янв 2024, около 250 включая бизнес-центры"
+DE,four_day_job_ads_rate,job_ads,2024,28.7,per_10000_ads,https://www.talentup.io/blog/4-day-week/,0.5,сводка TalentUp по пилотам Autonomy/Münster; самоотбор фирм
+DE,four_day_pilot_organisations_completed,germany_pilot,2024,41,organisations,https://www.talentup.io/blog/4-day-week/,0.5,сводка TalentUp по пилотам Autonomy/Münster; самоотбор фирм
+DE,four_day_pilot_organisations_started,germany_pilot,2024,45,organisations,https://www.talentup.io/blog/4-day-week/,0.5,сводка TalentUp по пилотам Autonomy/Münster; самоотбор фирм
+DE,four_day_sleep_gain,germany_pilot_vs_control,2024,38,minutes_per_week,https://www.talentup.io/blog/4-day-week/,0.5,сводка TalentUp по пилотам Autonomy/Münster; самоотбор фирм
+DE,four_day_want_continue_share,germany_pilot_organisations,2024,70,percent_lower_bound,https://www.talentup.io/blog/4-day-week/,0.5,в источнике over 70%; записана нижняя граница
+DE,office_average_rent,berlin,2024,29.15,EUR_per_sqm_month,https://www.cushmanwakefield.com/en/germany/news/2025/01/buerovermietung-deutschland-top-5-einzelmaerkte,0.7,Cushman & Wakefield конец года
+DE,office_prime_rent,berlin,2024,45.0,EUR_per_sqm_month,https://www.cushmanwakefield.com/en/germany/news/2025/01/buerovermietung-deutschland-top-5-einzelmaerkte,0.7,Cushman & Wakefield конец года
+DE,office_takeup,berlin,2024,546000,sqm,https://www.cushmanwakefield.com/en/germany/news/2025/01/buerovermietung-deutschland-top-5-einzelmaerkte,0.7,Cushman & Wakefield конец года
+DE,office_vacancy,berlin,2024,10,percent,https://www.londonpropertyalliance.com/press-release-central-londons-office-market-outperforms-global-peers/,0.7,Берлин по LPA
+DE,office_vacancy_rate,berlin,2024,8.8,percent,https://www.cushmanwakefield.com/en/germany/news/2025/01/buerovermietung-deutschland-top-5-einzelmaerkte,0.7,Cushman & Wakefield конец года
+DE,office_vacant_space,berlin,2024,1870000,sqm,https://www.cushmanwakefield.com/en/germany/news/2025/01/buerovermietung-deutschland-top-5-einzelmaerkte,0.7,Cushman & Wakefield конец года
+DE,self_employed_share,total_employment,2024,8.18,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",0.5,"World Bank SL.EMP.SELF.ZS модельная оценка ILO, открытая таблица"
+DE,wfh_exclusively_share_of_users,homeoffice_users,2024,24,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"доля пользователей homeoffice, работавших исключительно из дома"
+DE,wfh_less_than_half_share_of_users,homeoffice_users,2024,46,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"меньше половины дней / не чаще, чем в офисе"
+DE,wfh_share_any,age_15_24,2024,11,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"destatis Mikrozensus 2024, разбивка"
+DE,wfh_share_any,age_25_34,2024,28,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"destatis Mikrozensus 2024, разбивка"
+DE,wfh_share_any,age_35_44,2024,29,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"destatis Mikrozensus 2024, разбивка"
+DE,wfh_share_any,distance_25_50km,2024,29,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"destatis Mikrozensus 2024, разбивка"
+DE,wfh_share_any,distance_50km_plus,2024,42,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"destatis Mikrozensus 2024, разбивка"
+DE,wfh_share_any,distance_under_5km,2024,14,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"destatis Mikrozensus 2024, разбивка"
+DE,wfh_share_any_ifo,employees_february,2024,24.1,percent,https://www.navit.com/blog/new-studies-show-working-from-home-remains-a-trend,0.3,только сниппет поиска; ifo опрос фирм фев 2024
+DE,wfh_share_any_rounded,employed_persons,2024,24,percent,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,1.0,"destatis Mikrozensus, округлено; противоречие с точным рядом — отдельная строка"
+DE,four_day_job_ads_rate,job_ads,2025,23.4,per_10000_ads,https://www.talentup.io/blog/4-day-week/,0.5,сводка TalentUp по пилотам Autonomy/Münster; самоотбор фирм
+DE,self_employed_share,total_employment,2025,8.15,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",0.5,"World Bank SL.EMP.SELF.ZS модельная оценка ILO, открытая таблица"
+DE,wfh_days_per_week,degree_holders,2025,1.6,days_per_week,https://www.ifo.de/en/press-release/2025-05-02/germans-work-from-home-more-than-employees-in-other-countries,0.7,"опрос ноя 2024-фев 2025, с высшим образованием"
+DE,wfh_share,employed_usually_or_sometimes_home_eurostat,2025,24.7,percent,https://edworking.com/research/eu-work-from-home-hybrid-shift-2025,0.7,"Eurostat EU-LFS lfsa_ehomp через Edworking, 15-64"
+DE,wfh_share_change,change_2019_2025_pp,2025,12.1,percentage_points,https://edworking.com/research/eu-work-from-home-hybrid-shift-2025,0.7,изменение 2019-2025 Eurostat через Edworking
+GB,self_employed_share,total_employment,2018,15.09,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",0.5,World Bank SL.EMP.SELF.ZS модельная оценка ILO
+GB,self_employed_share,total_employment,2019,15.01,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",0.5,World Bank SL.EMP.SELF.ZS модельная оценка ILO
+GB,wfh_any_share,working_adults,2019,12,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS APS янв-дек 2019
+GB,wfh_at_least_one_day_share,workforce,2019,12,percent,https://post.parliament.uk/research-briefings/post-pb-0049,0.7,POST по ONS; хотя бы день дома за предыдущую неделю
+GB,wfh_mainly_share,workforce,2019,5,percent,https://post.parliament.uk/research-briefings/post-pb-0049,0.7,POST по ONS
+GB,wfh_pay_penalty_mainly_home_prepandemic,pay_vs_never_home,2019,-6.8,percent,https://www.personneltoday.com/hr/ons-homeworkers-did-longer-hours-but-took-fewer-sick-days/,0.3,только сниппет поиска; ONS до пандемии через СМИ; год отнесён к допандемийному периоду
+GB,hybrid_share,workforce_june,2020,11,percent,https://post.parliament.uk/research-briefings/post-pb-0049,0.7,"хотя бы день дома, но не исключительно; формулировка POST"
+GB,lockdown_most_lifted,england,2020,2020-07-04,date,https://commonslibrary.parliament.uk/research-briefings/cbp-9068,0.7,дата как в открытой странице; Лондон/Берлин под национальными правилами
+GB,lockdown_start,england_second_national,2020,2020-11-05,date,https://commonslibrary.parliament.uk/research-briefings/cbp-9068,0.7,дата как в открытой странице; Лондон/Берлин под национальными правилами
+GB,lockdown_tier4_start,england_tier_system,2020,2020-12-02,date,https://commonslibrary.parliament.uk/research-briefings/cbp-9068,0.7,дата как в открытой странице; Лондон/Берлин под национальными правилами
+GB,remote_hybrid_job_postings_share,indeed_postings_feb,2020,3.9,percent,https://amoryjobs.work/blog/remote-jobs-from-jordan-egypt-turkey,0.3,только сниппет поиска; Indeed Hiring Lab
+GB,self_employed_share,total_employment,2020,14.52,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",0.5,World Bank SL.EMP.SELF.ZS модельная оценка ILO
+GB,wfh_any_share_peak,working_adults,2020,49,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS первая половина 2020
+GB,wfh_at_least_one_day_share,workforce_june,2020,49,percent,https://post.parliament.uk/research-briefings/post-pb-0049,0.7,"пик июнь 2020, GB"
+GB,wfh_exclusively_share,workforce_june,2020,38,percent,https://post.parliament.uk/research-briefings/post-pb-0049,0.7,июнь 2020
+GB,wfh_pay_premium_mainly_home,pay_vs_never_home,2020,9.2,percent,https://www.personneltoday.com/hr/ons-homeworkers-did-longer-hours-but-took-fewer-sick-days/,0.3,только сниппет поиска; ONS 2020 через СМИ
+GB,wfh_pay_premium_recent_homeworkers,gross_weekly_pay_vs_never,2020,20,percent,https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/articles/homeworkinghoursrewardsandopportunitiesintheuk2011to2020/2021-04-19/previous/v1/pdf,0.3,"только сниппет поиска; ONS, с контролем факторов, около 20%"
+GB,lockdown_start,england_third_national,2021,2021-01-06,date,https://commonslibrary.parliament.uk/research-briefings/cbp-9068,0.7,дата как в открытой странице; Лондон/Берлин под национальными правилами
+GB,office_prime_rent,city_london_ytd_july,2021,81.15,GBP_per_sqft_year,https://www.savills.co.uk/research_articles/229130/317905-0,0.3,только сниппет поиска; Savills средняя prime с начала года
+GB,office_vacancy_rate,city_london_july,2021,9.1,percent,https://www.savills.co.uk/research_articles/229130/317905-0,0.3,только сниппет поиска; Savills City июль 2021
+GB,self_employed_share,total_employment,2021,13.58,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",0.5,World Bank SL.EMP.SELF.ZS модельная оценка ILO
+GB,coworking_desk_price,london,2022,308,USD_per_month,https://nexudus.com/blog/what-is-the-coworking-capital-of-the-world/,0.5,"средняя цена стола как в источнике, не пересчитано"
+GB,coworking_spaces_count,london,2022,1322,spaces,https://nexudus.com/blog/what-is-the-coworking-capital-of-the-world/,0.5,BNG окт 2022 через Nexudus; методика подсчёта широкая
+GB,coworking_spaces_count,london_bng_contradiction_check,2022,1322,spaces,https://www.freemalaysiatoday.com/category/leisure/money/2022/09/27/london-emerges-as-top-global-city-for-coworking,0.3,"только сниппет поиска; тот же BNG через СМИ, подтверждение числа"
+GB,four_day_burnout_reduced_share,uk_pilot_employees,2022,71,percent,https://www.talentup.io/blog/4-day-week/,0.5,сводка TalentUp по пилотам Autonomy/Münster; самоотбор фирм
+GB,four_day_continue_share,uk_pilot_firms,2022,92,percent,https://www.talentup.io/blog/4-day-week/,0.5,сводка TalentUp по пилотам Autonomy/Münster; самоотбор фирм
+GB,four_day_departures_change,uk_pilot,2022,-57,percent,https://www.talentup.io/blog/4-day-week/,0.5,сводка TalentUp по пилотам Autonomy/Münster; самоотбор фирм
+GB,four_day_pilot_employees,uk_pilot,2022,2900,employees,https://www.talentup.io/blog/4-day-week/,0.5,сводка TalentUp по пилотам Autonomy/Münster; самоотбор фирм
+GB,four_day_pilot_organisations,uk_pilot,2022,61,organisations,https://www.talentup.io/blog/4-day-week/,0.5,сводка TalentUp по пилотам Autonomy/Münster; самоотбор фирм
+GB,four_day_revenue_change,uk_pilot_reporting_firms,2022,1.4,percent,https://www.talentup.io/blog/4-day-week/,0.5,сводка TalentUp по пилотам Autonomy/Münster; самоотбор фирм
+GB,four_day_sick_days_change,uk_pilot,2022,-65,percent,https://www.talentup.io/blog/4-day-week/,0.5,сводка TalentUp по пилотам Autonomy/Münster; самоотбор фирм
+GB,hybrid_share,degree_holders,2022,44,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,hybrid_share,elementary_occupations,2022,3,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,hybrid_share,london_workers_sep22_jan23,2022,40,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,hybrid_share,managers_directors_senior,2022,43,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,hybrid_share,private_sector_sep22_jan23,2022,26,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,hybrid_share,professional_occupations,2022,44,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,hybrid_share,public_sector_sep22_jan23,2022,35,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,hybrid_share,workers_sep22_jan23,2022,28,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,self_employed_share,total_employment,2022,13.31,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",0.5,World Bank SL.EMP.SELF.ZS модельная оценка ILO
+GB,wfh_any_share,working_adults_apr_may,2022,38,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,27 апр-8 мая 2022
+GB,wfh_at_least_one_day_share,workforce_september,2022,22,percent,https://post.parliament.uk/research-briefings/post-pb-0049,0.7,сентябрь 2022
+GB,wfh_exclusively_share,workforce_september,2022,13,percent,https://post.parliament.uk/research-briefings/post-pb-0049,0.7,сентябрь 2022
+GB,wfh_only_share,degree_holders,2022,23,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,wfh_only_share,elementary_occupations,2022,1,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,wfh_only_share,employees_sep22_jan23,2022,14,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,wfh_only_share,managers_directors_senior,2022,21,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,wfh_only_share,professional_occupations,2022,27,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,wfh_only_share,self_employed_sep22_jan23,2022,32,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,wfh_only_share,workers_sep22_jan23,2022,16,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,wfh_or_hybrid_share,income_50000_gbp_plus,2022,80,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,wfh_or_hybrid_share,income_up_to_10000_gbp,2022,14,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,wfh_or_hybrid_share,workers_sep22_jan23,2022,44,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,ONS сен 2022-янв 2023; год отнесён к началу периода
+GB,wfh_wellbeing_improved_share,homeworkers_february,2022,47,percent,https://post.parliament.uk/research-briefings/post-pb-0049,0.7,ONS через POST
+GB,wfh_worklife_improved_share,homeworkers_february,2022,78,percent,https://post.parliament.uk/research-briefings/post-pb-0049,0.7,ONS через POST
+GB,office_grade_a_rent,city_london,2023,68.59,GBP_per_sqft_year,https://en.savills.pt/research_articles/254204/356157-0,0.7,Savills Q4 2023
+GB,office_grade_b_rent,city_london,2023,43.33,GBP_per_sqft_year,https://en.savills.pt/research_articles/254204/356157-0,0.7,Savills Q4 2023
+GB,office_grade_b_rent,west_end_london,2023,47.29,GBP_per_sqft_year,https://en.savills.pt/research_articles/254204/356157-0,0.7,Savills Q4 2023
+GB,office_prime_rent,city_london,2023,91.71,GBP_per_sqft_year,https://en.savills.pt/research_articles/254204/356157-0,0.7,Savills Q4 2023
+GB,office_prime_rent,west_end_london,2023,137.25,GBP_per_sqft_year,https://en.savills.pt/research_articles/254204/356157-0,0.7,Savills Q4 2023
+GB,office_takeup,central_london,2023,9.9,million_sqft,https://en.savills.pt/research_articles/254204/356157-0,0.7,Savills Q4 2023
+GB,office_vacancy,london_peak,2023,8.8,percent,https://www.londonpropertyalliance.com/press-release-central-londons-office-market-outperforms-global-peers/,0.7,пик после пандемии
+GB,office_vacancy_rate,central_london,2023,8.5,percent,https://en.savills.pt/research_articles/254204/356157-0,0.7,Savills Q4 2023
+GB,office_vacancy_rate,mayfair_st_james,2023,3.7,percent,https://en.savills.pt/research_articles/254204/356157-0,0.7,Savills Q4 2023
+GB,self_employed_share,total_employment,2023,13.42,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",0.5,World Bank SL.EMP.SELF.ZS модельная оценка ILO
+GB,wfh_any_share,working_adults_jan_feb,2023,40,percent,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,1.0,25 янв-5 фев 2023
+GB,wfh_days_desired_per_week,fulltime_employees,2023,2.3,days_per_week,https://www.ifo.de/en/press-release/2023-07-18/people-united-states-work-14-days-week-home-average,0.7,желаемые дни
+GB,wfh_days_employer_plan_per_week,fulltime_employees,2023,1.7,days_per_week,https://www.ifo.de/en/press-release/2023-07-18/people-united-states-work-14-days-week-home-average,0.7,планы работодателей
+GB,wfh_days_per_week,fulltime_employees,2023,1.5,days_per_week,https://www.ifo.de/en/press-release/2023-07-18/people-united-states-work-14-days-week-home-average,0.7,ifo/G-SWA апр-май 2023
+GB,four_day_job_ads_rate,job_ads,2024,31.5,per_10000_ads,https://www.talentup.io/blog/4-day-week/,0.5,сводка TalentUp по пилотам Autonomy/Münster; самоотбор фирм
+GB,four_day_permanent_share,uk_pilot_firms_followup,2024,51,percent,https://www.talentup.io/blog/4-day-week/,0.5,сводка TalentUp по пилотам Autonomy/Münster; самоотбор фирм
+GB,four_day_still_running_share,uk_pilot_firms_followup,2024,89,percent,https://www.talentup.io/blog/4-day-week/,0.5,сводка TalentUp по пилотам Autonomy/Münster; самоотбор фирм
+GB,hybrid_share,working_adults_autumn,2024,28,percent,https://www.thehrkiosk.co.uk/hybrid-working-how-to-make-it-work/,0.3,только сниппет поиска; ONS осень 2024 через вторичный источник
+GB,office_grade_a_rent,city_london,2024,70.51,GBP_per_sqft_year,https://www.savills.co.uk/insight-and-opinion/savills-news/371513/full-year-central-london-office-take-up-rose-in-2024-compared-to-2023,0.7,Savills 2024; аренда как в источнике £/sq ft
+GB,office_grade_a_rent,west_end_london,2024,94.87,GBP_per_sqft_year,https://www.savills.co.uk/insight-and-opinion/savills-news/371513/full-year-central-london-office-take-up-rose-in-2024-compared-to-2023,0.7,Savills 2024; аренда как в источнике £/sq ft
+GB,office_prime_rent,city_london,2024,98.6,GBP_per_sqft_year,https://www.savills.co.uk/insight-and-opinion/savills-news/371513/full-year-central-london-office-take-up-rose-in-2024-compared-to-2023,0.7,Savills 2024; аренда как в источнике £/sq ft
+GB,office_prime_rent,west_end_london,2024,157.15,GBP_per_sqft_year,https://www.savills.co.uk/insight-and-opinion/savills-news/371513/full-year-central-london-office-take-up-rose-in-2024-compared-to-2023,0.7,Savills 2024; аренда как в источнике £/sq ft
+GB,office_prime_rent_growth,london_city,2024,11.6,percent_yoy,https://www.londonpropertyalliance.com/press-release-central-londons-office-market-outperforms-global-peers/,0.7,рост prime аренды City
+GB,office_prime_rent_growth,london_west_end,2024,9,percent_yoy,https://www.londonpropertyalliance.com/press-release-central-londons-office-market-outperforms-global-peers/,0.7,рост prime аренды West End
+GB,office_takeup,central_london,2024,10.1,million_sqft,https://www.savills.co.uk/insight-and-opinion/savills-news/371513/full-year-central-london-office-take-up-rose-in-2024-compared-to-2023,0.7,Savills 2024; аренда как в источнике £/sq ft
+GB,office_vacancy,london,2024,6.6,percent,https://www.londonpropertyalliance.com/press-release-central-londons-office-market-outperforms-global-peers/,0.7,"LPA Global Cities Survey, конец 2024"
+GB,office_vacancy,london_prime_city_availability,2024,1.1,percent,https://www.londonpropertyalliance.com/press-release-central-londons-office-market-outperforms-global-peers/,0.7,Knight Frank prime City
+GB,office_vacancy,london_prime_west_end_availability,2024,0.3,percent,https://www.londonpropertyalliance.com/press-release-central-londons-office-market-outperforms-global-peers/,0.7,Knight Frank prime West End
+GB,office_vacancy_rate,central_london_q4,2024,7.5,percent,https://www.savills.co.uk/insight-and-opinion/savills-news/371513/full-year-central-london-office-take-up-rose-in-2024-compared-to-2023,0.7,Savills 2024; аренда как в источнике £/sq ft
+GB,self_employed_share,total_employment,2024,13.22,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",0.5,World Bank SL.EMP.SELF.ZS модельная оценка ILO
+GB,four_day_job_ads_rate,job_ads,2025,28.6,per_10000_ads,https://www.talentup.io/blog/4-day-week/,0.5,сводка TalentUp по пилотам Autonomy/Münster; самоотбор фирм
+GB,four_day_pilot_employees,uk_second_pilot,2025,950,employees_lower_bound,https://4dayweek.io/country/united-kingdom,0.3,только сниппет поиска; over 950 сотрудников
+GB,four_day_pilot_organisations,uk_second_pilot,2025,17,organisations,https://4dayweek.io/country/united-kingdom,0.3,"только сниппет поиска; пилот 2024-25, отчёт 2025"
+GB,self_employed_share,total_employment,2025,13.15,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",0.5,World Bank SL.EMP.SELF.ZS модельная оценка ILO
+GB,wfh_days_per_week,degree_holders,2025,1.8,days_per_week,https://www.ifo.de/en/press-release/2025-05-02/germans-work-from-home-more-than-employees-in-other-countries,0.7,"опрос ноя 2024-фев 2025, с высшим образованием"
+JP,companies_introduced_telework_share,mic_survey_companies,2019,20.2,percent,https://www.cambridge.org/core/books/remote-work-and-labor-institutions/telework-in-japan/73F3793876486764F748945999B4ACBF,0.5,MIC через Cambridge главу; компании 100+ по методике MIC
+JP,employed_teleworkers_share,nationwide,2019,14.8,percent,https://www.cambridge.org/core/books/remote-work-and-labor-institutions/telework-in-japan/73F3793876486764F748945999B4ACBF,0.5,госопрос через Cambridge
+JP,employed_teleworkers_share,tokyo_metropolitan,2019,19.1,percent,https://www.cambridge.org/core/books/remote-work-and-labor-institutions/telework-in-japan/73F3793876486764F748945999B4ACBF,0.5,Токийский метрополитенский регион через Cambridge
+JP,four_day_trial_electricity_change,microsoft_japan_aug,2019,-23,percent,https://www.engadget.com/2019-11-05-microsoft-japan-four-day-work-productivity.html,0.3,СМИ
+JP,four_day_trial_employee_preference,microsoft_japan,2019,92,percent,https://www.engadget.com/2019-11-05-microsoft-japan-four-day-work-productivity.html,0.3,СМИ Engadget/Guardian
+JP,four_day_trial_employees,microsoft_japan_aug,2019,2300,persons,https://www.engadget.com/2019-11-05-microsoft-japan-four-day-work-productivity.html,0.3,СМИ Engadget; пять пятниц августа
+JP,four_day_trial_printing_change,microsoft_japan_aug,2019,-59,percent,https://www.engadget.com/2019-11-05-microsoft-japan-four-day-work-productivity.html,0.3,СМИ
+JP,four_day_trial_productivity_change,microsoft_japan_aug,2019,40,percent_increase,https://www.engadget.com/2019-11-05-microsoft-japan-four-day-work-productivity.html,0.3,"СМИ; компания позже уточняла что не только эффект trial, см. противоречие в комментарии"
+JP,hybrid_share_of_teleworkers_1_4_days,teleworkers,2019,40.7,percent,https://www.cambridge.org/core/books/remote-work-and-labor-institutions/telework-in-japan/73F3793876486764F748945999B4ACBF,0.5,гибрид 1-4 дня в неделю среди телеработников
+JP,office_vacancy_rate,tokyo_five_central_wards_dec,2019,1.55,percent,https://mainichi.jp/english/articles/20260924/p2g/00m/0na/048000c,0.3,только сниппет поиска; Miki Shoji декабрь 2019
+JP,companies_introduced_telework_share,mic_survey_companies,2020,47.5,percent,https://www.cambridge.org/core/books/remote-work-and-labor-institutions/telework-in-japan/73F3793876486764F748945999B4ACBF,0.5,MIC через Cambridge главу; компании 100+ по методике MIC
+JP,covid_state_of_emergency_date,tokyo_soe1_end,2020,20200525,date_yyyymmdd,https://www.nature.com/articles/s41598-024-78583-0,0.3,"только сниппет поиска; Scientific Reports, Токио SoE/PPM"
+JP,covid_state_of_emergency_date,tokyo_soe1_start,2020,20200407,date_yyyymmdd,https://www.nature.com/articles/s41598-024-78583-0,0.3,"только сниппет поиска; Scientific Reports, Токио SoE/PPM"
+JP,lockdown_start,first_state_of_emergency,2020,2020-04,date,https://research-highlights.keio.ac.jp/2023/08/a.html,0.7,"первое ЧС объявлено в апреле 2020; локдауна городов не было, просьбы воздерживаться"
+JP,telework_rate,workers_greater_tokyo_first_emergency,2020,38,percent,https://research-highlights.keio.ac.jp/2023/08/a.html,0.7,Большой Токио апрель-май 2020
+JP,telework_rate,workers_greater_tokyo_jan,2020,10,percent,https://research-highlights.keio.ac.jp/2023/08/a.html,0.7,"Большой Токио январь 2020, около"
+JP,telework_rate,workers_national_first_emergency,2020,25,percent,https://research-highlights.keio.ac.jp/2023/08/a.html,0.7,первое ЧС апрель-май 2020
+JP,telework_rate,workers_national_jan,2020,6,percent,https://research-highlights.keio.ac.jp/2023/08/a.html,0.7,"Okubo-NIRA, январь 2020 до ковида"
+JP,companies_introduced_telework_share,mic_survey_companies,2021,51.9,percent,https://www.cambridge.org/core/books/remote-work-and-labor-institutions/telework-in-japan/73F3793876486764F748945999B4ACBF,0.5,MIC через Cambridge главу; компании 100+ по методике MIC
+JP,covid_state_of_emergency_date,tokyo_soe2_end,2021,20210321,date_yyyymmdd,https://www.nature.com/articles/s41598-024-78583-0,0.3,"только сниппет поиска; Scientific Reports, Токио SoE/PPM"
+JP,covid_state_of_emergency_date,tokyo_soe2_start,2021,20210108,date_yyyymmdd,https://www.nature.com/articles/s41598-024-78583-0,0.3,"только сниппет поиска; Scientific Reports, Токио SoE/PPM"
+JP,covid_state_of_emergency_date,tokyo_soe3_end,2021,20210620,date_yyyymmdd,https://www.nature.com/articles/s41598-024-78583-0,0.3,"только сниппет поиска; Scientific Reports, Токио SoE/PPM"
+JP,covid_state_of_emergency_date,tokyo_soe3_start,2021,20210425,date_yyyymmdd,https://www.nature.com/articles/s41598-024-78583-0,0.3,"только сниппет поиска; Scientific Reports, Токио SoE/PPM"
+JP,covid_state_of_emergency_date,tokyo_soe4_end,2021,20210930,date_yyyymmdd,https://www.nature.com/articles/s41598-024-78583-0,0.3,"только сниппет поиска; Scientific Reports, Токио SoE/PPM"
+JP,covid_state_of_emergency_date,tokyo_soe4_start,2021,20210712,date_yyyymmdd,https://www.nature.com/articles/s41598-024-78583-0,0.3,"только сниппет поиска; Scientific Reports, Токио SoE/PPM"
+JP,employed_teleworkers_share,nationwide,2021,27.0,percent,https://www.cambridge.org/core/books/remote-work-and-labor-institutions/telework-in-japan/73F3793876486764F748945999B4ACBF,0.5,госопрос через Cambridge
+JP,employed_teleworkers_share,tokyo_metropolitan,2021,42.3,percent,https://www.cambridge.org/core/books/remote-work-and-labor-institutions/telework-in-japan/73F3793876486764F748945999B4ACBF,0.5,Токийский метрополитенский регион через Cambridge
+JP,tokyo_companies_telework_implementation,tokyo_may_oct_period_over,2021,60,percent_lower_bound,https://www.nippon.com/en/articles/-/18371,0.5,"превышало 60% май-октябрь 2021, записана нижняя граница"
+JP,companies_introduced_telework_share,mic_survey_companies,2022,51.7,percent,https://www.cambridge.org/core/books/remote-work-and-labor-institutions/telework-in-japan/73F3793876486764F748945999B4ACBF,0.5,MIC через Cambridge главу; компании 100+ по методике MIC
+JP,covid_state_of_emergency_date,tokyo_ppm_2022_end,2022,20220321,date_yyyymmdd,https://www.nature.com/articles/s41598-024-78583-0,0.3,"только сниппет поиска; Scientific Reports, Токио SoE/PPM"
+JP,covid_state_of_emergency_date,tokyo_ppm_2022_start,2022,20220121,date_yyyymmdd,https://www.nature.com/articles/s41598-024-78583-0,0.3,"только сниппет поиска; Scientific Reports, Токио SoE/PPM"
+JP,freelancers_main_occupation_count,employment_status_survey,2022,2.09,million_persons,https://www.nippon.com/en/articles/-/15064,0.5,"MIC Employment Status Survey 2022 через Nippon, определение JFTC"
+JP,freelancers_main_occupation_share,total_workers,2022,3.1,percent,https://www.nippon.com/en/articles/-/15064,0.5,MIC 2022
+JP,freelancers_side_job_count,employment_status_survey,2022,0.48,million_persons,https://www.nippon.com/en/articles/-/15064,0.5,480 тыс. подработка фрилансом
+JP,office_vacancy_rate,tokyo_five_central_wards_aug,2022,6.49,percent,https://mainichi.jp/english/articles/20260924/p2g/00m/0na/048000c,0.3,только сниппет поиска; Miki Shoji август 2022 пик
+JP,telework_3plus_days_share,tokyo_oct,2022,44.5,percent_of_teleworkers,https://www.nippon.com/en/articles/-/18371,0.5,3+ дня в неделю
+JP,telework_days_per_week_distribution,tokyo_1_day_per_week_oct,2022,34.6,percent_of_teleworkers,https://www.nippon.com/en/articles/-/18371,0.5,частота удалёнки Токио октябрь 2022
+JP,telework_days_per_week_distribution,tokyo_2_day_per_week_oct,2022,20.9,percent_of_teleworkers,https://www.nippon.com/en/articles/-/18371,0.5,частота удалёнки Токио октябрь 2022
+JP,telework_days_per_week_distribution,tokyo_3_day_per_week_oct,2022,13.1,percent_of_teleworkers,https://www.nippon.com/en/articles/-/18371,0.5,частота удалёнки Токио октябрь 2022
+JP,telework_days_per_week_distribution,tokyo_4_day_per_week_oct,2022,9.6,percent_of_teleworkers,https://www.nippon.com/en/articles/-/18371,0.5,частота удалёнки Токио октябрь 2022
+JP,telework_days_per_week_distribution,tokyo_5_day_per_week_oct,2022,21.8,percent_of_teleworkers,https://www.nippon.com/en/articles/-/18371,0.5,частота удалёнки Токио октябрь 2022
+JP,tokyo_companies_employees_actually_teleworking,among_offering_oct,2022,42.8,percent,https://www.nippon.com/en/articles/-/18371,0.5,среди предлагающих опцию
+JP,tokyo_companies_telework_implementation,tokyo_oct,2022,54.1,percent,https://www.nippon.com/en/articles/-/18371,0.5,"Tokyo Metropolitan Government через Nippon, компании 30+"
+JP,tokyo_companies_telework_implementation_by_size,companies_100_299_oct,2022,58.5,percent,https://www.nippon.com/en/articles/-/18371,0.5,Токио октябрь 2022 по размеру
+JP,tokyo_companies_telework_implementation_by_size,companies_300plus_oct,2022,67.9,percent,https://www.nippon.com/en/articles/-/18371,0.5,Токио октябрь 2022 по размеру
+JP,tokyo_companies_telework_implementation_by_size,companies_30_99_oct,2022,49.3,percent,https://www.nippon.com/en/articles/-/18371,0.5,Токио октябрь 2022 по размеру
+JP,companies_introduced_telework_share,mic_survey_companies,2023,49.9,percent,https://www.cambridge.org/core/books/remote-work-and-labor-institutions/telework-in-japan/73F3793876486764F748945999B4ACBF,0.5,MIC через Cambridge главу; компании 100+ по методике MIC
+JP,employed_teleworkers_share,nationwide,2023,24.8,percent,https://www.cambridge.org/core/books/remote-work-and-labor-institutions/telework-in-japan/73F3793876486764F748945999B4ACBF,0.5,госопрос через Cambridge
+JP,employed_teleworkers_share,tokyo_metropolitan,2023,38.1,percent,https://www.cambridge.org/core/books/remote-work-and-labor-institutions/telework-in-japan/73F3793876486764F748945999B4ACBF,0.5,Токийский метрополитенский регион через Cambridge
+JP,hybrid_share_of_teleworkers_1_4_days,teleworkers,2023,82.1,percent,https://www.cambridge.org/core/books/remote-work-and-labor-institutions/telework-in-japan/73F3793876486764F748945999B4ACBF,0.5,гибрид 1-4 дня в неделю среди телеработников
+JP,telework_rate,workers_greater_tokyo_mar,2023,23,percent,https://research-highlights.keio.ac.jp/2023/08/a.html,0.7,Большой Токио март 2023
+JP,telework_rate,workers_national_mar,2023,13,percent,https://research-highlights.keio.ac.jp/2023/08/a.html,0.7,март 2023
+JP,companies_introduced_telework_share,mic_survey_companies,2024,47.3,percent,https://www.soumu.go.jp/johotsusintokei/whitepaper/eng/WP2025/pdf/12-chap2_sec6.pdf,0.3,только сниппет поиска; MIC White Paper 2025 о 2024
+JP,freelance_act_effective,new_freelance_act,2024,20241101,date_yyyymmdd,https://www.nippon.com/en/articles/-/15064,0.5,вступление в силу 1 ноября 2024
+JP,office_rent,tokyo_all_grade_q2,2024,21480,JPY_per_tsubo_month,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,Nomura/CBRE
+JP,office_rent,tokyo_all_grade_q3,2024,21620,JPY_per_tsubo_month,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,Nomura/CBRE
+JP,office_rent,tokyo_all_grade_q4,2024,21780,JPY_per_tsubo_month,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,Nomura/CBRE
+JP,office_rent,tokyo_grade_a_q2,2024,35350,JPY_per_tsubo_month,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,Nomura/CBRE
+JP,office_rent,tokyo_grade_a_q3,2024,35750,JPY_per_tsubo_month,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,Nomura/CBRE
+JP,office_rent,tokyo_grade_a_q4,2024,36450,JPY_per_tsubo_month,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,Nomura/CBRE
+JP,office_vacancy_rate,tokyo_all_grade_q2,2024,4.1,percent,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,Nomura/CBRE
+JP,office_vacancy_rate,tokyo_all_grade_q3,2024,4.0,percent,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,Nomura/CBRE
+JP,office_vacancy_rate,tokyo_all_grade_q4,2024,3.5,percent,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,Nomura/CBRE
+JP,office_vacancy_rate,tokyo_grade_a_q2,2024,4.6,percent,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,Nomura на основе CBRE Japan Office MarketView
+JP,office_vacancy_rate,tokyo_grade_a_q3,2024,5.0,percent,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,Nomura на основе CBRE Japan Office MarketView
+JP,office_vacancy_rate,tokyo_grade_a_q4,2024,4.2,percent,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,Nomura на основе CBRE Japan Office MarketView
+JP,bizcomfort_locations_tokyo_over,tokyo,2025,30,locations_lower_bound,https://en.japantravel.com/tokyo/coworking-spaces/61083,0.3,"более 30 вокруг Токио, дата страницы не точная"
+JP,office_asking_rent,tokyo_five_central_wards_may,2025,20776,JPY_per_tsubo_month,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,Miki Shoji через Nomura
+JP,office_net_absorption_full_year,tokyo,2025,336000,tsubo,https://mktgdocs.cbre.com/2299/51a1ab0a-fbfa-49a1-bc2d-ffd773cb31e3-1832617057/Japan_Office_MarketView_Q4_202.pdf,0.7,"CBRE полный год 2025, максимум за историю опроса"
+JP,office_rent,tokyo_all_grade_q1,2025,22050,JPY_per_tsubo_month,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,Nomura/CBRE
+JP,office_rent,tokyo_grade_a_minus_q4,2025,27300,JPY_per_tsubo_month,https://mktgdocs.cbre.com/2299/51a1ab0a-fbfa-49a1-bc2d-ffd773cb31e3-1832617057/Japan_Office_MarketView_Q4_202.pdf,0.7,CBRE Q4 2025
+JP,office_rent,tokyo_grade_a_q1,2025,37450,JPY_per_tsubo_month,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,Nomura/CBRE
+JP,office_rent,tokyo_grade_a_q4,2025,41050,JPY_per_tsubo_month,https://mktgdocs.cbre.com/2299/51a1ab0a-fbfa-49a1-bc2d-ffd773cb31e3-1832617057/Japan_Office_MarketView_Q4_202.pdf,0.7,CBRE assumed achievable rent
+JP,office_vacancy_rate,tokyo_all_grade_q1,2025,3.0,percent,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,Nomura/CBRE
+JP,office_vacancy_rate,tokyo_all_grade_q4,2025,1.6,percent,https://mktgdocs.cbre.com/2299/51a1ab0a-fbfa-49a1-bc2d-ffd773cb31e3-1832617057/Japan_Office_MarketView_Q4_202.pdf,0.7,CBRE Tokyo All-Grade Q4 2025
+JP,office_vacancy_rate,tokyo_five_central_wards_may,2025,3.56,percent,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,"Miki Shoji через Nomura май 2025, другой охват чем CBRE All-Grade"
+JP,office_vacancy_rate,tokyo_grade_a_minus_q4,2025,1.9,percent,https://mktgdocs.cbre.com/2299/51a1ab0a-fbfa-49a1-bc2d-ffd773cb31e3-1832617057/Japan_Office_MarketView_Q4_202.pdf,0.7,CBRE Grade A-minus Q4 2025
+JP,office_vacancy_rate,tokyo_grade_a_q1,2025,3.6,percent,https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,0.7,Nomura на основе CBRE Japan Office MarketView
+JP,office_vacancy_rate,tokyo_grade_a_q4,2025,0.7,percent,https://mktgdocs.cbre.com/2299/51a1ab0a-fbfa-49a1-bc2d-ffd773cb31e3-1832617057/Japan_Office_MarketView_Q4_202.pdf,0.7,CBRE Grade A Q4 2025
+JP,station_work_price,jr_east_tokyo,2025,162,JPY_per_15min_from,https://en.japantravel.com/tokyo/coworking-spaces/61083,0.3,"JR East Station Work стартовая цена, дата страницы не точная"
+JP,wework_locations_tokyo_approx,tokyo,2025,25,locations_approx,https://en.japantravel.com/tokyo/coworking-spaces/61083,0.3,"страница без точной даты в открытом тексте; около 25, год отнесён к доступу/обновлению осторожно"
+JP,wework_starting_price_tokyo,tokyo,2025,50000,JPY_per_month_approx,https://en.japantravel.com/tokyo/coworking-spaces/61083,0.3,"стартовая цена около, дата страницы не точная"
+PL,office_workers,office_workers_estimate,2018,5.1,million_persons,https://opus.pl/blog/analiza-trendow-w-pracy-biurowej-w-polsce-2023,0.5,Оценка числа офисных работников 2018
+PL,remote_share,usually_work_from_home_employed,2018,4.7,percent,https://apiardata.com/statistics/pl-usually-works-from-home-rate/,0.7,"Eurostat LFSA_EHOMP через Apiar Data; обычно работают из дома, % занятых"
+PL,self_employed_count,self_employed_persons,2018,2933.5,thousand_persons,https://apiardata.com/statistics/pl-self-employment-rate/,0.7,Eurostat LFSA_ESGAN2 через Apiar Data; число самозанятых
+PL,remote_share,usually_work_from_home_employed,2019,4.7,percent,https://apiardata.com/statistics/pl-usually-works-from-home-rate/,0.7,"Eurostat LFSA_EHOMP через Apiar Data; обычно работают из дома, % занятых"
+PL,self_employed_count,self_employed_persons,2019,3001.7,thousand_persons,https://apiardata.com/statistics/pl-self-employment-rate/,0.7,Eurostat LFSA_ESGAN2 через Apiar Data; число самозанятых
+PL,lockdown_start,restrictions_start,2020,2020-03-14,date,https://www.mdpi.com/2077-1444/15/3/354,0.5,"Закрытие школ/границ, лимит собраний 50, призыв к удалёнке"
+PL,remote_count,office_workers_remote_sep,2020,993,thousand_persons,https://opus.pl/blog/analiza-trendow-w-pracy-biurowej-w-polsce-2023,0.5,Конец сентября 2020: офисные работники на удалёнке
+PL,remote_share,usually_work_from_home_employed,2020,9.1,percent,https://apiardata.com/statistics/pl-usually-works-from-home-rate/,0.7,"Eurostat LFSA_EHOMP через Apiar Data; обычно работают из дома, % занятых"
+PL,restrictions,state_of_epidemic_declared,2020,2020-03-20,date,https://www.mdpi.com/2077-1444/15/3/354,0.5,Официальное объявление эпидемии
+PL,self_employed_count,self_employed_persons,2020,3077.8,thousand_persons,https://apiardata.com/statistics/pl-self-employment-rate/,0.7,Eurostat LFSA_ESGAN2 через Apiar Data; число самозанятых
+PL,lockdown_end,most_restrictions_lifted,2021,2021-05,date,https://www.mdpi.com/2077-1444/15/3/354,0.5,Большинство ограничений снято в мае 2021
+PL,remote_share,usually_work_from_home_employed,2021,7.1,percent,https://apiardata.com/statistics/pl-usually-works-from-home-rate/,0.7,"Eurostat LFSA_EHOMP через Apiar Data; обычно работают из дома, % занятых"
+PL,self_employed_count,self_employed_persons,2021,3136.5,thousand_persons,https://apiardata.com/statistics/pl-self-employment-rate/,0.7,Eurostat LFSA_ESGAN2 через Apiar Data; число самозанятых
+PL,remote_days_share,no_remote_it,2022,3.9,percent,https://bulldogjob.com/it-report/2024/work,0.7,"Bulldogjob Polish IT Community Report 2024; IT-специалисты, дней удалёнки в неделю"
+PL,remote_days_share,remote_1_2_days_it,2022,5.5,percent,https://bulldogjob.com/it-report/2024/work,0.7,"Bulldogjob Polish IT Community Report 2024; IT-специалисты, дней удалёнки в неделю"
+PL,remote_days_share,remote_3_4_days_it,2022,6.9,percent,https://bulldogjob.com/it-report/2024/work,0.7,"Bulldogjob Polish IT Community Report 2024; IT-специалисты, дней удалёнки в неделю"
+PL,remote_days_share,remote_every_day_it,2022,83.7,percent,https://bulldogjob.com/it-report/2024/work,0.7,"Bulldogjob Polish IT Community Report 2024; IT-специалисты, дней удалёнки в неделю"
+PL,remote_share,usually_work_from_home_employed,2022,5.0,percent,https://apiardata.com/statistics/pl-usually-works-from-home-rate/,0.7,"Eurostat LFSA_EHOMP через Apiar Data; обычно работают из дома, % занятых"
+PL,restrictions,epidemic_threat_transition,2022,2022-05,date,https://www.mdpi.com/2077-1444/15/3/354,0.5,"Переход от эпидемии к угрозе эпидемии, май 2022"
+PL,self_employed_count,self_employed_persons,2022,3194.3,thousand_persons,https://apiardata.com/statistics/pl-self-employment-rate/,0.7,Eurostat LFSA_ESGAN2 через Apiar Data; число самозанятых
+PL,flexible_work,companies_flexible_hours,2023,42,percent,https://pie.net.pl/wp-content/uploads/2025/05/PEI_Weekly_EN_21-2025.pdf,0.7,"Компании с гибким графиком, предыдущий год"
+PL,flexible_work,companies_part_time,2023,41,percent,https://pie.net.pl/wp-content/uploads/2025/05/PEI_Weekly_EN_21-2025.pdf,0.7,"Компании, предлагающие частичную занятость"
+PL,four_day_week,companies_adopted_4day,2023,1,percent,https://pie.net.pl/wp-content/uploads/2025/05/PEI_Weekly_EN_21-2025.pdf,0.7,"Компании с 4-дневной неделей, опрос PEI"
+PL,lockdown_end,epidemic_emergency_lifted,2023,2023-07-01,date,https://www.mdpi.com/2077-1444/15/3/354,0.5,Снятие чрезвычайного эпидемического состояния
+PL,office_rent,warsaw_prime_centre_high,2023,26,EUR_per_sqm_month,https://cushwakeen.prowly.com/267677-office-development-activity-in-warsaw-slows-down-sharply/text,0.7,"Prime аренда центр, верхняя граница"
+PL,office_rent,warsaw_prime_centre_low,2023,22,EUR_per_sqm_month,https://cushwakeen.prowly.com/267677-office-development-activity-in-warsaw-slows-down-sharply/text,0.7,"Prime аренда центр, нижняя граница"
+PL,office_rent,warsaw_prime_noncentral_high,2023,16.5,EUR_per_sqm_month,https://cushwakeen.prowly.com/267677-office-development-activity-in-warsaw-slows-down-sharply/text,0.7,"Prime аренда вне центра, верхняя граница"
+PL,office_rent,warsaw_prime_noncentral_low,2023,13.5,EUR_per_sqm_month,https://cushwakeen.prowly.com/267677-office-development-activity-in-warsaw-slows-down-sharply/text,0.7,"Prime аренда вне центра, нижняя граница"
+PL,office_stock,poland_office_supply_q1,2023,12.73,million_sqm,https://opus.pl/blog/analiza-trendow-w-pracy-biurowej-w-polsce-2023,0.5,Предложение офисов в Польше Q1 2023
+PL,office_stock,warsaw_office_stock,2023,6.2,million_sqm,https://cushwakeen.prowly.com/267677-office-development-activity-in-warsaw-slows-down-sharply/text,0.7,Общий офисный фонд Варшавы Q3 2023
+PL,office_vacancy,warsaw_daszynskiego_vacancy,2023,7.5,percent,https://cushwakeen.prowly.com/267677-office-development-activity-in-warsaw-slows-down-sharply/text,0.7,"Район Daszynskiego, Q3 2023"
+PL,office_vacancy,warsaw_sluzewiec_vacancy,2023,20,percent,https://cushwakeen.prowly.com/267677-office-development-activity-in-warsaw-slows-down-sharply/text,0.7,"Sluzewiec, около 20% три года"
+PL,office_vacancy,warsaw_vacancy_q3,2023,10.6,percent,https://cushwakeen.prowly.com/267677-office-development-activity-in-warsaw-slows-down-sharply/text,0.7,"Cushman & Wakefield, Варшава, Q3 2023"
+PL,remote_count,remote_form_usually_or_sometimes_q1,2023,1.2,million_persons,https://opus.pl/blog/analiza-trendow-w-pracy-biurowej-w-polsce-2023,0.5,GUS BAEL Q1 2023: удалённая форма
+PL,remote_count,wfh_usually_or_sometimes_q1,2023,2.34,million_persons,https://opus.pl/blog/analiza-trendow-w-pracy-biurowej-w-polsce-2023,0.5,GUS BAEL Q1 2023: работающие из дома обычно/иногда
+PL,remote_days_share,no_remote_it,2023,7.5,percent,https://bulldogjob.com/it-report/2024/work,0.7,"Bulldogjob Polish IT Community Report 2024; IT-специалисты, дней удалёнки в неделю"
+PL,remote_days_share,remote_1_2_days_it,2023,10.8,percent,https://bulldogjob.com/it-report/2024/work,0.7,"Bulldogjob Polish IT Community Report 2024; IT-специалисты, дней удалёнки в неделю"
+PL,remote_days_share,remote_3_4_days_it,2023,16.2,percent,https://bulldogjob.com/it-report/2024/work,0.7,"Bulldogjob Polish IT Community Report 2024; IT-специалисты, дней удалёнки в неделю"
+PL,remote_days_share,remote_every_day_it,2023,65.5,percent,https://bulldogjob.com/it-report/2024/work,0.7,"Bulldogjob Polish IT Community Report 2024; IT-специалисты, дней удалёнки в неделю"
+PL,remote_law,labour_code_remote_amendments,2023,2023-04-07,date,https://archive.cij.world/ey-88-of-companies-that-have-implemented-remote-work-are-on-a-hybrid-model/,0.7,"Поправки Трудового кодекса об удалёнке, обязанность компенсации расходов"
+PL,remote_share,companies_remote_or_hybrid,2023,33,percent,https://pie.net.pl/wp-content/uploads/2025/05/PEI_Weekly_EN_21-2025.pdf,0.7,"Удалёнка/гибрид доступны в компаниях, опрос PEI"
+PL,remote_share,remote_form_usually_or_sometimes_q1,2023,7.1,percent,https://opus.pl/blog/analiza-trendow-w-pracy-biurowej-w-polsce-2023,0.5,"GUS BAEL Q1 2023: форма удалённой работы, % работающих"
+PL,remote_share,usually_work_from_home_employed,2023,5.4,percent,https://apiardata.com/statistics/pl-usually-works-from-home-rate/,0.7,"Eurostat LFSA_EHOMP через Apiar Data; обычно работают из дома, % занятых"
+PL,remote_share,wfh_usually_or_sometimes_q1,2023,13.9,percent,https://opus.pl/blog/analiza-trendow-w-pracy-biurowej-w-polsce-2023,0.5,"GUS BAEL Q1 2023: из дома обычно или иногда, % работающих"
+PL,self_employed_count,self_employed_persons,2023,3277.8,thousand_persons,https://apiardata.com/statistics/pl-self-employment-rate/,0.7,Eurostat LFSA_ESGAN2 через Apiar Data; число самозанятых
+PL,coworking_area,warsaw_flex_area,2024,208200,sqm,https://officemarket.pl/en/summary-of-2024-and-key-outlook-for-2025-for-the-warsaw-office-real-estate-market,0.7,Площадь коворкингов Варшавы
+PL,coworking_area,warsaw_flex_avg_area,2024,2400,sqm,https://officemarket.pl/en/summary-of-2024-and-key-outlook-for-2025-for-the-warsaw-office-real-estate-market,0.7,Средняя площадь коворкинга Варшавы
+PL,coworking_count,warsaw_flex_locations,2024,87,locations,https://officemarket.pl/en/summary-of-2024-and-key-outlook-for-2025-for-the-warsaw-office-real-estate-market,0.7,"Коворкинги/serviced в Варшаве, конец 2024"
+PL,coworking_count,warsaw_flex_workstations,2024,25000,workstations,https://officemarket.pl/en/summary-of-2024-and-key-outlook-for-2025-for-the-warsaw-office-real-estate-market,0.7,Savills: более 25000 рабочих мест в коворкингах Варшавы
+PL,flexible_work,companies_flexible_hours,2024,45,percent,https://pie.net.pl/wp-content/uploads/2025/05/PEI_Weekly_EN_21-2025.pdf,0.7,Компании с гибким графиком
+PL,flexible_work,companies_offer_flexible,2024,64,percent,https://pie.net.pl/wp-content/uploads/2025/05/PEI_Weekly_EN_21-2025.pdf,0.7,"Опрос PEI, 1000 компаний, декабрь 2024"
+PL,flexible_work,companies_part_time,2024,39,percent,https://pie.net.pl/wp-content/uploads/2025/05/PEI_Weekly_EN_21-2025.pdf,0.7,"Компании, предлагающие частичную занятость"
+PL,four_day_week,companies_adopted_4day,2024,1,percent,https://pie.net.pl/wp-content/uploads/2025/05/PEI_Weekly_EN_21-2025.pdf,0.7,"Компании с 4-дневной неделей, опрос PEI"
+PL,four_day_week,it_want_4day_benefit,2024,51.5,percent,https://bulldogjob.com/it-report/2024/work,0.7,IT-специалисты назвали 4-дневку привлекательным бенефитом
+PL,hybrid_share,hybrid_among_remote_companies,2024,88,percent,https://archive.cij.world/ey-88-of-companies-that-have-implemented-remote-work-are-on-a-hybrid-model/,0.7,"EY Remote working in Poland, опрос 300+ средних/крупных фирм; Компании с удалёнкой выбрали гибрид"
+PL,hybrid_share,hybrid_rules_defined,2024,77,percent,https://archive.cij.world/ey-88-of-companies-that-have-implemented-remote-work-are-on-a-hybrid-model/,0.7,"EY Remote working in Poland, опрос 300+ средних/крупных фирм; Гибридные компании точно определяют присутствие в офисе"
+PL,hybrid_share,office_1_day,2024,11,percent,https://archive.cij.world/ey-88-of-companies-that-have-implemented-remote-work-are-on-a-hybrid-model/,0.7,"EY Remote working in Poland, опрос 300+ средних/крупных фирм; Присутствие в офисе 1 день/нед"
+PL,hybrid_share,office_2_days,2024,43,percent,https://archive.cij.world/ey-88-of-companies-that-have-implemented-remote-work-are-on-a-hybrid-model/,0.7,"EY Remote working in Poland, опрос 300+ средних/крупных фирм; Присутствие в офисе 2 дня/нед"
+PL,hybrid_share,office_at_least_3_days,2024,46,percent,https://archive.cij.world/ey-88-of-companies-that-have-implemented-remote-work-are-on-a-hybrid-model/,0.7,"EY Remote working in Poland, опрос 300+ средних/крупных фирм; Обязательное присутствие в офисе не менее 3 дней/нед"
+PL,hybrid_share,remote_lump_sum_50_100_pln_share,2024,88,percent,https://archive.cij.world/ey-88-of-companies-that-have-implemented-remote-work-are-on-a-hybrid-model/,0.7,"EY Remote working in Poland, опрос 300+ средних/крупных фирм; Компании с компенсацией удалёнки 50-100 PLN"
+PL,hybrid_share,remote_lump_sum_over_500_pln_share,2024,2,percent,https://archive.cij.world/ey-88-of-companies-that-have-implemented-remote-work-are-on-a-hybrid-model/,0.7,"EY Remote working in Poland, опрос 300+ средних/крупных фирм; Компании с компенсацией удалёнки свыше 500 PLN"
+PL,office_rent,warsaw_cob_prime_high,2024,26,EUR_per_sqm_month,https://officemarket.pl/en/summary-of-2024-and-key-outlook-for-2025-for-the-warsaw-office-real-estate-market,0.7,"Savills, CBD/COB prime, верхняя граница"
+PL,office_rent,warsaw_cob_prime_low,2024,22.5,EUR_per_sqm_month,https://officemarket.pl/en/summary-of-2024-and-key-outlook-for-2025-for-the-warsaw-office-real-estate-market,0.7,"Savills, CBD/COB prime, нижняя граница"
+PL,office_rent,warsaw_prime_centre_high,2024,26,EUR_per_sqm_month,https://cushwakeen.prowly.com/361669-warsaw-office-market-stable/text,0.7,"Prime аренда центр Q3 2024, верхняя граница"
+PL,office_rent,warsaw_prime_centre_low,2024,22,EUR_per_sqm_month,https://cushwakeen.prowly.com/361669-warsaw-office-market-stable/text,0.7,"Prime аренда центр Q3 2024, нижняя граница"
+PL,office_rent,warsaw_prime_max_new,2024,28,EUR_per_sqm_month,https://officemarket.pl/en/summary-of-2024-and-key-outlook-for-2025-for-the-warsaw-office-real-estate-market,0.7,"Самые привлекательные строящиеся объекты, до"
+PL,office_rent,warsaw_prime_noncentral_high,2024,16.5,EUR_per_sqm_month,https://cushwakeen.prowly.com/361669-warsaw-office-market-stable/text,0.7,"Prime аренда вне центра Q3 2024, верхняя граница"
+PL,office_rent,warsaw_prime_noncentral_low,2024,13.5,EUR_per_sqm_month,https://cushwakeen.prowly.com/361669-warsaw-office-market-stable/text,0.7,"Prime аренда вне центра Q3 2024, нижняя граница"
+PL,office_rent,warsaw_sluzewiec_high,2024,15,EUR_per_sqm_month,https://officemarket.pl/en/summary-of-2024-and-key-outlook-for-2025-for-the-warsaw-office-real-estate-market,0.7,"Sluzewiec, верхняя граница"
+PL,office_rent,warsaw_sluzewiec_low,2024,13.25,EUR_per_sqm_month,https://officemarket.pl/en/summary-of-2024-and-key-outlook-for-2025-for-the-warsaw-office-real-estate-market,0.7,"Sluzewiec, нижняя граница"
+PL,office_stock,warsaw_office_stock,2024,6.29,million_sqm,https://officemarket.pl/en/summary-of-2024-and-key-outlook-for-2025-for-the-warsaw-office-real-estate-market,0.7,"Savills, общий фонд Варшавы 2024"
+PL,office_stock,warsaw_office_stock_q3,2024,6.26,million_sqm,https://cushwakeen.prowly.com/361669-warsaw-office-market-stable/text,0.7,Офисный фонд Варшавы конец Q3 2024
+PL,office_vacancy,warsaw_centre_vacancy_end_year,2024,8.8,percent,https://officemarket.pl/en/summary-of-2024-and-key-outlook-for-2025-for-the-warsaw-office-real-estate-market,0.7,"Savills, центральные зоны конец 2024"
+PL,office_vacancy,warsaw_centre_vacancy_q3,2024,8.9,percent,https://cushwakeen.prowly.com/361669-warsaw-office-market-stable/text,0.7,"Центр Варшавы, конец сентября 2024"
+PL,office_vacancy,warsaw_noncentral_vacancy_end_year,2024,12,percent,https://officemarket.pl/en/summary-of-2024-and-key-outlook-for-2025-for-the-warsaw-office-real-estate-market,0.7,"Savills, внецентральные зоны конец 2024"
+PL,office_vacancy,warsaw_noncentral_vacancy_q3,2024,12.3,percent,https://cushwakeen.prowly.com/361669-warsaw-office-market-stable/text,0.7,Внецентральные зоны Q3 2024
+PL,office_vacancy,warsaw_vacancy_end_year,2024,10.6,percent,https://officemarket.pl/en/summary-of-2024-and-key-outlook-for-2025-for-the-warsaw-office-real-estate-market,0.7,"Savills, Варшава, конец 2024"
+PL,office_vacancy,warsaw_vacancy_q3,2024,10.7,percent,https://cushwakeen.prowly.com/361669-warsaw-office-market-stable/text,0.7,"Cushman & Wakefield, Варшава, конец Q3 2024"
+PL,remote_days_share,no_remote_it,2024,8.2,percent,https://bulldogjob.com/it-report/2024/work,0.7,"Bulldogjob Polish IT Community Report 2024; IT-специалисты, дней удалёнки в неделю"
+PL,remote_days_share,remote_1_2_days_it,2024,11.5,percent,https://bulldogjob.com/it-report/2024/work,0.7,"Bulldogjob Polish IT Community Report 2024; IT-специалисты, дней удалёнки в неделю"
+PL,remote_days_share,remote_3_4_days_it,2024,17.4,percent,https://bulldogjob.com/it-report/2024/work,0.7,"Bulldogjob Polish IT Community Report 2024; IT-специалисты, дней удалёнки в неделю"
+PL,remote_days_share,remote_every_day_it,2024,62.8,percent,https://bulldogjob.com/it-report/2024/work,0.7,"Bulldogjob Polish IT Community Report 2024; IT-специалисты, дней удалёнки в неделю"
+PL,remote_preference,remote_most_important_it,2024,12.2,percent,https://bulldogjob.com/it-report/2024/work,0.7,"Возможность удалёнки — самое важное в работе, IT-опрос"
+PL,remote_share,companies_remote_or_hybrid,2024,31,percent,https://pie.net.pl/wp-content/uploads/2025/05/PEI_Weekly_EN_21-2025.pdf,0.7,"Удалёнка/гибрид доступны в компаниях, опрос PEI"
+PL,remote_share,usually_work_from_home_employed,2024,5.5,percent,https://apiardata.com/statistics/pl-usually-works-from-home-rate/,0.7,"Eurostat LFSA_EHOMP через Apiar Data; обычно работают из дома, % занятых"
+PL,self_employed_count,self_employed_persons,2024,3137.4,thousand_persons,https://apiardata.com/statistics/pl-self-employment-rate/,0.7,Eurostat LFSA_ESGAN2 через Apiar Data; число самозанятых
+PL,working_hours,avg_weekly_hours,2024,38.9,hours_per_week,https://pie.net.pl/wp-content/uploads/2025/05/PEI_Weekly_EN_21-2025.pdf,0.7,Средние часы работы в неделю
+PL,four_day_week,pilot_applicants,2025,1994,employers,https://4dayweek.io/country/poland,0.5,"Заявки на пилот сокращённого времени, сентябрь 2025"
+PL,four_day_week,pilot_employees_covered,2025,5000,employees,https://4dayweek.io/country/poland,0.5,Более 5000 сотрудников в пилоте
+PL,four_day_week,pilot_selected_employers,2025,90,employers,https://4dayweek.io/country/poland,0.5,Отобрано министерством в октябре 2025
+PL,four_day_week,pilot_support_cap_employee,2025,20000,PLN,https://4dayweek.io/country/poland,0.5,Макс. поддержка на сотрудника
+PL,four_day_week,pilot_support_cap_employer,2025,1000000,PLN,https://4dayweek.io/country/poland,0.5,Макс. поддержка на работодателя
+PL,remote_share,employees_wfh_sometimes,2025,8.2,percent,https://4dayweek.io/country/poland,0.5,Eurostat: наёмные 15-64 иногда из дома
+PL,remote_share,employees_wfh_total,2025,12.2,percent,https://4dayweek.io/country/poland,0.5,Eurostat: наёмные обычно+иногда из дома
+PL,remote_share,employees_wfh_usually,2025,4.0,percent,https://4dayweek.io/country/poland,0.5,"Eurostat: наёмные 15-64 обычно из дома (иная база, чем занятые)"
+PL,remote_share,usually_work_from_home_employed,2025,6.1,percent,https://apiardata.com/statistics/pl-usually-works-from-home-rate/,0.7,"Eurostat LFSA_EHOMP через Apiar Data; обычно работают из дома, % занятых"
+PL,self_employed_count,self_employed_persons,2025,3119.9,thousand_persons,https://apiardata.com/statistics/pl-self-employment-rate/,0.7,Eurostat LFSA_ESGAN2 через Apiar Data; число самозанятых
+PL,wfh_share,employed_usually_or_sometimes_home_eurostat,2025,16.3,percent,https://edworking.com/research/eu-work-from-home-hybrid-shift-2025,0.7,"Eurostat EU-LFS lfsa_ehomp через Edworking, 15-64"
+PL,wfh_share_change,change_2019_2025_pp,2025,1.8,percentage_points,https://edworking.com/research/eu-work-from-home-hybrid-shift-2025,0.7,изменение 2019-2025 Eurostat через Edworking
+PL,working_hours,avg_weekly_hours_oecd,2025,39.9,hours_per_week,https://4dayweek.io/country/poland,0.5,"OECD обычные часы, по странице 2025"
+PT,remote_share,wfh_usually_or_sometimes,2019,15.7,percent,https://management.org/statistics/work-from-home-europe,0.3,"только сниппет поиска; Eurostat EU-LFS через вторичную таблицу, 15-64"
+PT,lockdown,mandatory_telework_until,2020,20200531,date_yyyymmdd,https://www.lexology.com/library/detail.aspx?g=8c6b6ab6-1f6b-4f25-8c65-c86d977dd978,0.3,только сниппет поиска; общая обязанность телеработы до 31.05 по Lexology; другой источник даёт 01.06 конец обязательности
+PT,lockdown,schools_suspended_from,2020,20200316,date_yyyymmdd,https://www.mdpi.com/2227-9709/8/3/44/html,0.3,только сниппет поиска; приостановка очного обучения с 16.03.2020
+PT,lockdown,state_of_emergency_declared,2020,20200318,date_yyyymmdd,https://www.lexology.com/library/detail.aspx?g=8c6b6ab6-1f6b-4f25-8c65-c86d977dd978,0.3,только сниппет поиска; первое чрезвычайное положение объявлено 18.03.2020
+PT,lockdown,state_of_emergency_until,2020,20200502,date_yyyymmdd,https://www.lexology.com/library/detail.aspx?g=8c6b6ab6-1f6b-4f25-8c65-c86d977dd978,0.3,только сниппет поиска; продлевалось до 02.05.2020
+PT,remote_share,enterprises_over_half_remote_may,2020,20,percent,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=431950311&DESTAQUESmodo=2,0.3,только сниппет поиска; более 50% персонала удалённо
+PT,remote_share,enterprises_with_remote_workers_may,2020,58,percent,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=431950311&DESTAQUESmodo=2,0.3,"только сниппет поиска; INE опрос предприятий, май 2020"
+PT,remote_share,large_enterprises_with_remote_may,2020,93,percent,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=431950311&DESTAQUESmodo=2,0.3,только сниппет поиска; крупные предприятия
+PT,remote_share,lisbon_metro_share_of_teleworkers,2020,48,percent,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=493706352&DESTAQUESmodo=2,1.0,INE: AML концентрировала почти половину телеработников страны
+PT,remote_share,micro_enterprises_with_remote_may_max,2020,30,percent,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=431950311&DESTAQUESmodo=2,0.3,только сниппет поиска; микро не превышали 30%
+PT,remote_share,telework_ict_share_q2,2020,21.9,percent,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=445846743&DESTAQUESmodo=2,0.3,только сниппет поиска; INE Q2 2020 с ИКТ
+PT,remote_share,telework_share_consultancy_admin,2020,32.5,percent,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=493706352&DESTAQUESmodo=2,1.0,INE: консалтинг/научные/админ услуги
+PT,remote_share,telework_share_employed_apr_dec,2020,15.6,percent,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=493706352&DESTAQUESmodo=2,1.0,"INE: апрель-декабрь 2020, доля занятых на удалёнке"
+PT,remote_share,telework_share_finance_insurance,2020,47.6,percent,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=493706352&DESTAQUESmodo=2,1.0,INE: финансы и страхование
+PT,remote_share,telework_share_information_communication,2020,66.9,percent,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=493706352&DESTAQUESmodo=2,1.0,"INE: отрасль информации и связи, апр-дек 2020"
+PT,remote_share,telework_share_lisbon_metro_apr_dec,2020,27.9,percent,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=493706352&DESTAQUESmodo=2,1.0,"INE: AML, самая высокая доля"
+PT,remote_share,telework_share_q4,2020,11.6,percent,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=479313759&DESTAQUESmodo=2,0.3,только сниппет поиска; INE Q4 2020
+PT,remote_share,worked_always_almost_always_home_q2,2020,23.1,percent,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=445846743&DESTAQUESmodo=2,0.3,"только сниппет поиска; INE Q2 2020, 1094.4 тыс. чел."
+PT,remote_share,worked_always_almost_always_home_q4,2020,12.3,percent,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=479313759&DESTAQUESmodo=2,0.3,"только сниппет поиска; INE Q4 2020, 597.5 тыс."
+PT,four_day_week,prefer_classic_5_day,2021,11,percent,https://www.coverflex.com/blog/six-out-of-10-employees-in-portugal-have-flexible-benefits-flexibility-in-remuneration-increases-with-flexibility-at-work,0.5,предпочитают классические 5 дней
+PT,four_day_week,want_32h_week_even_pay_cut,2021,30,percent,https://www.coverflex.com/blog/six-out-of-10-employees-in-portugal-have-flexible-benefits-flexibility-in-remuneration-increases-with-flexibility-at-work,0.5,готовы тестировать 32ч даже со снижением оплаты
+PT,four_day_week,want_40h_in_4_days,2021,59.3,percent,https://www.coverflex.com/blog/six-out-of-10-employees-in-portugal-have-flexible-benefits-flexibility-in-remuneration-increases-with-flexibility-at-work,0.5,хотели попробовать 40ч за 4 дня
+PT,lockdown,second_lockdown_start,2021,20210114,date_yyyymmdd,https://link.springer.com/content/pdf/10.1007/978-3-031-26018-6_14.pdf?pdf=inline%20link,0.3,только сниппет поиска; второй локдаун с 14.01.2021
+PT,remote_preference,flexible_benefits_recipients,2021,60,percent,https://www.coverflex.com/blog/six-out-of-10-employees-in-portugal-have-flexible-benefits-flexibility-in-remuneration-increases-with-flexibility-at-work,0.5,шесть из десяти участников с гибкими льготами
+PT,remote_share,survey_hybrid_respondents,2021,428,people,https://www.coverflex.com/blog/six-out-of-10-employees-in-portugal-have-flexible-benefits-flexibility-in-remuneration-increases-with-flexibility-at-work,0.5,"Coverflex/APG опрос 814 участников, 2021-22; не репрезентативная выборка страны"
+PT,remote_share,survey_participants,2021,814,people,https://www.coverflex.com/blog/six-out-of-10-employees-in-portugal-have-flexible-benefits-flexibility-in-remuneration-increases-with-flexibility-at-work,0.5,размер опроса Coverflex
+PT,remote_share,survey_remote_respondents,2021,186,people,https://www.coverflex.com/blog/six-out-of-10-employees-in-portugal-have-flexible-benefits-flexibility-in-remuneration-increases-with-flexibility-at-work,0.5,"Coverflex/APG, см. оговорку о выборке"
+PT,digital_nomad_visa,d8_launch,2022,202210,yyyymm,https://www.theportugalguides.com/digital-nomad/portugal-digital-nomad-visa/,0.5,запуск D8 в октябре 2022
+PT,self_employment,self_employment_share,2022,15.16,percent,https://www.theglobaleconomy.com/Portugal/self_employment/,0.5,предыдущий год на той же странице
+PT,four_day_week,companies_positive_evaluation,2023,95,percent,https://www.4dayweek.com/portugal-2024-pilot-results,0.3,только сниппет поиска; положительная оценка компаний
+PT,four_day_week,companies_profit_increase_share,2023,72,percent,https://www.xatakaon.com/business-and-economics/the-results-of-portugals-four-day-workweek-make-one-thing-clear-not-all-companies-can-handle-it/amp,0.3,доля компаний с ростом прибыли
+PT,four_day_week,companies_revenue_increase_share,2023,86,percent,https://www.xatakaon.com/business-and-economics/the-results-of-portugals-four-day-workweek-make-one-thing-clear-not-all-companies-can-handle-it/amp,0.3,доля с ростом выручки
+PT,four_day_week,employees_want_continue,2023,93,percent,https://www.xatakaon.com/business-and-economics/the-results-of-portugals-four-day-workweek-make-one-thing-clear-not-all-companies-can-handle-it/amp,0.3,готовы продолжить модель
+PT,four_day_week,mental_health_improved,2023,30,percent,https://www.xatakaon.com/business-and-economics/the-results-of-portugals-four-day-workweek-make-one-thing-clear-not-all-companies-can-handle-it/amp,0.3,участники сообщили об улучшении психического здоровья
+PT,four_day_week,physical_health_improved,2023,27,percent,https://www.xatakaon.com/business-and-economics/the-results-of-portugals-four-day-workweek-make-one-thing-clear-not-all-companies-can-handle-it/amp,0.3,улучшение физического здоровья
+PT,four_day_week,pilot_companies_completed_6m,2023,21,companies,https://www.xatakaon.com/business-and-economics/the-results-of-portugals-four-day-workweek-make-one-thing-clear-not-all-companies-can-handle-it/amp,0.3,завершили шестимесячный цикл
+PT,four_day_week,pilot_companies_dropped_after_prep,2023,55,companies,https://www.xatakaon.com/business-and-economics/the-results-of-portugals-four-day-workweek-make-one-thing-clear-not-all-companies-can-handle-it/amp,0.3,не продолжили после подготовительной стадии
+PT,four_day_week,pilot_companies_phase2,2023,41,companies,https://www.xatakaon.com/business-and-economics/the-results-of-portugals-four-day-workweek-make-one-thing-clear-not-all-companies-can-handle-it/amp,0.3,СМИ о пилоте 2023; совпадает со сниппетом организатора
+PT,four_day_week,pilot_kept_after_trial,2023,17,companies,https://www.xatakaon.com/business-and-economics/the-results-of-portugals-four-day-workweek-make-one-thing-clear-not-all-companies-can-handle-it/amp,0.3,из 21 сохранили структуру
+PT,four_day_week,pilot_returned_5day,2023,4,companies,https://www.xatakaon.com/business-and-economics/the-results-of-portugals-four-day-workweek-make-one-thing-clear-not-all-companies-can-handle-it/amp,0.3,вернулись к пятидневке
+PT,four_day_week,pilot_workers_over,2023,1000,people,https://www.4dayweek.com/portugal-2024-pilot-results,0.3,"только сниппет поиска; более 1000 работников, значение нижняя граница"
+PT,four_day_week,profit_increase_average,2023,12,percent,https://www.xatakaon.com/business-and-economics/the-results-of-portugals-four-day-workweek-make-one-thing-clear-not-all-companies-can-handle-it/amp,0.3,средний рост прибыли у сообщивших
+PT,four_day_week,sleep_increase,2023,11,minutes_per_day,https://www.xatakaon.com/business-and-economics/the-results-of-portugals-four-day-workweek-make-one-thing-clear-not-all-companies-can-handle-it/amp,0.3,средний прирост сна
+PT,four_day_week,spent_more_time_family,2023,65,percent,https://www.4dayweek.com/portugal-2024-pilot-results,0.3,только сниппет поиска; больше времени с семьёй
+PT,four_day_week,work_exhaustion_reduction,2023,19,percent,https://www.4dayweek.com/portugal-2024-pilot-results,0.3,только сниппет поиска; снижение истощения
+PT,four_day_week,work_time_reduction_first_3m,2023,13.7,percent,https://www.4dayweek.com/portugal-2024-pilot-results,0.3,только сниппет поиска; сокращение рабочего времени
+PT,four_day_week,worklife_balance_difficulty_after,2023,8,percent,https://www.4dayweek.com/portugal-2024-pilot-results,0.3,только сниппет поиска; трудности баланса после
+PT,four_day_week,worklife_balance_difficulty_before,2023,46,percent,https://www.4dayweek.com/portugal-2024-pilot-results,0.3,только сниппет поиска; трудности баланса до/в начале
+PT,office_takeup,lisbon_takeup_jan_apr,2023,24838,sqm,https://www.savills.us/insight-and-opinion/savills-news/362935/office-market-performance-in-lisbon-and-porto,0.7,Savills тот же период 2023
+PT,remote_share,employed_population_q1,2023,4924.7,thousand_people,http://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=593943715&DESTAQUESmodo=2&xlang=en,0.3,только сниппет поиска; контекст знаменателя INE Q1 2023
+PT,remote_share,telework_share_q1,2023,17.9,percent,http://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=593943715&DESTAQUESmodo=2&xlang=en,0.3,"только сниппет поиска; INE Q1 2023, 881.6 тыс."
+PT,self_employment,hours_worked,2023,1631,hours_per_year,https://www.theglobaleconomy.com/Portugal/self_employment/,0.5,контекст рабочего времени
+PT,self_employment,self_employment_share,2023,14.55,percent,https://www.theglobaleconomy.com/Portugal/self_employment/,0.5,"World Bank/ILO через агрегатор, открытая страница"
+PT,digital_nomad_visa,d8_income_requirement,2024,3280,EUR_per_month,https://www.remogrid.com/blog/remote-work/portugal-d8-digital-nomad-visa-requirements-after-nhr-changes,0.3,только сниппет поиска; 4x минимальной зарплаты 820 EUR в 2024
+PT,digital_nomad_visa,minimum_wage_reference,2024,820,EUR_per_month,https://www.remogrid.com/blog/remote-work/portugal-d8-digital-nomad-visa-requirements-after-nhr-changes,0.3,только сниппет поиска; минимальная зарплата 2024
+PT,hybrid_days,avg_wfh_days_per_week,2024,1.4,days_per_week,https://taleva.io/data/remote-work/europe,0.3,только сниппет поиска; средние дни WFH
+PT,office_rent,lisbon_prime_rent_savills,2024,28,EUR_per_sqm_month,https://www.savills.us/insight-and-opinion/savills-news/362935/office-market-performance-in-lisbon-and-porto,0.7,Savills prime стабильна
+PT,office_stock,lisbon_total_stock_savills_q1,2024,4400000,sqm,https://www.savills.us/insight-and-opinion/savills-news/362935/office-market-performance-in-lisbon-and-porto,0.7,Savills 4.4 млн
+PT,office_takeup,lisbon_takeup_jan_apr,2024,97436,sqm,https://www.savills.us/insight-and-opinion/savills-news/362935/office-market-performance-in-lisbon-and-porto,0.7,Savills янв-апр 2024
+PT,office_vacancy,lisbon_vacancy_q1_savills,2024,10.02,percent,https://www.savills.us/insight-and-opinion/savills-news/362935/office-market-performance-in-lisbon-and-porto,0.7,Savills Q1 2024; методика может отличаться от CBRE
+PT,office_vacancy,lisbon_west_corridor_vacancy_q1,2024,19.66,percent,https://www.savills.us/insight-and-opinion/savills-news/362935/office-market-performance-in-lisbon-and-porto,0.7,Savills west corridor
+PT,remote_share,wfh_rate_taleva,2024,15,percent,https://taleva.io/data/remote-work/europe,0.3,только сниппет поиска; противоречит Eurostat usually+sometimes; определение в сводке неясное
+PT,remote_vacancies,hybrid_postings_share,2024,12,percent,https://taleva.io/data/remote-work/europe,0.3,"только сниппет поиска; вторичная сводка, источники Eurostat/Indeed указаны на странице"
+PT,self_employment,self_employment_share_argos,2024,14.53,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=LT,LU,MX,NL,NZ,NO,PL,PT,SK,SI,SE,CH,TR,GB",0.3,только сниппет поиска; World Bank серия; противоречит уровню 2023 у другого агрегатора из-за ревизий
+PT,coworking_price,heden_hot_desk_from,2025,179,EUR_per_month,https://anchorless.io/blog/working/the-top-10-best-coworking-spaces-in-lisbon,0.3,только сниппет поиска; hot desk from
+PT,coworking_price,impact_hub_fixed_desk,2025,220,EUR_per_month,https://anchorless.io/blog/working/the-top-10-best-coworking-spaces-in-lisbon,0.3,только сниппет поиска; fixed desk
+PT,coworking_price,second_home_day_pass,2025,25,EUR_per_day,https://anchorless.io/blog/working/the-top-10-best-coworking-spaces-in-lisbon,0.3,только сниппет поиска; day pass
+PT,coworking_price,second_home_dedicated_desk_month,2025,325,EUR_per_month,https://anchorless.io/blog/working/the-top-10-best-coworking-spaces-in-lisbon,0.3,только сниппет поиска; dedicated desk
+PT,coworking_price,second_home_hot_desk_month,2025,220,EUR_per_month,https://anchorless.io/blog/working/the-top-10-best-coworking-spaces-in-lisbon,0.3,"только сниппет поиска; цена на странице-обзоре; год присвоен как последний периода, проверить дату"
+PT,coworking_price,wework_flexible_desk,2025,339,EUR_per_month,https://anchorless.io/blog/working/the-top-10-best-coworking-spaces-in-lisbon,0.3,"только сниппет поиска; WeWork flexible, 289 на 12 мес в сниппете"
+PT,digital_nomad_visa,d8_consulate_fee,2025,90,EUR,https://www.theportugalguides.com/digital-nomad/portugal-digital-nomad-visa/,0.5,примерная консульская пошлина
+PT,digital_nomad_visa,d8_income_requirement,2025,3480,EUR_per_month,https://www.theportugalguides.com/digital-nomad/portugal-digital-nomad-visa/,0.5,4x минимальной зарплаты 870 EUR
+PT,digital_nomad_visa,d8_residence_duration,2025,2,years,https://www.theportugalguides.com/digital-nomad/portugal-digital-nomad-visa/,0.5,"первичное разрешение, продление по 2 года по странице"
+PT,digital_nomad_visa,d8_residence_permit_fee,2025,320,EUR,https://www.theportugalguides.com/digital-nomad/portugal-digital-nomad-visa/,0.5,примерная пошлина ВНЖ
+PT,digital_nomad_visa,minimum_wage_reference,2025,870,EUR_per_month,https://www.theportugalguides.com/digital-nomad/portugal-digital-nomad-visa/,0.5,база расчёта D8
+PT,office_rent,lisbon_average_rent_cbd1_q1,2025,24.25,EUR_per_sqm_month,https://mktgdocs.cbre.com/2299/3e18da8d-da01-4927-9f35-9cd184484e71-1720049957/Figures_Lisbon_Office_Q1_2025.pdf,0.7,CBRE average CBD1
+PT,office_rent,lisbon_prime_rent_cbd1_q1,2025,29.0,EUR_per_sqm_month,https://mktgdocs.cbre.com/2299/3e18da8d-da01-4927-9f35-9cd184484e71-1720049957/Figures_Lisbon_Office_Q1_2025.pdf,0.7,CBRE prime CBD1
+PT,office_rent,lisbon_prime_rent_cbd1_q4,2025,30.0,EUR_per_sqm_month,https://mktgdocs.cbre.com/2299/28afa39d-4276-4a37-a97a-611f5cb67e03-1130509442/Figures_Lisbon_Office_Q4_2025.pdf,0.7,CBRE prime CBD1 Q4
+PT,office_rent,lisbon_prime_rent_cbd2_q1,2025,25.0,EUR_per_sqm_month,https://mktgdocs.cbre.com/2299/3e18da8d-da01-4927-9f35-9cd184484e71-1720049957/Figures_Lisbon_Office_Q1_2025.pdf,0.7,CBRE prime CBD2
+PT,office_rent,lisbon_prime_rent_historic_q4,2025,32.0,EUR_per_sqm_month,https://mktgdocs.cbre.com/2299/28afa39d-4276-4a37-a97a-611f5cb67e03-1130509442/Figures_Lisbon_Office_Q4_2025.pdf,0.7,CBRE: впервые выше CBD1
+PT,office_rent,lisbon_prime_rent_historic_riverfront_q1,2025,28.0,EUR_per_sqm_month,https://mktgdocs.cbre.com/2299/3e18da8d-da01-4927-9f35-9cd184484e71-1720049957/Figures_Lisbon_Office_Q1_2025.pdf,0.7,CBRE prime Historic/Riverfront
+PT,office_rent,lisbon_prime_rent_jll_q3,2025,29.0,EUR_per_sqm_month,https://www-stage.jll.com/content/dam/jllcom/en/pt/documents/reports/research-reports/25-insights-lisbon-office-market-dynamics-q3-2025.pdf,0.3,только сниппет поиска; JLL Prime CBD Z1
+PT,office_stock,lisbon_stock_jll_q3,2025,4551000,sqm,https://www-stage.jll.com/content/dam/jllcom/en/pt/documents/reports/research-reports/25-insights-lisbon-office-market-dynamics-q3-2025.pdf,0.3,только сниппет поиска; JLL stock 4.551 млн
+PT,office_stock,lisbon_total_stock_q1,2025,4531000,sqm,https://mktgdocs.cbre.com/2299/3e18da8d-da01-4927-9f35-9cd184484e71-1720049957/Figures_Lisbon_Office_Q1_2025.pdf,0.7,CBRE total stock 4531k
+PT,office_takeup,lisbon_takeup_full_year,2025,204067,sqm,https://mktgdocs.cbre.com/2299/28afa39d-4276-4a37-a97a-611f5cb67e03-1130509442/Figures_Lisbon_Office_Q4_2025.pdf,0.7,"CBRE годовой take-up, -8% к пред. году"
+PT,office_takeup,lisbon_takeup_q1,2025,16260,sqm,https://mktgdocs.cbre.com/2299/3e18da8d-da01-4927-9f35-9cd184484e71-1720049957/Figures_Lisbon_Office_Q1_2025.pdf,0.7,CBRE Q1 take-up
+PT,office_takeup,lisbon_takeup_q4,2025,72854,sqm,https://mktgdocs.cbre.com/2299/28afa39d-4276-4a37-a97a-611f5cb67e03-1130509442/Figures_Lisbon_Office_Q4_2025.pdf,0.7,CBRE Q4
+PT,office_vacancy,lisbon_vacancy_q1,2025,8.49,percent,https://mktgdocs.cbre.com/2299/3e18da8d-da01-4927-9f35-9cd184484e71-1720049957/Figures_Lisbon_Office_Q1_2025.pdf,0.7,CBRE Q1 2025
+PT,office_vacancy,lisbon_vacancy_q3_jll,2025,7.8,percent,https://www-stage.jll.com/content/dam/jllcom/en/pt/documents/reports/research-reports/25-insights-lisbon-office-market-dynamics-q3-2025.pdf,0.3,только сниппет поиска; JLL Q3 2025; рядом с CBRE Q1 8.49 и Q4 7.72
+PT,office_vacancy,lisbon_vacancy_q4,2025,7.72,percent,https://mktgdocs.cbre.com/2299/28afa39d-4276-4a37-a97a-611f5cb67e03-1130509442/Figures_Lisbon_Office_Q4_2025.pdf,0.7,CBRE Q4 2025
+PT,remote_share,wfh_sometimes,2025,12.4,percent,https://management.org/statistics/work-from-home-europe,0.3,только сниппет поиска; sometimes = гибридный сегмент
+PT,remote_share,wfh_usually,2025,8.9,percent,https://management.org/statistics/work-from-home-europe,0.3,только сниппет поиска; usually = не менее половины дней
+PT,remote_share,wfh_usually_or_sometimes,2025,21.3,percent,https://management.org/statistics/work-from-home-europe,0.3,только сниппет поиска; Eurostat 2025 в таблице; противоречие с другой разбивкой 21.4 в поиске
+PT,self_employment,self_employment_share_argos,2025,14.43,percent,"https://argos-finance.fr/en/macro/social/travail-independant?pays=LT,LU,MX,NL,NZ,NO,PL,PT,SK,SI,SE,CH,TR,GB",0.3,только сниппет поиска; World Bank серия
+PT,wfh_share,employed_usually_or_sometimes_home_eurostat,2025,21.3,percent,https://edworking.com/research/eu-work-from-home-hybrid-shift-2025,0.7,"Eurostat EU-LFS lfsa_ehomp через Edworking, 15-64"
+PT,wfh_share_change,change_2019_2025_pp,2025,5.6,percentage_points,https://edworking.com/research/eu-work-from-home-hybrid-shift-2025,0.7,изменение 2019-2025 Eurostat через Edworking
+UA,self_employed_share,self_employed_ilo_modelled,2018,20.8,percent,https://countrydata.com/ukraine/labor.html,0.7,"ILO/World Bank SL.EMP.SELF.ZS модельная оценка, % занятости"
+UA,self_employed_share,self_employed_ilo_modelled,2019,21.5,percent,https://countrydata.com/ukraine/labor.html,0.7,"ILO/World Bank SL.EMP.SELF.ZS модельная оценка, % занятости"
+UA,lockdown_end,bans_relaxed,2020,2020-06,date,https://www.ponarseurasia.org/they-all-are-doing-badly-ukrainians-opinions-about-governance-during-the-pandemic/,0.5,Запреты ослаблены только в середине июня 2020
+UA,lockdown_end,weekend_quarantine_end,2020,2020-11-30,date,https://www.ponarseurasia.org/they-all-are-doing-badly-ukrainians-opinions-about-governance-during-the-pandemic/,0.5,Конец карантина выходного дня
+UA,lockdown_start,nationwide_quarantine_start,2020,2020-03-12,date,https://www.ponarseurasia.org/they-all-are-doing-badly-ukrainians-opinions-about-governance-during-the-pandemic/,0.5,"Трёхнедельный общенациональный карантин, школы онлайн"
+UA,lockdown_start,weekend_quarantine_start,2020,2020-11-13,date,https://www.ponarseurasia.org/they-all-are-doing-badly-ukrainians-opinions-about-governance-during-the-pandemic/,0.5,Карантин выходного дня 13-30 ноября 2020
+UA,restrictions,adaptive_quarantine_start,2020,2020-07,date,https://www.ponarseurasia.org/they-all-are-doing-badly-ukrainians-opinions-about-governance-during-the-pandemic/,0.5,"Первая адаптивная карантинная система, июль 2020"
+UA,restrictions,adaptive_quarantine_until,2020,2020-08-31,date,https://www.ponarseurasia.org/they-all-are-doing-badly-ukrainians-opinions-about-governance-during-the-pandemic/,0.5,Адаптивный карантин продлён до 31 августа 2020
+UA,restrictions,travel_stopped,2020,2020-03-17,date,https://www.ponarseurasia.org/they-all-are-doing-badly-ukrainians-opinions-about-governance-during-the-pandemic/,0.5,Остановка авиа/жд сообщения
+UA,self_employed_share,self_employed_ilo_modelled,2020,21.3,percent,https://countrydata.com/ukraine/labor.html,0.7,"ILO/World Bank SL.EMP.SELF.ZS модельная оценка, % занятости"
+UA,coworking_area,ukraine_coworking_area,2021,99000,sqm,https://en.thepage.ua/real-estate/share-of-flexible-offices-in-the-total-supply-of-office-space-in-kyiv-is-already-5percent-why-is-popularity-of-flexible-offices-growing/amp,0.5,Colliers: площадь коворкингов Украины конец 2021
+UA,coworking_area,ukraine_coworking_growth_yoy,2021,15,percent,https://en.thepage.ua/real-estate/share-of-flexible-offices-in-the-total-supply-of-office-space-in-kyiv-is-already-5percent-why-is-popularity-of-flexible-offices-growing/amp,0.5,Рост к 2020
+UA,coworking_share,kyiv_flex_share_of_office,2021,5,percent,https://en.thepage.ua/real-estate/share-of-flexible-offices-in-the-total-supply-of-office-space-in-kyiv-is-already-5percent-why-is-popularity-of-flexible-offices-growing/amp,0.5,CBRE: flex 5% предложения офисов Киева (публикация янв 2022)
+UA,lockdown_end,nationwide_lockdown_end,2021,2021-01-24,date,https://www.ponarseurasia.org/they-all-are-doing-badly-ukrainians-opinions-about-governance-during-the-pandemic/,0.5,Конец январского локдауна 2021
+UA,lockdown_start,nationwide_lockdown_start,2021,2021-01-08,date,https://www.ponarseurasia.org/they-all-are-doing-badly-ukrainians-opinions-about-governance-during-the-pandemic/,0.5,Общенациональный локдаун 8-24 января 2021
+UA,office_rent,kyiv_prime_effective,2021,25,USD_per_sqm_month,https://www.ukrainerebuildnews.com/urn-daily-82/,0.7,Prime effective довоенный 2021
+UA,office_takeup,kyiv_leasing_activity,2021,185000,sqm,https://inventure.com.ua/en/analytics/investments/kyiv-office-market-review-2022,0.7,Арендная активность 2021 approx
+UA,office_vacancy,kyiv_vacancy,2021,14.1,percent,https://open4business.com.ua/en/tag/cbre-ukraine-en/,0.7,Довоенная вакантность 2021
+UA,self_employed_share,self_employed_ilo_modelled,2021,21.0,percent,https://countrydata.com/ukraine/labor.html,0.7,"ILO/World Bank SL.EMP.SELF.ZS модельная оценка, % занятости"
+UA,coworking_count,ukraine_local_flex_brands,2022,30,brands,https://en.thepage.ua/real-estate/share-of-flexible-offices-in-the-total-supply-of-office-space-in-kyiv-is-already-5percent-why-is-popularity-of-flexible-offices-growing/amp,0.5,Около 30 локальных брендов коворкингов/flex
+UA,coworking_occupancy,avg_occupancy_high,2022,60,percent,https://www.deskmag.com/en/coworking-spaces/ukrainian-coworking-spaces-keep-the-flag-flying,0.5,andcards: средняя заполняемость верхняя граница
+UA,coworking_occupancy,avg_occupancy_low,2022,50,percent,https://www.deskmag.com/en/coworking-spaces/ukrainian-coworking-spaces-keep-the-flag-flying,0.5,"andcards: средняя заполняемость 50-60%, нижняя граница"
+UA,coworking_share,flex_tenants_it_share,2022,28,percent,https://en.thepage.ua/real-estate/share-of-flexible-offices-in-the-total-supply-of-office-space-in-kyiv-is-already-5percent-why-is-popularity-of-flexible-offices-growing/amp,0.5,Focus.office: IT не более 28% арендованной flex-площади
+UA,it_employment,it_sector_employed,2022,270000,persons,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Занятые в IT-секторе, approx"
+UA,office_attendance,employees_in_office_change_pandemic,2022,-40,percent,https://en.thepage.ua/real-estate/share-of-flexible-offices-in-the-total-supply-of-office-space-in-kyiv-is-already-5percent-why-is-popularity-of-flexible-offices-growing/amp,0.5,Focus.office: число сотрудников в офисе снизилось на 40% с пандемией
+UA,office_rent,kyiv_asking_class_a_high,2022,26,USD_per_sqm_month,https://inventure.com.ua/en/analytics/investments/kyiv-office-market-review-2022,0.7,Asking A верхняя 2022
+UA,office_rent,kyiv_asking_class_a_low,2022,18,USD_per_sqm_month,https://inventure.com.ua/en/analytics/investments/kyiv-office-market-review-2022,0.7,Asking A нижняя 2022
+UA,office_rent,kyiv_asking_class_b_high,2022,17,USD_per_sqm_month,https://inventure.com.ua/en/analytics/investments/kyiv-office-market-review-2022,0.7,Asking B верхняя 2022
+UA,office_rent,kyiv_asking_class_b_low,2022,7,USD_per_sqm_month,https://inventure.com.ua/en/analytics/investments/kyiv-office-market-review-2022,0.7,Asking B нижняя 2022
+UA,office_rent,kyiv_prime,2022,21,USD_per_sqm_month,https://inventure.com.ua/en/analytics/investments/kyiv-office-market-review-2022,0.7,Prime аренда Киев 2022
+UA,office_stock,kyiv_office_stock,2022,2.21,million_sqm,https://inventure.com.ua/en/analytics/investments/kyiv-office-market-review-2022,0.7,Фонд офисов Киева 2022
+UA,office_takeup,kyiv_leasing_activity,2022,40000,sqm,https://inventure.com.ua/en/analytics/investments/kyiv-office-market-review-2022,0.7,Арендная активность 2022
+UA,office_vacancy,kyiv_vacancy,2022,26,percent,https://inventure.com.ua/en/analytics/investments/kyiv-office-market-review-2022,0.7,CBRE via InVenture: средняя вакантность декабрь 2022
+UA,office_vacancy,kyiv_vacancy_cbd,2022,23.2,percent,https://inventure.com.ua/en/analytics/investments/kyiv-office-market-review-2022,0.7,CBD 2022
+UA,office_vacancy,kyiv_vacancy_cbd_fringe,2022,28.3,percent,https://inventure.com.ua/en/analytics/investments/kyiv-office-market-review-2022,0.7,CBD-fringe 2022
+UA,office_vacancy,kyiv_vacancy_class_a,2022,22.3,percent,https://inventure.com.ua/en/analytics/investments/kyiv-office-market-review-2022,0.7,Класс A 2022
+UA,office_vacancy,kyiv_vacancy_class_b,2022,29.2,percent,https://inventure.com.ua/en/analytics/investments/kyiv-office-market-review-2022,0.7,Класс B 2022
+UA,office_vacancy,kyiv_vacancy_noncentral,2022,31.2,percent,https://inventure.com.ua/en/analytics/investments/kyiv-office-market-review-2022,0.7,Нецентральные районы 2022
+UA,remote_share,idp_remote_share,2022,9,percent,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Доля ВПО, работающих дистанционно"
+UA,remote_share,public_sector_remote_share,2022,5,percent,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,Дистанционная работа в публичном секторе
+UA,remote_share,remote_or_hybrid_share,2022,24,percent,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Доля дистанционных/гибридных работников, % занятых; аналитическая таблица"
+UA,remote_share,women_new_forms_share,2022,39,percent,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,Женщины в новых формах занятости
+UA,salary,avg_it_salary,2022,2200,USD_per_month,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Средняя IT-зарплата, USD/мес"
+UA,salary,avg_nominal_salary,2022,14847,UAH_per_month,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Средняя номинальная зарплата, грн/мес"
+UA,self_employed_share,freelance_gig_share,2022,11,percent,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Самозанятые (фриланс, гиг), % занятых; аналитическая таблица"
+UA,coworking_count,creative_states_locations,2023,5,locations,https://www.deskmag.com/en/coworking-spaces/ukrainian-coworking-spaces-keep-the-flag-flying,0.5,Creative States локации
+UA,coworking_count,iwg_centers_ukraine,2023,12,locations,https://www.deskmag.com/en/coworking-spaces/ukrainian-coworking-spaces-keep-the-flag-flying,0.5,IWG бизнес-центры в Украине
+UA,coworking_count,ukraine_flex_spaces,2023,100,locations,https://www.deskmag.com/en/coworking-spaces/ukrainian-coworking-spaces-keep-the-flag-flying,0.5,"Почти 100 flex-пространств в Украине, янв 2023"
+UA,coworking_share,kyiv_share_of_flex,2023,70,percent,https://www.deskmag.com/en/coworking-spaces/ukrainian-coworking-spaces-keep-the-flag-flying,0.5,70% flex-пространств в Киеве
+UA,it_employment,it_sector_employed,2023,300000,persons,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Занятые в IT-секторе, approx"
+UA,office_vacancy,kyiv_vacancy,2023,24.9,percent,https://www.ukrainerebuildnews.com/urn-daily-82/,0.7,CBRE: вакантность Киева 2023
+UA,office_vacancy,kyiv_vacancy_class_b,2023,27.1,percent,https://www.ukrainerebuildnews.com/urn-daily-82/,0.7,Класс B предыдущий год
+UA,remote_share,idp_remote_share,2023,13,percent,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Доля ВПО, работающих дистанционно"
+UA,remote_share,public_sector_remote_share,2023,9,percent,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,Дистанционная работа в публичном секторе
+UA,remote_share,remote_or_hybrid_share,2023,31,percent,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Доля дистанционных/гибридных работников, % занятых; аналитическая таблица"
+UA,remote_share,women_new_forms_share,2023,42,percent,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,Женщины в новых формах занятости
+UA,salary,avg_it_salary,2023,2400,USD_per_month,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Средняя IT-зарплата, USD/мес"
+UA,salary,avg_nominal_salary,2023,16500,UAH_per_month,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Средняя номинальная зарплата, грн/мес"
+UA,self_employed_share,freelance_gig_share,2023,13,percent,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Самозанятые (фриланс, гиг), % занятых; аналитическая таблица"
+UA,it_employment,it_sector_employed,2024,330000,persons,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Занятые в IT-секторе, approx"
+UA,office_rent,kyiv_asking_class_a_high,2024,22,USD_per_sqm_month,https://www.ukrainerebuildnews.com/urn-daily-82/,0.7,Asking класс A верхняя граница
+UA,office_rent,kyiv_asking_class_a_low,2024,16,USD_per_sqm_month,https://www.ukrainerebuildnews.com/urn-daily-82/,0.7,Asking класс A нижняя граница
+UA,office_rent,kyiv_asking_class_b_high,2024,15,USD_per_sqm_month,https://www.ukrainerebuildnews.com/urn-daily-82/,0.7,Asking класс B верхняя граница
+UA,office_rent,kyiv_asking_class_b_low,2024,8,USD_per_sqm_month,https://www.ukrainerebuildnews.com/urn-daily-82/,0.7,Asking класс B нижняя граница
+UA,office_rent,kyiv_prime_effective,2024,19,USD_per_sqm_month,https://www.ukrainerebuildnews.com/urn-daily-82/,0.7,Prime effective аренда Киев 2024
+UA,office_stock,kyiv_new_supply,2024,34000,sqm,https://open4business.com.ua/en/tag/cbre-ukraine-en/,0.7,Введено в 2024
+UA,office_stock,kyiv_office_stock,2024,2.26,million_sqm,https://open4business.com.ua/en/tag/cbre-ukraine-en/,0.7,Фонд офисов Киева 2024
+UA,office_takeup,kyiv_takeup,2024,129000,sqm,https://www.ukrainerebuildnews.com/urn-daily-82/,0.7,Годовое поглощение офисов Киев
+UA,office_vacancy,kyiv_vacancy,2024,22.7,percent,https://www.ukrainerebuildnews.com/urn-daily-82/,0.7,CBRE Ukraine via URN: средняя вакантность Киева 2024
+UA,office_vacancy,kyiv_vacancy_alt,2024,22,percent,https://open4business.com.ua/en/tag/cbre-ukraine-en/,0.7,"CBRE via Interfax: вакантность 22% (противоречит 22.7% URN, отдельная строка)"
+UA,office_vacancy,kyiv_vacancy_class_a,2024,22.7,percent,https://www.ukrainerebuildnews.com/urn-daily-82/,0.7,Класс A 2024
+UA,office_vacancy,kyiv_vacancy_class_b,2024,22.1,percent,https://www.ukrainerebuildnews.com/urn-daily-82/,0.7,Класс B 2024
+UA,remote_share,idp_remote_share,2024,18,percent,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Доля ВПО, работающих дистанционно"
+UA,remote_share,it_remote_share_approx,2024,100,percent,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"WorkMotion в статье: в IT Украины практически 100% дистанционно, ~300 тыс."
+UA,remote_share,public_sector_remote_share,2024,15,percent,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,Дистанционная работа в публичном секторе
+UA,remote_share,remote_or_hybrid_share,2024,38,percent,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Доля дистанционных/гибридных работников, % занятых; аналитическая таблица"
+UA,remote_share,women_new_forms_share,2024,45,percent,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,Женщины в новых формах занятости
+UA,remote_vacancies,dou_remote_growth_h2_vs_h1,2024,12,percent,https://dev.ua/en/news/na-ukrainskomu-it-rynku-zbilshylas-kilkist-remout-vakansii-1736245637,0.5,"Рост remote вакансий H2 vs H1 2024, +2000"
+UA,remote_vacancies,dou_remote_vacancies_dec,2024,3123,vacancies,https://dev.ua/en/news/na-ukrainskomu-it-rynku-zbilshylas-kilkist-remout-vakansii-1736245637,0.5,DOU jobs: remote вакансии декабрь 2024
+UA,remote_vacancies,dou_remote_vacancies_oct,2024,3829,vacancies,https://dev.ua/en/news/na-ukrainskomu-it-rynku-zbilshylas-kilkist-remout-vakansii-1736245637,0.5,"DOU: remote вакансии октябрь 2024, максимум"
+UA,remote_vacancies,dou_total_vacancies_dec,2024,4584,vacancies,https://dev.ua/en/news/na-ukrainskomu-it-rynku-zbilshylas-kilkist-remout-vakansii-1736245637,0.5,DOU jobs: всего вакансий декабрь 2024
+UA,remote_vacancies,dou_total_vacancies_h1,2024,28790,vacancies,https://dev.ua/en/news/na-ukrainskomu-it-rynku-zbilshylas-kilkist-remout-vakansii-1736245637,0.5,Всего вакансий DOU H1 2024
+UA,remote_vacancies,dou_total_vacancies_h2,2024,31309,vacancies,https://dev.ua/en/news/na-ukrainskomu-it-rynku-zbilshylas-kilkist-remout-vakansii-1736245637,0.5,Всего вакансий DOU H2 2024
+UA,salary,avg_it_salary,2024,2600,USD_per_month,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Средняя IT-зарплата, USD/мес"
+UA,salary,avg_nominal_salary,2024,18491,UAH_per_month,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Средняя номинальная зарплата, грн/мес"
+UA,self_employed_share,freelance_gig_share,2024,15,percent,http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,0.5,"Самозанятые (фриланс, гиг), % занятых; аналитическая таблица"
+US,office_asking_rent,manhattan_q3,2019,77.61,USD_per_sqft_year,https://www.lee-associates.com/new-york/category/reports-metrics/page/2/,0.3,только сниппет поиска; Lee Q3 2019
+US,office_availability_rate,manhattan_avg,2019,10.3,percent,https://edc.nyc/sites/default/files/2023-09/NYCEDC-NYC-Economic-Snapshot-September-2023.pdf,0.5,NYCEDC среднее 2019
+US,office_availability_rate,manhattan_q4,2019,11.8,percent,https://www.lee-associates.com/new-york/category/reports-metrics/page/2/,0.3,"только сниппет поиска; Lee Q4 2019, противоречит NYCEDC 10.3 среднего 2019 как другой срез/методика"
+US,office_vacancy,new_york_manhattan,2019,11,percent,https://www.londonpropertyalliance.com/press-release-central-londons-office-market-outperforms-global-peers/,0.7,"Манхэттен, пять лет назад от 2024"
+US,office_vacancy_rate,nyc_avg,2019,7.6,percent,https://edc.nyc/sites/default/files/2023-09/NYCEDC-NYC-Economic-Snapshot-September-2023.pdf,0.5,"NYCEDC среднее 2019, методика Cushman/JLL; противоречит CBRE-ряду как другой охват"
+US,remote_capable_exclusively_remote_share,gallup_remote_capable,2019,8,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,"Gallup через агрегатор; только remote-capable, срез года в комментарии источника"
+US,remote_capable_hybrid_share,gallup_remote_capable,2019,32,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,Gallup hybrid 10-<100% remote через агрегатор
+US,remote_capable_onsite_share,gallup_remote_capable,2019,60,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,Gallup on-site среди remote-capable через агрегатор
+US,remote_hybrid_share_indeed_postings_annual,indeed_us,2019,2.6,percent,https://www.noon.ai/blog/articles/352-remote-job-statistics-2026,0.3,"только сниппет поиска; Indeed Hiring Lab через агрегатор, среднегодовое"
+US,usually_work_from_home_count_acs,workers_16plus,2019,8970800,persons,https://remotelaws.com/statistics/work-from-home-by-state/,0.5,Census ACS B08301 через агрегатор
+US,usually_work_from_home_share_acs,new_york_state,2019,4.8,percent,https://remotelaws.com/statistics/work-from-home-by-state/,0.5,"штат Нью-Йорк, ACS через агрегатор"
+US,usually_work_from_home_share_acs,workers_16plus,2019,5.7,percent,https://remotelaws.com/statistics/work-from-home-by-state/,0.5,"Census ACS B08301 через агрегатор; обычно дома, гибрид в основном не counted"
+US,wework_peak_valuation,global_jan,2019,47,billion_USD,https://www.edgechat.ai/wework,0.3,"только сниппет поиска; глобальная оценка, компания из Нью-Йорка"
+US,wfh_share_paid_days_oct,all_full_paid_days,2019,7.15,percent,https://www.workfromhomestatistics.com/,0.5,"WFH Research SWAA через агрегатор; октябрь, 2019 оценка по ATUS"
+US,covid_restriction_start_100pct_nonessential_closure,new_york_pause,2020,20200322,date_yyyymmdd,https://www.covidproject.com/states/NY,0.3,только сниппет поиска; 100% сокращение in-person 22 марта 2020 20:00
+US,covid_workforce_reduction_mandate,new_york_50pct,2020,50,percent,https://www.covidproject.com/states/NY,0.3,только сниппет поиска; 20 марта 2020
+US,covid_workforce_reduction_mandate,new_york_75pct,2020,75,percent,https://www.covidproject.com/states/NY,0.3,только сниппет поиска; 21 марта 2020
+US,office_asking_rent,manhattan_q3,2020,78.75,USD_per_sqft_year,https://www.lee-associates.com/new-york/category/reports-metrics/page/2/,0.3,только сниппет поиска; Lee Q3 2020
+US,office_availability_rate,manhattan_q4,2020,15.5,percent,https://www.lee-associates.com/new-york/category/reports-metrics/page/2/,0.3,только сниппет поиска; Lee Associates Q4 2020
+US,remote_capable_exclusively_remote_share,gallup_remote_capable,2020,70,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,"Gallup через агрегатор; только remote-capable, срез года в комментарии источника"
+US,remote_capable_hybrid_share,gallup_remote_capable,2020,18,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,Gallup hybrid 10-<100% remote через агрегатор
+US,remote_capable_onsite_share,gallup_remote_capable,2020,12,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,Gallup on-site среди remote-capable через агрегатор
+US,remote_share_linkedin_postings,jan,2020,2.8,percent,https://www.linkedin.com/pulse/november-2022-update-labor-markets-remain-resilient-/?trackingId=qsgkxcgVR%2BaV5LdLnKXahQ%3D%3D,0.7,LinkedIn paid postings US
+US,wework_net_loss,global,2020,3.8,billion_USD,https://www.edgechat.ai/wework,0.3,только сниппет поиска
+US,wfh_share_paid_days_may,all_full_paid_days,2020,61.69,percent,https://www.workfromhomestatistics.com/,0.5,пик мая 2020 SWAA через агрегатор
+US,wfh_share_paid_days_oct,all_full_paid_days,2020,43.45,percent,https://www.workfromhomestatistics.com/,0.5,"WFH Research SWAA через агрегатор; октябрь, 2019 оценка по ATUS"
+US,covid_emergency_orders_rescinded,new_york_state,2021,20210625,date_yyyymmdd,https://www.covidproject.com/states/NY,0.3,только сниппет поиска; EO210 отменил с 25 июня 2021
+US,remote_capable_exclusively_remote_share,gallup_remote_capable,2021,48,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,"Gallup через агрегатор; только remote-capable, срез года в комментарии источника"
+US,remote_capable_hybrid_share,gallup_remote_capable,2021,31,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,Gallup hybrid 10-<100% remote через агрегатор
+US,remote_capable_onsite_share,gallup_remote_capable,2021,21,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,Gallup on-site среди remote-capable через агрегатор
+US,remote_work_pay_cut_willingness,hybrid_2_3_days_barrero_bloom_davis,2021,8,percent_of_pay,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,"открытая страница агрегатора; оценка 2021, противоречит 25% tech как другая выборка/метод"
+US,usually_work_from_home_count_acs,workers_16plus,2021,27568098,persons,https://remotelaws.com/statistics/work-from-home-by-state/,0.5,Census ACS B08301 через агрегатор
+US,usually_work_from_home_share_acs,new_york_state,2021,19.6,percent,https://remotelaws.com/statistics/work-from-home-by-state/,0.5,"штат Нью-Йорк, ACS через агрегатор"
+US,usually_work_from_home_share_acs,workers_16plus,2021,17.9,percent,https://remotelaws.com/statistics/work-from-home-by-state/,0.5,"Census ACS B08301 через агрегатор; обычно дома, гибрид в основном не counted"
+US,wework_net_loss,global,2021,4.6,billion_USD,https://www.edgechat.ai/wework,0.3,только сниппет поиска
+US,wfh_share_paid_days_annual_avg,all_full_paid_days,2021,33.7,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,"среднегодовое SWAA, расчёт агрегатора; не сравнивать напрямую с октябрьским срезом"
+US,wfh_share_paid_days_oct,all_full_paid_days,2021,32.34,percent,https://www.workfromhomestatistics.com/,0.5,"WFH Research SWAA через агрегатор; октябрь, 2019 оценка по ATUS"
+US,four_day_week_offered_share_employees,apa_work_in_america,2022,14,percent,https://www.rewordin.com/blog/four-day-work-week-statistics-2026,0.3,"только сниппет поиска; APA, тип сжатая/сокращённая не различается"
+US,freelancers_count_upwork,any_freelance_past_year,2022,60,million_persons,https://christopholivierconsulting.com/gig-economy-statistics/,0.3,"только сниппет поиска; выведено в источнике как 64 минус рост 4 млн, помечено как оценка агрегатора"
+US,remote_capable_exclusively_remote_share,gallup_remote_capable,2022,29,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,"Gallup через агрегатор; только remote-capable, срез года в комментарии источника"
+US,remote_capable_hybrid_share,gallup_remote_capable,2022,49,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,Gallup hybrid 10-<100% remote через агрегатор
+US,remote_capable_onsite_share,gallup_remote_capable,2022,22,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,Gallup on-site среди remote-capable через агрегатор
+US,remote_hybrid_share_indeed_postings_annual,indeed_us,2022,9.9,percent,https://www.noon.ai/blog/articles/352-remote-job-statistics-2026,0.3,"только сниппет поиска; Indeed Hiring Lab через агрегатор, среднегодовое"
+US,remote_hybrid_share_indeed_postings_peak,indeed_us_feb,2022,10.5,percent,https://www.noon.ai/blog/articles/352-remote-job-statistics-2026,0.3,"только сниппет поиска; пик конца февраля 2022, противоречит среднегодовому 9.9 как другой срез"
+US,remote_share_linkedin_applications,jul_peak,2022,53,percent,https://www.linkedin.com/pulse/november-2022-update-labor-markets-remain-resilient-/?trackingId=qsgkxcgVR%2BaV5LdLnKXahQ%3D%3D,0.7,LinkedIn пик заявок июль 2022
+US,remote_share_linkedin_applications,oct,2022,50,percent,https://www.linkedin.com/pulse/november-2022-update-labor-markets-remain-resilient-/?trackingId=qsgkxcgVR%2BaV5LdLnKXahQ%3D%3D,0.7,"чуть больше 50% в источнике, записано 50 как нижняя оценка"
+US,remote_share_linkedin_postings,feb_peak,2022,20,percent,https://www.linkedin.com/pulse/november-2022-update-labor-markets-remain-resilient-/?trackingId=qsgkxcgVR%2BaV5LdLnKXahQ%3D%3D,0.7,LinkedIn пик февраля 2022
+US,remote_share_linkedin_postings,oct,2022,14,percent,https://www.linkedin.com/pulse/november-2022-update-labor-markets-remain-resilient-/?trackingId=qsgkxcgVR%2BaV5LdLnKXahQ%3D%3D,0.7,LinkedIn октябрь 2022
+US,remote_share_linkedin_postings_sector,admin_support,2022,24,percent,https://www.linkedin.com/pulse/november-2022-update-labor-markets-remain-resilient-/?trackingId=qsgkxcgVR%2BaV5LdLnKXahQ%3D%3D,0.7,LinkedIn ноябрь 2022 по секторам
+US,remote_share_linkedin_postings_sector,education,2022,25,percent,https://www.linkedin.com/pulse/november-2022-update-labor-markets-remain-resilient-/?trackingId=qsgkxcgVR%2BaV5LdLnKXahQ%3D%3D,0.7,LinkedIn ноябрь 2022 по секторам
+US,remote_share_linkedin_postings_sector,professional_services,2022,28,percent,https://www.linkedin.com/pulse/november-2022-update-labor-markets-remain-resilient-/?trackingId=qsgkxcgVR%2BaV5LdLnKXahQ%3D%3D,0.7,LinkedIn ноябрь 2022 по секторам
+US,remote_share_linkedin_postings_sector,technology_information_media,2022,42,percent,https://www.linkedin.com/pulse/november-2022-update-labor-markets-remain-resilient-/?trackingId=qsgkxcgVR%2BaV5LdLnKXahQ%3D%3D,0.7,LinkedIn ноябрь 2022 по секторам
+US,return_to_office_survey_share,pfnyc_sep,2022,49,percent,https://edc.nyc/sites/default/files/2023-09/NYCEDC-NYC-Economic-Snapshot-September-2023.pdf,0.5,Partnership for NYC сентябрь 2022
+US,usually_work_from_home_count_acs,workers_16plus,2022,24381732,persons,https://remotelaws.com/statistics/work-from-home-by-state/,0.5,Census ACS B08301 через агрегатор
+US,usually_work_from_home_share_acs,workers_16plus,2022,15.2,percent,https://remotelaws.com/statistics/work-from-home-by-state/,0.5,"Census ACS B08301 через агрегатор; обычно дома, гибрид в основном не counted"
+US,wework_net_loss,global,2022,2.3,billion_USD,https://www.edgechat.ai/wework,0.3,только сниппет поиска
+US,wfh_share_paid_days_annual_avg,all_full_paid_days,2022,30.4,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,"среднегодовое SWAA, расчёт агрегатора; не сравнивать напрямую с октябрьским срезом"
+US,wfh_share_paid_days_oct,all_full_paid_days,2022,29.47,percent,https://www.workfromhomestatistics.com/,0.5,"WFH Research SWAA через агрегатор; октябрь, 2019 оценка по ATUS"
+US,coworking_median_dedicated_desk_price,us_mar,2023,326,USD_per_month,https://www.coworkingcafe.com/blog/industry-report-coworking-spaces-sizes-distribution-operators/,0.3,только сниппет поиска
+US,coworking_median_open_workspace_price,us_mar,2023,134,USD_per_month,https://www.coworkingcafe.com/blog/industry-report-coworking-spaces-sizes-distribution-operators/,0.3,только сниппет поиска; медиана open workspace
+US,coworking_spaces_count,manhattan_mar,2023,290,spaces,https://www.coworkingcafe.com/blog/industry-report-coworking-spaces-sizes-distribution-operators/,0.3,только сниппет поиска; Манхэттен
+US,coworking_spaces_count,us_mar,2023,5612,spaces,https://www.coworkingcafe.com/blog/industry-report-coworking-spaces-sizes-distribution-operators/,0.3,только сниппет поиска; CoworkingCafe март 2023
+US,coworking_stock,us_mar,2023,113.74,million_sqft,https://www.coworkingcafe.com/blog/industry-report-coworking-spaces-sizes-distribution-operators/,0.3,только сниппет поиска; 1.67% офисного стока
+US,four_day_week_offered_share_employees,apa_work_in_america,2023,17,percent,https://www.rewordin.com/blog/four-day-work-week-statistics-2026,0.3,"только сниппет поиска; APA, тип сжатая/сокращённая не различается"
+US,freelance_earnings_upwork,us,2023,1.27,trillion_USD,https://christopholivierconsulting.com/gig-economy-statistics/,0.3,только сниппет поиска; Upwork
+US,freelancers_count_upwork,any_freelance_past_year,2023,64,million_persons,https://christopholivierconsulting.com/gig-economy-statistics/,0.3,только сниппет поиска; Upwork Freelance Forward широкое определение
+US,freelancers_share_upwork,workforce,2023,38,percent,https://christopholivierconsulting.com/gig-economy-statistics/,0.3,только сниппет поиска; Upwork
+US,independent_contractors_main_job_bls,us_jul,2023,11.9,million_persons,https://christopholivierconsulting.com/gig-economy-statistics/,0.3,"только сниппет поиска; BLS узкое определение, противоречит Upwork как другая методика"
+US,independent_contractors_share_bls,total_employment_jul,2023,7.4,percent,https://christopholivierconsulting.com/gig-economy-statistics/,0.3,только сниппет поиска; BLS
+US,knowledge_services_share_freelancers,upwork,2023,47,percent,https://christopholivierconsulting.com/gig-economy-statistics/,0.3,только сниппет поиска; Upwork
+US,office_availability_rate,manhattan_q2,2023,18.9,percent,https://edc.nyc/sites/default/files/2023-09/NYCEDC-NYC-Economic-Snapshot-September-2023.pdf,0.5,NYCEDC Q2 2023
+US,office_occupancy_kastle_vs_precovid,nyc_post_labor_day_week,2023,50.1,percent_of_precovid,https://edc.nyc/sites/default/files/2023-09/NYCEDC-NYC-Economic-Snapshot-September-2023.pdf,0.5,Kastle через NYCEDC сентябрь 2023
+US,office_vacancy_rate,nyc_q2,2023,14.0,percent,https://edc.nyc/sites/default/files/2023-09/NYCEDC-NYC-Economic-Snapshot-September-2023.pdf,0.5,NYCEDC Q2 2023
+US,remote_capable_exclusively_remote_share,gallup_remote_capable,2023,29,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,"Gallup через агрегатор; только remote-capable, срез года в комментарии источника"
+US,remote_capable_hybrid_share,gallup_remote_capable,2023,52,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,Gallup hybrid 10-<100% remote через агрегатор
+US,remote_capable_onsite_share,gallup_remote_capable,2023,20,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,Gallup on-site среди remote-capable через агрегатор
+US,remote_hybrid_share_indeed_postings_annual,indeed_us,2023,8.7,percent,https://www.noon.ai/blog/articles/352-remote-job-statistics-2026,0.3,"только сниппет поиска; Indeed Hiring Lab через агрегатор, среднегодовое"
+US,return_to_office_survey_share,pfnyc_feb,2023,52,percent,https://edc.nyc/sites/default/files/2023-09/NYCEDC-NYC-Economic-Snapshot-September-2023.pdf,0.5,Partnership for NYC февраль 2023
+US,telework_all_hours_share_of_teleworkers,teleworkers_aug,2023,52.7,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS: все часы удалённо среди телеработников
+US,telework_hours_share_total_hours,all_workers_aug,2023,14.4,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS доля телечасов
+US,telework_rate_cps,all_workers_aug,2023,19.5,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,"BLS CPS август 2023, любая телеработа за неделю"
+US,telework_rate_cps_aug,age_16_24,2023,6.6,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 по группам
+US,telework_rate_cps_aug,age_25_54,2023,21.8,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 по группам
+US,telework_rate_cps_aug,age_55plus,2023,20.6,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 по группам
+US,telework_rate_cps_aug,asian,2023,31.2,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 по группам
+US,telework_rate_cps_aug,bachelors_plus,2023,36.1,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 по группам
+US,telework_rate_cps_aug,black,2023,15.4,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 по группам
+US,telework_rate_cps_aug,federal_gov,2023,28.6,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 по группам
+US,telework_rate_cps_aug,full_time,2023,20.7,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 по группам
+US,telework_rate_cps_aug,high_school,2023,7.0,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 по группам
+US,telework_rate_cps_aug,hispanic,2023,9.9,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 по группам
+US,telework_rate_cps_aug,industry_construction,2023,6.3,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 отрасль/профессия
+US,telework_rate_cps_aug,industry_financial_activities,2023,46.0,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 отрасль/профессия
+US,telework_rate_cps_aug,industry_information,2023,47.5,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 отрасль/профессия
+US,telework_rate_cps_aug,industry_leisure_hospitality,2023,6.0,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 отрасль/профессия
+US,telework_rate_cps_aug,industry_professional_business,2023,41.5,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 отрасль/профессия
+US,telework_rate_cps_aug,local_gov,2023,8.8,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 по группам
+US,telework_rate_cps_aug,men,2023,17.7,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 по группам
+US,telework_rate_cps_aug,occupation_management_professional,2023,34.6,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 отрасль/профессия
+US,telework_rate_cps_aug,occupation_production_transport,2023,2.2,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 отрасль/профессия
+US,telework_rate_cps_aug,occupation_service,2023,3.7,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 отрасль/профессия
+US,telework_rate_cps_aug,part_time,2023,13.1,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 по группам
+US,telework_rate_cps_aug,self_employed,2023,27.6,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 по группам
+US,telework_rate_cps_aug,white,2023,19.3,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 по группам
+US,telework_rate_cps_aug,women,2023,21.6,percent,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS CPS август 2023 по группам
+US,telework_rate_cps_nov,architecture_engineering,2023,35.5,percent,https://www.bls.gov/opub/ted/2023/about-1-in-3-workers-in-management-professional-and-related-occupations-teleworked-november-2023.htm,1.0,BLS CPS ноябрь 2023 по профессиям
+US,telework_rate_cps_nov,arts_design_media,2023,45.5,percent,https://www.bls.gov/opub/ted/2023/about-1-in-3-workers-in-management-professional-and-related-occupations-teleworked-november-2023.htm,1.0,BLS CPS ноябрь 2023 по профессиям
+US,telework_rate_cps_nov,business_financial,2023,55.0,percent,https://www.bls.gov/opub/ted/2023/about-1-in-3-workers-in-management-professional-and-related-occupations-teleworked-november-2023.htm,1.0,BLS CPS ноябрь 2023 по профессиям
+US,telework_rate_cps_nov,computer_mathematical,2023,64.9,percent,https://www.bls.gov/opub/ted/2023/about-1-in-3-workers-in-management-professional-and-related-occupations-teleworked-november-2023.htm,1.0,BLS CPS ноябрь 2023 по профессиям
+US,telework_rate_cps_nov,education_library,2023,13.2,percent,https://www.bls.gov/opub/ted/2023/about-1-in-3-workers-in-management-professional-and-related-occupations-teleworked-november-2023.htm,1.0,BLS CPS ноябрь 2023 по профессиям
+US,telework_rate_cps_nov,healthcare_practitioners,2023,10.1,percent,https://www.bls.gov/opub/ted/2023/about-1-in-3-workers-in-management-professional-and-related-occupations-teleworked-november-2023.htm,1.0,BLS CPS ноябрь 2023 по профессиям
+US,telework_rate_cps_nov,legal,2023,50.0,percent,https://www.bls.gov/opub/ted/2023/about-1-in-3-workers-in-management-professional-and-related-occupations-teleworked-november-2023.htm,1.0,BLS CPS ноябрь 2023 по профессиям
+US,telework_rate_cps_nov,management,2023,34.7,percent,https://www.bls.gov/opub/ted/2023/about-1-in-3-workers-in-management-professional-and-related-occupations-teleworked-november-2023.htm,1.0,BLS CPS ноябрь 2023 по профессиям
+US,telework_rate_cps_nov,sales_office,2023,21.6,percent,https://www.bls.gov/opub/ted/2023/about-1-in-3-workers-in-management-professional-and-related-occupations-teleworked-november-2023.htm,1.0,BLS CPS ноябрь 2023 по профессиям
+US,telework_rate_cps_nov,service,2023,4.0,percent,https://www.bls.gov/opub/ted/2023/about-1-in-3-workers-in-management-professional-and-related-occupations-teleworked-november-2023.htm,1.0,BLS CPS ноябрь 2023 по профессиям
+US,teleworkers_count_cps,all_workers_aug,2023,29.9,million_persons,https://www.BLS.Gov/cps/telework/highlights.htm,1.0,BLS август 2023
+US,usually_work_from_home_count_acs,workers_16plus,2023,22486510,persons,https://remotelaws.com/statistics/work-from-home-by-state/,0.5,Census ACS B08301 через агрегатор
+US,usually_work_from_home_share_acs,workers_16plus,2023,13.8,percent,https://remotelaws.com/statistics/work-from-home-by-state/,0.5,"Census ACS B08301 через агрегатор; обычно дома, гибрид в основном не counted"
+US,wework_chapter11_debt,global_nov,2023,19,billion_USD_approx,https://www.edgechat.ai/wework,0.3,"только сниппет поиска; почти 19 млрд, банкротство ноябрь 2023"
+US,wework_locations,global_sep,2023,763,locations,https://www.edgechat.ai/wework,0.3,только сниппет поиска; 595 consolidated
+US,wfh_share_paid_days_annual_avg,all_full_paid_days,2023,28.8,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,"среднегодовое SWAA, расчёт агрегатора; не сравнивать напрямую с октябрьским срезом"
+US,wfh_share_paid_days_oct,all_full_paid_days,2023,28.05,percent,https://www.workfromhomestatistics.com/,0.5,"WFH Research SWAA через агрегатор; октябрь, 2019 оценка по ATUS"
+US,four_day_week_offered_share_employees,apa_work_in_america,2024,22,percent,https://www.rewordin.com/blog/four-day-work-week-statistics-2026,0.3,"только сниппет поиска; APA, тип сжатая/сокращённая не различается"
+US,four_day_week_support_share,full_time_workers,2024,81,percent,https://www.rewordin.com/blog/four-day-work-week-statistics-2026,0.3,только сниппет поиска; верят что столь же эффективны за 4 дня APA
+US,office_asking_rent,manhattan_jun,2024,77.65,USD_per_sqft_year,https://mktgdocs.cbre.com/2299/e8dfd369-28af-410f-ad10-fbcab725469c-1166781576/NY_Manhattan_Q2_2025_FINAL.pdf,0.7,CBRE июнь 2024
+US,office_availability_rate,manhattan_jun,2024,20.1,percent,https://mktgdocs.cbre.com/2299/e8dfd369-28af-410f-ad10-fbcab725469c-1166781576/NY_Manhattan_Q2_2025_FINAL.pdf,0.7,CBRE июнь 2024
+US,office_vacancy,new_york_manhattan,2024,23,percent,https://www.londonpropertyalliance.com/press-release-central-londons-office-market-outperforms-global-peers/,0.7,Манхэттен 2024
+US,office_vacancy_rate,manhattan_jun,2024,15.7,percent,https://mktgdocs.cbre.com/2299/e8dfd369-28af-410f-ad10-fbcab725469c-1166781576/NY_Manhattan_Q2_2025_FINAL.pdf,0.7,CBRE сравнительный июнь 2024
+US,remote_capable_exclusively_remote_share,gallup_remote_capable,2024,26,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,"Gallup через агрегатор; только remote-capable, срез года в комментарии источника"
+US,remote_capable_hybrid_share,gallup_remote_capable,2024,55,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,Gallup hybrid 10-<100% remote через агрегатор
+US,remote_capable_onsite_share,gallup_remote_capable,2024,19,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,Gallup on-site среди remote-capable через агрегатор
+US,remote_hybrid_share_indeed_postings_annual,indeed_us,2024,8.2,percent,https://www.noon.ai/blog/articles/352-remote-job-statistics-2026,0.3,"только сниппет поиска; Indeed Hiring Lab через агрегатор, среднегодовое"
+US,usually_work_from_home_count_acs,workers_16plus,2024,22026371,persons,https://remotelaws.com/statistics/work-from-home-by-state/,0.5,Census ACS B08301 через агрегатор
+US,usually_work_from_home_share_acs,new_york_state,2024,11.8,percent,https://remotelaws.com/statistics/work-from-home-by-state/,0.5,"штат Нью-Йорк, ACS через агрегатор"
+US,usually_work_from_home_share_acs,workers_16plus,2024,13.3,percent,https://remotelaws.com/statistics/work-from-home-by-state/,0.5,"Census ACS B08301 через агрегатор; обычно дома, гибрид в основном не counted"
+US,wfh_share_paid_days_annual_avg,all_full_paid_days,2024,27.6,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,"среднегодовое SWAA, расчёт агрегатора; не сравнивать напрямую с октябрьским срезом"
+US,wfh_share_paid_days_oct,all_full_paid_days,2024,26.4,percent,https://www.workfromhomestatistics.com/,0.5,"WFH Research SWAA через агрегатор; октябрь, 2019 оценка по ATUS"
+US,office_asking_rent,downtown_jun,2025,57.43,USD_per_sqft_year,https://mktgdocs.cbre.com/2299/e8dfd369-28af-410f-ad10-fbcab725469c-1166781576/NY_Manhattan_Q2_2025_FINAL.pdf,0.7,CBRE подрынок июнь 2025
+US,office_asking_rent,manhattan_jun,2025,76.83,USD_per_sqft_year,https://mktgdocs.cbre.com/2299/e8dfd369-28af-410f-ad10-fbcab725469c-1166781576/NY_Manhattan_Q2_2025_FINAL.pdf,0.7,CBRE средняя запрашиваемая аренда
+US,office_asking_rent,midtown_jun,2025,82.28,USD_per_sqft_year,https://mktgdocs.cbre.com/2299/e8dfd369-28af-410f-ad10-fbcab725469c-1166781576/NY_Manhattan_Q2_2025_FINAL.pdf,0.7,CBRE подрынок июнь 2025
+US,office_asking_rent,midtown_south_jun,2025,84.1,USD_per_sqft_year,https://mktgdocs.cbre.com/2299/e8dfd369-28af-410f-ad10-fbcab725469c-1166781576/NY_Manhattan_Q2_2025_FINAL.pdf,0.7,CBRE подрынок июнь 2025
+US,office_availability_rate,manhattan_jun,2025,17.5,percent,https://mktgdocs.cbre.com/2299/e8dfd369-28af-410f-ad10-fbcab725469c-1166781576/NY_Manhattan_Q2_2025_FINAL.pdf,0.7,CBRE availability шире vacancy
+US,office_leasing_activity_ytd,manhattan_h1,2025,14.88,million_sqft,https://mktgdocs.cbre.com/2299/e8dfd369-28af-410f-ad10-fbcab725469c-1166781576/NY_Manhattan_Q2_2025_FINAL.pdf,0.7,CBRE YTD к Q2 2025
+US,office_net_absorption_ytd,manhattan_h1,2025,5.17,million_sqft,https://mktgdocs.cbre.com/2299/e8dfd369-28af-410f-ad10-fbcab725469c-1166781576/NY_Manhattan_Q2_2025_FINAL.pdf,0.7,CBRE YTD
+US,office_vacancy_rate,downtown_jun,2025,16.3,percent,https://mktgdocs.cbre.com/2299/e8dfd369-28af-410f-ad10-fbcab725469c-1166781576/NY_Manhattan_Q2_2025_FINAL.pdf,0.7,CBRE подрынок Манхэттена июнь 2025
+US,office_vacancy_rate,manhattan_jun,2025,14.1,percent,https://mktgdocs.cbre.com/2299/e8dfd369-28af-410f-ad10-fbcab725469c-1166781576/NY_Manhattan_Q2_2025_FINAL.pdf,0.7,CBRE Manhattan июнь 2025
+US,office_vacancy_rate,midtown_jun,2025,12.1,percent,https://mktgdocs.cbre.com/2299/e8dfd369-28af-410f-ad10-fbcab725469c-1166781576/NY_Manhattan_Q2_2025_FINAL.pdf,0.7,CBRE подрынок Манхэттена июнь 2025
+US,office_vacancy_rate,midtown_south_jun,2025,17.9,percent,https://mktgdocs.cbre.com/2299/e8dfd369-28af-410f-ad10-fbcab725469c-1166781576/NY_Manhattan_Q2_2025_FINAL.pdf,0.7,CBRE подрынок Манхэттена июнь 2025
+US,remote_capable_exclusively_remote_share,gallup_remote_capable,2025,28,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,"Gallup через агрегатор; только remote-capable, срез года в комментарии источника"
+US,remote_capable_hybrid_share,gallup_remote_capable,2025,52,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,Gallup hybrid 10-<100% remote через агрегатор
+US,remote_capable_onsite_share,gallup_remote_capable,2025,21,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,Gallup on-site среди remote-capable через агрегатор
+US,remote_hybrid_share_indeed_postings_annual,indeed_us,2025,8.2,percent,https://www.noon.ai/blog/articles/352-remote-job-statistics-2026,0.3,"только сниппет поиска; Indeed Hiring Lab через агрегатор, среднегодовое"
+US,remote_work_pay_cut_willingness,tech_workers_harvard_study,2025,25,percent_of_compensation,https://www.hks.harvard.edu/centers/mrcbg/programs/growthpolicy/home-sweet-home-how-much-do-employees-value-remote-work,0.3,"только сниппет поиска; Harvard/Brown/UCLA tech, offers 2023-2024"
+US,usually_work_from_home_count_acs,new_york_state,2025,1106756,persons,https://remotelaws.com/statistics/work-from-home-by-state/,0.5,штат Нью-Йорк 2025 ACS
+US,usually_work_from_home_count_acs,workers_16plus,2025,21288393,persons,https://remotelaws.com/statistics/work-from-home-by-state/,0.5,Census ACS B08301 через агрегатор
+US,usually_work_from_home_share_acs,new_york_state,2025,11.5,percent,https://remotelaws.com/statistics/work-from-home-by-state/,0.5,"штат Нью-Йорк, ACS через агрегатор"
+US,usually_work_from_home_share_acs,workers_16plus,2025,12.9,percent,https://remotelaws.com/statistics/work-from-home-by-state/,0.5,"Census ACS B08301 через агрегатор; обычно дома, гибрид в основном не counted"
+US,wfh_share_paid_days_annual_avg,all_full_paid_days,2025,27.1,percent,https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,0.5,"среднегодовое SWAA, расчёт агрегатора; не сравнивать напрямую с октябрьским срезом"
+US,wfh_share_paid_days_oct,all_full_paid_days,2025,24.91,percent,https://www.workfromhomestatistics.com/,0.5,"WFH Research SWAA через агрегатор; октябрь, 2019 оценка по ATUS"

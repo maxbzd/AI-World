@@ -1,0 +1,7 @@
+AIWorld/Binaries/
+AIWorld/Intermediate/
+AIWorld/Saved/
+AIWorld/DerivedDataCache/
+AIWorld/.vs/
+AIWorld/*.sln
+AIWorld/*.suo

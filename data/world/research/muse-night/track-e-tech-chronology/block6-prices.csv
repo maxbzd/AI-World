@@ -1,0 +1,621 @@
+country,item,year,price_local,unit,source_url,confidence,comment
+AE,car_rental_day,2025,,AED/day,,0,не найдено: тариф аренды авто в Дубае внутри периода не подтверждён открытыми страницами
+AE,cinema_ticket,2021,36,AED,https://emiratesbz.com/dubai/vox-cinemas-burjuman-49093,0.3,только сниппет; VOX BurJuman стандартный билет по отзыву октября 2021
+AE,cinema_ticket,2024,30,AED,https://manuals.plus/m/ca5a772b9850ec007150307554d70c1694f566a9a4dd7b55217c6a075c5c8607.pdf,0.3,только сниппет; нижняя граница стандартного билета VOX диапазон 30-50
+AE,electric_bike,2024,,AED,,0,не найдено: датированная цена электровелосипеда в Дубае не найдена
+AE,electric_scooter,2024,1550,AED,https://jomla.ae/en/product/xiaomi-m365-pro-black-electric-scooter/,0.65,Xiaomi M365 Pro цена карточки опубликованной в июле 2024 нет в наличии
+AE,electricity_kwh_household,2018,0.23,AED/kWh,https://economictimes.ae/economy/electricity-and-water-tariffs/,0.7,DEWA базовый тариф первая ступень до 2000 кВтч в месяц без топливной надбавки и НДС расписание 2011
+AE,electricity_kwh_household,2019,0.23,AED/kWh,https://economictimes.ae/economy/electricity-and-water-tariffs/,0.7,DEWA базовый тариф первая ступень до 2000 кВтч в месяц без топливной надбавки и НДС расписание 2011
+AE,electricity_kwh_household,2020,0.23,AED/kWh,https://economictimes.ae/economy/electricity-and-water-tariffs/,0.7,DEWA базовый тариф первая ступень до 2000 кВтч в месяц без топливной надбавки и НДС расписание 2011
+AE,electricity_kwh_household,2021,0.23,AED/kWh,https://economictimes.ae/economy/electricity-and-water-tariffs/,0.7,DEWA базовый тариф первая ступень до 2000 кВтч в месяц без топливной надбавки и НДС расписание 2011
+AE,electricity_kwh_household,2022,0.23,AED/kWh,https://economictimes.ae/economy/electricity-and-water-tariffs/,0.7,DEWA базовый тариф первая ступень до 2000 кВтч в месяц без топливной надбавки и НДС расписание 2011
+AE,electricity_kwh_household,2023,0.23,AED/kWh,https://economictimes.ae/economy/electricity-and-water-tariffs/,0.7,DEWA базовый тариф первая ступень до 2000 кВтч в месяц без топливной надбавки и НДС расписание 2011
+AE,electricity_kwh_household,2024,0.23,AED/kWh,https://economictimes.ae/economy/electricity-and-water-tariffs/,0.7,DEWA базовый тариф первая ступень до 2000 кВтч в месяц без топливной надбавки и НДС расписание 2011
+AE,electricity_kwh_household,2025,0.23,AED/kWh,https://economictimes.ae/economy/electricity-and-water-tariffs/,0.7,DEWA базовый тариф первая ступень до 2000 кВтч в месяц без топливной надбавки и НДС расписание 2011
+AE,flight_SHJ_DOH,2025,354,AED,https://gulfnews.com/business/aviation/air-arabia-launches-mega-sale-to-top-destinations-including-india-fly-one-way-from-dh149-1.500213426,0.8,Air Arabia Шарджа Доха акционный минимальный тариф в одну сторону июль 2025 вылет из Шарджи рядом с Дубаем
+AE,flight_SHJ_KWI,2025,199,AED,https://gulfnews.com/business/aviation/air-arabia-launches-mega-sale-to-top-destinations-including-india-fly-one-way-from-dh149-1.500213426,0.8,Air Arabia Шарджа Кувейт акционный минимальный тариф в одну сторону июль 2025 вылет из Шарджи рядом с Дубаем
+AE,flight_SHJ_MCT,2025,149,AED,https://gulfnews.com/business/aviation/air-arabia-launches-mega-sale-to-top-destinations-including-india-fly-one-way-from-dh149-1.500213426,0.8,Air Arabia Шарджа Маскат акционный минимальный тариф в одну сторону июль 2025 вылет из Шарджи рядом с Дубаем
+AE,flight_SHJ_RUH,2025,199,AED,https://gulfnews.com/business/aviation/air-arabia-launches-mega-sale-to-top-destinations-including-india-fly-one-way-from-dh149-1.500213426,0.8,Air Arabia Шарджа Эр-Рияд акционный минимальный тариф в одну сторону июль 2025 вылет из Шарджи рядом с Дубаем
+AE,gym_monthly,2025,99,AED/month,https://gymzone.ae/news/gym-membership-cost-dubai,0.3,только сниппет; GymNation бюджетный абонемент от 99 гайд середины десятилетия
+AE,gym_monthly,2025,279,AED/month,https://dxbproperties.ae/blog/top-10-gyms-in-dubai,0.3,только сниппет; противоречие уровня сети Fitness First абонемент
+AE,iphone_flagship,2018,4229,AED,https://revibe.me/collections/renewed-iphone?iphone-11=45726112055615,0.3,только сниппет; iPhone XS цена нового устройства у реселлера
+AE,iphone_flagship,2019,4219,AED,https://revibe.me/collections/renewed-iphone?iphone-11=45726112055615,0.3,только сниппет; iPhone 11 Pro цена нового устройства у реселлера
+AE,iphone_flagship,2020,4199,AED,https://hatief.com/apple-iphone-12-pro/,0.65,iPhone 12 Pro базовая цена агрегатора
+AE,iphone_flagship,2021,4199,AED,https://hatief.com/apple-iphone-12-pro/,0.65,iPhone 13 Pro базовая цена агрегатора
+AE,iphone_flagship,2022,4299,AED,https://hatief.com/apple-iphone-12-pro/,0.65,iPhone 14 Pro базовая цена агрегатора
+AE,iphone_flagship,2023,4299,AED,https://uae.sharafdg.com/product/apple-iphone-15-pro-128gb-blue-titanium-with-facetime-middle-east-version/?promo=3152851,0.3,только сниппет; iPhone 15 Pro 128GB
+AE,iphone_flagship,2024,4299,AED,https://www.refab.me/products/iphone-16-pro,0.3,только сниппет; iPhone 16 Pro 128GB стартовая цена
+AE,iphone_flagship,2025,4299,AED,https://www.gadgets360.com/mobiles/features/iphone-17-global-price-comparison-cheapest-country-9248694,0.8,iPhone 17 Pro 256GB цена сентября 2025
+AE,iphone_flagship,2025,4699,AED,https://revibe.me/search?q=iphone+17+pro+max+,0.3,только сниппет; противоречие: iPhone 17 Pro цена нового устройства у реселлера выше
+AE,laptop,2020,4199,AED,https://istyle.ae/blogs/istyle-blogs/macbook-air-m2-vs-m1-what-are-the-differnces,0.3,только сниппет; MacBook Air M1 стартовая цена по сравнению реселлера
+AE,laptop,2022,4999,AED,https://istyle.ae/blogs/istyle-blogs/macbook-air-m2-vs-m1-what-are-the-differnces,0.3,только сниппет; MacBook Air M2 стартовая цена по сравнению реселлера
+AE,netflix_standard_monthly,2018,39,AED/month,https://www.khaleejtimes.com/entertainment/netflix-warner-bros-paramount-bid-impact-uae-viewers,0.55,Standard цена до повышения 2024 подтверждена ретроспективно
+AE,netflix_standard_monthly,2019,39,AED/month,https://www.khaleejtimes.com/entertainment/netflix-warner-bros-paramount-bid-impact-uae-viewers,0.55,Standard цена до повышения 2024 подтверждена ретроспективно
+AE,netflix_standard_monthly,2020,39,AED/month,https://www.khaleejtimes.com/entertainment/netflix-warner-bros-paramount-bid-impact-uae-viewers,0.55,Standard цена до повышения 2024 подтверждена ретроспективно
+AE,netflix_standard_monthly,2021,39,AED/month,https://www.khaleejtimes.com/entertainment/netflix-warner-bros-paramount-bid-impact-uae-viewers,0.55,Standard цена до повышения 2024 подтверждена ретроспективно
+AE,netflix_standard_monthly,2022,39,AED/month,https://www.picodi.com/ae/bargain-hunting/price-of-subscriptions,0.8,Standard цена октября 2022 по официальным сайтам сервисов
+AE,netflix_standard_monthly,2023,39,AED/month,https://www.khaleejtimes.com/entertainment/netflix-warner-bros-paramount-bid-impact-uae-viewers,0.55,Standard цена до повышения 2024 подтверждена ретроспективно
+AE,netflix_standard_monthly,2024,49,AED/month,https://www.khaleejtimes.com/entertainment/netflix-warner-bros-paramount-bid-impact-uae-viewers,0.8,Standard после повышения 2024
+AE,netflix_standard_monthly,2025,49,AED/month,https://www.khaleejtimes.com/entertainment/netflix-warner-bros-paramount-bid-impact-uae-viewers,0.8,Standard после повышения 2024
+AE,playstation,2020,2099,AED,https://reviewcentralme.com/2020/09/17/sony-officially-announces-the-playstation-5-pricing-details-releasing-this-november/,0.8,PS5 с дисководом официальная цена ОАЭ с запуска ноября 2020
+AE,playstation,2021,2099,AED,https://reviewcentralme.com/2020/09/17/sony-officially-announces-the-playstation-5-pricing-details-releasing-this-november/,0.6,PS5 с дисководом цена запуска без подтверждённого повышения
+AE,playstation,2022,2099,AED,https://reviewcentralme.com/2020/09/17/sony-officially-announces-the-playstation-5-pricing-details-releasing-this-november/,0.6,PS5 с дисководом цена запуска без подтверждённого повышения
+AE,playstation,2023,2099,AED,https://www.virginmegastore.ae/en/gaming/playstation-hardware-accessories/playstation-consoles/sony-playstation-ps5-console/p/850646,0.3,только сниппет; PS5 розничная цена магазина
+AE,playstation,2024,2099,AED,https://www.virginmegastore.ae/en/gaming/playstation-hardware-accessories/playstation-consoles/sony-playstation-ps5-console/p/850646,0.3,только сниппет; PS5 розничная цена магазина
+AE,playstation,2025,2099,AED,https://www.virginmegastore.ae/en/gaming/playstation-hardware-accessories/playstation-consoles/sony-playstation-ps5-console/p/850646,0.3,только сниппет; PS5 розничная цена магазина
+AE,smart_speaker,2024,,AED,,0,не найдено: надёжная датированная цена умной колонки в ОАЭ не найдена
+AE,smartphone_asp_market,2023,1772,AED,https://en.aletihad.ae/news/business/4456680/uae-sees-dh6-6b-in-mobile-phone-imports-as-sellers-turn-to-5,0.85,средняя цена смартфона первые 9 месяцев 2023 по IDC
+AE,smartphone_asp_market,2025,1739,AED,https://www.businesstec.news/22050,0.3,только сниппет; ASP смартфонов 2025 по IDC
+AE,smartphone_asp_market,2025,1633,AED,https://uaefeed.com/news/uae-s-mobile-phone-sales-soar-to-aed-2-61-billion-showcasing-industry-growth-and-opportunity,0.3,только сниппет; противоречие периода: средняя цена только за первый квартал 2025
+AE,solar_panels_5kw_install,2025,20000,AED,https://solarmatch.ae/guides/solar-panel-cost-dubai-villa/,0.6,нижняя граница диапазона 20000-30000 за 5кВт с установкой гайды 2025-2026
+AE,spotify_premium_monthly,2018,19.99,AED/month,https://www.digitalmusicnews.com/2018/11/14/spotify-official-uae-mena-launch/,0.85,Premium цена запуска в ОАЭ ноябрь 2018
+AE,spotify_premium_monthly,2019,19.99,AED/month,https://www.digitalmusicnews.com/2018/11/14/spotify-official-uae-mena-launch/,0.6,Premium цена запуска без подтверждённого повышения
+AE,spotify_premium_monthly,2020,19.99,AED/month,https://www.digitalmusicnews.com/2018/11/14/spotify-official-uae-mena-launch/,0.6,Premium цена запуска без подтверждённого повышения
+AE,spotify_premium_monthly,2021,19.99,AED/month,https://www.creatoreconomyiq.com/news/what-s-the-value-of-spotify-subscription-across-100-music-markets,0.8,Premium цена на конец 2021
+AE,spotify_premium_monthly,2022,19.99,AED/month,https://www.picodi.com/ae/bargain-hunting/price-of-subscriptions,0.8,Premium цена октября 2022
+AE,spotify_premium_monthly,2023,21.99,AED/month,https://www.digitalmusicnews.com/2020/11/05/how-much-does-spotify-cost/,0.3,только сниппет; цена 21.99 в обновлении 2024 переход отнесён к 2023
+AE,spotify_premium_monthly,2024,21.99,AED/month,https://www.digitalmusicnews.com/2020/11/05/how-much-does-spotify-cost/,0.3,только сниппет; Premium Individual обновление апреля 2024
+AE,spotify_premium_monthly,2025,23.99,AED/month,https://rasid.app/price-increases,0.3,только сниппет; повышение с сентября 2025 с 21.99
+AE,spotify_premium_monthly,2025,31.99,AED/month,https://www.musicbusinessworldwide.com/spotify-scraps-new-premium-lite-tier-in-india-indonesia-saudi-arabia-uae-and-south-africa/,0.3,только сниппет; противоречие последовательности: новая структура тарифов ноября 2025 Standard 31.99
+AE,tv,2022,1799,AED,https://www.carrefouruae.com/mafuae/en/uhd-tv/sony-tv-kd-55x75k/p/1920437,0.3,только сниппет; Sony Bravia X75K 55 дюймов модель 2022 цена магазина дата не стартовая
+AE,tv,2023,2799,AED,https://sonyworld.ae/products/sony-kd-55-x85l-series-full-array-led-4k-ultra-hd-high-dynamic-range-hdr-smart-tv-google-tv-1?cid=scp-ga-20094&media_type=image&variant=40746595024975,0.3,только сниппет; Sony Bravia X85L 55 дюймов модель 2023 цена магазина
+AE,tv,2024,2425,AED,https://www.carrefouruae.com/mafuae/en/uhd-tv/sony-uhd-4k-tv-55-k-55s30/p/2176013,0.3,только сниппет; Sony Bravia 3 55 дюймов модель 2024 цена магазина
+AE,xbox,2020,2100,AED,https://www.esquireme.com/gaming/48160-you-can-now-pre-order-xbox-series-x-and-s-in-the-uae,0.8,Xbox Series X предзаказ в ОАЭ ноябрь 2020
+AE,xbox,2020,2099,AED,https://www.picodi.com/ae/bargain-hunting/the-price-of-being-a-gamer,0.3,только сниппет; противоречие округления Xbox Series X цена ноября 2020
+AE,xbox,2025,2099,AED,https://www.khaleejtimes.com/business/tech/xbox-console-uae-cost-after-worldwide-price-hike,0.3,только сниппет; Xbox Series X 1TB цена до повышения 2026
+DE,car_rental_day,2025,,EUR,,0,не найдено: датированного исторического среднего тарифа аренды авто в Берлине 2018-2025 нет
+DE,cinema_ticket,2018,8.54,EUR,https://www.ffa.de/files/dokumentenverwaltung/studien%20mafo%20%28bearbeitet%20HS%29/2019/FFA_Programmkinostudie_2018.pdf,0.3,средний билет FFA по стране; только сниппет
+DE,cinema_ticket,2019,8.63,EUR,https://www.ffa.de/files/dokumentenverwaltung/Kinoergebnisse/1-Kinoergebnis/Kinoergebnis_2023.pdf,0.3,средний билет FFA; только сниппет
+DE,cinema_ticket,2020,8.35,EUR,https://www.ffa.de/files/dokumentenverwaltung/Kinoergebnisse/1-Kinoergebnis/Kinoergebnis_2023.pdf,0.3,средний билет FFA; только сниппет
+DE,cinema_ticket,2021,8.87,EUR,https://www.ffa.de/files/dokumentenverwaltung/Kinoergebnisse-ab-2025/1%20Kino-%20und%20Filmergebnisse/Kino-%20und%20Filmergebnisse%202025.pdf,0.9,"средний билет FFA, брутто"
+DE,cinema_ticket,2022,9.26,EUR,https://www.ffa.de/files/dokumentenverwaltung/Kinoergebnisse-ab-2025/1%20Kino-%20und%20Filmergebnisse/Kino-%20und%20Filmergebnisse%202025.pdf,0.9,"средний билет FFA, брутто"
+DE,cinema_ticket,2023,9.71,EUR,https://www.ffa.de/files/dokumentenverwaltung/Kinoergebnisse-ab-2025/1%20Kino-%20und%20Filmergebnisse/Kino-%20und%20Filmergebnisse%202025.pdf,0.9,"средний билет FFA, брутто"
+DE,cinema_ticket,2024,9.64,EUR,https://www.ffa.de/files/dokumentenverwaltung/Kinoergebnisse-ab-2025/1%20Kino-%20und%20Filmergebnisse/Kino-%20und%20Filmergebnisse%202025.pdf,0.9,"средний билет FFA, брутто"
+DE,cinema_ticket,2025,10.05,EUR,https://www.ffa.de/files/dokumentenverwaltung/Kinoergebnisse-ab-2025/1%20Kino-%20und%20Filmergebnisse/Kino-%20und%20Filmergebnisse%202025.pdf,0.9,"средний билет FFA, брутто"
+DE,electric_bike,2022,2800,EUR,https://www.ziv-zweirad.de/ziv-marktdaten-fahrraeder-und-e-bikes-2023-die-zahlen-im-detail/,0.9,"средняя брутто-цена e-bike ZIV, все каналы"
+DE,electric_bike,2023,2950,EUR,https://www.ziv-zweirad.de/ziv-marktdaten-fahrraeder-und-e-bikes-2023-die-zahlen-im-detail/,0.9,"средняя брутто-цена e-bike ZIV, все каналы"
+DE,electric_bike,2024,2650,EUR,https://www.ziv-zweirad.de/2025/03/12/fahrradbranche-robust-in-herausfordernden-zeiten/,0.3,"средняя брутто-цена e-bike ZIV, все каналы; только сниппет"
+DE,electric_bike,2025,2550,EUR,https://www.elektrofahrrad24.de/blog/e-bike-verkauf-ziv-2025,0.3,средняя цена e-bike ZIV в пересказе; только сниппет
+DE,electric_scooter,2020,549,EUR,https://www.allround-pc.com/news/xiaomi-stellt-zwei-neue-e-scooter-mit-strassenzulassung-vor,0.7,"Xiaomi Mi Electric Scooter Pro 2, цена запуска в Германии с допуском на дороги"
+DE,electric_scooter,2020,399,EUR,https://www.allround-pc.com/news/xiaomi-stellt-zwei-neue-e-scooter-mit-strassenzulassung-vor,0.7,"Xiaomi Mi Electric Scooter 1S, младшая модель того же запуска"
+DE,electricity_kwh_household,2018,0.299,EUR/kWh,https://www.electrify-europe.eu/en/electricite/prix/,0.85,"первое полугодие; Eurostat nrg_pc_204 через Electrify Europe; домохозяйства 2500-4999 кВтч/год, все налоги"
+DE,electricity_kwh_household,2019,0.309,EUR/kWh,https://www.electrify-europe.eu/en/electricite/prix/,0.85,"первое полугодие; Eurostat nrg_pc_204 через Electrify Europe; домохозяйства 2500-4999 кВтч/год, все налоги"
+DE,electricity_kwh_household,2020,0.304,EUR/kWh,https://www.electrify-europe.eu/en/electricite/prix/,0.85,"первое полугодие; Eurostat nrg_pc_204 через Electrify Europe; домохозяйства 2500-4999 кВтч/год, все налоги"
+DE,electricity_kwh_household,2021,0.319,EUR/kWh,https://www.electrify-europe.eu/en/electricite/prix/,0.85,"первое полугодие; Eurostat nrg_pc_204 через Electrify Europe; домохозяйства 2500-4999 кВтч/год, все налоги"
+DE,electricity_kwh_household,2022,0.328,EUR/kWh,https://www.electrify-europe.eu/en/electricite/prix/,0.85,"первое полугодие; Eurostat nrg_pc_204 через Electrify Europe; домохозяйства 2500-4999 кВтч/год, все налоги"
+DE,electricity_kwh_household,2023,0.413,EUR/kWh,https://www.electrify-europe.eu/en/electricite/prix/,0.85,"первое полугодие; Eurostat nrg_pc_204 через Electrify Europe; домохозяйства 2500-4999 кВтч/год, все налоги"
+DE,electricity_kwh_household,2024,0.395,EUR/kWh,https://www.electrify-europe.eu/en/electricite/prix/,0.85,"первое полугодие; Eurostat nrg_pc_204 через Electrify Europe; домохозяйства 2500-4999 кВтч/год, все налоги"
+DE,electricity_kwh_household,2024,0.3943,EUR/kWh,https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20250506-2,1.0,"Eurostat, домохозяйства, 2-е полугодие 2024, 39.43 EUR за 100 кВт·ч, страница открыта координатором"
+DE,electricity_kwh_household,2025,0.384,EUR/kWh,https://www.electrify-europe.eu/en/electricite/prix/,0.85,"первое полугодие; Eurostat nrg_pc_204 через Electrify Europe; домохозяйства 2500-4999 кВтч/год, все налоги"
+DE,flight_BER_AMS,2025,,EUR,,0,не найдено: датированного исторического среднего тарифа 2018-2025 нет; агрегаторы дают только последние 12 месяцев на декабрь 2026
+DE,flight_BER_FRA,2025,,EUR,,0,не найдено: датированного исторического среднего тарифа 2018-2025 нет; агрегаторы дают только последние 12 месяцев на декабрь 2026
+DE,flight_BER_MUC,2025,,EUR,,0,не найдено: датированного исторического среднего тарифа 2018-2025 нет; агрегаторы дают только последние 12 месяцев на декабрь 2026
+DE,flight_BER_VIE,2025,,EUR,,0,не найдено: датированного исторического среднего тарифа 2018-2025 нет; агрегаторы дают только последние 12 месяцев на декабрь 2026
+DE,gym_monthly,2024,46.95,EUR/month,http://www.frankfurt-live.com/fitnessketten-bauen-ihren-marktanteil-weiter-aus,0.8,"средний месячный взнос за стандартное членство на 12 месяцев, Deloitte/DSSV, брутто"
+DE,iphone_flagship,2018,1149,EUR,https://everymac.com/devices/global-prices/all-msrp-iphone-prices-in-germany.html,0.3,iPhone Xs; стартовая цена базовой версии; только сниппет
+DE,iphone_flagship,2019,1149,EUR,https://www.cio.de/article/4044407/iphone-17-pro-so-teuer-koennte-das-naechste-iphone-werden.html,0.7,iPhone 11 Pro; стартовая цена базовой версии
+DE,iphone_flagship,2020,1120,EUR,https://www.cio.de/article/4044407/iphone-17-pro-so-teuer-koennte-das-naechste-iphone-werden.html,0.7,iPhone 12 Pro; стартовая цена; ниже из-за временного снижения НДС в Германии
+DE,iphone_flagship,2021,1149,EUR,https://www.cio.de/article/4044407/iphone-17-pro-so-teuer-koennte-das-naechste-iphone-werden.html,0.7,iPhone 13 Pro; стартовая цена базовой версии
+DE,iphone_flagship,2022,1299,EUR,https://www.cio.de/article/4044407/iphone-17-pro-so-teuer-koennte-das-naechste-iphone-werden.html,0.7,iPhone 14 Pro; стартовая цена базовой версии
+DE,iphone_flagship,2023,1199,EUR,https://www.cio.de/article/4044407/iphone-17-pro-so-teuer-koennte-das-naechste-iphone-werden.html,0.7,iPhone 15 Pro; стартовая цена базовой версии
+DE,iphone_flagship,2024,1199,EUR,https://www.cio.de/article/4044407/iphone-17-pro-so-teuer-koennte-das-naechste-iphone-werden.html,0.7,iPhone 16 Pro; стартовая цена базовой версии 128 ГБ
+DE,iphone_flagship,2025,1299,EUR,https://www.appticker-news.de/news/iphone-17-pro-iphone-17-pro-max-das-sind-apples,0.75,"iPhone 17 Pro; стартовая цена базовой версии 256 ГБ, сентябрь 2025"
+DE,laptop,2022,804,EUR,https://www.businesscoot.com/en/study/the-market-for-laptops-germany,0.3,средняя цена ноутбука по исследованию рынка; только сниппет
+DE,netflix_standard_monthly,2018,10.99,EUR/month,https://movieradar.tv/abo-preise,0.75,Netflix Standard; цена года; хроника MovieRadar
+DE,netflix_standard_monthly,2019,11.99,EUR/month,https://movieradar.tv/abo-preise,0.75,Netflix Standard; повышение в апреле 2019 с 10.99; хроника MovieRadar
+DE,netflix_standard_monthly,2020,11.99,EUR/month,https://movieradar.tv/abo-preise,0.75,Netflix Standard; цена года; хроника MovieRadar
+DE,netflix_standard_monthly,2021,12.99,EUR/month,https://movieradar.tv/abo-preise,0.75,Netflix Standard; повышение 14.01.2021 с 11.99; хроника MovieRadar
+DE,netflix_standard_monthly,2022,12.99,EUR/month,https://movieradar.tv/abo-preise,0.75,Netflix Standard; цена года; хроника MovieRadar
+DE,netflix_standard_monthly,2023,12.99,EUR/month,https://movieradar.tv/abo-preise,0.75,Netflix Standard; цена года; хроника MovieRadar
+DE,netflix_standard_monthly,2024,13.99,EUR/month,https://movieradar.tv/abo-preise,0.75,Netflix Standard; повышение в апреле 2024 с 12.99; хроника MovieRadar
+DE,netflix_standard_monthly,2025,13.99,EUR/month,https://movieradar.tv/abo-preise,0.75,Netflix Standard; цена года; хроника MovieRadar
+DE,playstation,2018,399,EUR,https://notesread.com/comparison-ps4-pro-vs-xbox-one-x/,0.3,PS4 Pro; европейская рекомендованная цена; только сниппет
+DE,playstation,2019,399,EUR,https://notesread.com/comparison-ps4-pro-vs-xbox-one-x/,0.3,PS4 Pro; европейская рекомендованная цена; только сниппет
+DE,playstation,2020,499.99,EUR,https://platprices.com/blog/168-ps5-price-history,0.7,PS5 с дисководом; старт в Европе 19.11.2020; европейская рекомендованная цена Sony
+DE,playstation,2021,499.99,EUR,https://platprices.com/blog/168-ps5-price-history,0.7,PS5 с дисководом; европейская рекомендованная цена Sony
+DE,playstation,2022,549.99,EUR,https://platprices.com/blog/168-ps5-price-history,0.7,PS5 с дисководом; повышение 25.08.2022 с 499.99; европейская рекомендованная цена Sony
+DE,playstation,2023,549.99,EUR,https://platprices.com/blog/168-ps5-price-history,0.7,PS5 с дисководом; европейская рекомендованная цена Sony
+DE,playstation,2024,549.99,EUR,https://platprices.com/blog/168-ps5-price-history,0.7,PS5 с дисководом; европейская рекомендованная цена Sony
+DE,playstation,2025,549.99,EUR,https://platprices.com/blog/168-ps5-price-history,0.7,PS5 с дисководом; в 2025 подорожала только Digital Edition; европейская рекомендованная цена Sony
+DE,playstation_ps5_disc,2020,499.99,EUR,https://platprices.com/blog/168-ps5-price-history,0.5,"PS5 с дисководом, стартовая цена Европы 19.11.2020, страница открыта координатором"
+DE,playstation_ps5_disc,2022,549.99,EUR,https://platprices.com/blog/168-ps5-price-history,0.5,"PS5 с дисководом, цена Европы после повышения 25.08.2022, страница открыта координатором"
+DE,smart_speaker,2019,59.99,EUR,https://www.nextpit.de/tests/amazon-echo-dot-2019-test,0.3,"Amazon Echo Dot 3-го поколения, цена запуска; только сниппет"
+DE,smart_speaker,2022,65,EUR,https://www.nextpit.de/tests/amazon-echo-dot-5rd-gen-test,0.65,"Amazon Echo Dot 5-го поколения, рекомендованная цена около 65 евро без часов"
+DE,smartphone_asp_market,2019,519,EUR,https://www.bitkom.org/sites/default/files/2020-02/bitkom-pressekonferenz-smartphone-markt-20-02-2020-prasentation_final.pdf,0.3,средняя цена смартфона Bitkom; только сниппет
+DE,smartphone_asp_market,2020,536,EUR,https://www.bitkom.org/sites/default/files/2020-02/bitkom-pressekonferenz-smartphone-markt-20-02-2020-prasentation_final.pdf,0.3,"средняя цена смартфона Bitkom, прогноз февраля 2020; только сниппет"
+DE,smartphone_asp_market,2021,539,EUR,https://www.bitkom.org/Presse/Presseinformation/Smartphone-Markt-waechst-368-Milliarden-Euro,0.85,средняя цена смартфона Bitkom
+DE,smartphone_asp_market,2022,549,EUR,https://www.bitkom.org/Presse/Presseinformation/Smartphone-Markt-Konjunktur-Trends-2023,0.85,средняя цена смартфона Bitkom
+DE,smartphone_asp_market,2022,634,EUR,https://www.klamm.de/news/smartphone-verkaeufe-2022-mehr-umsatz-und-rund-drei-viertel-5g-faehig-14N220639.html,0.3,"средняя цена по gfu/HEMIX; противоречие с Bitkom 549, другая методика; только сниппет"
+DE,smartphone_asp_market,2023,567,EUR,https://www.bitkom.org/Presse/Presseinformation/Markt-Smartphones-waechst,0.3,средняя цена смартфона Bitkom; только сниппет
+DE,smartphone_asp_market,2023,701,EUR,https://www.moebelmarkt.de/beitrag/gfu-home-electronics-markt-verliert-44,0.3,"средняя цена по gfu/HEMIX, впервые выше 700; противоречие с Bitkom 567, другая методика; только сниппет"
+DE,smartphone_asp_market,2024,523,EUR,https://www.bitkom.org/Presse/Presseinformation/Markt-Smartphones-waechst,0.3,"средняя цена смартфона Bitkom, прогноз февраля 2024; только сниппет"
+DE,smartphone_asp_market,2024,591,EUR,https://www.bitkom.org/Presse/Presseinformation/mehr-als-40-Mrd.-Euro-Umsatz-Smartphones,0.85,"средняя цена смартфона Bitkom, фактическое значение из релиза 2025; противоречит прогнозу 523"
+DE,smartphone_asp_market,2025,605,EUR,https://www.bitkom.org/Presse/Presseinformation/mehr-als-40-Mrd.-Euro-Umsatz-Smartphones,0.8,"средняя цена смартфона Bitkom, прогноз февраля 2025"
+DE,solar_panels_5kw_install,2018,7500,EUR,https://gruenes.haus/photovoltaik-preisentwicklung/,0.6,средняя нетто-цена готовой крышной установки 5 кВт без накопителя; коммерческий агрегатор
+DE,solar_panels_5kw_install,2019,7250,EUR,https://gruenes.haus/photovoltaik-preisentwicklung/,0.6,средняя нетто-цена готовой крышной установки 5 кВт без накопителя; коммерческий агрегатор
+DE,solar_panels_5kw_install,2020,6750,EUR,https://gruenes.haus/photovoltaik-preisentwicklung/,0.6,средняя нетто-цена готовой крышной установки 5 кВт без накопителя; коммерческий агрегатор
+DE,solar_panels_5kw_install,2021,7000,EUR,https://gruenes.haus/photovoltaik-preisentwicklung/,0.6,средняя нетто-цена готовой крышной установки 5 кВт без накопителя; коммерческий агрегатор
+DE,solar_panels_5kw_install,2022,6750,EUR,https://gruenes.haus/photovoltaik-preisentwicklung/,0.6,средняя нетто-цена готовой крышной установки 5 кВт без накопителя; коммерческий агрегатор
+DE,solar_panels_5kw_install,2023,7250,EUR,https://gruenes.haus/photovoltaik-preisentwicklung/,0.6,средняя нетто-цена готовой крышной установки 5 кВт без накопителя; коммерческий агрегатор
+DE,solar_panels_5kw_install,2024,6000,EUR,https://gruenes.haus/photovoltaik-preisentwicklung/,0.6,средняя нетто-цена готовой крышной установки 5 кВт без накопителя; коммерческий агрегатор
+DE,solar_panels_5kw_install,2025,5300,EUR,https://gruenes.haus/photovoltaik-preisentwicklung/,0.6,средняя нетто-цена готовой крышной установки 5 кВт без накопителя; коммерческий агрегатор
+DE,spotify_premium_monthly,2018,9.99,EUR/month,https://www.computerbase.de/news/apps/musikstreaming-spotify-premium-wird-noch-teurer-als-erwartet.93886/,0.8,Spotify Premium Individual; цена года
+DE,spotify_premium_monthly,2019,9.99,EUR/month,https://www.computerbase.de/news/apps/musikstreaming-spotify-premium-wird-noch-teurer-als-erwartet.93886/,0.8,Spotify Premium Individual; цена года
+DE,spotify_premium_monthly,2020,9.99,EUR/month,https://www.computerbase.de/news/apps/musikstreaming-spotify-premium-wird-noch-teurer-als-erwartet.93886/,0.8,Spotify Premium Individual; цена года
+DE,spotify_premium_monthly,2021,9.99,EUR/month,https://www.computerbase.de/news/apps/musikstreaming-spotify-premium-wird-noch-teurer-als-erwartet.93886/,0.8,Spotify Premium Individual; цена года
+DE,spotify_premium_monthly,2022,9.99,EUR/month,https://www.computerbase.de/news/apps/musikstreaming-spotify-premium-wird-noch-teurer-als-erwartet.93886/,0.8,Spotify Premium Individual; цена года
+DE,spotify_premium_monthly,2023,10.99,EUR/month,https://www.computerbase.de/news/apps/musikstreaming-spotify-premium-wird-noch-teurer-als-erwartet.93886/,0.8,Spotify Premium Individual; повышение 02.10.2023 с 9.99
+DE,spotify_premium_monthly,2024,10.99,EUR/month,https://www.computerbase.de/news/apps/musikstreaming-spotify-premium-wird-noch-teurer-als-erwartet.93886/,0.8,Spotify Premium Individual; цена года
+DE,spotify_premium_monthly,2025,12.99,EUR/month,https://www.computerbase.de/news/apps/musikstreaming-spotify-premium-wird-noch-teurer-als-erwartet.93886/,0.8,Spotify Premium Individual; повышение 14.08.2025 с 10.99
+DE,tv,2020,598,EUR,https://www.notebookcheck.com/TV-Geraete-4K-UHD-Fernseher-dominieren-das-Wohnzimmer.516099.0.html,0.3,средняя цена проданного телевизора gfu/ZVEI; только сниппет
+DE,tv,2021,694,EUR,https://www.galaxus.be/de/page/deutsche-kaufen-weniger-tv-geraete-dafuer-im-schnitt-teurere-22601,0.3,средняя цена проданного телевизора gfu за полный год; только сниппет
+DE,tv,2021,649,EUR,https://nielseniq.com/global/de/news-center/2022/herausfordernde-zeiten-fur-den-unterhaltungselektronikmarkt/,0.85,"средняя цена телевизора GfK только за первое полугодие 2021; не противоречие, другой период"
+DE,tv,2022,706,EUR,https://nielseniq.com/global/de/news-center/2022/herausfordernde-zeiten-fur-den-unterhaltungselektronikmarkt/,0.85,средняя цена телевизора GfK за первое полугодие 2022
+DE,xbox,2018,499,EUR,https://notesread.com/comparison-ps4-pro-vs-xbox-one-x/,0.3,Xbox One X; европейская рекомендованная цена; только сниппет
+DE,xbox,2019,499,EUR,https://notesread.com/comparison-ps4-pro-vs-xbox-one-x/,0.3,Xbox One X; европейская рекомендованная цена; только сниппет
+DE,xbox,2020,499.99,EUR,https://en.namu.wiki/w/Xbox%20Series%20X%7CS?from=XSX%7CS,0.3,Xbox Series X; старт 10.11.2020; европейская цена; только сниппет
+DE,xbox,2021,499.99,EUR,https://en.namu.wiki/w/Xbox%20Series%20X%7CS?from=XSX%7CS,0.3,Xbox Series X; европейская цена; только сниппет
+DE,xbox,2022,499.99,EUR,https://en.namu.wiki/w/Xbox%20Series%20X%7CS?from=XSX%7CS,0.3,Xbox Series X; европейская цена; только сниппет
+DE,xbox,2023,549.99,EUR,https://en.namu.wiki/w/Xbox%20Series%20X%7CS?from=XSX%7CS,0.3,Xbox Series X; повышение в Европе летом 2023 с 499.99; европейская цена; только сниппет
+DE,xbox,2024,549.99,EUR,https://en.namu.wiki/w/Xbox%20Series%20X%7CS?from=XSX%7CS,0.3,Xbox Series X; европейская цена; только сниппет
+DE,xbox,2025,599.99,EUR,https://en.namu.wiki/w/Xbox%20Series%20X%7CS?from=XSX%7CS,0.3,Xbox Series X; повышение в мае 2025 с 549.99; европейская цена; только сниппет
+GB,car_rental_day,2023,,GBP/day,,0,Не найдено: сопоставимой средней дневной аренды авто London не найдено
+GB,cinema_ticket,2018,7.21,GBP,https://pennypast.co.uk/cinema-index,0.3,Только сниппет: BFI
+GB,cinema_ticket,2019,7.12,GBP,https://www.bfi.org.uk/news/official-2022-statistics,0.9,BFI средняя цена билета UK
+GB,cinema_ticket,2020,6.98,GBP,https://pennypast.co.uk/cinema-index,0.3,Только сниппет: BFI
+GB,cinema_ticket,2020,6.74,GBP,https://pennypast.co.uk/cinema-index,0.3,"Только сниппет: UK Cinema Association расчёт, противоречие с BFI"
+GB,cinema_ticket,2021,7.32,GBP,https://www.bfi.org.uk/news/official-2022-statistics,0.9,BFI средняя цена билета UK
+GB,cinema_ticket,2022,7.7,GBP,https://www.bfi.org.uk/news/official-2022-statistics,0.9,BFI средняя цена билета UK
+GB,cinema_ticket,2023,7.92,GBP,https://pennypast.co.uk/cinema-index,0.3,Только сниппет: средняя UK
+GB,cinema_ticket,2024,7.73,GBP,https://pennypast.co.uk/cinema-index,0.3,Только сниппет: UK Cinema Association
+GB,cinema_ticket,2025,8.01,GBP,https://pennypast.co.uk/cinema-index,0.3,Только сниппет: UK Cinema Association
+GB,electric_bike,2022,,GBP,,0,Не найдено: средней цены e-bike GB за год не найдено
+GB,electric_scooter,2019,498.99,GBP,https://www.techadvisor.com/article/720244/xiaomi-electric-scooter-pro-review.html,0.3,"Только сниппет: Xiaomi M365 Pro GB 2019, другие ритейлеры давали 599, противоречие"
+GB,electric_scooter,2019,599,GBP,https://www.expertreviews.co.uk/archived/xiaomi-m365-pro-review,0.3,"Только сниппет: Xiaomi M365 Pro GB у другого ритейлера, противоречие с 498.99"
+GB,electric_scooter,2020,489,GBP,https://www.expertreviews.co.uk/archived/xiaomi-m365-pro-review,0.3,Только сниппет: Xiaomi M365 цена GB в обзоре Pro 2020
+GB,electricity_kwh_household,2018,,GBP/kWh,,0,"Не найдено: Ofgem price cap начался в январе 2019, сопоставимого cap-значения за 2018 нет"
+GB,electricity_kwh_household,2019,0.179,GBP/kWh,https://www.gov.scot/publications/fuel-poverty-scenario-modelling-based-on-ofgem-energy-price-caps-up-to-april-to-june-2026/,0.9,"Ofgem price cap GB average direct debit, weighted average 2019, 17.9p/kWh"
+GB,electricity_kwh_household,2020,0.18,GBP/kWh,https://lookinto.co.uk/energy/price-cap-history-appliance-costs/,0.3,Только сниппет: Ofgem cap около 18p/kWh в 2020
+GB,electricity_kwh_household,2021,0.19,GBP/kWh,https://lookinto.co.uk/energy/price-cap-history-appliance-costs/,0.3,Только сниппет: Ofgem cap около 19p/kWh апр-сен 2021
+GB,electricity_kwh_household,2022,0.277,GBP/kWh,https://www.gov.scot/publications/fuel-poverty-scenario-modelling-based-on-ofgem-energy-price-caps-up-to-april-to-june-2026/,0.9,"Weighted average 2022 с учётом Energy Price Guarantee, 27.7p/kWh"
+GB,electricity_kwh_household,2023,0.309,GBP/kWh,https://www.gov.scot/publications/fuel-poverty-scenario-modelling-based-on-ofgem-energy-price-caps-up-to-april-to-june-2026/,0.9,"Weighted average 2023 с учётом Energy Price Guarantee, 30.9p/kWh"
+GB,electricity_kwh_household,2024,0.249,GBP/kWh,https://www.gov.scot/publications/fuel-poverty-scenario-modelling-based-on-ofgem-energy-price-caps-up-to-april-to-june-2026/,0.9,"Среднее 2024 Ofgem cap GB average, 24.9p/kWh"
+GB,electricity_kwh_household,2025,0.263,GBP/kWh,https://www.gov.scot/publications/fuel-poverty-scenario-modelling-based-on-ofgem-energy-price-caps-up-to-april-to-june-2026/,0.85,"Ofgem cap окт-дек 2025, 26.3p/kWh, не среднегодовая"
+GB,flight_LCY_AMS,2023,113,GBP,https://thepointsguy.com/airline/here-are-19-of-the-cheapest-destinations-to-fly-to-from-londons-airports,0.5,"Стартовая цена туда-обратно, диапазон 113-125, Skyscanner дек 2022-ноя 2023, не средняя"
+GB,flight_LHR_DUB,2023,48,GBP,https://thepointsguy.com/airline/here-are-19-of-the-cheapest-destinations-to-fly-to-from-londons-airports,0.5,"Стартовая цена туда-обратно BA, диапазон 48-51, Skyscanner дек 2022-ноя 2023, не средняя"
+GB,flight_LHR_OSL,2023,54,GBP,https://thepointsguy.com/airline/here-are-19-of-the-cheapest-destinations-to-fly-to-from-londons-airports,0.5,"Стартовая цена туда-обратно, диапазон 54-68, Skyscanner дек 2022-ноя 2023, не средняя"
+GB,flight_STN_EDI,2023,22,GBP,https://thepointsguy.com/airline/here-are-19-of-the-cheapest-destinations-to-fly-to-from-londons-airports,0.5,"Стартовая цена туда-обратно Ryanair около 22, Skyscanner дек 2022-ноя 2023, не средняя"
+GB,gym_monthly,2018,,GBP/month,,0,Не найдено: сопоставимой исторической серии gym London 2018-2023 не найдено
+GB,gym_monthly,2024,36.99,GBP/month,https://gymnation.com/en-ae/blogs/londons-top-23-gyms-to-check-out-in-2024/,0.3,"Только сниппет: PureGym London Piccadilly, joining fee 25 не включён"
+GB,iphone_base_model,2018,749,GBP,https://www.iphonenation.com/history/,0.4,"Базовая модель iPhone XR, стартовая цена Apple UK с НДС, страница открыта координатором"
+GB,iphone_base_model,2019,729,GBP,https://www.iphonenation.com/history/,0.4,"Базовая модель iPhone 11, стартовая цена Apple UK с НДС, страница открыта координатором"
+GB,iphone_base_model,2020,799,GBP,https://www.iphonenation.com/history/,0.4,"Базовая модель iPhone 12, стартовая цена Apple UK с НДС, страница открыта координатором"
+GB,iphone_base_model,2021,779,GBP,https://www.iphonenation.com/history/,0.4,"Базовая модель iPhone 13, стартовая цена Apple UK с НДС, страница открыта координатором"
+GB,iphone_base_model,2022,849,GBP,https://www.iphonenation.com/history/,0.4,"Базовая модель iPhone 14, стартовая цена Apple UK с НДС, страница открыта координатором"
+GB,iphone_base_model,2023,799,GBP,https://www.iphonenation.com/history/,0.4,"Базовая модель iPhone 15, стартовая цена Apple UK с НДС, страница открыта координатором"
+GB,iphone_base_model,2025,799,GBP,https://www.iphonenation.com/history/,0.4,"Базовая модель iPhone 17, стартовая цена Apple UK с НДС, страница открыта координатором"
+GB,iphone_flagship,2018,749,GBP,https://www.iphonenation.com/history/,0.65,"Стартовая цена стандартной модели года iPhone XR, VAT включён"
+GB,iphone_flagship,2019,729,GBP,https://www.iphonenation.com/history/,0.65,"Стартовая цена стандартной модели года iPhone 11, VAT включён"
+GB,iphone_flagship,2020,799,GBP,https://www.iphonenation.com/history/,0.65,"Стартовая цена стандартной модели года iPhone 12, VAT включён"
+GB,iphone_flagship,2021,779,GBP,https://www.iphonenation.com/history/,0.65,"Стартовая цена стандартной модели года iPhone 13, VAT включён"
+GB,iphone_flagship,2022,849,GBP,https://www.iphonenation.com/history/,0.65,"Стартовая цена стандартной модели года iPhone 14, VAT включён"
+GB,iphone_flagship,2023,799,GBP,https://www.iphonenation.com/history/,0.65,"Стартовая цена стандартной модели года iPhone 15, VAT включён"
+GB,iphone_flagship,2024,799,GBP,https://www.techadvisor.com/article/2023751/iphone-16-3.html?newsid=1804&pagepos=9,0.8,"Стартовая цена iPhone 16 128GB, запуск 20.09.2024"
+GB,iphone_flagship,2025,799,GBP,https://www.iphonenation.com/history/,0.65,"Стартовая цена стандартной модели года iPhone 17, VAT включён"
+GB,laptop_macbook_air_13,2018,1199,GBP,https://www.refurb.me/gb/stats/macbook-air,0.75,"Стартовая цена MacBook Air Retina 13, не средний чек рынка ноутбуков"
+GB,laptop_macbook_air_13,2019,1199,GBP,https://www.refurb.me/gb/stats/macbook-air,0.75,"Стартовая цена MacBook Air Retina 13, не средний чек рынка ноутбуков"
+GB,laptop_macbook_air_13,2020,999,GBP,https://www.refurb.me/gb/stats/macbook-air,0.75,"Стартовая цена MacBook Air M1 13, не средний чек рынка ноутбуков"
+GB,laptop_macbook_air_13,2022,1249,GBP,https://www.refurb.me/gb/stats/macbook-air,0.75,"Стартовая цена MacBook Air M2 13.6, не средний чек рынка ноутбуков"
+GB,laptop_macbook_air_13,2023,1399,GBP,https://www.refurb.me/gb/stats/macbook-air,0.75,"Стартовая цена MacBook Air M2 15.3, в 2023 вышла только 15-дюймовая, не средний чек рынка ноутбуков"
+GB,laptop_macbook_air_13,2024,1099,GBP,https://www.refurb.me/gb/stats/macbook-air,0.75,"Стартовая цена MacBook Air M3 13.6, не средний чек рынка ноутбуков"
+GB,laptop_macbook_air_13,2025,999,GBP,https://www.refurb.me/gb/stats/macbook-air,0.75,"Стартовая цена MacBook Air M4 13.6, не средний чек рынка ноутбуков"
+GB,netflix_standard_monthly,2018,7.99,GBP/month,https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,0.7,"Netflix Standard GB, цена после изменения в году"
+GB,netflix_standard_monthly,2019,8.99,GBP/month,https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,0.7,"Netflix Standard GB, цена после изменения в году с 30.05.2019"
+GB,netflix_standard_monthly,2020,9.99,GBP/month,https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,0.7,"Netflix Standard GB, цена после изменения в году с 10.12.2020"
+GB,netflix_standard_monthly,2021,9.99,GBP/month,https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,0.7,"Netflix Standard GB, цена после изменения в году"
+GB,netflix_standard_monthly,2022,10.99,GBP/month,https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,0.7,"Netflix Standard GB, цена после изменения в году с 10.03.2022"
+GB,netflix_standard_monthly,2023,10.99,GBP/month,https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,0.7,"Netflix Standard GB, цена после изменения в году"
+GB,netflix_standard_monthly,2024,10.99,GBP/month,https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,0.7,"Netflix Standard GB, цена после изменения в году"
+GB,netflix_standard_monthly,2025,12.99,GBP/month,https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,0.7,"Netflix Standard GB, цена после изменения в году с 06.02.2025"
+GB,playstation,2020,449.99,GBP,https://platprices.com/blog/168-ps5-price-history,0.3,Только сниппет: PS5 disc стартовая цена 19.11.2020
+GB,playstation,2022,479.99,GBP,https://vgsources.com/ps5-price-increases-in-multiple-countries-2022-2025-and-2026/,0.8,PS5 disc RRP UK с 25.08.2022
+GB,playstation,2023,479.99,GBP,https://vgsources.com/ps5-price-increases-in-multiple-countries-2022-2025-and-2026/,0.65,"PS5 disc RRP UK, изменений в 2023 не было, цена с 2022"
+GB,playstation,2024,479.99,GBP,https://vgsources.com/ps5-price-increases-in-multiple-countries-2022-2025-and-2026/,0.65,"PS5 disc RRP UK, цена с 2022"
+GB,playstation,2025,479.99,GBP,https://vgsources.com/ps5-price-increases-in-multiple-countries-2022-2025-and-2026/,0.8,"PS5 disc UK без изменения в апреле 2025, Digital выросла до 429.99"
+GB,playstation_ps5_disc,2020,449.99,GBP,https://platprices.com/blog/168-ps5-price-history,0.5,"PS5 с дисководом, стартовая цена UK 19.11.2020, страница открыта координатором"
+GB,playstation_ps5_disc,2022,479.99,GBP,https://platprices.com/blog/168-ps5-price-history,0.5,"PS5 с дисководом, цена UK после повышения 25.08.2022, страница открыта координатором"
+GB,smart_speaker_echo_dot,2022,54.99,GBP,https://www.techadvisor.com/article/1137378/amazon-echo-dot-5.html,0.85,"Echo Dot 5th gen стартовая цена UK, октябрь 2022"
+GB,smartphone_asp_market,2022,,GBP,,0,"Не найдено: странового ASP GB в открытом доступе не найдено, глобальный IDC в GBP не пересчитывался"
+GB,solar_panels_5kw_install,2018,8335,GBP,https://solar.org.uk/costs/price-history/,0.75,"Рассчитано: медиана DESNZ/MCS 1667 GBP/kW за финансовый год 2018/19, системы 0-4 kW, умножено на 5, батарея не включена"
+GB,solar_panels_5kw_install,2019,7405,GBP,https://solar.org.uk/costs/price-history/,0.75,"Рассчитано: медиана DESNZ/MCS 1481 GBP/kW за финансовый год 2019/20, системы 0-4 kW, умножено на 5, батарея не включена"
+GB,solar_panels_5kw_install,2020,7500,GBP,https://solar.org.uk/costs/price-history/,0.75,"Рассчитано: медиана DESNZ/MCS 1500 GBP/kW за финансовый год 2020/21, системы 0-4 kW, умножено на 5, батарея не включена"
+GB,solar_panels_5kw_install,2021,8660,GBP,https://solar.org.uk/costs/price-history/,0.75,"Рассчитано: медиана DESNZ/MCS 1732 GBP/kW за финансовый год 2021/22, системы 0-4 kW, умножено на 5, батарея не включена"
+GB,solar_panels_5kw_install,2022,11250,GBP,https://solar.org.uk/costs/price-history/,0.75,"Рассчитано: медиана DESNZ/MCS 2250 GBP/kW за финансовый год 2022/23, системы 0-4 kW, умножено на 5, батарея не включена"
+GB,solar_panels_5kw_install,2023,11315,GBP,https://solar.org.uk/costs/price-history/,0.75,"Рассчитано: медиана DESNZ/MCS 2263 GBP/kW за финансовый год 2023/24, системы 0-4 kW, умножено на 5, батарея не включена"
+GB,solar_panels_5kw_install,2024,9420,GBP,https://solar.org.uk/costs/price-history/,0.75,"Рассчитано: медиана DESNZ/MCS 1884 GBP/kW за финансовый год 2024/25, системы 0-4 kW, умножено на 5, батарея не включена"
+GB,solar_panels_5kw_install,2025,8900,GBP,https://solar.org.uk/costs/price-history/,0.75,"Рассчитано: медиана DESNZ/MCS 1780 GBP/kW за финансовый год 2025/26, системы 0-4 kW, умножено на 5, батарея не включена"
+GB,spotify_premium_monthly,2018,9.99,GBP/month,https://pennypast.co.uk/spotify-index,0.7,Spotify Premium Individual GB
+GB,spotify_premium_monthly,2019,9.99,GBP/month,https://pennypast.co.uk/spotify-index,0.7,Spotify Premium Individual GB
+GB,spotify_premium_monthly,2020,9.99,GBP/month,https://pennypast.co.uk/spotify-index,0.7,Spotify Premium Individual GB
+GB,spotify_premium_monthly,2021,9.99,GBP/month,https://pennypast.co.uk/spotify-index,0.7,Spotify Premium Individual GB
+GB,spotify_premium_monthly,2022,9.99,GBP/month,https://pennypast.co.uk/spotify-index,0.7,Spotify Premium Individual GB
+GB,spotify_premium_monthly,2023,10.99,GBP/month,https://pennypast.co.uk/spotify-index,0.7,Spotify Premium Individual GB с июля 2023
+GB,spotify_premium_monthly,2024,11.99,GBP/month,https://pennypast.co.uk/spotify-index,0.7,Spotify Premium Individual GB с мая 2024
+GB,spotify_premium_monthly,2025,12.99,GBP/month,https://pennypast.co.uk/spotify-index,0.7,"Spotify Premium Individual GB с ноября 2025, до этого 11.99"
+GB,tv_lg_oled_c_55,2025,1900,GBP,https://www.whathifi.com/tv-home-cinema/televisions/when-is-the-best-time-to-buy-an-oled-i-did-a-deep-dive-on-the-price-history-of-the-lg-c5-and-found-the-exact-time-to-purchase,0.8,LG C5 55 стартовая цена UK апрель 2025
+GB,xbox,2020,449,GBP,https://www.purexbox.com/features/xbox-series-xs-how-their-prices-have-changed-over-the-past-five-years,0.7,"Xbox Series X запуск 10.11.2020, округлённо в источнике"
+GB,xbox,2021,449,GBP,https://www.purexbox.com/features/xbox-series-xs-how-their-prices-have-changed-over-the-past-five-years,0.55,"Xbox Series X RRP GB, история цен не показывает изменения"
+GB,xbox,2022,449,GBP,https://www.purexbox.com/features/xbox-series-xs-how-their-prices-have-changed-over-the-past-five-years,0.55,"Xbox Series X RRP GB, история цен не показывает изменения"
+GB,xbox,2023,479,GBP,https://www.purexbox.com/features/xbox-series-xs-how-their-prices-have-changed-over-the-past-five-years,0.7,Xbox Series X GB выросла в июне 2023
+GB,xbox,2024,479,GBP,https://www.purexbox.com/features/xbox-series-xs-how-their-prices-have-changed-over-the-past-five-years,0.55,"Xbox Series X RRP GB, цена с 2023"
+GB,xbox,2025,499.99,GBP,https://www.windowscentral.com/gaming/xbox/microsoft-reveals-global-xbox-price-increases-for-consoles-accessories-and-even-games,0.3,Только сниппет: Xbox Series X GB выросла в мае 2025
+JP,car_rental_day,2025,,JPY/day,,0,не найдено: тариф аренды авто в Токио внутри периода не подтверждён открытыми страницами
+JP,cinema_ticket,2018,1800,JPY,https://thisis-japan.com/japans-movie-ticket-prices-soar-to-2200-yen-exploring-cinema-trends-and-costs-in-2025/,0.75,стандартный взрослый билет до повышения 2019
+JP,cinema_ticket,2019,1900,JPY,https://thisis-japan.com/japans-movie-ticket-prices-soar-to-2200-yen-exploring-cinema-trends-and-costs-in-2025/,0.75,повышение 2019 после заморозки
+JP,cinema_ticket,2020,1900,JPY,https://thisis-japan.com/japans-movie-ticket-prices-soar-to-2200-yen-exploring-cinema-trends-and-costs-in-2025/,0.75,стандартный взрослый билет
+JP,cinema_ticket,2021,1900,JPY,https://thisis-japan.com/japans-movie-ticket-prices-soar-to-2200-yen-exploring-cinema-trends-and-costs-in-2025/,0.75,стандартный взрослый билет
+JP,cinema_ticket,2022,1900,JPY,https://thisis-japan.com/japans-movie-ticket-prices-soar-to-2200-yen-exploring-cinema-trends-and-costs-in-2025/,0.75,стандартный взрослый билет
+JP,cinema_ticket,2023,2000,JPY,https://thisis-japan.com/japans-movie-ticket-prices-soar-to-2200-yen-exploring-cinema-trends-and-costs-in-2025/,0.75,повышение 2023 TOHO и крупные сети
+JP,cinema_ticket,2024,2000,JPY,https://thisis-japan.com/japans-movie-ticket-prices-soar-to-2200-yen-exploring-cinema-trends-and-costs-in-2025/,0.75,TOHO стандартный взрослый билет
+JP,cinema_ticket,2024,2200,JPY,https://thisis-japan.com/japans-movie-ticket-prices-soar-to-2200-yen-exploring-cinema-trends-and-costs-in-2025/,0.75,противоречие по сетям: T-Joy с 1 сентября 2024
+JP,cinema_ticket,2025,2000,JPY,https://thisis-japan.com/japans-movie-ticket-prices-soar-to-2200-yen-exploring-cinema-trends-and-costs-in-2025/,0.75,TOHO стандартный взрослый билет средняя цена со скидками ниже
+JP,electric_bike,2024,,JPY,,0,не найдено: датированная цена электровелосипеда в Японии не найдена
+JP,electric_scooter,2024,,JPY,,0,не найдено: надёжная цена электросамоката в Японии за период не найдена
+JP,electricity_kwh_household,2018,,JPY/kWh,,0,не найдено: сопоставимый ряд цены кВтч для домохозяйств за этот год не найден
+JP,electricity_kwh_household,2019,,JPY/kWh,,0,не найдено: сопоставимый ряд цены кВтч для домохозяйств за этот год не найден
+JP,electricity_kwh_household,2020,,JPY/kWh,,0,не найдено: сопоставимый ряд цены кВтч для домохозяйств за этот год не найден
+JP,electricity_kwh_household,2021,26.6,JPY/kWh,https://olmack.com/countries/japan/,0.75,модельный счёт Kansai Electric 260 кВтч октябрь 2021 до временных субсидий
+JP,electricity_kwh_household,2022,28.83,JPY/kWh,https://olmack.com/countries/japan/,0.75,модельный счёт Kansai Electric 260 кВтч октябрь 2022 до временных субсидий
+JP,electricity_kwh_household,2023,27.14,JPY/kWh,https://olmack.com/countries/japan/,0.75,модельный счёт Kansai Electric 260 кВтч октябрь 2023 до временных субсидий
+JP,electricity_kwh_household,2024,29.48,JPY/kWh,https://olmack.com/countries/japan/,0.75,модельный счёт Kansai Electric 260 кВтч октябрь 2024 до временных субсидий
+JP,electricity_kwh_household,2025,29.97,JPY/kWh,https://olmack.com/countries/japan/,0.75,модельный счёт Kansai Electric 260 кВтч октябрь 2025 до временных субсидий
+JP,flight_HND_PVG,2024,16980,JPY,https://www.flypeach.com/application/files/7417/0599/7437/2024123-Press-Release-J.pdf,0.85,Peach Токио Ханэда Шанхай Пудун минимальный тариф в одну сторону лето 2024 сборы отдельно
+JP,flight_HND_TPE,2024,13590,JPY,https://www.flypeach.com/application/files/7417/0599/7437/2024123-Press-Release-J.pdf,0.85,Peach Токио Ханэда Тайбэй Таоюань минимальный тариф в одну сторону лето 2024 сборы отдельно
+JP,flight_NRT_ICN,2024,5680,JPY,https://www.flypeach.com/application/files/7417/0599/7437/2024123-Press-Release-J.pdf,0.85,Peach Токио Нарита Сеул Инчхон минимальный тариф в одну сторону лето 2024 сборы отдельно
+JP,flight_NRT_TPE,2024,9080,JPY,https://www.flypeach.com/application/files/7417/0599/7437/2024123-Press-Release-J.pdf,0.85,Peach Токио Нарита Тайбэй Таоюань минимальный тариф в одну сторону лето 2024 сборы отдельно
+JP,gym_monthly,2025,,JPY/month,,0,не найдено: датированная цена спортзала в Токио внутри периода не подтверждена
+JP,iphone_flagship,2018,112800,JPY,https://everymac.com/systems/apple/iphone/specs/apple-iphone-xs-japan-a2098-specs.html,0.3,только сниппет; iPhone XS 64GB стартовая цена без налога
+JP,iphone_flagship,2019,106800,JPY,https://everymac.com/devices/global-prices/all-msrp-iphone-pro-prices-in-japan.html,0.85,iPhone 11 Pro базовая конфигурация стартовая цена в Японии
+JP,iphone_flagship,2020,106800,JPY,https://everymac.com/devices/global-prices/all-msrp-iphone-pro-prices-in-japan.html,0.85,iPhone 12 Pro базовая конфигурация стартовая цена в Японии
+JP,iphone_flagship,2021,122800,JPY,https://everymac.com/devices/global-prices/all-msrp-iphone-pro-prices-in-japan.html,0.85,iPhone 13 Pro базовая конфигурация стартовая цена в Японии
+JP,iphone_flagship,2022,149800,JPY,https://everymac.com/devices/global-prices/all-msrp-iphone-pro-prices-in-japan.html,0.85,iPhone 14 Pro базовая конфигурация стартовая цена в Японии
+JP,iphone_flagship,2023,159800,JPY,https://everymac.com/devices/global-prices/all-msrp-iphone-pro-prices-in-japan.html,0.85,iPhone 15 Pro базовая конфигурация стартовая цена в Японии
+JP,iphone_flagship,2024,159800,JPY,https://everymac.com/devices/global-prices/all-msrp-iphone-pro-prices-in-japan.html,0.85,iPhone 16 Pro базовая конфигурация стартовая цена в Японии
+JP,iphone_flagship,2025,179800,JPY,https://everymac.com/devices/global-prices/all-msrp-iphone-pro-prices-in-japan.html,0.85,iPhone 17 Pro базовая конфигурация стартовая цена в Японии
+JP,laptop,2022,164800,JPY,https://diff.ai-autosite.com/?device=mac&from=mba-13-m2-2022&to=mba-13-m1-2020,0.3,только сниппет; MacBook Air M2 13 дюймов стартовая цена
+JP,laptop,2024,164800,JPY,https://hdt.jp/2025/03/06/apple-unveils-macbook-air-with-m4-chip-a-refined-update-to-the-ultra-portable-lineup/amp/,0.7,MacBook Air M3 13 дюймов; цена предшественника по статье о M4
+JP,laptop,2025,164800,JPY,https://hdt.jp/2025/03/06/apple-unveils-macbook-air-with-m4-chip-a-refined-update-to-the-ultra-portable-lineup/amp/,0.85,MacBook Air M4 13 дюймов 256GB стартовая цена март 2025
+JP,netflix_standard_monthly,2018,1200,JPY/month,https://4k8ktv.jp/en/2026/12/05/netflix-price-2026/,0.8,Standard с августа 2018 без налога в обозначении
+JP,netflix_standard_monthly,2019,1200,JPY/month,https://4k8ktv.jp/en/2026/12/05/netflix-price-2026/,0.8,Standard цена без налога до пересмотра 2021
+JP,netflix_standard_monthly,2020,1200,JPY/month,https://4k8ktv.jp/en/2026/12/05/netflix-price-2026/,0.8,Standard цена без налога до пересмотра 2021
+JP,netflix_standard_monthly,2021,1490,JPY/month,https://4k8ktv.jp/en/2026/12/05/netflix-price-2026/,0.8,Standard с февраля 2021 с налогом
+JP,netflix_standard_monthly,2022,1490,JPY/month,https://4k8ktv.jp/en/2026/12/05/netflix-price-2026/,0.8,Standard
+JP,netflix_standard_monthly,2023,1490,JPY/month,https://4k8ktv.jp/en/2026/12/05/netflix-price-2026/,0.8,Standard
+JP,netflix_standard_monthly,2024,1590,JPY/month,https://4k8ktv.jp/en/2026/12/05/netflix-price-2026/,0.8,Standard с октября 2024 с налогом
+JP,netflix_standard_monthly,2025,1590,JPY/month,https://4k8ktv.jp/en/2026/12/05/netflix-price-2026/,0.8,Standard с налогом
+JP,playstation,2018,29980,JPY,https://sony.mediaroom.com/2016-09-07-Sony-Interactive-Entertainment-To-Launch-Slimmer-And-Lighter-PlayStation-4-In-September-Available-At-29-980-Yen-299-299-And-259,0.7,PS4 Slim 500GB MSRP без налога установленный в 2016
+JP,playstation,2019,29980,JPY,https://sony.mediaroom.com/2016-09-07-Sony-Interactive-Entertainment-To-Launch-Slimmer-And-Lighter-PlayStation-4-In-September-Available-At-29-980-Yen-299-299-And-259,0.6,PS4 Slim 500GB MSRP без налога установленный в 2016
+JP,playstation,2020,54978,JPY,https://joho-todai.com/en/xbox-price-increase-europe-japan/,0.3,только сниппет; PS5 с дисководом стартовая цена с налогом
+JP,playstation,2021,54978,JPY,https://orbispatches.com/gaming-faq/is-ps4-cheap-in-japan,0.3,только сниппет; PS5 с дисководом цена до первого повышения
+JP,playstation,2022,60478,JPY,https://www.animenewsnetwork.com/news/2022-08-25/playstation-5-gets-price-increase-in-canada-mexico-europe-australia-japan-more-regions/.188976,0.3,только сниппет; PS5 с дисководом после повышения сентября 2022 с налогом
+JP,playstation,2023,66980,JPY,https://orbispatches.com/gaming-faq/how-much-does-a-xbox-cost-in-japan,0.3,только сниппет; PS5 Slim с дисководом цена с ноября 2023
+JP,playstation,2024,79980,JPY,https://mspoweruser.com/ps5-price-hike-hits-japan-once-again-will-xbox-follow-the-suit/,0.3,только сниппет; PS5 с дисководом после повышения 2 сентября 2024
+JP,playstation,2025,79980,JPY,https://joho-todai.com/en/xbox-price-increase-europe-japan/,0.3,только сниппет; PS5 стандартная цена до повышения 2026
+JP,smart_speaker,2018,5980,JPY,https://history.itlibra.com/en/events/amazon-alexa-2014,0.3,только сниппет; Amazon Echo Dot цена запуска в Японии конец 2017 с налогом
+JP,smartphone_asp_market,2025,96619,JPY,https://www.nikkan.co.jp/articles/view/799171,0.3,только сниппет; средняя цена смартфона за 2025 финансовый год по отраслевой заметке
+JP,smartphone_asp_market,2025,78771,JPY,https://release.nikkei.co.jp/attach/710871/02_202608061135.pdf,0.3,только сниппет; противоречие методик: средняя сумма покупки по опросу MM Research июль 2025
+JP,solar_panels_5kw_install,2023,1308000,JPY,https://www.solar-partners.jp/contents/102269.html,0.85,средняя сумма договора 5кВт установки 2023 с налогом до субсидий
+JP,solar_panels_5kw_install,2025,1445000,JPY,https://www.eneos-power.co.jp/article/saving/solar-power-equipment-cost/,0.3,только сниппет; оценка 5кВт для нового дома по среднему тарифу 289000 за кВт 2025
+JP,spotify_premium_monthly,2018,980,JPY/month,https://www.creatoreconomyiq.com/news/what-s-the-value-of-spotify-subscription-across-100-music-markets,0.5,цена 980 подтверждена на 2021 и 2023-2024 повышений для Японии в источниках нет
+JP,spotify_premium_monthly,2019,980,JPY/month,https://www.creatoreconomyiq.com/news/what-s-the-value-of-spotify-subscription-across-100-music-markets,0.5,цена 980 подтверждена на 2021 и 2023-2024 повышений для Японии в источниках нет
+JP,spotify_premium_monthly,2020,980,JPY/month,https://www.creatoreconomyiq.com/news/what-s-the-value-of-spotify-subscription-across-100-music-markets,0.5,цена 980 подтверждена на 2021 и 2023-2024 повышений для Японии в источниках нет
+JP,spotify_premium_monthly,2021,980,JPY/month,https://www.creatoreconomyiq.com/news/what-s-the-value-of-spotify-subscription-across-100-music-markets,0.8,Premium Individual цена на конец 2021
+JP,spotify_premium_monthly,2022,980,JPY/month,https://www.creatoreconomyiq.com/news/what-s-the-value-of-spotify-subscription-across-100-music-markets,0.5,цена 980 подтверждена на 2021 и 2023-2024 повышений для Японии в источниках нет
+JP,spotify_premium_monthly,2023,980,JPY/month,https://gigazine.net/gsc_news/en/20230725-spotify-premium-price-raise,0.3,только сниппет; Япония не вошла в повышение июля 2023 цена 980
+JP,spotify_premium_monthly,2024,980,JPY/month,https://www.digitalmusicnews.com/2020/11/05/how-much-does-spotify-cost/,0.3,только сниппет; обновление 2024 цена Японии 980
+JP,spotify_premium_monthly,2025,980,JPY/month,https://www.creatoreconomyiq.com/news/what-s-the-value-of-spotify-subscription-across-100-music-markets,0.5,цена 980 подтверждена на 2021 и 2023-2024 повышений для Японии в источниках нет
+JP,tv,2023,225500,JPY,https://pur.store.sony.jp/bravia/products/XRJ-X90L/XRJ-55X90L_purchase/,0.3,только сниппет; Sony Bravia XRJ-55X90L 55 дюймов цена магазина Sony модель 2023 дата цены не стартовая
+JP,tv,2023,139800,JPY,https://news.kakaku.com/prdnews/cd=kaden/ctcd=2041/id=135373/,0.3,только сниппет; противоречие: минимальная цена Kakaku для XRJ-55X90L
+JP,xbox,2018,29980,JPY,https://orbispatches.com/gaming-faq/how-much-does-a-xbox-cost-in-japan,0.3,только сниппет; Xbox One S 1TB после снижения февраля 2018 без налога
+JP,xbox,2019,29980,JPY,https://orbispatches.com/gaming-faq/how-much-does-a-xbox-cost-in-japan,0.3,только сниппет; Xbox One S 1TB цена без налога
+JP,xbox,2020,54978,JPY,https://orbispatches.com/gaming-faq/how-much-does-a-xbox-cost-in-japan,0.3,только сниппет; Xbox Series X стартовая цена с налогом
+JP,xbox,2021,54978,JPY,https://orbispatches.com/gaming-faq/how-much-does-a-xbox-cost-in-japan,0.3,только сниппет; Xbox Series X до повышения
+JP,xbox,2022,54978,JPY,https://orbispatches.com/gaming-faq/how-much-does-a-xbox-cost-in-japan,0.3,только сниппет; Xbox Series X до повышения
+JP,xbox,2023,59978,JPY,https://orbispatches.com/gaming-faq/how-much-does-a-xbox-cost-in-japan,0.3,только сниппет; Xbox Series X после повышения февраля 2023 с налогом
+JP,xbox,2024,66978,JPY,https://orbispatches.com/gaming-faq/how-much-does-a-xbox-cost-in-japan,0.3,только сниппет; Xbox Series X после повышения августа 2024
+JP,xbox,2025,87980,JPY,https://en.namu.wiki/w/Xbox%20Series%20X%7CS?from=XSX%7CS,0.3,только сниппет; Xbox Series X после повышения мая 2025
+PL,car_rental_day,2025,,PLN/day,,0,"не найдено: исторического среднего тарифа аренды авто в Варшаве нет, агрегаторы только текущие"
+PL,cinema_ticket,2018,18.81,PLN,https://boxofficelab.pl/static/58abc98ff18cc3b67b9d6004c839a706/Raport_PISF_2020_0411.pdf,0.75,"средняя цена билета в кино, PISF Box Office Polska"
+PL,cinema_ticket,2019,18.78,PLN,https://boxofficelab.pl/static/58abc98ff18cc3b67b9d6004c839a706/Raport_PISF_2020_0411.pdf,0.75,"средняя цена билета в кино, PISF Box Office Polska"
+PL,cinema_ticket,2020,18.13,PLN,https://boxofficelab.pl/static/58abc98ff18cc3b67b9d6004c839a706/Raport_PISF_2020_0411.pdf,0.75,"средняя цена билета в кино, PISF Box Office Polska"
+PL,cinema_ticket,2021,19.5,PLN,https://villaparkwesola.pl/ile-kosztuje-bilet-do-kina/,0.3,"средняя цена билета в кино, та же серия PISF; только сниппет"
+PL,cinema_ticket,2022,21.75,PLN,https://villaparkwesola.pl/ile-kosztuje-bilet-do-kina/,0.3,"средняя цена билета в кино, та же серия PISF; только сниппет"
+PL,cinema_ticket,2023,24.52,PLN,https://villaparkwesola.pl/ile-kosztuje-bilet-do-kina/,0.3,"средняя цена билета в кино, та же серия PISF; только сниппет"
+PL,cinema_ticket,2025,34.9,PLN,https://www.cinema-city.pl/magnoliaPublic/dam/jcr:a136bb0b-8cfb-4f0d-bf3e-0bc483136990,0.3,"Cinema City Warszawa, ценник с 13.02.2025, 2D обычный билет; не средняя цена по стране; только сниппет"
+PL,electric_bike,2021,,PLN,,0,не найдено: датированной цены электровелосипеда в Польше не найдено
+PL,electric_scooter,2019,2199,PLN,https://www.tabletowo.pl/polska-premiera-elektryczna-hulajnoga-xiaomi-mi-electric-scooter-pro-specyfikacja-cena/,0.3,"Xiaomi Mi Electric Scooter Pro, польская премьера 17.06.2019; только сниппет"
+PL,electric_scooter,2020,2399,PLN,https://rootblog.pl/nowe-produkty-xiaomi-zaprezentowane-mi-band-5-electric-scooter-pro-2/,0.3,"Xiaomi Mi Electric Scooter Pro 2, цена в Польше при анонсе 2020; только сниппет"
+PL,electricity_kwh_household,2018,0.55,PLN/kWh,https://enerad.pl/ceny-pradu/,0.7,средняя цена 1 кВт·ч G11 brutto по Enerad
+PL,electricity_kwh_household,2018,0.5055,PLN/kWh,"https://www.ure.gov.pl/pl/energia-elektryczna/ceny-wskazniki/7853,Srednia-cena-energii-elektrycznej-dla-gospodarstw-domowych.pdf",0.3,"вторая строка: URE, средняя цена для домохозяйств с дистрибуцией, акциз включён, без VAT — методика отличается от Enerad; только сниппет"
+PL,electricity_kwh_household,2019,0.55,PLN/kWh,https://enerad.pl/ceny-pradu/,0.7,средняя цена 1 кВт·ч G11 brutto по Enerad
+PL,electricity_kwh_household,2019,0.4862,PLN/kWh,"https://www.ure.gov.pl/pl/energia-elektryczna/ceny-wskazniki/7853,Srednia-cena-energii-elektrycznej-dla-gospodarstw-domowych.pdf",0.3,"вторая строка: URE, средняя цена для домохозяйств с дистрибуцией, акциз включён, без VAT — методика отличается от Enerad; только сниппет"
+PL,electricity_kwh_household,2020,0.62,PLN/kWh,https://enerad.pl/ceny-pradu/,0.7,средняя цена 1 кВт·ч G11 brutto по Enerad
+PL,electricity_kwh_household,2020,0.5374,PLN/kWh,"https://www.ure.gov.pl/pl/energia-elektryczna/ceny-wskazniki/7853,Srednia-cena-energii-elektrycznej-dla-gospodarstw-domowych.pdf",0.3,"вторая строка: URE, средняя цена для домохозяйств с дистрибуцией, акциз включён, без VAT — методика отличается от Enerad; только сниппет"
+PL,electricity_kwh_household,2021,0.63,PLN/kWh,https://enerad.pl/ceny-pradu/,0.7,средняя цена 1 кВт·ч G11 brutto по Enerad
+PL,electricity_kwh_household,2021,0.5947,PLN/kWh,"https://www.ure.gov.pl/pl/energia-elektryczna/ceny-wskazniki/7853,Srednia-cena-energii-elektrycznej-dla-gospodarstw-domowych.pdf",0.3,"вторая строка: URE, средняя цена для домохозяйств с дистрибуцией, акциз включён, без VAT — методика отличается от Enerad; только сниппет"
+PL,electricity_kwh_household,2022,0.77,PLN/kWh,https://enerad.pl/ceny-pradu/,0.7,средняя цена 1 кВт·ч G11 brutto по Enerad
+PL,electricity_kwh_household,2022,0.7297,PLN/kWh,"https://www.ure.gov.pl/pl/energia-elektryczna/ceny-wskazniki/7853,Srednia-cena-energii-elektrycznej-dla-gospodarstw-domowych.pdf",0.3,"вторая строка: URE, средняя цена для домохозяйств с дистрибуцией, акциз включён, без VAT — методика отличается от Enerad; только сниппет"
+PL,electricity_kwh_household,2023,1.27,PLN/kWh,https://enerad.pl/ceny-pradu/,0.7,средняя цена 1 кВт·ч G11 brutto по Enerad
+PL,electricity_kwh_household,2023,0.784,PLN/kWh,"https://www.ure.gov.pl/pl/energia-elektryczna/ceny-wskazniki/7853,Srednia-cena-energii-elektrycznej-dla-gospodarstw-domowych.pdf",0.3,"вторая строка: URE, средняя цена для домохозяйств с дистрибуцией, акциз включён, без VAT — методика отличается от Enerad; только сниппет"
+PL,electricity_kwh_household,2024,1.49,PLN/kWh,https://enerad.pl/ceny-pradu/,0.7,"средняя цена 1 кВт·ч G11 brutto по Enerad (2024 — тарифная цена II полугодия после пересчёта URE, без учёта заморозки)"
+PL,electricity_kwh_household,2024,0.828,PLN/kWh,"https://www.ure.gov.pl/pl/energia-elektryczna/ceny-wskazniki/7853,Srednia-cena-energii-elektrycznej-dla-gospodarstw-domowych.pdf",0.3,"вторая строка: URE, средняя цена для домохозяйств с дистрибуцией, акциз включён, без VAT — методика отличается от Enerad; только сниппет"
+PL,electricity_kwh_household,2025,1.0827,PLN/kWh,https://olmack.com/countries/poland/,0.3,"Eurostat, I полугодие 2025, incl. taxes; только сниппет"
+PL,electricity_kwh_household,2025,0.9198,PLN/kWh,"https://www.ure.gov.pl/pl/energia-elektryczna/ceny-wskazniki/7853,Srednia-cena-energii-elektrycznej-dla-gospodarstw-domowych.pdf",0.3,"вторая строка: URE, средняя цена для домохозяйств с дистрибуцией, акциз включён, без VAT — методика отличается от Enerad; только сниппет"
+PL,flight_WAW_LHR,2019,,PLN,,0,не найдено: датированной цены маршрута Варшава–Лондон за 2019 не найдено
+PL,gym_monthly,2025,,PLN/month,,0,"не найдено: исторического датированного тарифа спортзала Варшавы 2018–2025 нет, Numbeo только 2026"
+PL,iphone_flagship,2018,4979,PLN,https://android.com.pl/tech/636996-ewolucja-iphone-cena-od-pierwszego-do-najnowszego-polska/,0.7,"стартовая цена iPhone XS, базовая память"
+PL,iphone_flagship,2019,5199,PLN,https://android.com.pl/tech/636996-ewolucja-iphone-cena-od-pierwszego-do-najnowszego-polska/,0.7,"стартовая цена iPhone 11 Pro, базовая память"
+PL,iphone_flagship,2020,5199,PLN,https://android.com.pl/tech/636996-ewolucja-iphone-cena-od-pierwszego-do-najnowszego-polska/,0.7,"стартовая цена iPhone 12 Pro, базовая память"
+PL,iphone_flagship,2021,5199,PLN,https://android.com.pl/tech/636996-ewolucja-iphone-cena-od-pierwszego-do-najnowszego-polska/,0.7,"стартовая цена iPhone 13 Pro, базовая память"
+PL,iphone_flagship,2022,6499,PLN,https://android.com.pl/tech/636996-ewolucja-iphone-cena-od-pierwszego-do-najnowszego-polska/,0.7,"стартовая цена iPhone 14 Pro, базовая память"
+PL,iphone_flagship,2023,5999,PLN,https://android.com.pl/tech/636996-ewolucja-iphone-cena-od-pierwszego-do-najnowszego-polska/,0.7,"стартовая цена iPhone 15 Pro, базовая память"
+PL,iphone_flagship,2025,5799,PLN,https://smartfonstudio.pl/pl/blog/sprzedaz-odkup/iphone-17-pro-po-premierze-iphone-18-kiedy-sprzedac-2026,0.3,стартовая цена iPhone 17 Pro 256 ГБ в Польше в 2025; только сниппет
+PL,laptop,2025,4421,PLN,https://cpp-polska.pl/gdzie-najlepiej-kupic-laptopa-porownanie-sklepow-i-porady-zakupowe/,0.3,"средняя цена ноутбуков в Польше около 4421 zł, рынок 2025; только сниппет"
+PL,netflix_premium_monthly,2019,52,PLN/month,https://www.sharesub.com/pl/brand/netflix?template=netflix-premium-bez-telewizji,0.6,"Premium: 52 до авг. 2021, 60 затем, 67 с авг. 2024; годовая строка по действующему ценнику"
+PL,netflix_premium_monthly,2020,52,PLN/month,https://www.sharesub.com/pl/brand/netflix?template=netflix-premium-bez-telewizji,0.6,"Premium: 52 до авг. 2021, 60 затем, 67 с авг. 2024; годовая строка по действующему ценнику"
+PL,netflix_premium_monthly,2021,52,PLN/month,https://www.sharesub.com/pl/brand/netflix?template=netflix-premium-bez-telewizji,0.6,"Premium: 52 до авг. 2021, 60 затем, 67 с авг. 2024; годовая строка по действующему ценнику"
+PL,netflix_premium_monthly,2022,60,PLN/month,https://www.sharesub.com/pl/brand/netflix?template=netflix-premium-bez-telewizji,0.6,"Premium: 52 до авг. 2021, 60 затем, 67 с авг. 2024; годовая строка по действующему ценнику"
+PL,netflix_premium_monthly,2023,60,PLN/month,https://www.sharesub.com/pl/brand/netflix?template=netflix-premium-bez-telewizji,0.6,"Premium: 52 до авг. 2021, 60 затем, 67 с авг. 2024; годовая строка по действующему ценнику"
+PL,netflix_premium_monthly,2024,67,PLN/month,https://www.sharesub.com/pl/brand/netflix?template=netflix-premium-bez-telewizji,0.6,"Premium: 52 до авг. 2021, 60 затем, 67 с авг. 2024; годовая строка по действующему ценнику"
+PL,netflix_premium_monthly,2025,67,PLN/month,https://www.sharesub.com/pl/brand/netflix?template=netflix-premium-bez-telewizji,0.6,"Premium: 52 до авг. 2021, 60 затем, 67 с авг. 2024; годовая строка по действующему ценнику"
+PL,netflix_standard_monthly,2018,9.99,EUR/month,https://www.nflix.pl/netflix-polska/?o=all_del,0.3,"ценник в EUR со старта 2016; PLN-ценник введён позже, год перехода не подтверждён; только сниппет"
+PL,netflix_standard_monthly,2019,43,PLN/month,https://www.tabletowo.pl/serwisy-platformy-streamingowe-vod-w-polsce-porownanie-2026/,0.3,"Standard 43 zł действовал до повышения в августе 2024 (Tabletowo, открытая страница); начало PLN-ценника не подтверждено точно; только сниппет"
+PL,netflix_standard_monthly,2020,43,PLN/month,https://www.tabletowo.pl/serwisy-platformy-streamingowe-vod-w-polsce-porownanie-2026/,0.3,"Standard 43 zł действовал до повышения в августе 2024 (Tabletowo, открытая страница); начало PLN-ценника не подтверждено точно; только сниппет"
+PL,netflix_standard_monthly,2021,43,PLN/month,https://www.tabletowo.pl/serwisy-platformy-streamingowe-vod-w-polsce-porownanie-2026/,0.6,"Standard 43 zł действовал до повышения в августе 2024 (Tabletowo, открытая страница)"
+PL,netflix_standard_monthly,2022,43,PLN/month,https://www.tabletowo.pl/serwisy-platformy-streamingowe-vod-w-polsce-porownanie-2026/,0.6,"Standard 43 zł действовал до повышения в августе 2024 (Tabletowo, открытая страница)"
+PL,netflix_standard_monthly,2023,43,PLN/month,https://www.tabletowo.pl/serwisy-platformy-streamingowe-vod-w-polsce-porownanie-2026/,0.6,"Standard 43 zł действовал до повышения в августе 2024 (Tabletowo, открытая страница)"
+PL,netflix_standard_monthly,2024,49,PLN/month,https://cytaty.pl/aktualnosci/to-wam-sie-nie-spodoba-netflix-podnios-ceny-ile-teraz-zapacimy,0.3,Standard повышен с 43 до 49 zł в августе 2024; только сниппет
+PL,netflix_standard_monthly,2025,49,PLN/month,https://cytaty.pl/aktualnosci/to-wam-sie-nie-spodoba-netflix-podnios-ceny-ile-teraz-zapacimy,0.3,Standard повышен с 43 до 49 zł в августе 2024; только сниппет
+PL,playstation,2020,2299,PLN,https://www.polonizacje.pl/kiedy-wyszlo-ps5/,0.3,"PS5 с дисководом, премьера 19.11.2020; только сниппет"
+PL,playstation,2022,2499,PLN,https://gaming.komputronik.pl/g/playstation-5-premiera-cena-gry/,0.6,PS5 около 2499 zł в 2022 году
+PL,smart_speaker,2018,290,PLN,https://magazynt3.pl/glosniki-smart-home/,0.3,"Google Home Mini, импортная цена в обзоре марта 2018; только сниппет"
+PL,smart_speaker,2021,170,PLN,https://magazynt3.pl/inteligentny-dom-dla-poczatkujacych/,0.3,Google Home Mini / Amazon Echo Dot по 170 zł в польском обзоре; только сниппет
+PL,smartphone_asp_market,2020,1898.86,PLN,https://dealavo.com/pl/jak-podatek-handlowy-i-wzrost-kursu-dolara-wplynal-na-ceny-tabletow-i-smartfonow-drozej-az-o-4-w-3-miesiace/,0.6,"средняя цена предложения смартфона в RTV-магазинах, декабрь 2020; не ASP продаж"
+PL,smartphone_asp_market,2021,1982.84,PLN,https://dealavo.com/pl/jak-podatek-handlowy-i-wzrost-kursu-dolara-wplynal-na-ceny-tabletow-i-smartfonow-drozej-az-o-4-w-3-miesiace/,0.6,"средняя цена предложения смартфона в RTV-магазинах, март 2021; не ASP продаж"
+PL,solar_panels_5kw_install,2020,30000,PLN,https://polamp.com.pl/oswietlenie-fotowoltaiczne-w-domu-jednorodzinnym-ile-to-kosztuje.htm,0.3,средняя стоимость instalacji 5 кВт; только сниппет
+PL,solar_panels_5kw_install,2021,28000,PLN,https://polamp.com.pl/oswietlenie-fotowoltaiczne-w-domu-jednorodzinnym-ile-to-kosztuje.htm,0.3,средняя стоимость instalacji 5 кВт; только сниппет
+PL,solar_panels_5kw_install,2022,25000,PLN,https://polamp.com.pl/oswietlenie-fotowoltaiczne-w-domu-jednorodzinnym-ile-to-kosztuje.htm,0.3,средняя стоимость instalacji 5 кВт; только сниппет
+PL,solar_panels_5kw_install,2023,21000,PLN,https://lepiej.tauron.pl/zielona-energia/ile-kosztuje-fotowoltaika-koszt-instalacji-i-urzadzen/,0.55,"середина диапазона 17 000–25 000 zł из источника Tauron, установка 5 кВт в 2023"
+PL,solar_panels_5kw_install,2023,22500,PLN,https://polamp.com.pl/oswietlenie-fotowoltaiczne-w-domu-jednorodzinnym-ile-to-kosztuje.htm,0.3,вторая строка: середина диапазона 20 000–25 000 zł из другого источника; только сниппет
+PL,solar_panels_5kw_install,2024,20000,PLN,https://www.fotowoltaikaonline.pl/ceny-paneli-slonecznych,0.3,"установка 5 кВт, стандартная версия, цены актуальны на 2024; только сниппет"
+PL,spotify_premium_monthly,2018,19.99,PLN/month,https://www.chip.pl/2025/08/spotify-zdrozeje-wrzesien-czas-na-zmiany,0.5,"Premium Individual 19,99 zł до январского повышения 2024"
+PL,spotify_premium_monthly,2019,19.99,PLN/month,https://www.chip.pl/2025/08/spotify-zdrozeje-wrzesien-czas-na-zmiany,0.5,"Premium Individual 19,99 zł до январского повышения 2024"
+PL,spotify_premium_monthly,2020,19.99,PLN/month,https://www.chip.pl/2025/08/spotify-zdrozeje-wrzesien-czas-na-zmiany,0.5,"Premium Individual 19,99 zł до январского повышения 2024"
+PL,spotify_premium_monthly,2021,19.99,PLN/month,https://www.chip.pl/2025/08/spotify-zdrozeje-wrzesien-czas-na-zmiany,0.5,"Premium Individual 19,99 zł до январского повышения 2024"
+PL,spotify_premium_monthly,2022,19.99,PLN/month,https://www.chip.pl/2025/08/spotify-zdrozeje-wrzesien-czas-na-zmiany,0.65,"Premium Individual 19,99 zł до январского повышения 2024"
+PL,spotify_premium_monthly,2023,19.99,PLN/month,https://www.chip.pl/2025/08/spotify-zdrozeje-wrzesien-czas-na-zmiany,0.65,"Premium Individual 19,99 zł до январского повышения 2024"
+PL,spotify_premium_monthly,2024,23.99,PLN/month,https://www.chip.pl/2025/08/spotify-zdrozeje-wrzesien-czas-na-zmiany,0.7,Premium Individual после повышения в январе 2024; повышение сент. 2025 Польшу не затронуло
+PL,spotify_premium_monthly,2025,23.99,PLN/month,https://www.chip.pl/2025/08/spotify-zdrozeje-wrzesien-czas-na-zmiany,0.7,Premium Individual после повышения в январе 2024; повышение сент. 2025 Польшу не затронуло
+PL,tv,2023,2809,PLN,https://www.instalki.pl/news/tv-audio/jakie-telewizory-maja-polacy-hd-ready-wciaz-na-topie-tv-4k-w-ofensywie/,0.65,средняя цена покупки нового телевизора в Польше (GfK)
+PL,tv_55inch,2023,3289,PLN,https://www.instalki.pl/news/tv-audio/jakie-telewizory-maja-polacy-hd-ready-wciaz-na-topie-tv-4k-w-ofensywie/,0.65,средняя цена покупки телевизора 55 дюймов в Польше (GfK)
+PL,xbox,2020,2249,PLN,https://gaming.komputronik.pl/g/xbox-series-x-i-xbox-series-s/,0.7,Xbox Series X на премьере 10.11.2020
+PT,car_rental_day,2025,,EUR,,0,не найдено: датированного исторического среднего тарифа аренды авто в Лиссабоне 2018-2025 нет
+PT,cinema_ticket,2019,5.35,EUR,https://www.ica-ip.pt/fotos/downloads/anuario24_so_3055865d71e8223e0b.pdf,0.3,средний билет ICA; только сниппет
+PT,cinema_ticket,2020,5.41,EUR,https://ica-ip.pt/fotos/downloads/2ica_2025_estatistica_low-abril_181559347968b1a5a6a8eb4.pdf,0.9,средний билет ICA
+PT,cinema_ticket,2021,5.59,EUR,https://ica-ip.pt/fotos/downloads/2ica_2025_estatistica_low-abril_181559347968b1a5a6a8eb4.pdf,0.9,средний билет ICA
+PT,cinema_ticket,2022,5.76,EUR,https://ica-ip.pt/fotos/downloads/2ica_2025_estatistica_low-abril_181559347968b1a5a6a8eb4.pdf,0.9,средний билет ICA
+PT,cinema_ticket,2023,5.93,EUR,https://ica-ip.pt/fotos/downloads/2ica_2025_estatistica_low-abril_181559347968b1a5a6a8eb4.pdf,0.9,средний билет ICA
+PT,cinema_ticket,2024,6.18,EUR,https://ica-ip.pt/fotos/downloads/2ica_2025_estatistica_low-abril_181559347968b1a5a6a8eb4.pdf,0.9,средний билет ICA
+PT,cinema_ticket,2024,6.19,EUR,https://www.nowcanal.pt/ultimas/detalhe/cinema-em-festa-esta-de-regresso-com-bilhetes-a-3-5,0.3,"средний билет ICA по пересказу Now Canal; противоречие с 6.18 в отчёте ICA, вероятно округление; только сниппет"
+PT,cinema_ticket,2025,6.44,EUR,https://filmgrail.com/research/cinema-ticket-prices-by-country/,0.3,"средний билет, выручка/зрители по национальному источнику; только сниппет"
+PT,electric_bike,2025,,EUR,,0,не найдено: средней цены e-bike в Португалии 2018-2025 не найдено
+PT,electric_scooter,2025,,EUR,,0,не найдено: датированной цены электросамоката в Португалии 2018-2025 не найдено
+PT,electricity_kwh_household,2018,0.2246,EUR/kWh,https://data.pispace.eu/countries/portugal/electricity-price-households,0.85,"первое полугодие; Eurostat nrg_pc_204 через PiSpace; домохозяйства 2500-4999 кВтч/год, все налоги"
+PT,electricity_kwh_household,2019,0.215,EUR/kWh,https://data.pispace.eu/countries/portugal/electricity-price-households,0.85,"первое полугодие; Eurostat nrg_pc_204 через PiSpace; домохозяйства 2500-4999 кВтч/год, все налоги"
+PT,electricity_kwh_household,2020,0.212,EUR/kWh,https://data.pispace.eu/countries/portugal/electricity-price-households,0.85,"первое полугодие; Eurostat nrg_pc_204 через PiSpace; домохозяйства 2500-4999 кВтч/год, все налоги"
+PT,electricity_kwh_household,2021,0.2089,EUR/kWh,https://data.pispace.eu/countries/portugal/electricity-price-households,0.85,"первое полугодие; Eurostat nrg_pc_204 через PiSpace; домохозяйства 2500-4999 кВтч/год, все налоги"
+PT,electricity_kwh_household,2022,0.2199,EUR/kWh,https://data.pispace.eu/countries/portugal/electricity-price-households,0.85,"первое полугодие; Eurostat nrg_pc_204 через PiSpace; домохозяйства 2500-4999 кВтч/год, все налоги"
+PT,electricity_kwh_household,2023,0.2071,EUR/kWh,https://data.pispace.eu/countries/portugal/electricity-price-households,0.85,"первое полугодие; Eurostat nrg_pc_204 через PiSpace; домохозяйства 2500-4999 кВтч/год, все налоги"
+PT,electricity_kwh_household,2024,0.2426,EUR/kWh,https://data.pispace.eu/countries/portugal/electricity-price-households,0.85,"первое полугодие; Eurostat nrg_pc_204 через PiSpace; домохозяйства 2500-4999 кВтч/год, все налоги"
+PT,electricity_kwh_household,2025,0.239,EUR/kWh,https://data.pispace.eu/countries/portugal/electricity-price-households,0.85,"первое полугодие; Eurostat nrg_pc_204 через PiSpace; домохозяйства 2500-4999 кВтч/год, все налоги"
+PT,flight_LIS_BCN,2025,,EUR,,0,не найдено: датированного исторического среднего тарифа 2018-2025 нет; агрегаторы дают только последние 12 месяцев на декабрь 2026
+PT,flight_LIS_CDG,2025,,EUR,,0,не найдено: датированного исторического среднего тарифа 2018-2025 нет; агрегаторы дают только последние 12 месяцев на декабрь 2026
+PT,flight_LIS_LHR,2025,,EUR,,0,не найдено: датированного исторического среднего тарифа 2018-2025 нет; агрегаторы дают только последние 12 месяцев на декабрь 2026
+PT,flight_LIS_MAD,2025,,EUR,,0,не найдено: датированного исторического среднего тарифа 2018-2025 нет; агрегаторы дают только последние 12 месяцев на декабрь 2026
+PT,gym_monthly,2023,34.09,EUR/month,https://www.myselfstudio.pt/en/blog/fitness-in-portugal-data-2026,0.65,средняя месячная плата AGAP в пересказе Myself Studio
+PT,gym_monthly,2024,37.69,EUR/month,https://www.myselfstudio.pt/en/blog/fitness-in-portugal-data-2026,0.65,средняя месячная плата AGAP в пересказе Myself Studio
+PT,iphone_flagship,2018,1179,EUR,https://everymac.com/devices/global-prices/all-msrp-iphone-prices-in-portugal.html,0.75,"iPhone Xs; стартовая цена базовой версии, EveryMac MSRP Portugal"
+PT,iphone_flagship,2019,1179,EUR,https://everymac.com/devices/global-prices/all-msrp-iphone-prices-in-portugal.html,0.75,"iPhone 11 Pro; стартовая цена базовой версии, EveryMac MSRP Portugal"
+PT,iphone_flagship,2020,1179,EUR,https://everymac.com/devices/global-prices/all-msrp-iphone-prices-in-portugal.html,0.75,"iPhone 12 Pro; стартовая цена базовой версии, EveryMac MSRP Portugal"
+PT,iphone_flagship,2021,1179,EUR,https://everymac.com/devices/global-prices/all-msrp-iphone-prices-in-portugal.html,0.75,"iPhone 13 Pro; стартовая цена базовой версии, EveryMac MSRP Portugal"
+PT,iphone_flagship,2022,1349,EUR,https://everymac.com/devices/global-prices/all-msrp-iphone-prices-in-portugal.html,0.75,"iPhone 14 Pro; стартовая цена базовой версии, EveryMac MSRP Portugal"
+PT,iphone_flagship,2023,1249,EUR,https://everymac.com/devices/global-prices/all-msrp-iphone-prices-in-portugal.html,0.75,"iPhone 15 Pro; стартовая цена базовой версии, EveryMac MSRP Portugal"
+PT,iphone_flagship,2024,1249,EUR,https://everymac.com/devices/global-prices/all-msrp-iphone-prices-in-portugal.html,0.75,"iPhone 16 Pro; стартовая цена базовой версии, EveryMac MSRP Portugal"
+PT,iphone_flagship,2025,1349,EUR,https://everymac.com/devices/global-prices/all-msrp-iphone-prices-in-portugal.html,0.75,"iPhone 17 Pro; стартовая цена базовой версии, EveryMac MSRP Portugal"
+PT,netflix_standard_monthly,2018,10.99,EUR/month,https://www.leak.pt/netflix-aumentou-os-precos-em-portugal/,0.65,Netflix Standard; цена до повышения в августе 2021
+PT,netflix_standard_monthly,2019,10.99,EUR/month,https://www.leak.pt/netflix-aumentou-os-precos-em-portugal/,0.65,Netflix Standard; цена до повышения в августе 2021
+PT,netflix_standard_monthly,2020,10.99,EUR/month,https://www.leak.pt/netflix-aumentou-os-precos-em-portugal/,0.65,Netflix Standard; цена до повышения в августе 2021
+PT,netflix_standard_monthly,2021,11.99,EUR/month,https://www.leak.pt/netflix-aumentou-os-precos-em-portugal/,0.75,Netflix Standard; повышение в августе 2021 с 10.99 до 11.99
+PT,netflix_standard_monthly,2022,11.99,EUR/month,https://www.leak.pt/netflix-aumentou-os-precos-em-portugal/,0.75,Netflix Standard; цена года
+PT,netflix_standard_monthly,2023,11.99,EUR/month,https://www.leak.pt/netflix-aumentou-os-precos-em-portugal/,0.75,Netflix Standard; цена года
+PT,netflix_standard_monthly,2024,11.99,EUR/month,https://www.leak.pt/netflix-aumentou-os-precos-em-portugal/,0.75,Netflix Standard; цена года
+PT,netflix_standard_monthly,2025,12.99,EUR/month,https://www.leak.pt/netflix-em-2025-plano-premium/,0.3,Netflix Standard; повышение в январе 2025 с 11.99; только сниппет
+PT,playstation,2018,399,EUR,https://notesread.com/comparison-ps4-pro-vs-xbox-one-x/,0.3,PS4 Pro; европейская рекомендованная цена; только сниппет
+PT,playstation,2019,399,EUR,https://notesread.com/comparison-ps4-pro-vs-xbox-one-x/,0.3,PS4 Pro; европейская рекомендованная цена; только сниппет
+PT,playstation,2020,499.99,EUR,https://platprices.com/blog/168-ps5-price-history,0.7,PS5 с дисководом; старт в Европе 19.11.2020; европейская рекомендованная цена Sony
+PT,playstation,2021,499.99,EUR,https://platprices.com/blog/168-ps5-price-history,0.7,PS5 с дисководом; европейская рекомендованная цена Sony
+PT,playstation,2022,549.99,EUR,https://platprices.com/blog/168-ps5-price-history,0.7,PS5 с дисководом; повышение 25.08.2022 с 499.99; европейская рекомендованная цена Sony
+PT,playstation,2023,549.99,EUR,https://platprices.com/blog/168-ps5-price-history,0.7,PS5 с дисководом; европейская рекомендованная цена Sony
+PT,playstation,2024,549.99,EUR,https://platprices.com/blog/168-ps5-price-history,0.7,PS5 с дисководом; европейская рекомендованная цена Sony
+PT,playstation,2025,549.99,EUR,https://platprices.com/blog/168-ps5-price-history,0.7,PS5 с дисководом; в 2025 подорожала только Digital Edition; европейская рекомендованная цена Sony
+PT,smartphone_asp_market,2021,345,EUR,https://www.netthings.pt/2022/06/oppo-marca-que-se-implantou-em-portugal-nos-ultimos-anos.html,0.55,средняя цена смартфона в Португалии по GfK в пересказе Netthings; контекст расходов 2021 года
+PT,solar_panels_5kw_install,2025,,EUR,,0,"не найдено: исторического ряда цены установки 5 кВт в Португалии 2018-2025 нет, только текущие диапазоны 2026 года"
+PT,spotify_premium_monthly,2018,6.99,EUR/month,https://glosas.mpmp.pt/2021/04/preco-streaming-musica/,0.3,"Spotify Premium Individual; цена зафиксирована в феврале 2021, до повышения июля 2023; только сниппет"
+PT,spotify_premium_monthly,2019,6.99,EUR/month,https://glosas.mpmp.pt/2021/04/preco-streaming-musica/,0.3,"Spotify Premium Individual; цена зафиксирована в феврале 2021, до повышения июля 2023; только сниппет"
+PT,spotify_premium_monthly,2020,6.99,EUR/month,https://glosas.mpmp.pt/2021/04/preco-streaming-musica/,0.3,"Spotify Premium Individual; цена зафиксирована в феврале 2021, до повышения июля 2023; только сниппет"
+PT,spotify_premium_monthly,2021,6.99,EUR/month,https://glosas.mpmp.pt/2021/04/preco-streaming-musica/,0.3,"Spotify Premium Individual; цена зафиксирована в феврале 2021, до повышения июля 2023; только сниппет"
+PT,spotify_premium_monthly,2022,6.99,EUR/month,https://glosas.mpmp.pt/2021/04/preco-streaming-musica/,0.3,"Spotify Premium Individual; цена зафиксирована в феврале 2021, до повышения июля 2023; только сниппет"
+PT,spotify_premium_monthly,2023,7.99,EUR/month,https://www.digitalmusicnews.com/2023/07/24/spotify-price-increases-july-2023/,0.7,Spotify Premium Individual; новая цена с 24.07.2023
+PT,spotify_premium_monthly,2024,7.99,EUR/month,https://www.digitalmusicnews.com/2023/07/24/spotify-price-increases-july-2023/,0.7,Spotify Premium Individual; цена года
+PT,spotify_premium_monthly,2025,8.99,EUR/month,https://www.leak.pt/aumento-no-spotify/,0.75,Spotify Premium Individual; повышение с сентября 2025
+PT,xbox,2018,499,EUR,https://notesread.com/comparison-ps4-pro-vs-xbox-one-x/,0.3,Xbox One X; европейская рекомендованная цена; только сниппет
+PT,xbox,2019,499,EUR,https://notesread.com/comparison-ps4-pro-vs-xbox-one-x/,0.3,Xbox One X; европейская рекомендованная цена; только сниппет
+PT,xbox,2020,499.99,EUR,https://en.namu.wiki/w/Xbox%20Series%20X%7CS?from=XSX%7CS,0.3,Xbox Series X; старт 10.11.2020; европейская цена; только сниппет
+PT,xbox,2021,499.99,EUR,https://en.namu.wiki/w/Xbox%20Series%20X%7CS?from=XSX%7CS,0.3,Xbox Series X; европейская цена; только сниппет
+PT,xbox,2022,499.99,EUR,https://en.namu.wiki/w/Xbox%20Series%20X%7CS?from=XSX%7CS,0.3,Xbox Series X; европейская цена; только сниппет
+PT,xbox,2023,549.99,EUR,https://en.namu.wiki/w/Xbox%20Series%20X%7CS?from=XSX%7CS,0.3,Xbox Series X; повышение в Европе летом 2023 с 499.99; европейская цена; только сниппет
+PT,xbox,2024,549.99,EUR,https://en.namu.wiki/w/Xbox%20Series%20X%7CS?from=XSX%7CS,0.3,Xbox Series X; европейская цена; только сниппет
+PT,xbox,2025,599.99,EUR,https://en.namu.wiki/w/Xbox%20Series%20X%7CS?from=XSX%7CS,0.3,Xbox Series X; повышение в мае 2025 с 549.99; европейская цена; только сниппет
+UA,car_rental_day,2025,,UAH/day,,0,не найдено: исторического среднего тарифа аренды авто в Киеве нет
+UA,cinema_ticket,2019,94,UAH,https://www.kinometro.ru/materials/show/name/kurs-na-zapad0109,0.65,средняя цена билета
+UA,cinema_ticket,2020,97,UAH,https://www.kinometro.ru/materials/show/name/kurs-na-zapad0109,0.65,средняя цена билета
+UA,cinema_ticket,2021,99,UAH,https://www.kinometro.ru/materials/show/name/kurs-na-zapad0109,0.65,средняя цена билета I полугодия; вычислено: 94 грн в 2019 + 5 грн роста по источнику
+UA,electric_bike,2021,,UAH,,0,не найдено: датированной цены электровелосипеда в Украине не найдено
+UA,electricity_kwh_household,2018,1.3056,UAH/kWh,https://olmack.com/countries/ukraine/,0.3,"Eurostat, среднее, II полугодие; только сниппет"
+UA,electricity_kwh_household,2019,1.3382,UAH/kWh,https://olmack.com/countries/ukraine/,0.3,"Eurostat, среднее, II полугодие; только сниппет"
+UA,electricity_kwh_household,2020,1.3055,UAH/kWh,https://olmack.com/countries/ukraine/,0.3,"Eurostat, среднее, II полугодие; только сниппет"
+UA,electricity_kwh_household,2021,1.6255,UAH/kWh,https://olmack.com/countries/ukraine/,0.3,"Eurostat, среднее, I полугодие; только сниппет"
+UA,electricity_kwh_household,2022,1.44,UAH/kWh,https://repetitor.ua/skilky-koshtuye-kilovat-elektroenergiyi-dlya-naselennya-v-ukrayini-u-2025-roczi/,0.7,тариф для населения до 250 кВт·ч/мес
+UA,electricity_kwh_household,2022,1.68,UAH/kWh,https://repetitor.ua/skilky-koshtuye-kilovat-elektroenergiyi-dlya-naselennya-v-ukrayini-u-2025-roczi/,0.7,вторая строка: тариф свыше 250 кВт·ч/мес
+UA,electricity_kwh_household,2023,2.64,UAH/kWh,https://repetitor.ua/skilky-koshtuye-kilovat-elektroenergiyi-dlya-naselennya-v-ukrayini-u-2025-roczi/,0.7,тариф для населения с июня 2023
+UA,electricity_kwh_household,2024,4.32,UAH/kWh,https://repetitor.ua/skilky-koshtuye-kilovat-elektroenergiyi-dlya-naselennya-v-ukrayini-u-2025-roczi/,0.7,тариф для населения с июня 2024
+UA,electricity_kwh_household,2025,4.32,UAH/kWh,https://repetitor.ua/skilky-koshtuye-kilovat-elektroenergiyi-dlya-naselennya-v-ukrayini-u-2025-roczi/,0.7,"тариф для населения, без изменений"
+UA,flight_KBP_BZG,2019,9,EUR,https://shoppingpl.com/post/257-litaky-do-polshchi-rozklad-rukhu-ta-tsiny-na-kvytky-u-2019-rotsi,0.6,"Киев–Быдгощ, Ryanair, цена «от», в одну сторону; цены в EUR как в источнике, без пересчёта"
+UA,flight_KBP_GDN,2019,15,EUR,https://shoppingpl.com/post/257-litaky-do-polshchi-rozklad-rukhu-ta-tsiny-na-kvytky-u-2019-rotsi,0.6,"Киев–Гданьск, Ryanair, цена «от», в одну сторону; цены в EUR как в источнике, без пересчёта"
+UA,flight_KBP_KRK,2019,15,EUR,https://shoppingpl.com/post/257-litaky-do-polshchi-rozklad-rukhu-ta-tsiny-na-kvytky-u-2019-rotsi,0.6,"Киев–Краков, Ryanair, цена «от», в одну сторону; цены в EUR как в источнике, без пересчёта"
+UA,flight_KBP_KTW,2019,16.8,EUR,https://shoppingpl.com/post/257-litaky-do-polshchi-rozklad-rukhu-ta-tsiny-na-kvytky-u-2019-rotsi,0.6,"Киев–Катовице, Wizz Air, цена «от», в одну сторону; цены в EUR как в источнике, без пересчёта"
+UA,flight_KBP_LUZ,2019,14.5,EUR,https://shoppingpl.com/post/257-litaky-do-polshchi-rozklad-rukhu-ta-tsiny-na-kvytky-u-2019-rotsi,0.6,"Киев–Люблин, Wizz Air, цена «от», в одну сторону; цены в EUR как в источнике, без пересчёта"
+UA,flight_KBP_POZ,2019,15,EUR,https://shoppingpl.com/post/257-litaky-do-polshchi-rozklad-rukhu-ta-tsiny-na-kvytky-u-2019-rotsi,0.6,"Киев–Познань, Ryanair, цена «от», в одну сторону; цены в EUR как в источнике, без пересчёта"
+UA,flight_KBP_WAW,2018,19.99,EUR,https://corporate.ryanair.com/news/ryanair-brings-low-fares-to-ukraine/,0.3,"Ryanair, места от 19,99 EUR на новые маршруты из Киева с октября 2018, в одну сторону, акционная цена; только сниппет"
+UA,flight_KBP_WAW,2019,14,EUR,https://shoppingpl.com/post/257-litaky-do-polshchi-rozklad-rukhu-ta-tsiny-na-kvytky-u-2019-rotsi,0.6,"Киев (Борисполь)–Варшава (Модлин WMI), Ryanair, цена «от», в одну сторону; цены в EUR как в источнике, без пересчёта"
+UA,flight_KBP_WAW,2023,,EUR,,0,"не найдено: регулярных рейсов из Киева в 2023 нет из-за войны, воздушное пространство закрыто"
+UA,flight_KBP_WRO,2019,15,EUR,https://shoppingpl.com/post/257-litaky-do-polshchi-rozklad-rukhu-ta-tsiny-na-kvytky-u-2019-rotsi,0.6,"Киев–Вроцлав, Ryanair, цена «от», в одну сторону; цены в EUR как в источнике, без пересчёта"
+UA,gym_monthly,2025,,UAH/month,,0,"не найдено: исторического датированного тарифа спортзала Киева 2018–2025 нет, Numbeo только 2026"
+UA,iphone_flagship,2021,39999,UAH,https://gagadget.com/uk/80190-vid-39-999-grn-do-62-499-grn-vidomi-tsini-iphone-13-pro-ta-iphone-13-pro-max-v-ukrayini-amp/,0.7,"стартовая цена iPhone 13 Pro 128 ГБ, октябрь 2021"
+UA,iphone_flagship,2022,52499,UAH,https://howto.mediadoma.com/iphone-14-14-plus-14-pro-and-pro-max-how-the-models-differ-and-what-they-cost-in-ukraine,0.3,стартовая цена iPhone 14 Pro 128 ГБ; только сниппет
+UA,iphone_flagship,2024,59999,UAH,https://mezha.ua/en/reviews/iphone-16-pro-review-what-the-new-platform-is-capable-of-and-whether-the-camera-button-is-needed/,0.3,рекомендованная цена iPhone 16 Pro в Украине от 59 999 грн; только сниппет
+UA,laptop,2023,,UAH,,0,не найдено: средней цены ноутбука в Украине по годам не найдено
+UA,netflix_standard_monthly,2018,9.99,EUR/month,https://tech.liga.net/ua/ukraine/article/kak-ukraintsam-sekonomit-na-serialah-i-muzyke-izuchili-tseny-na-podpiski,0.6,"биллинг в EUR, без пересчёта в UAH; 9,99 EUR до снижения в ноябре 2021"
+UA,netflix_standard_monthly,2019,9.99,EUR/month,https://tech.liga.net/ua/ukraine/article/kak-ukraintsam-sekonomit-na-serialah-i-muzyke-izuchili-tseny-na-podpiski,0.6,"биллинг в EUR, без пересчёта в UAH; 9,99 EUR до снижения в ноябре 2021"
+UA,netflix_standard_monthly,2020,9.99,EUR/month,https://tech.liga.net/ua/ukraine/article/kak-ukraintsam-sekonomit-na-serialah-i-muzyke-izuchili-tseny-na-podpiski,0.6,"биллинг в EUR, без пересчёта в UAH; 9,99 EUR до снижения в ноябре 2021"
+UA,netflix_standard_monthly,2021,9.99,EUR/month,https://tech.liga.net/ua/ukraine/article/kak-ukraintsam-sekonomit-na-serialah-i-muzyke-izuchili-tseny-na-podpiski,0.7,биллинг в EUR; цена до 18.11.2021
+UA,netflix_standard_monthly,2021,7.49,EUR/month,https://tech.liga.net/ua/ukraine/article/kak-ukraintsam-sekonomit-na-serialah-i-muzyke-izuchili-tseny-na-podpiski,0.7,вторая строка: биллинг в EUR; снижение с 18.11.2021
+UA,netflix_standard_monthly,2022,7.49,EUR/month,https://tech.liga.net/ua/ukraine/article/kak-ukraintsam-sekonomit-na-serialah-i-muzyke-izuchili-tseny-na-podpiski,0.45,"биллинг в EUR; ценник 7,49 EUR с ноября 2021, изменений в источниках не найдено"
+UA,netflix_standard_monthly,2023,7.49,EUR/month,https://tech.liga.net/ua/ukraine/article/kak-ukraintsam-sekonomit-na-serialah-i-muzyke-izuchili-tseny-na-podpiski,0.45,"биллинг в EUR; ценник 7,49 EUR с ноября 2021, изменений в источниках не найдено"
+UA,netflix_standard_monthly,2024,7.49,EUR/month,https://tech.liga.net/ua/ukraine/article/kak-ukraintsam-sekonomit-na-serialah-i-muzyke-izuchili-tseny-na-podpiski,0.45,"биллинг в EUR; ценник 7,49 EUR с ноября 2021, изменений в источниках не найдено"
+UA,netflix_standard_monthly,2025,7.49,EUR/month,https://tech.liga.net/ua/ukraine/article/kak-ukraintsam-sekonomit-na-serialah-i-muzyke-izuchili-tseny-na-podpiski,0.45,"биллинг в EUR; ценник 7,49 EUR с ноября 2021, изменений в источниках не найдено"
+UA,playstation,2020,16799,UAH,https://vertigo.com.ua/playstation-vs-xbox-vybyraiemo-ihrovu-konsol-novoho-pokolinnia/,0.7,"PS5 с дисководом, официальный старт продаж в Украине 19.11.2020"
+UA,smart_speaker,2020,,UAH,,0,"не найдено: Google Home/Amazon Echo официально в Украине не продавались, датированной цены нет"
+UA,smartphone_asp_market,2019,5800,UAH,https://www.ukr.net/news/details/technologies/79452922.html,0.65,"средняя цена смартфона в Украине (GfK), «не меняется за последний год» на июль 2020"
+UA,smartphone_asp_market,2020,5800,UAH,https://www.ukr.net/news/details/technologies/79452922.html,0.65,"средняя цена смартфона в Украине (GfK), «не меняется за последний год» на июль 2020"
+UA,solar_panels_5kw_install,2024,90000,UAH,https://fin.informator.ua/uk/yak-zakonno-vstanoviti-domashni-sonyachni-eklektrostanciji-z-1-lipnya-pravila-minyayutsya,0.6,"станция 5 кВт «под ключ» YASNO, калькулятор, примерно 90 000 грн (статья 2024)"
+UA,spotify_premium_monthly,2018,,USD/month,,0,не найдено: Spotify официально запущен в Украине только в 2020 году
+UA,spotify_premium_monthly,2019,,USD/month,,0,не найдено: Spotify официально запущен в Украине только в 2020 году
+UA,spotify_premium_monthly,2020,4.99,USD/month,https://tech.liga.net/ua/ukraine/article/kak-ukraintsam-sekonomit-na-serialah-i-muzyke-izuchili-tseny-na-podpiski,0.45,"биллинг в USD, без пересчёта в UAH; Individual 4,99 USD (подтверждено 2021 и дек. 2024)"
+UA,spotify_premium_monthly,2021,4.99,USD/month,https://tech.liga.net/ua/ukraine/article/kak-ukraintsam-sekonomit-na-serialah-i-muzyke-izuchili-tseny-na-podpiski,0.65,"биллинг в USD, без пересчёта в UAH; Individual 4,99 USD (подтверждено 2021 и дек. 2024)"
+UA,spotify_premium_monthly,2022,4.99,USD/month,https://tech.liga.net/ua/ukraine/article/kak-ukraintsam-sekonomit-na-serialah-i-muzyke-izuchili-tseny-na-podpiski,0.45,"биллинг в USD, без пересчёта в UAH; Individual 4,99 USD (подтверждено 2021 и дек. 2024)"
+UA,spotify_premium_monthly,2023,4.99,USD/month,https://24tv.ua/business/vartist-pidpiski-spotify-ukrayini-yaki-tarifi-dostupni-yih-perevagi_n2711108/amp,0.45,"биллинг в USD, без пересчёта в UAH; Individual 4,99 USD (подтверждено 2021 и дек. 2024)"
+UA,spotify_premium_monthly,2024,4.99,USD/month,https://24tv.ua/business/vartist-pidpiski-spotify-ukrayini-yaki-tarifi-dostupni-yih-perevagi_n2711108/amp,0.65,"биллинг в USD, без пересчёта в UAH; Individual 4,99 USD (подтверждено 2021 и дек. 2024)"
+UA,spotify_premium_monthly,2025,4.99,USD/month,https://24tv.ua/business/vartist-pidpiski-spotify-ukrayini-yaki-tarifi-dostupni-yih-perevagi_n2711108/amp,0.45,"биллинг в USD, без пересчёта в UAH; Individual 4,99 USD (подтверждено 2021 и дек. 2024)"
+UA,tv,2023,,UAH,,0,не найдено: средней цены телевизора в Украине по годам не найдено
+UA,xbox,2020,,UAH,,0,"не найдено: Xbox официально не представлен на украинском рынке в 2020, региональной цены нет (Vertigo)"
+US,car_rental_day,2019,76,USD/day,https://www.accio.com/business/cheap-car-hire-in-usa,0.3,"Только сниппет: средняя дневная ставка аренды US, слабый агрегатор"
+US,car_rental_day,2022,90,USD/day,https://www.accio.com/business/cheap-car-hire-in-usa,0.3,"Только сниппет: средняя дневная ставка аренды US, слабый агрегатор"
+US,car_rental_day,2025,73.2,USD/day,https://www.accio.com/business/cheap-car-hire-in-usa,0.3,"Только сниппет: survey лето 2025 по 100 аэропортам US, не среднегодовая"
+US,cinema_ticket,2018,9.16,USD,https://filmgrail.com/research/average-movie-ticket-price/,0.7,"Средняя цена билета US, Cinema United/NATO до 2022, The Numbers с 2023"
+US,cinema_ticket,2019,9.16,USD,https://filmgrail.com/research/average-movie-ticket-price/,0.7,"Средняя цена билета US, Cinema United/NATO до 2022, The Numbers с 2023"
+US,cinema_ticket,2020,9.18,USD,https://filmgrail.com/research/average-movie-ticket-price/,0.7,"Средняя цена билета US, Cinema United/NATO до 2022, The Numbers с 2023"
+US,cinema_ticket,2021,10.17,USD,https://filmgrail.com/research/average-movie-ticket-price/,0.7,"Средняя цена билета US, Cinema United/NATO до 2022, The Numbers с 2023"
+US,cinema_ticket,2022,10.53,USD,https://filmgrail.com/research/average-movie-ticket-price/,0.7,"Средняя цена билета US, Cinema United/NATO до 2022, The Numbers с 2023"
+US,cinema_ticket,2023,10.94,USD,https://filmgrail.com/research/average-movie-ticket-price/,0.7,"Средняя цена билета US, Cinema United/NATO до 2022, The Numbers с 2023"
+US,cinema_ticket,2024,11.31,USD,https://filmgrail.com/research/average-movie-ticket-price/,0.7,"Средняя цена билета US, Cinema United/NATO до 2022, The Numbers с 2023"
+US,cinema_ticket,2025,11.31,USD,https://filmgrail.com/research/average-movie-ticket-price/,0.7,"Средняя цена билета US, Cinema United/NATO до 2022, The Numbers с 2023"
+US,electric_bike,2022,2600,USD,https://www.slideshare.net/slideshow/electronic-bicycles-are-a-growing-mode-of-transportation-around-the-world/274821559,0.4,"Средняя цена e-bike около 2600 по исследованию 2022, цитируется в презентации, слабый источник"
+US,electric_scooter,2018,499,USD,https://electrek.co/2018/05/01/xiaomi-m365-electric-scooter-review/,0.7,"Xiaomi M365 цена Amazon US в мае 2018, позже в 2018 встречалась 599 по сниппетам"
+US,electricity_kwh_household,2018,0.1287,USD/kWh,https://www.eia.gov/electricity/annual/archive/2024/html/epa_02_07.html,0.95,"EIA средняя цена residential 12.87 cents/kWh, годовая"
+US,electricity_kwh_household,2019,0.1301,USD/kWh,https://www.eia.gov/electricity/annual/archive/2024/html/epa_02_07.html,0.95,"EIA средняя цена residential 13.01 cents/kWh, годовая"
+US,electricity_kwh_household,2020,0.1315,USD/kWh,https://www.eia.gov/electricity/annual/archive/2024/html/epa_02_07.html,0.95,"EIA средняя цена residential 13.15 cents/kWh, годовая"
+US,electricity_kwh_household,2021,0.1366,USD/kWh,https://www.eia.gov/electricity/annual/archive/2024/html/epa_02_07.html,0.95,"EIA средняя цена residential 13.66 cents/kWh, годовая"
+US,electricity_kwh_household,2022,0.1504,USD/kWh,https://www.eia.gov/electricity/annual/archive/2024/html/epa_02_07.html,0.95,"EIA средняя цена residential 15.04 cents/kWh, годовая"
+US,electricity_kwh_household,2023,0.16,USD/kWh,https://www.eia.gov/electricity/annual/archive/2024/html/epa_02_07.html,0.95,"EIA средняя цена residential 16.0 cents/kWh, годовая"
+US,electricity_kwh_household,2024,0.1648,USD/kWh,https://www.eia.gov/electricity/annual/archive/2024/html/epa_02_07.html,0.95,"EIA средняя цена residential 16.48 cents/kWh, годовая"
+US,electricity_kwh_household,2025,0.1723,USD/kWh,https://www.eia.gov/electricity/Annual/table.php?t=epa_02_04.html,0.3,Только сниппет: EIA residential 17.23 cents/kWh
+US,flight_NYC_BOS,2023,98,USD,https://escape.flights/domestic-airfare-sale-new-york-newark-to-from-various-domestic-destinations-90-149-r-t-boston-chicago-nashville-pittsburgh-more-mostly-nov-mar-united-jetblue-delta-america/,0.45,"Акционный тариф туда-обратно из аэропортов Нью-Йорка LGA/JFK/EWR в Boston, октябрь 2023, даты в основном ноя-мар, не средний"
+US,flight_NYC_CHI,2023,98,USD,https://escape.flights/domestic-airfare-sale-new-york-newark-to-from-various-domestic-destinations-90-149-r-t-boston-chicago-nashville-pittsburgh-more-mostly-nov-mar-united-jetblue-delta-america/,0.45,"Акционный тариф туда-обратно из аэропортов Нью-Йорка LGA/JFK/EWR в Chicago, октябрь 2023, даты в основном ноя-мар, не средний"
+US,flight_NYC_MIA,2023,124,USD,https://escape.flights/domestic-airfare-sale-new-york-newark-to-from-various-domestic-destinations-90-149-r-t-boston-chicago-nashville-pittsburgh-more-mostly-nov-mar-united-jetblue-delta-america/,0.45,"Акционный тариф туда-обратно из аэропортов Нью-Йорка LGA/JFK/EWR в Miami/Fort Lauderdale, октябрь 2023, даты в основном ноя-мар, не средний"
+US,flight_NYC_WAS,2023,98,USD,https://escape.flights/domestic-airfare-sale-new-york-newark-to-from-various-domestic-destinations-90-149-r-t-boston-chicago-nashville-pittsburgh-more-mostly-nov-mar-united-jetblue-delta-america/,0.45,"Акционный тариф туда-обратно из аэропортов Нью-Йорка LGA/JFK/EWR в Washington DC, октябрь 2023, даты в основном ноя-мар, не средний"
+US,gym_monthly,2018,10,USD/month,https://mapsub.com/pricing/planet-fitness-price-history/,0.75,"Planet Fitness Classic national starting price, для новых членов, annual fee не включена"
+US,gym_monthly,2019,10,USD/month,https://mapsub.com/pricing/planet-fitness-price-history/,0.75,"Planet Fitness Classic national starting price, для новых членов, annual fee не включена"
+US,gym_monthly,2020,10,USD/month,https://mapsub.com/pricing/planet-fitness-price-history/,0.75,"Planet Fitness Classic national starting price, для новых членов, annual fee не включена"
+US,gym_monthly,2021,10,USD/month,https://mapsub.com/pricing/planet-fitness-price-history/,0.75,"Planet Fitness Classic national starting price, для новых членов, annual fee не включена"
+US,gym_monthly,2022,10,USD/month,https://mapsub.com/pricing/planet-fitness-price-history/,0.75,"Planet Fitness Classic national starting price, для новых членов, annual fee не включена"
+US,gym_monthly,2023,10,USD/month,https://mapsub.com/pricing/planet-fitness-price-history/,0.75,"Planet Fitness Classic national starting price, для новых членов, annual fee не включена"
+US,gym_monthly,2024,15,USD/month,https://mapsub.com/pricing/planet-fitness-price-history/,0.75,"Planet Fitness Classic с 28.06.2024 для новых членов, до этого 10"
+US,gym_monthly,2025,15,USD/month,https://mapsub.com/pricing/planet-fitness-price-history/,0.75,Planet Fitness Classic national starting price
+US,iphone_flagship,2018,749,USD,https://www.iphonenation.com/history/,0.65,"Стартовая цена стандартной модели года iPhone XR, до sales tax"
+US,iphone_flagship,2019,699,USD,https://www.iphonenation.com/history/,0.65,"Стартовая цена стандартной модели года iPhone 11, до sales tax"
+US,iphone_flagship,2020,799,USD,https://www.iphonenation.com/history/,0.65,"Стартовая цена стандартной модели года iPhone 12, до sales tax"
+US,iphone_flagship,2021,799,USD,https://www.iphonenation.com/history/,0.65,"Стартовая цена стандартной модели года iPhone 13, до sales tax"
+US,iphone_flagship,2022,799,USD,https://www.iphonenation.com/history/,0.65,"Стартовая цена стандартной модели года iPhone 14, до sales tax"
+US,iphone_flagship,2023,799,USD,https://www.iphonenation.com/history/,0.65,"Стартовая цена стандартной модели года iPhone 15, до sales tax"
+US,iphone_flagship,2024,799,USD,https://www.techadvisor.com/article/2023751/iphone-16-3.html?newsid=1804&pagepos=9,0.8,"Стартовая цена iPhone 16 128GB с carrier activation; без carrier 829 по сниппетам, запуск 20.09.2024"
+US,iphone_flagship,2025,799,USD,https://www.iphonenation.com/history/,0.65,"Стартовая цена стандартной модели года iPhone 17, до sales tax"
+US,laptop_macbook_air_13,2018,1199,USD,https://applescoop.org/story/every-macbook-air-in-order-all-28-models-2008-to-m5,0.75,"Стартовая цена MacBook Air Retina 13 US до sales tax, не средний чек рынка"
+US,laptop_macbook_air_13,2019,1099,USD,https://applescoop.org/story/every-macbook-air-in-order-all-28-models-2008-to-m5,0.75,"Стартовая цена MacBook Air Retina 13 US до sales tax, не средний чек рынка"
+US,laptop_macbook_air_13,2020,999,USD,https://applescoop.org/story/every-macbook-air-in-order-all-28-models-2008-to-m5,0.75,"Стартовая цена MacBook Air M1 13 US до sales tax, не средний чек рынка"
+US,laptop_macbook_air_13,2022,1199,USD,https://applescoop.org/story/every-macbook-air-in-order-all-28-models-2008-to-m5,0.75,"Стартовая цена MacBook Air M2 13.6 US до sales tax, не средний чек рынка"
+US,laptop_macbook_air_13,2023,1299,USD,https://applescoop.org/story/every-macbook-air-in-order-all-28-models-2008-to-m5,0.75,"Стартовая цена MacBook Air M2 15.3, в 2023 вышла только 15-дюймовая US до sales tax, не средний чек рынка"
+US,laptop_macbook_air_13,2024,1099,USD,https://applescoop.org/story/every-macbook-air-in-order-all-28-models-2008-to-m5,0.75,"Стартовая цена MacBook Air M3 13.6 US до sales tax, не средний чек рынка"
+US,laptop_macbook_air_13,2025,999,USD,https://applescoop.org/story/every-macbook-air-in-order-all-28-models-2008-to-m5,0.75,"Стартовая цена MacBook Air M4 13.6 US до sales tax, не средний чек рынка"
+US,netflix_standard_monthly,2018,10.99,USD/month,https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,0.7,"Netflix Standard US, цена после изменения в году"
+US,netflix_standard_monthly,2018,10.99,USD/month,https://www.cabletv.com/netflix/pricing,0.5,"США, тариф Standard, таблица истории цен CableTV, страница открыта координатором"
+US,netflix_standard_monthly,2019,12.99,USD/month,https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,0.7,"Netflix Standard US, цена после изменения в году с 15.01.2019"
+US,netflix_standard_monthly,2019,12.99,USD/month,https://www.cabletv.com/netflix/pricing,0.5,"США, тариф Standard, таблица истории цен CableTV, страница открыта координатором"
+US,netflix_standard_monthly,2020,13.99,USD/month,https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,0.7,"Netflix Standard US, цена после изменения в году с 29.10.2020"
+US,netflix_standard_monthly,2020,13.99,USD/month,https://www.cabletv.com/netflix/pricing,0.5,"США, тариф Standard, таблица истории цен CableTV, страница открыта координатором"
+US,netflix_standard_monthly,2021,13.99,USD/month,https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,0.7,"Netflix Standard US, цена после изменения в году"
+US,netflix_standard_monthly,2021,13.99,USD/month,https://www.cabletv.com/netflix/pricing,0.5,"США, тариф Standard, таблица истории цен CableTV, страница открыта координатором"
+US,netflix_standard_monthly,2022,15.49,USD/month,https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,0.7,"Netflix Standard US, цена после изменения в году с 14.01.2022"
+US,netflix_standard_monthly,2022,15.49,USD/month,https://www.cabletv.com/netflix/pricing,0.5,"США, тариф Standard, таблица истории цен CableTV, страница открыта координатором"
+US,netflix_standard_monthly,2023,15.49,USD/month,https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,0.7,"Netflix Standard US, цена после изменения в году"
+US,netflix_standard_monthly,2023,15.49,USD/month,https://www.cabletv.com/netflix/pricing,0.5,"США, тариф Standard, таблица истории цен CableTV, страница открыта координатором"
+US,netflix_standard_monthly,2024,15.49,USD/month,https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,0.7,"Netflix Standard US, цена после изменения в году"
+US,netflix_standard_monthly,2024,15.49,USD/month,https://www.cabletv.com/netflix/pricing,0.5,"США, тариф Standard, таблица истории цен CableTV, страница открыта координатором"
+US,netflix_standard_monthly,2025,17.99,USD/month,https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,0.7,"Netflix Standard US, цена после изменения в году с 21.01.2025"
+US,netflix_standard_monthly,2025,17.99,USD/month,https://www.cabletv.com/netflix/pricing,0.5,"США, тариф Standard, таблица истории цен CableTV, страница открыта координатором"
+US,playstation,2020,499.99,USD,https://vgsources.com/ps5-price-increases-in-multiple-countries-2022-2025-and-2026/,0.85,PS5 disc стартовая RRP US 2020
+US,playstation,2021,499.99,USD,https://vgsources.com/ps5-price-increases-in-multiple-countries-2022-2025-and-2026/,0.65,"PS5 disc RRP US, цена запуска без изменений"
+US,playstation,2022,499.99,USD,https://vgsources.com/ps5-price-increases-in-multiple-countries-2022-2025-and-2026/,0.75,"PS5 disc RRP US, в раунде 2022 повышения в US не было"
+US,playstation,2023,499.99,USD,https://vgsources.com/ps5-price-increases-in-multiple-countries-2022-2025-and-2026/,0.6,"PS5 disc RRP US, цена запуска"
+US,playstation,2024,499.99,USD,https://vgsources.com/ps5-price-increases-in-multiple-countries-2022-2025-and-2026/,0.6,"PS5 disc RRP US, цена запуска"
+US,playstation,2025,549.99,USD,https://platprices.com/blog/168-ps5-price-history,0.3,Только сниппет: PS5 disc US выросла до 549.99 в августе 2025
+US,playstation_ps5_disc,2020,499.99,USD,https://platprices.com/blog/168-ps5-price-history,0.5,"PS5 с дисководом, стартовая цена 12.11.2020, страница открыта координатором"
+US,playstation_ps5_disc,2025,549.99,USD,https://platprices.com/blog/168-ps5-price-history,0.5,"PS5 с дисководом, цена после повышения 21.08.2025, страница открыта координатором"
+US,smart_speaker_echo_dot,2022,49.99,USD,https://www.techadvisor.com/article/1137378/amazon-echo-dot-5.html,0.85,"Echo Dot 5th gen стартовая цена US, октябрь 2022"
+US,smartphone_asp_market,2019,334,USD,https://www.businesswire.com/news/home/20230301005472/en/Global-Smartphone-Shipments-Expected-to-Decline-1.1-in-2023-as-Recovery-Is-Pushed-Forward-into-2024-Amidst-Weak-Demand-According-to-IDC-Tracker,0.45,"Глобальный ASP IDC, не страновой US, прокси среднего чека рынка"
+US,smartphone_asp_market,2022,415,USD,https://www.businesswire.com/news/home/20230301005472/en/Global-Smartphone-Shipments-Expected-to-Decline-1.1-in-2023-as-Recovery-Is-Pushed-Forward-into-2024-Amidst-Weak-Demand-According-to-IDC-Tracker,0.45,"Глобальный ASP IDC, не страновой US, прокси среднего чека рынка"
+US,solar_panels_5kw_install,2018,19450,USD,https://panelcensus.com/rankings/price-trends,0.75,"Рассчитано: медиана LBNL Tracking the Sun 3.89 USD/W pre-incentive, умножено на 5000 W"
+US,solar_panels_5kw_install,2019,19150,USD,https://panelcensus.com/rankings/price-trends,0.75,"Рассчитано: медиана LBNL Tracking the Sun 3.83 USD/W pre-incentive, умножено на 5000 W"
+US,solar_panels_5kw_install,2020,19350,USD,https://panelcensus.com/rankings/price-trends,0.75,"Рассчитано: медиана LBNL Tracking the Sun 3.87 USD/W pre-incentive, умножено на 5000 W"
+US,solar_panels_5kw_install,2021,19950,USD,https://panelcensus.com/rankings/price-trends,0.75,"Рассчитано: медиана LBNL Tracking the Sun 3.99 USD/W pre-incentive, умножено на 5000 W"
+US,solar_panels_5kw_install,2022,20700,USD,https://panelcensus.com/rankings/price-trends,0.75,"Рассчитано: медиана LBNL Tracking the Sun 4.14 USD/W pre-incentive, умножено на 5000 W"
+US,solar_panels_5kw_install,2023,20950,USD,https://panelcensus.com/rankings/price-trends,0.75,"Рассчитано: медиана LBNL Tracking the Sun 4.19 USD/W pre-incentive, умножено на 5000 W"
+US,solar_panels_5kw_install,2024,21349,USD,https://panelcensus.com/rankings/price-trends,0.75,"Рассчитано: медиана LBNL Tracking the Sun 4.27 USD/W pre-incentive, умножено на 5000 W"
+US,solar_panels_5kw_install,2025,21700,USD,https://panelcensus.com/rankings/price-trends,0.75,"Рассчитано: медиана LBNL Tracking the Sun 4.34 USD/W pre-incentive, умножено на 5000 W"
+US,spotify_premium_monthly,2018,9.99,USD/month,https://mapsub.com/pricing/spotify-price-history/,0.7,Spotify Premium Individual US
+US,spotify_premium_monthly,2019,9.99,USD/month,https://mapsub.com/pricing/spotify-price-history/,0.7,Spotify Premium Individual US
+US,spotify_premium_monthly,2020,9.99,USD/month,https://mapsub.com/pricing/spotify-price-history/,0.7,Spotify Premium Individual US
+US,spotify_premium_monthly,2021,9.99,USD/month,https://mapsub.com/pricing/spotify-price-history/,0.7,Spotify Premium Individual US
+US,spotify_premium_monthly,2022,9.99,USD/month,https://mapsub.com/pricing/spotify-price-history/,0.7,Spotify Premium Individual US
+US,spotify_premium_monthly,2023,10.99,USD/month,https://mapsub.com/pricing/spotify-price-history/,0.7,Spotify Premium Individual US с июля 2023
+US,spotify_premium_monthly,2023,10.99,USD/month,https://newsroom.spotify.com/tag/price-increases/,0.9,"Официальный анонс Spotify июль 2023, Premium Individual США, страница открыта координатором"
+US,spotify_premium_monthly,2024,11.99,USD/month,https://mapsub.com/pricing/spotify-price-history/,0.7,Spotify Premium Individual US с июня 2024
+US,spotify_premium_monthly,2025,11.99,USD/month,https://mapsub.com/pricing/spotify-price-history/,0.7,Spotify Premium Individual US
+US,tv_lg_oled_c_55,2024,1999,USD,https://sekin.in/lg-c4-oled-release-date-us-and-uk-launch-windows/,0.3,Только сниппет: стартовая цена LG C4 55 US
+US,tv_lg_oled_c_55,2025,1999,USD,https://www.whathifi.com/tv-home-cinema/televisions/when-is-the-best-time-to-buy-an-oled-i-did-a-deep-dive-on-the-price-history-of-the-lg-c5-and-found-the-exact-time-to-purchase,0.8,LG C5 55 стартовая цена US апрель 2025
+US,xbox,2020,499,USD,https://www.purexbox.com/features/xbox-series-xs-how-their-prices-have-changed-over-the-past-five-years,0.7,"Xbox Series X запуск 10.11.2020, округлённо в источнике"
+US,xbox,2021,499,USD,https://www.purexbox.com/features/xbox-series-xs-how-their-prices-have-changed-over-the-past-five-years,0.55,"Xbox Series X RRP US, история цен не показывает изменения"
+US,xbox,2022,499,USD,https://www.purexbox.com/features/xbox-series-xs-how-their-prices-have-changed-over-the-past-five-years,0.55,"Xbox Series X RRP US, история цен не показывает изменения"
+US,xbox,2023,499,USD,https://www.purexbox.com/features/xbox-series-xs-how-their-prices-have-changed-over-the-past-five-years,0.55,Xbox Series X RRP US
+US,xbox,2024,499,USD,https://www.purexbox.com/features/xbox-series-xs-how-their-prices-have-changed-over-the-past-five-years,0.55,Xbox Series X RRP US
+US,xbox,2025,649,USD,https://www.purexbox.com/features/xbox-series-xs-how-their-prices-have-changed-over-the-past-five-years,0.7,"Xbox Series X US: май 2025 599, сентябрь 2025 649, взята цена после последнего изменения"

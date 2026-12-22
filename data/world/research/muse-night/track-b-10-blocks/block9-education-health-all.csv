@@ -1,0 +1,259 @@
+city,category,item,value,unit,year,source_url,confidence,comment
+Ukraine,education,mean_years_schooling_female,11.3,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Ukraine,education,mean_years_schooling_male,11.3,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Ukraine,education,expected_years_schooling_female,15.3,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Ukraine,education,expected_years_schooling_male,14.9,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Ukraine,education,first_time_tertiary_entry_rate_total,не найдено,%,2019,не найдено,0.0,Ukraine not in OECD EAG 2021 Table B4.1
+Ukraine,education,university_bachelor_contract_Lviv_Franko,9217-15498,UAH/year,2019,https://financial.lnu.edu.ua/wp-content/uploads/2019/06/vart._navch._OS__bakalavr_u_19-20_n.r._dlia_2-4_kursu_vstup__2016r.__2017_r.2018r..pdf,0.6,2019-20 bachelor II-IV years; PDF table partly garbled; finance example 14563-15498
+Ukraine,education,private_school_share,1.5,%,2019,https://raiffeisen.ua/en/biznesu/blog/aktualniy-biznes-stvorennya-onlayn-shkoli-231,0.8,229 commercial schools in 2019 per Ministry of Statistics cited
+Ukraine,education,private_school_fee_Kyiv_million_cities,9000-40000,UAH/month,2020,https://raiffeisen.ua/en/biznesu/blog/aktualniy-biznes-stvorennya-onlayn-shkoli-231,0.5,Article 23 Jul 2020; full-time private school range
+Ukraine,education,private_school_online_fee,900-3500,UAH/month,2020,https://raiffeisen.ua/en/biznesu/blog/aktualniy-biznes-stvorennya-onlayn-shkoli-231,0.5,Online schools named in 2020 article
+Ukraine,education,tutor_cost_per_hour,не найдено,не найдено,2019,не найдено,0.0,Searched; only 2026 rates found
+Ukraine,education,college_fee,не найдено,не найдено,2019,не найдено,0.0,No 2019 college/vocational fee found in opened pages
+Poland,education,mean_years_schooling_female,12.5,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Poland,education,mean_years_schooling_male,12.4,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Poland,education,expected_years_schooling_female,16.9,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Poland,education,expected_years_schooling_male,15.3,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Poland,education,first_time_tertiary_entry_rate_total,68,%,2019,https://www.yumpu.com/en/document/view/65879000/oecd-education-at-a-glance-2021/199,0.85,OECD EAG 2021 Table B4.1; men 59 women 77
+Poland,education,university_public_fulltime_Polish_language,0,EUR/year,не найдено,https://ww.studyinpoland.pl/en/education/18-tuition-fees,0.5,Free for Polish/EU citizens on Polish-taught full-time; page undated; Ministry of Education source
+Poland,education,university_foreign_student_average,2000,EUR/year,не найдено,https://ww.studyinpoland.pl/en/education/18-tuition-fees,0.5,Average for other foreigners; range 2000-6000; MBA 8000-12000; page undated
+Poland,education,public_school_fee,0,PLN/year,не найдено,https://www.ourkids.net/pl-en/poland-school-costs.php,0.6,Public schools free in Poland; page undated
+Poland,education,private_school_fee_Warsaw,700-3300,PLN/month,не найдено,https://www.ourkids.net/pl-en/poland-school-costs.php,0.4,Several dozen Warsaw schools; most often around or just over 1000; page undated
+Poland,education,private_international_school_fee_Warsaw,20000-51000,PLN/year,не найдено,https://www.ourkids.net/pl-en/poland-school-costs.php,0.4,International schools annual fee; page undated
+Poland,education,tutor_cost_per_hour,не найдено,не найдено,2019,не найдено,0.0,Searched; only 2026 rates found
+Poland,education,college_fee,не найдено,не найдено,2019,не найдено,0.0,No 2019 college/vocational fee found in opened pages
+Germany,education,mean_years_schooling_female,13.9,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Germany,education,mean_years_schooling_male,14.4,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Germany,education,expected_years_schooling_female,16.9,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Germany,education,expected_years_schooling_male,17.0,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Germany,education,first_time_tertiary_entry_rate_total,49,%,2019,https://www.yumpu.com/en/document/view/65879000/oecd-education-at-a-glance-2021/199,0.85,OECD EAG 2021 Table B4.1; men 45 women 54
+Germany,education,university_public_tuition_first_second_cycle,0,EUR/semester,не найдено,https://eurydice.eacea.ec.europa.eu/countries/germany/national-student-fee,0.6,No tuition fees in any Land; admin fees at Land discretion; current Eurydice page
+Germany,education,private_school_fee_average,2032,EUR/year,2019,http://zagranitsa.info/en/castnye-skoly-ne-tolko-dla-bogatyh-12740,0.6,FAZ average cited; includes boarding and international schools; published 6 Feb 2019
+Germany,education,private_school_fee_Schule_Schloss_Salem_boarding,43000,EUR/year,2019,http://zagranitsa.info/en/castnye-skoly-ne-tolko-dla-bogatyh-12740,0.6,Boarding example; published 6 Feb 2019
+Germany,education,private_school_share,14,%,2018,http://zagranitsa.info/en/castnye-skoly-ne-tolko-dla-bogatyh-12740,0.7,Share of all schools that were private in 2018
+Germany,education,tutor_cost_per_hour,не найдено,не найдено,2019,не найдено,0.0,Searched; only 2026-2027 rates found
+Germany,education,college_fee,не найдено,не найдено,2019,не найдено,0.0,No 2019 college/vocational fee found in opened pages
+United Kingdom,education,mean_years_schooling_female,13.2,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+United Kingdom,education,mean_years_schooling_male,13.2,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+United Kingdom,education,expected_years_schooling_female,18.0,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+United Kingdom,education,expected_years_schooling_male,17.0,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+United Kingdom,education,first_time_tertiary_entry_rate_total,57,%,2019,https://www.yumpu.com/en/document/view/65879000/oecd-education-at-a-glance-2021/199,0.85,OECD EAG 2021 Table B4.1; men 50 women 64
+United Kingdom,education,university_max_tuition_fulltime_England,9250,GBP/year,2019,https://questions-statements.parliament.uk/written-statements/detail/2018-11-22/hlws1072,0.95,2019/20 academic year; frozen at 2018/19 level
+United Kingdom,education,private_school_fee_average_all,17870,GBP/year,2019,https://www.cambridgenetwork.co.uk/news/nw-brown-offers-advice-school-fees-and-financial-planning,0.85,ISC Census 2019; +3.7% Apr 2018-Apr 2019
+United Kingdom,education,private_school_fee_day,14289,GBP/year,2019,https://www.cambridgenetwork.co.uk/news/nw-brown-offers-advice-school-fees-and-financial-planning,0.85,ISC Census 2019
+United Kingdom,education,private_school_fee_boarding,34695,GBP/year,2019,https://www.cambridgenetwork.co.uk/news/nw-brown-offers-advice-school-fees-and-financial-planning,0.85,ISC Census 2019
+United Kingdom,education,tutor_cost_per_hour,не найдено,не найдено,2019,не найдено,0.0,Searched; only 2026 rates found
+United Kingdom,education,college_fee,не найдено,не найдено,2019,не найдено,0.0,No 2019 further-education/college fee found in opened pages
+Ukraine,health,life_expectancy_total,73.92,years,2019,https://invokely.ai/rankings/life-expectancy/countries?period=2019,0.9,World Bank SP.DYN.LE00.IN via Invokely
+Ukraine,health,life_expectancy_female,76.8,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Ukraine,health,life_expectancy_male,67.1,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Ukraine,health,doctor_visit_cost_private,не найдено,не найдено,2019,не найдено,0.0,No 2019 private GP price found in opened pages
+Ukraine,health,dentist_visit_cost,не найдено,не найдено,2019,не найдено,0.0,Only current clinic prices found; no 2019 price
+Ukraine,health,doctor_consultations_per_person,не найдено,visits/year,2019,не найдено,0.0,OECD Health at a Glance 2019 gives only OECD average 6.8 for 2017; country figure in chart not extracted as text
+Ukraine,health,insurance_mandatory,не найдено,не найдено,2019,не найдено,0.0,No 2019 mandatory contribution rate found in opened pages
+Ukraine,health,insurance_voluntary,не найдено,не найдено,2019,не найдено,0.0,No 2019 voluntary premium found
+Ukraine,health,childbirth_cost,не найдено,не найдено,2019,не найдено,0.0,No 2019 childbirth price found in opened pages
+Ukraine,health,medicines_10_popular_prices,не найдено,не найдено,2019,не найдено,0.0,No 2019 price list for 10 named medicines found
+Ukraine,health,hospitalisation_cost,не найдено,не найдено,2019,не найдено,0.0,No 2019 hospitalisation price found
+Ukraine,health,deaths_cardiovascular_share,67.0,%,2019,https://deathboard.com/compare/ua-vs-pl/,0.8,Registered deaths; all ages both sexes
+Ukraine,health,deaths_cancer_share,13.5,%,2019,https://deathboard.com/compare/ua-vs-pl/,0.8,Registered deaths; all ages both sexes
+Ukraine,health,deaths_external_causes_share,5.2,%,2019,https://deathboard.com/compare/ua-vs-pl/,0.8,Accidents and suicide; registered deaths
+Ukraine,health,deaths_respiratory_share,2.2,%,2019,https://deathboard.com/compare/ua-vs-pl/,0.8,Registered deaths
+Ukraine,health,common_diseases_by_age,не найдено,не найдено,2019,не найдено,0.0,Only all-age cause-of-death shares found; no age breakdown
+Poland,health,life_expectancy_total,77.9,years,2019,https://invokely.ai/rankings/life-expectancy/countries?period=2019,0.9,World Bank SP.DYN.LE00.IN via Invokely
+Poland,health,life_expectancy_female,82.6,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Poland,health,life_expectancy_male,74.8,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Poland,health,doctor_visit_cost_private_GP,100,PLN/visit,не найдено,https://www.axaglobalhealthcare.com/en/international-health-insurance/poland/,0.4,AXA guide; approx.; page undated
+Poland,health,dentist_clean_and_checkup_private,150,PLN/visit,не найдено,https://www.axaglobalhealthcare.com/en/international-health-insurance/poland/,0.4,AXA guide; routine clean and check-up; page undated
+Poland,health,dental_vignette_total_fee,260,EUR/case,2016,https://pmc.ncbi.nlm.nih.gov/articles/PMC6585721/,0.7,Exam+2 X-rays+2 fillings+periodontal care; data 2016; published Apr 2019; patient pays 100% if private
+Poland,health,doctor_consultations_per_person,не найдено,visits/year,2019,не найдено,0.0,OECD Health at a Glance 2019 gives only OECD average 6.8 for 2017; country figure in chart not extracted as text
+Poland,health,insurance_mandatory_NFZ,9,%,не найдено,https://www.axaglobalhealthcare.com/en/international-health-insurance/poland/,0.7,Of earnings to NFZ; page undated
+Poland,health,insurance_voluntary_NFZ,700,PLN/month,не найдено,https://www.axaglobalhealthcare.com/en/international-health-insurance/poland/,0.4,Voluntary NFZ for non-eligible residents; up to; page undated
+Poland,health,childbirth_cost,не найдено,не найдено,2019,не найдено,0.0,No 2019 childbirth price found in opened pages
+Poland,health,medicines_10_popular_prices,не найдено,не найдено,2019,не найдено,0.0,No 2019 price list for 10 named medicines found
+Poland,health,hospitalisation_routine_surgery_private,5000,PLN/case,не найдено,https://www.axaglobalhealthcare.com/en/international-health-insurance/poland/,0.4,Routine surgeries up to; AXA guide; page undated
+Poland,health,deaths_cardiovascular_share,36.8,%,2024,https://deathboard.com/compare/ua-vs-pl/,0.7,Registered deaths 2024; NOT 2019; shown for lack of 2019 row on same page
+Poland,health,deaths_cancer_share,27.0,%,2024,https://deathboard.com/compare/ua-vs-pl/,0.7,Registered deaths 2024; NOT 2019
+Poland,health,common_diseases_by_age,не найдено,не найдено,2019,не найдено,0.0,Only all-age cause-of-death shares found; no age breakdown
+Germany,health,life_expectancy_total,81.29,years,2019,https://invokely.ai/rankings/life-expectancy/countries?period=2019,0.9,World Bank SP.DYN.LE00.IN via Invokely
+Germany,health,life_expectancy_female,83.7,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Germany,health,life_expectancy_male,78.9,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+Germany,health,doctor_visit_cost_private_consultation,30-60,EUR/visit,2020,https://expatrist.com/what-is-the-cost-of-medical-treatment-in-germany/,0.5,Without insurance; GOA-regulated; published 24 Mar 2020
+Germany,health,doctor_visit_cost_GKV_insured,0,EUR/visit,2020,https://expatrist.com/what-is-the-cost-of-medical-treatment-in-germany/,0.6,Insurance pays; no practice fee at visit; published 24 Mar 2020
+Germany,health,dental_vignette_total_fee,448,EUR/case,2016,https://pmc.ncbi.nlm.nih.gov/articles/PMC6585721/,0.7,Exam+2 X-rays+2 fillings+periodontal care; data 2016; published Apr 2019; patient pays 200
+Germany,health,dental_vignette_patient_payment,200,EUR/case,2016,https://pmc.ncbi.nlm.nih.gov/articles/PMC6585721/,0.7,Same vignette; state covers 248
+Germany,health,doctor_consultations_per_person,не найдено,visits/year,2019,не найдено,0.0,OECD Health at a Glance 2019 gives only OECD average 6.8 for 2017; country figure in chart not extracted as text
+Germany,health,insurance_mandatory_GKV_general_rate,14.6,%,2019,https://themunicheye.com/the-system-of-statutory-health-insurance-in-germany-3755,0.95,Of contributory income; split half employer half employee; Oct 2019 article
+Germany,health,insurance_mandatory_GKV_compulsory_limit,60750,EUR/year,2019,https://themunicheye.com/the-system-of-statutory-health-insurance-in-germany-3755,0.9,Above this employees may enter private insurance; 2019
+Germany,health,insurance_private_sample_35yo_employee,200,EUR/month,2019,https://themunicheye.com/the-system-of-statutory-health-insurance-in-germany-3755,0.6,Very good tariffs from less than 200; sample 35-year-old employee above limit
+Germany,health,insurance_private_employer_grant_max,352,EUR/month,2019,https://themunicheye.com/the-system-of-statutory-health-insurance-in-germany-3755,0.8,Employer grant to privately insured; max around 352 in 2019
+Germany,health,childbirth_cost,не найдено,не найдено,2019,не найдено,0.0,No 2019 childbirth price found in opened pages
+Germany,health,medicine_prescription_copay_GKV,5-10,EUR/pack,2022,https://gesund.bund.de/en/arzneimittel-kostenuebernahme-und-zuzahlung,0.8,10% of price min 5 max 10 per pack; page as at 19 Dec 2022; rule long-standing
+Germany,health,medicines_10_popular_prices,не найдено,не найдено,2019,не найдено,0.0,Only co-pay rule found; no 2019 prices for 10 named medicines
+Germany,health,hospitalisation_inpatient_average,4000,EUR/case,2020,https://expatrist.com/what-is-the-cost-of-medical-treatment-in-germany/,0.4,Average inpatient cost; published 24 Mar 2020
+Germany,health,hospitalisation_intensive_care_per_day,1400,EUR/day,2020,https://expatrist.com/what-is-the-cost-of-medical-treatment-in-germany/,0.4,ICU 1400/day; 11000 average; published 24 Mar 2020
+Germany,health,deaths_by_cause,не найдено,не найдено,2019,не найдено,0.0,No 2019 cause-of-death shares found in opened pages
+Germany,health,common_diseases_by_age,не найдено,не найдено,2019,не найдено,0.0,No age breakdown found
+United Kingdom,health,life_expectancy_total,81.37,years,2019,https://invokely.ai/rankings/life-expectancy/countries?period=2019,0.9,World Bank SP.DYN.LE00.IN via Invokely
+United Kingdom,health,life_expectancy_female,83.0,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+United Kingdom,health,life_expectancy_male,79.6,years,2019,https://hdr.undp.org/system/files/documents/2020statisticalannextable4.pdf,0.9,UNDP HDR 2020 Table 4; 2019 data
+United Kingdom,health,doctor_visit_cost,не найдено,не найдено,2019,не найдено,0.0,No 2019 GP/private visit price verified in opened pages; NHS GP is free at point of use but not in an opened source
+United Kingdom,health,dentist_NHS_Band1_England,22.70,GBP/course,2019,https://www.legislation.gov.uk/uksi/2019/522/note/made,0.95,From 1 Apr 2019; was 21.60
+United Kingdom,health,dentist_NHS_Band2_England,62.10,GBP/course,2019,https://www.legislation.gov.uk/uksi/2019/522/note/made,0.95,From 1 Apr 2019; was 59.10
+United Kingdom,health,dentist_NHS_Band3_England,269.30,GBP/course,2019,https://www.legislation.gov.uk/uksi/2019/522/note/made,0.95,From 1 Apr 2019; was 256.50
+United Kingdom,health,dental_vignette_total_fee_NHS_England,72,EUR/case,2016,https://pmc.ncbi.nlm.nih.gov/articles/PMC6585721/,0.6,Exam+2 X-rays+2 fillings+periodontal care as NHS Band 2; data 2016; published Apr 2019
+United Kingdom,health,doctor_consultations_per_person,не найдено,visits/year,2019,не найдено,0.0,OECD Health at a Glance 2019 gives only OECD average 6.8 for 2017; country figure in chart not extracted as text
+United Kingdom,health,insurance_mandatory,не найдено,не найдено,2019,не найдено,0.0,NHS funded via taxation; no premium rate in opened pages
+United Kingdom,health,insurance_voluntary_private,не найдено,не найдено,2019,не найдено,0.0,No 2019 average private premium found in opened pages
+United Kingdom,health,childbirth_NHS_ordinarily_resident,0,GBP/birth,2019,https://www.expatfocus.com/united-kingdom/guide/united-kingdom-maternity-and-giving-birth,0.7,NHS maternity free incl antenatal birth postnatal; page gives 2024-25 private prices so 2019 is principle not dated price
+United Kingdom,health,childbirth_private_midwife_led_London,8500,GBP/birth,2024,https://www.expatfocus.com/united-kingdom/guide/united-kingdom-maternity-and-giving-birth,0.6,From approx 8500 as of 2024-25; consultant-led 20000+
+United Kingdom,health,medicine_prescription_charge_England,9,GBP/item,2019,https://www.gov.uk/government/speeches/nhs-prescription-charges-from-april-2019,0.95,Single charge from 1 Apr 2019; was 8.80
+United Kingdom,health,medicine_prescription_prepayment_annual,104,GBP/year,2019,https://www.gov.uk/government/speeches/nhs-prescription-charges-from-april-2019,0.95,12-month PPC unchanged in 2019
+United Kingdom,health,medicines_10_popular_prices,не найдено,не найдено,2019,не найдено,0.0,Only NHS charge per item found; no prices for 10 named medicines
+United Kingdom,health,hospitalisation_cost,не найдено,не найдено,2019,не найдено,0.0,No 2019 hospitalisation price found in opened pages
+United Kingdom,health,deaths_by_cause,не найдено,не найдено,2019,не найдено,0.0,No 2019 cause-of-death shares found in opened pages
+United Kingdom,health,common_diseases_by_age,не найдено,не найдено,2019,не найдено,0.0,No age breakdown found
+USA,education,university_tuition_public_4yr_instate,10440,USD per year,2019,https://research.collegeboard.org/pdf/trends-college-pricing-2019-full-report.pdf?snoball_referral=ifhf,0.95,College Board Trends 2019 published price 2019-20
+USA,education,university_tuition_public_4yr_outstate,26820,USD per year,2019,https://research.collegeboard.org/pdf/trends-college-pricing-2019-full-report.pdf?snoball_referral=ifhf,0.95,College Board Trends 2019 published price 2019-20
+USA,education,university_tuition_private_nonprofit_4yr,36880,USD per year,2019,https://research.collegeboard.org/pdf/trends-college-pricing-2019-full-report.pdf?snoball_referral=ifhf,0.95,College Board Trends 2019 published price 2019-20
+USA,education,university_tuition_public_2yr_indistrict,3730,USD per year,2019,https://research.collegeboard.org/pdf/trends-college-pricing-2019-full-report.pdf?snoball_referral=ifhf,0.95,College Board Trends 2019 published price 2019-20
+USA,education,university_total_tuition_room_board_public_4yr,21950,USD per year,2019,https://research.collegeboard.org/pdf/trends-college-pricing-2019-full-report.pdf?snoball_referral=ifhf,0.9,College Board Trends 2019 published price 2019-20
+USA,education,university_total_tuition_room_board_private_nonprofit,49870,USD per year,2019,https://research.collegeboard.org/pdf/trends-college-pricing-2019-full-report.pdf?snoball_referral=ifhf,0.9,College Board Trends 2019 published price 2019-20
+USA,education,private_school_K12_median_tuition,7000,USD per year,2019,https://www.privateschoolreview.com/tuition-stats/private-school-cost-by-state/counties,0.8,Private School Review; NCES PSS-based median
+USA,education,expected_years_schooling,16.3,years,2019,https://www.scribd.com/document/504618901/2020-Statistical-Annex-Table-1,0.95,UNDP HDR 2020 Table 1
+USA,education,mean_years_schooling,13.4,years,2019,https://www.scribd.com/document/504618901/2020-Statistical-Annex-Table-1,0.95,UNDP HDR 2020 Table 1
+USA,education,tertiary_attainment_age_25-34,50.4,percent,2019,https://nces.ed.gov/programs/digest/d20/tables/dt20_603.20.asp,0.95,NCES Table 603.20; any postsecondary degree
+USA,education,tertiary_attainment_age_25-64,48.3,percent,2019,https://nces.ed.gov/programs/digest/d20/tables/dt20_603.20.asp,0.95,NCES Table 603.20; any postsecondary degree
+USA,education,tutor_hourly_rate,не найдено,не найдено,2019,не найдено,0.0,No 2019-dated national average found in opened pages; undated guides give 25-80 USD per hour
+USA,health,life_expectancy_at_birth_CDC,78.8,years,2019,https://www.cdc.gov/nchs/products/databriefs/db395.htm,0.95,CDC Data Brief 395; male 76.3 female 81.4
+USA,health,life_expectancy_at_birth_UNDP,78.9,years,2019,https://www.scribd.com/document/504618901/2020-Statistical-Annex-Table-1,0.9,UNDP HDR 2020 Table 1; differs from CDC by 0.1
+USA,health,life_expectancy_at_65,19.6,years,2019,https://www.cdc.gov/nchs/products/databriefs/db395.htm,0.95,CDC Data Brief 395
+USA,health,insurance_employer_premium_single,7188,USD per year,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.95,KFF 2019 Employer Health Benefits Survey
+USA,health,insurance_employer_premium_family,20576,USD per year,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.95,KFF 2019 Employer Health Benefits Survey
+USA,health,insurance_worker_contribution_single,1242,USD per year,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.95,KFF 2019 Employer Health Benefits Survey
+USA,health,insurance_worker_contribution_family,6015,USD per year,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.95,KFF 2019 Employer Health Benefits Survey
+USA,health,insurance_deductible_single_average,1655,USD per year,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.9,KFF 2019 Employer Health Benefits Survey
+USA,health,doctor_visit_copay_primary_care,25,USD per visit,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.9,KFF 2019; average copay in employer plans
+USA,health,doctor_visit_copay_specialist,40,USD per visit,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.9,KFF 2019; average copay in employer plans
+USA,health,hospital_admission_copay_average,326,USD per admission,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.85,KFF 2019; average copay; coinsurance 20 percent
+USA,health,childbirth_admission_average,13811,USD per admission,2016,https://healthcostinstitute.org/images/pdfs/HCCI_2020_Childbirth.pdf,0.85,HCCI May 2020 brief; pooled 2016-2017 employer-insured
+USA,health,childbirth_vaginal_average,12235,USD per admission,2016,https://healthcostinstitute.org/images/pdfs/HCCI_2020_Childbirth.pdf,0.85,HCCI May 2020 brief; pooled 2016-2017 employer-insured
+USA,health,childbirth_cesarean_average,17004,USD per admission,2016,https://healthcostinstitute.org/images/pdfs/HCCI_2020_Childbirth.pdf,0.85,HCCI May 2020 brief; pooled 2016-2017 employer-insured
+USA,health,hospital_cost_per_inpatient_day_nonprofit,2574,USD per day,2017,https://www.beckershospitalreview.com/finance/average-hospital-expenses-per-inpatient-day-across-50-states-111119/,0.8,Becker 2019-11-11; 2017 AHA survey via KFF
+USA,health,hospital_cost_per_inpatient_day_state_local,2129,USD per day,2017,https://www.beckershospitalreview.com/finance/average-hospital-expenses-per-inpatient-day-across-50-states-111119/,0.8,Becker 2019-11-11; 2017 AHA survey via KFF
+USA,health,hospital_cost_per_inpatient_day_forprofit,1996,USD per day,2017,https://www.beckershospitalreview.com/finance/average-hospital-expenses-per-inpatient-day-across-50-states-111119/,0.8,Becker 2019-11-11; 2017 AHA survey via KFF
+USA,health,doctor_visit_uninsured,не найдено,не найдено,2019,не найдено,0.0,No 2019 national average found; AHRQ 2016 average 265 USD cited in guides only
+USA,health,dentist_visit_price,не найдено,не найдено,2019,не найдено,0.0,No 2019-dated national figure found; undated guides give cleaning 75-200 USD
+USA,health,doctor_consultations_per_person,не найдено,не найдено,2019,не найдено,0.0,OECD Health at a Glance 2019: USA below OECD average 6.8 per year in 2017; per-country number in figure only
+USA,health,doctor_visit_probability_past_year,65,percent,2017,https://www.oecd.org/en/publications/health-at-a-glance-2019_4dd50c09-en/full-report/use-of-primary-care-services_0a4a108d.html,0.8,OECD Health at a Glance 2019; need-adjusted; OECD average just under 80 percent
+USA,health,dentist_visit_probability_past_year,41,percent,2017,https://www.oecd.org/en/publications/health-at-a-glance-2019_4dd50c09-en/full-report/use-of-primary-care-services_0a4a108d.html,0.8,OECD Health at a Glance 2019; OECD average 63 percent
+USA,health,medicine_atorvastatin_monthly_supply,less than 30,USD per month,2019,https://www.goodrx.com/healthcare-access/research/goodrx-quarterly-report-q1-2019,0.85,GoodRx Q1 2019; most popular drug 1 of 10; all 10 generics under 30 USD per month; no per-drug price on page
+USA,health,medicine_levothyroxine_monthly_supply,less than 30,USD per month,2019,https://www.goodrx.com/healthcare-access/research/goodrx-quarterly-report-q1-2019,0.85,GoodRx Q1 2019; most popular drug 2 of 10; bound only
+USA,health,medicine_lisinopril_monthly_supply,less than 30,USD per month,2019,https://www.goodrx.com/healthcare-access/research/goodrx-quarterly-report-q1-2019,0.85,GoodRx Q1 2019; most popular drug 3 of 10; bound only
+USA,health,medicine_gabapentin_monthly_supply,less than 30,USD per month,2019,https://www.goodrx.com/healthcare-access/research/goodrx-quarterly-report-q1-2019,0.85,GoodRx Q1 2019; most popular drug 4 of 10; bound only
+USA,health,medicine_amlodipine_monthly_supply,less than 30,USD per month,2019,https://www.goodrx.com/healthcare-access/research/goodrx-quarterly-report-q1-2019,0.85,GoodRx Q1 2019; most popular drug 5 of 10; bound only
+USA,health,medicine_hydrocodone_acetaminophen_monthly_supply,less than 30,USD per month,2019,https://www.goodrx.com/healthcare-access/research/goodrx-quarterly-report-q1-2019,0.85,GoodRx Q1 2019; most popular drug 6 of 10; bound only
+USA,health,medicine_amoxicillin_monthly_supply,less than 30,USD per month,2019,https://www.goodrx.com/healthcare-access/research/goodrx-quarterly-report-q1-2019,0.85,GoodRx Q1 2019; most popular drug 7 of 10; bound only
+USA,health,medicine_omeprazole_monthly_supply,less than 30,USD per month,2019,https://www.goodrx.com/healthcare-access/research/goodrx-quarterly-report-q1-2019,0.85,GoodRx Q1 2019; most popular drug 8 of 10; bound only
+USA,health,medicine_metformin_monthly_supply,less than 30,USD per month,2019,https://www.goodrx.com/healthcare-access/research/goodrx-quarterly-report-q1-2019,0.85,GoodRx Q1 2019; most popular drug 9 of 10; bound only
+USA,health,medicine_losartan_monthly_supply,less than 30,USD per month,2019,https://www.goodrx.com/healthcare-access/research/goodrx-quarterly-report-q1-2019,0.85,GoodRx Q1 2019; most popular drug 10 of 10; bound only
+USA,health,medicine_most_expensive_list_price_Actimmune,52322,USD per month,2019,https://www.goodrx.com/healthcare-access/research/goodrx-quarterly-report-q1-2019,0.85,GoodRx Q1 2019; list price example
+USA,health,deaths_heart_disease,659041,deaths,2019,https://www.cdc.gov/nchs/products/databriefs/db395.htm,0.95,CDC Data Brief 395; 23.1 percent of deaths; all ages not by age group
+USA,health,deaths_cancer,599601,deaths,2019,https://www.cdc.gov/nchs/products/databriefs/db395.htm,0.95,CDC Data Brief 395; 21.0 percent of deaths
+USA,health,deaths_unintentional_injuries,173040,deaths,2019,https://www.cdc.gov/nchs/products/databriefs/db395.htm,0.95,CDC Data Brief 395
+USA,health,deaths_chronic_lower_respiratory,156979,deaths,2019,https://www.cdc.gov/nchs/products/databriefs/db395.htm,0.95,CDC Data Brief 395
+USA,health,deaths_stroke,150005,deaths,2019,https://www.cdc.gov/nchs/products/databriefs/db395.htm,0.95,CDC Data Brief 395
+USA,health,deaths_alzheimer,121499,deaths,2019,https://www.cdc.gov/nchs/products/databriefs/db395.htm,0.95,CDC Data Brief 395
+USA,health,deaths_diabetes,87647,deaths,2019,https://www.cdc.gov/nchs/products/databriefs/db395.htm,0.95,CDC Data Brief 395
+USA,health,deaths_kidney_disease,51565,deaths,2019,https://www.cdc.gov/nchs/products/databriefs/db395.htm,0.95,CDC Data Brief 395
+USA,health,deaths_influenza_pneumonia,49783,deaths,2019,https://www.cdc.gov/nchs/products/databriefs/db395.htm,0.95,CDC Data Brief 395
+USA,health,deaths_suicide,47511,deaths,2019,https://www.cdc.gov/nchs/products/databriefs/db395.htm,0.95,CDC Data Brief 395
+USA,health,diseases_by_age,не найдено,не найдено,2019,не найдено,0.0,Age-stratified morbidity not found; only leading causes of death all ages above
+Japan,education,university_tuition_private,911716,JPY per year,2019,https://univ-journal.net/75327/,0.85,MEXT via Univ-Journal FY2019; entrance fee 248813 JPY separate
+Japan,education,university_tuition_national,535800,JPY per year,2019,https://univ-journal.net/75327/,0.9,MEXT via Univ-Journal FY2019; entrance fee 282000 JPY separate
+Japan,education,university_tuition_local_public,538734,JPY per year,2019,https://univ-journal.net/75327/,0.85,MEXT via Univ-Journal FY2019
+Japan,education,university_first_year_total_private,1340723,JPY,2019,https://univ-journal.net/75327/,0.6,Page OCR garbled; approx value from search rendering; treat as doubtful
+Japan,education,school_total_cost_preschool_public,223647,JPY per year,2018,https://www.nippon.com/en/articles/print/17659,0.85,MEXT 2018 survey via Nippon.com pub 2020-01-29
+Japan,education,school_total_cost_preschool_private,527916,JPY per year,2018,https://www.nippon.com/en/articles/print/17659,0.85,MEXT 2018 survey via Nippon.com pub 2020-01-29
+Japan,education,school_total_cost_elementary_public,321281,JPY per year,2018,https://www.nippon.com/en/articles/print/17659,0.85,MEXT 2018 survey via Nippon.com pub 2020-01-29
+Japan,education,school_total_cost_elementary_private,1598691,JPY per year,2018,https://www.nippon.com/en/articles/print/17659,0.85,MEXT 2018 survey via Nippon.com pub 2020-01-29
+Japan,education,school_total_cost_junior_high_public,488397,JPY per year,2018,https://www.nippon.com/en/articles/print/17659,0.85,MEXT 2018 survey via Nippon.com pub 2020-01-29
+Japan,education,school_total_cost_junior_high_private,1406433,JPY per year,2018,https://www.nippon.com/en/articles/print/17659,0.85,MEXT 2018 survey via Nippon.com pub 2020-01-29
+Japan,education,school_total_cost_high_school_public,457380,JPY per year,2018,https://www.nippon.com/en/articles/print/17659,0.85,MEXT 2018 survey via Nippon.com pub 2020-01-29
+Japan,education,school_total_cost_high_school_private,969911,JPY per year,2018,https://www.nippon.com/en/articles/print/17659,0.85,MEXT 2018 survey via Nippon.com pub 2020-01-29
+Japan,education,private_school_tuition_elementary,485337,JPY per year,2018,https://www.nippon.com/en/articles/print/17659,0.85,MEXT 2018 survey via Nippon.com pub 2020-01-29
+Japan,education,private_school_tuition_junior_high,428574,JPY per year,2018,https://www.nippon.com/en/articles/print/17659,0.85,MEXT 2018 survey via Nippon.com pub 2020-01-29
+Japan,education,cram_school_juku_elementary_public,53313,JPY per year,2018,https://www.nippon.com/en/articles/print/17659,0.85,MEXT 2018 survey; juku expenses only
+Japan,education,cram_school_juku_junior_high_public,202965,JPY per year,2018,https://www.nippon.com/en/articles/print/17659,0.85,MEXT 2018 survey; juku expenses only
+Japan,education,cram_school_juku_high_school_public,106884,JPY per year,2018,https://www.nippon.com/en/articles/print/17659,0.85,MEXT 2018 survey; juku expenses only
+Japan,education,expected_years_schooling,15.2,years,2019,https://www.scribd.com/document/504618901/2020-Statistical-Annex-Table-1,0.95,UNDP HDR 2020 Table 1
+Japan,education,mean_years_schooling,12.9,years,2019,https://www.scribd.com/document/504618901/2020-Statistical-Annex-Table-1,0.95,UNDP HDR 2020 Table 1
+Japan,education,tertiary_attainment_age_25-34,61.5,percent,2019,https://nces.ed.gov/programs/digest/d20/tables/dt20_603.20.asp,0.95,NCES Table 603.20; any postsecondary degree
+Japan,education,tertiary_attainment_age_25-64,52.7,percent,2019,https://nces.ed.gov/programs/digest/d20/tables/dt20_603.20.asp,0.95,NCES Table 603.20; any postsecondary degree
+Japan,education,tutor_hourly_rate,не найдено,не найдено,2019,не найдено,0.0,No 2019 hourly rate found; only annual juku costs above
+Japan,health,life_expectancy_at_birth_UNDP,84.6,years,2019,https://www.scribd.com/document/504618901/2020-Statistical-Annex-Table-1,0.9,UNDP HDR 2020 Table 1
+Japan,health,life_expectancy_at_birth_World_Bank,84.36,years,2019,https://metrikatlas.com/japan/life-expectancy/,0.9,World Bank series via Metrikatlas; differs from UNDP by 0.24
+Japan,health,insurance_NHI_patient_copay,30,percent,2019,https://mpih-jp.com/cost-of-healthcare-in-japan/,0.85,MPIH pub 2019-02-23; patient pays 30 percent insurer 70 percent
+Japan,health,insurance_NHI_premium_first_year,5000,JPY per month,2019,https://mpih-jp.com/cost-of-healthcare-in-japan/,0.6,MPIH pub 2019-02-23; low first-year premium; later up to 25000 JPY per month
+Japan,health,insurance_NHI_premium_later_up_to,25000,JPY per month,2019,https://mpih-jp.com/cost-of-healthcare-in-japan/,0.6,MPIH pub 2019-02-23; income-based; about 9.4 percent of income after deductions
+Japan,health,insurance_NHI_monthly_copay_cap_general_under70,80100,JPY per month,2019,https://mpih-jp.com/cost-of-healthcare-in-japan/,0.7,MPIH pub 2019-02-23; cap formula 80100 plus 1 percent above 267000 JPY
+Japan,health,doctor_visit_price,не найдено,не найдено,2019,не найдено,0.0,No 2019-dated figure found; 2025-2026 guides give 1000-3000 JPY out of pocket
+Japan,health,dentist_visit_price,не найдено,не найдено,2019,не найдено,0.0,No 2019-dated figure found; 2025-2026 guides give cleaning 2000-3500 JPY at 30 percent copay
+Japan,health,hospital_stay_room_food_per_day,10000,JPY per day,2019,https://mpih-jp.com/cost-of-healthcare-in-japan/,0.6,MPIH pub 2019-02-23; official-figures claim; room and food not reimbursed; treatment extra
+Japan,health,childbirth_average_cost,520000,JPY,2019,https://zenbird.media/should-giving-birth-be-free-of-charge-in-japan/,0.8,Zenbird pub 2022-06-14; 2019 average
+Japan,health,childbirth_lump_sum_allowance,420000,JPY per baby,2019,https://zenbird.media/should-giving-birth-be-free-of-charge-in-japan/,0.8,Zenbird pub 2022-06-14; Childbirth Lump-Sum Allowance
+Japan,health,doctor_consultations_per_person,не найдено,не найдено,2019,не найдено,0.0,OECD Health at a Glance 2019: Japan above OECD average 6.8 per year in 2017; per-country number in figure only
+Japan,health,medicines_10_popular_prices,не найдено,не найдено,2019,не найдено,0.0,No per-drug prices found in opened 2019 sources
+Japan,health,diseases_by_age,не найдено,не найдено,2019,не найдено,0.0,Age-stratified morbidity not found in opened sources
+Portugal,education,university_tuition_public_EU_max_2019,не найдено,не найдено,2019,не найдено,0.0,2019 propina cap not confirmed in opened pages; 697 EUR is the 2025-26 and 2026-27 cap only; see next row
+Portugal,education,university_tuition_public_EU_max,697,EUR per year,2025,https://studyinthe.eu/countries/portugal/,0.85,Study in the EU citing DGES and University of Lisbon; cap unchanged 2025-26 to 2026-27; NOT a 2019 figure
+Portugal,education,university_tuition_international_example_NOVA,7500,EUR per year,2025,https://studyinthe.eu/countries/portugal/,0.8,NOVA School of Business and Economics bachelor 2025-26; international students
+Portugal,education,private_school_tuition_1st_cycle,4500,EUR per year,2021,https://prismaat.com/the-portuguese-educational-system-ii-private/,0.7,Prismaat pub 2021-06-02; example school; 450 EUR per month x 10
+Portugal,education,private_school_tuition_2nd_cycle,4600,EUR per year,2021,https://prismaat.com/the-portuguese-educational-system-ii-private/,0.7,Prismaat pub 2021-06-02; example school; 460 EUR per month x 10
+Portugal,education,private_school_tuition_3rd_cycle,4700,EUR per year,2021,https://prismaat.com/the-portuguese-educational-system-ii-private/,0.7,Prismaat pub 2021-06-02; example school; 470 EUR per month x 10
+Portugal,education,private_school_tuition_secondary,4950,EUR per year,2021,https://prismaat.com/the-portuguese-educational-system-ii-private/,0.7,Prismaat pub 2021-06-02; example school; 495 EUR per month x 10
+Portugal,education,private_school_total_cost_average,5500-6000,EUR per year,2021,https://prismaat.com/the-portuguese-educational-system-ii-private/,0.7,Prismaat pub 2021-06-02; all-in average estimate
+Portugal,education,expected_years_schooling,16.5,years,2019,https://www.scribd.com/document/504618901/2020-Statistical-Annex-Table-1,0.95,UNDP HDR 2020 Table 1
+Portugal,education,mean_years_schooling,9.3,years,2019,https://www.scribd.com/document/504618901/2020-Statistical-Annex-Table-1,0.95,UNDP HDR 2020 Table 1
+Portugal,education,tertiary_attainment_age_25-34,37.4,percent,2019,https://nces.ed.gov/programs/digest/d20/tables/dt20_603.20.asp,0.95,NCES Table 603.20; any postsecondary degree
+Portugal,education,tertiary_attainment_age_25-64,26.3,percent,2019,https://nces.ed.gov/programs/digest/d20/tables/dt20_603.20.asp,0.95,NCES Table 603.20; any postsecondary degree
+Portugal,education,tutor_hourly_rate,не найдено,не найдено,2019,не найдено,0.0,No 2019-dated rate found; undated guides give 10-40 EUR per hour
+Portugal,health,life_expectancy_at_birth_UNDP,82.1,years,2019,https://www.scribd.com/document/504618901/2020-Statistical-Annex-Table-1,0.9,UNDP HDR 2020 Table 1
+Portugal,health,life_expectancy_at_birth_World_Bank,81.68,years,2019,https://metrikatlas.com/portugal/life-expectancy/,0.9,World Bank series via Metrikatlas; differs from UNDP by 0.42
+Portugal,health,doctor_visit_private_GP,40-50,EUR per visit,2026,https://www.portugal.com/moving-to-portugal/guide-to-healthcare-in-portugal/,0.6,Portugal.com guide opened 2026-12-11; undated page; NOT a 2019 price
+Portugal,health,doctor_visit_SNS_GP,не найдено,не найдено,2019,не найдено,0.0,SNS tariff 5 EUR seen only in search rendering; opened page text did not contain it
+Portugal,health,insurance_private_average,50,EUR per month,2026,https://www.portugal.com/moving-to-portugal/guide-to-healthcare-in-portugal/,0.6,Portugal.com guide opened 2026-12-11; undated page; average private premium
+Portugal,health,childbirth_public_SNS,0,EUR,2026,https://www.portugal.com/moving-to-portugal/guide-to-healthcare-in-portugal/,0.7,Portugal.com guide; public hospital childbirth free
+Portugal,health,childbirth_private,2900-6000,EUR,2026,https://www.portugal.com/moving-to-portugal/guide-to-healthcare-in-portugal/,0.6,Portugal.com guide opened 2026-12-11; undated page
+Portugal,health,dentist_visit_price,не найдено,не найдено,2019,не найдено,0.0,No 2019-dated figure found; 2026 guides give cleaning 40-80 EUR
+Portugal,health,hospitalisation_cost_per_day,не найдено,не найдено,2019,не найдено,0.0,Not found in opened sources
+Portugal,health,doctor_consultations_per_person,не найдено,не найдено,2019,не найдено,0.0,OECD Health at a Glance 2019 text gives no Portugal per-country number; figure only
+Portugal,health,medicines_10_popular_prices,не найдено,не найдено,2019,не найдено,0.0,No per-drug prices found in opened 2019 sources
+Portugal,health,diseases_by_age,не найдено,не найдено,2019,не найдено,0.0,Age-stratified morbidity not found in opened sources
+UAE,education,university_tuition_American_University_of_Sharjah,105020,AED per year,2019,https://myliaison.com/colleges/american-university-of-sharjah/,0.8,MyLiaison 2019 listing; full-time tuition; additional fees 800 AED
+UAE,education,university_room_American_University_of_Sharjah,14000,AED per year,2019,https://myliaison.com/colleges/american-university-of-sharjah/,0.8,MyLiaison 2019 listing
+UAE,education,private_school_tuition_Dubai_average_FS1,33658,AED per year,2019,https://www.edarabia.com/dubai-most-affordable-areas-education-rent-2019/,0.85,Edarabia Dubai 2019; average across private schools
+UAE,education,private_school_tuition_Dubai_average_KG1,27640,AED per year,2019,https://www.edarabia.com/dubai-most-affordable-areas-education-rent-2019/,0.85,Edarabia Dubai 2019; average across private schools
+UAE,education,private_school_tuition_Dubai_average_Grade1,31074,AED per year,2019,https://www.edarabia.com/dubai-most-affordable-areas-education-rent-2019/,0.85,Edarabia Dubai 2019; average across private schools
+UAE,education,private_school_tuition_Dubai_average_Grade6,35528,AED per year,2019,https://www.edarabia.com/dubai-most-affordable-areas-education-rent-2019/,0.85,Edarabia Dubai 2019; average across private schools
+UAE,education,private_school_tuition_Dubai_average_Grade12,43790,AED per year,2019,https://www.edarabia.com/dubai-most-affordable-areas-education-rent-2019/,0.85,Edarabia Dubai 2019; average across private schools
+UAE,education,private_school_tuition_Dubai_range_2019-20,2643-130000,AED per year,2019,https://www.schoolscompared.com/uae/news/complete-dubai-school-fees-201920-116709401551116,0.85,SchoolsCompared KHDA approved maximum fees 2019-20; cheapest Crescent English to most expensive Dwight
+UAE,education,private_school_tuition_American_School_of_Dubai,60144-82580,AED per year,2019,https://www.schoolscompared.com/uae/news/complete-dubai-school-fees-201920-116709401551116,0.85,SchoolsCompared KHDA approved maximum fees 2019-20; FS1 to Grade 12
+UAE,education,private_school_tuition_Dubai_College,82483-93399,AED per year,2019,https://www.schoolscompared.com/uae/news/complete-dubai-school-fees-201920-116709401551116,0.85,SchoolsCompared KHDA approved maximum fees 2019-20
+UAE,education,expected_years_schooling,14.3,years,2019,https://www.scribd.com/document/504618901/2020-Statistical-Annex-Table-1,0.95,UNDP HDR 2020 Table 1
+UAE,education,mean_years_schooling,12.1,years,2019,https://www.scribd.com/document/504618901/2020-Statistical-Annex-Table-1,0.95,UNDP HDR 2020 Table 1
+UAE,education,tertiary_attainment,не найдено,не найдено,2019,не найдено,0.0,UAE not in NCES Table 603.20; no 2019 share found in opened sources
+UAE,education,tutor_hourly_rate,не найдено,не найдено,2019,не найдено,0.0,No 2019-dated rate found; 2026 guides give 33-650 AED per hour
+UAE,health,life_expectancy_at_birth_UNDP,78.0,years,2019,https://www.scribd.com/document/504618901/2020-Statistical-Annex-Table-1,0.7,UNDP HDR 2020 Table 1; contradicts UN WPP 2024 value below; do not average
+UAE,health,life_expectancy_at_birth_UN_WPP2024,82.6,years,2019,https://www.populationpyramid.net/mortality/united-arab-emirates/2019/,0.85,UN World Population Prospects 2024 via PopulationPyramid; female 84.0 male 81.6
+UAE,health,life_expectancy_at_65_UN_WPP2024,19.9,years,2019,https://www.populationpyramid.net/mortality/united-arab-emirates/2019/,0.85,UN World Population Prospects 2024 via PopulationPyramid
+UAE,health,insurance_mandatory_Essential_Benefits_Plan,500-700,AED per year,2026,https://www.investindubai.gov.ae/live-and-work/dubai-health-and-wellness-guide,0.6,Invest in Dubai guide opened 2026-12-11; undated; basic plan cover up to 15000 AED per year; mandatory in Dubai since 2014
+UAE,health,insurance_packages_range,600-6000,AED per year,2026,https://www.investindubai.gov.ae/live-and-work/dubai-health-and-wellness-guide,0.6,Invest in Dubai guide; undated; depends on age and conditions
+UAE,health,doctor_visit_no_insurance,50-500,AED per visit,2026,https://www.investindubai.gov.ae/live-and-work/dubai-health-and-wellness-guide,0.6,Invest in Dubai guide; undated; 50 AED small clinic to 500 plus specialist
+UAE,health,doctor_visit_with_basic_insurance_copay,5-10,AED per visit,2026,https://www.investindubai.gov.ae/live-and-work/dubai-health-and-wellness-guide,0.6,Invest in Dubai guide; undated; 10-20 percent copay
+UAE,health,dentist_visit_price,не найдено,не найдено,2019,не найдено,0.0,No 2019-dated figure found; undated guides give cleaning 250-500 AED
+UAE,health,childbirth_price,не найдено,не найдено,2019,не найдено,0.0,No 2019-dated single figure found; 2018 Wise guide gives public 4000-7000 AED and private 13000-22000 AED
+UAE,health,hospitalisation_cost_per_day,не найдено,не найдено,2019,не найдено,0.0,Not found in opened sources
+UAE,health,doctor_consultations_per_person,не найдено,не найдено,2019,не найдено,0.0,UAE not in OECD Health at a Glance 2019; no per-capita frequency found
+UAE,health,medicines_10_popular_prices,не найдено,не найдено,2019,не найдено,0.0,No per-drug prices found in opened 2019 sources
+UAE,health,diseases_by_age,не найдено,не найдено,2019,не найдено,0.0,Age-stratified morbidity not found; only UN mortality by age in PopulationPyramid life table

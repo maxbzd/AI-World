@@ -1,0 +1,195 @@
+city,category,item,value,unit,year,source_url,confidence,comment
+Kyiv,unemployment,unemployment_rate_city_15_70,5.8,percent,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,1.0,Ukrstat LFS city of Kyiv
+Kyiv,unemployment,unemployed_city,84.7,thousand_persons,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,1.0,Ukrstat LFS
+Kyiv,employment,labour_force_city,1464.6,thousand_persons,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,1.0,Ukrstat LFS
+Kyiv,employment,employed_city,1379.9,thousand_persons,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,1.0,Ukrstat LFS
+Kyiv,employment,participation_rate_15_70,67.0,percent,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,1.0,city
+Kyiv,employment,employment_rate_15_70,63.1,percent,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,1.0,city
+Kyiv,unemployment,unemployment_rate_women_city,5.9,percent,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,1.0,city
+Kyiv,unemployment,unemployment_rate_men_city,5.7,percent,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,1.0,city
+Kyiv,youth_unemployment,unemployment_rate_15_24_city,15.0,percent,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,1.0,calculated 14.7k of 97.9k labour force
+Kyiv,youth_unemployment,unemployed_15_24_city,14.7,thousand_persons,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,1.0,calculated labour force minus employed
+Kyiv,unemployment,unemployment_rate_15_34_city,6.7,percent,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,1.0,city
+Kyiv,unemployment,unemployment_rate_35_49_city,4.7,percent,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,1.0,city
+Kyiv,unemployment,unemployment_rate_50plus_city,6.1,percent,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,1.0,city
+Kyiv,youth_unemployment,youth_unemployment_rate_15_24_ukraine,15.4,percent,2019,https://w3.unece.org/PXWeb/en/Table?IndicatorCode=35,0.5,UNECE country
+Kyiv,unemployment,unemployment_rate_ukraine,8.2,percent,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,0.5,country 15-70
+Kyiv,job_search_duration,average_job_search_duration_city,7,months,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,1.0,city
+Kyiv,job_search_duration,average_job_search_duration_women_city,6,months,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,1.0,city women
+Kyiv,long_term_unemployment,share_searching_12plus_months_ukraine,13.1,percent_of_unemployed,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,0.5,country
+Kyiv,long_term_unemployment,share_searching_12plus_months_urban_ukraine,15.0,percent_of_unemployed,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,0.7,urban proxy
+Kyiv,vacancies,vacancies_per_1000_unemployed_city,500,vacancies_per_1000,2020,https://pechersk.kyivcity.gov.ua/news/nelegkiy-poshuk-komu-vdaetsya-znayti-robotu-na-karantini,0.7,calculated 2 applicants per vacancy May 2020 neighbouring year pandemic no 2019 city ratio found
+Kyiv,employment,informal_employment_share_city,13.2,percent_of_employed,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,1.0,calculated 182.8k of 1379.9k
+Kyiv,self_employed,self_employed_share_ukraine,16.1,percent_of_employed,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,0.5,calculated employers plus own-account country
+Kyiv,self_employed,self_employed_share_urban_ukraine,9.9,percent_of_employed,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,0.7,calculated urban proxy
+Kyiv,working_week,average_actual_weekly_hours_ukraine,39,hours,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,0.5,country
+Kyiv,working_week,average_actual_weekly_hours_urban_ukraine,40,hours,2019,https://stat.gov.ua/sites/default/files/2024-04/Statistical%20publication%20Labour%20force%20of%20Ukraine%202019.pdf,0.7,urban proxy
+Kyiv,working_week,average_actual_weekly_hours_ukraine_roschart,35,hours,2019,https://roschart.ru/en/dataset/russia-strani-mira-03-2025-3-11-fakticheskaya-prodolzhitelno,0.2,secondary compilation conflicts with Ukrstat definition
+Kyiv,turnover,staff_turnover_rate_city,33.4,percent_of_average_staff,2019,https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,1.0,Ukrstat Labour of Ukraine table 2.10 city
+Kyiv,turnover,separation_rate_city,35.5,percent_of_average_staff,2019,https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,1.0,city all separations
+Kyiv,turnover,hiring_rate_city,32.6,percent_of_average_staff,2019,https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,1.0,city
+Kyiv,turnover,turnover_rate_total_ukraine,28.6,percent_of_average_staff,2019,https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,0.5,country table 2.8
+Kyiv,turnover,turnover_rate_agriculture_ukraine,50.4,percent_of_average_staff,2019,https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,0.5,country sector
+Kyiv,turnover,turnover_rate_industry_ukraine,27.2,percent_of_average_staff,2019,https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,0.5,country sector
+Kyiv,turnover,turnover_rate_construction_ukraine,48.3,percent_of_average_staff,2019,https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,0.5,country sector
+Kyiv,turnover,turnover_rate_trade_ukraine,51.7,percent_of_average_staff,2019,https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,0.5,country sector
+Kyiv,turnover,turnover_rate_transport_ukraine,25.3,percent_of_average_staff,2019,https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,0.5,country sector
+Kyiv,turnover,turnover_rate_accommodation_food_ukraine,70.1,percent_of_average_staff,2019,https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,0.5,country sector
+Kyiv,turnover,turnover_rate_ict_ukraine,35.4,percent_of_average_staff,2019,https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,0.5,country sector
+Kyiv,turnover,turnover_rate_finance_ukraine,34.1,percent_of_average_staff,2019,https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,0.5,country sector
+Kyiv,turnover,turnover_rate_professional_ukraine,23.1,percent_of_average_staff,2019,https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,0.5,country sector
+Kyiv,turnover,turnover_rate_public_admin_ukraine,15.0,percent_of_average_staff,2019,https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,0.5,country sector
+Kyiv,turnover,turnover_rate_education_ukraine,15.2,percent_of_average_staff,2019,https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,0.5,country sector
+Kyiv,turnover,turnover_rate_health_ukraine,17.1,percent_of_average_staff,2019,https://ukrstat.gov.ua/druk/publicat/kat_u/2020/zb/08/zb_Pracia2019.pdf,0.5,country sector
+Kyiv,sector_share,employed_share_agriculture_city,0.3,percent_of_employed,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,calculated 4.6k of 1379.9k
+Kyiv,sector_share,employed_share_industry_city,7.5,percent_of_employed,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,calculated 103.8k
+Kyiv,sector_share,employed_share_construction_city,4.0,percent_of_employed,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,calculated 55.8k
+Kyiv,sector_share,employed_share_trade_city,27.2,percent_of_employed,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,calculated 374.9k
+Kyiv,sector_share,employed_share_transport_city,5.2,percent_of_employed,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,calculated 72.3k
+Kyiv,sector_share,employed_share_accommodation_food_city,2.8,percent_of_employed,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,calculated 38.0k
+Kyiv,sector_share,employed_share_ict_city,6.9,percent_of_employed,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,calculated 95.5k
+Kyiv,sector_share,employed_share_finance_city,5.1,percent_of_employed,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,calculated 70.2k
+Kyiv,sector_share,employed_share_real_estate_city,3.5,percent_of_employed,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,calculated 48.1k
+Kyiv,sector_share,employed_share_professional_city,8.5,percent_of_employed,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,calculated 117.4k
+Kyiv,sector_share,employed_share_admin_support_city,5.1,percent_of_employed,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,calculated 70.5k
+Kyiv,sector_share,employed_share_public_admin_city,6.9,percent_of_employed,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,calculated 95.4k
+Kyiv,sector_share,employed_share_education_city,8.7,percent_of_employed,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,calculated 120.0k
+Kyiv,sector_share,employed_share_health_city,4.7,percent_of_employed,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,calculated 64.4k
+Kyiv,sector_share,employed_share_arts_city,1.8,percent_of_employed,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,calculated 24.6k
+Kyiv,sector_share,employed_share_other_city,1.8,percent_of_employed,2019,https://ukrstat.gov.ua/operativ/operativ2013/rp/zn_ed_reg/zn_ed_reg_e/zn_ed_reg_2019k_e.htm,1.0,calculated 24.4k
+Kyiv,tenure,average_tenure_at_one_job_city,,years,2019,,,не найдено
+Warsaw,unemployment,registered_unemployment_rate_city_dec,1.3,percent,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,GUS Warsaw Dec 2019
+Warsaw,unemployment,registered_unemployed_city_dec,17367,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,end Dec
+Warsaw,unemployment,registered_unemployed_women_city_dec,8573,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,end Dec
+Warsaw,unemployment,women_share_registered_unemployed_city,49.4,percent,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,Dec
+Warsaw,vacancies,job_offers_available_city_end_dec,915,offers,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,labour offices end Dec
+Warsaw,vacancies,vacancies_per_1000_unemployed_city,52.7,vacancies_per_1000,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,calculated 915 offers per 17367 registered unemployed
+Warsaw,vacancies,unemployed_per_job_offer_city,19,persons_per_offer,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,end Dec
+Warsaw,unemployment,newly_registered_unemployed_city_dec,2135,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,December flow
+Warsaw,unemployment,deregistered_unemployed_city_dec,2498,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,December flow
+Warsaw,unemployment,deregistered_took_job_city_dec,1443,persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,December flow
+Warsaw,unemployment,share_without_benefit_entitlement_city,82.7,percent_of_registered_unemployed,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,14366 persons Dec
+Warsaw,employment,average_employment_enterprise_sector_city_dec,1094.6,thousand_persons,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,enterprise sector Dec
+Warsaw,sector_share,enterprise_employment_share_trade_city,22.4,percent,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,enterprise sector Dec chart
+Warsaw,sector_share,enterprise_employment_share_transport_city,20.8,percent,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,enterprise sector Dec chart
+Warsaw,sector_share,enterprise_employment_share_industry_city,16.5,percent,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,enterprise sector Dec chart
+Warsaw,sector_share,enterprise_employment_share_admin_support_city,11.2,percent,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,enterprise sector Dec chart
+Warsaw,sector_share,enterprise_employment_share_ict_city,10.1,percent,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,enterprise sector Dec chart
+Warsaw,sector_share,enterprise_employment_share_professional_city,7.8,percent,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,enterprise sector Dec chart
+Warsaw,sector_share,enterprise_employment_share_construction_city,4.7,percent,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,enterprise sector Dec chart
+Warsaw,sector_share,enterprise_employment_share_accommodation_food_city,2.6,percent,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,enterprise sector Dec chart
+Warsaw,sector_share,enterprise_employment_share_other_city,3.8,percent,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,1.0,enterprise sector Dec chart
+Warsaw,unemployment,registered_unemployment_rate_mazowieckie_dec,4.4,percent,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,0.7,region Dec
+Warsaw,unemployment,registered_unemployment_rate_poland_dec,5.2,percent,2019,https://publikacje.new.stat.gov.pl/sites/default/files/2025-10/komunikat_12_waw_2019.pdf,0.5,country Dec
+Warsaw,unemployment,lfs_unemployment_rate_poland_q4,2.9,percent,2019,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/5475/4/36/1/aktywnosc_ekonomiczna_ludnosci_polski.pdf,0.5,GUS BAEL Q4 country
+Warsaw,unemployment,lfs_unemployed_poland_q4,486,thousand_persons,2019,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/5475/4/36/1/aktywnosc_ekonomiczna_ludnosci_polski.pdf,0.5,GUS BAEL Q4
+Warsaw,youth_unemployment,lfs_unemployment_rate_15_24_poland_q4,7.9,percent,2019,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/5475/4/36/1/aktywnosc_ekonomiczna_ludnosci_polski.pdf,0.5,GUS BAEL Q4 country
+Warsaw,youth_unemployment,youth_unemployment_rate_15_24_poland_unece,9.7,percent,2019,https://w3.unece.org/PXWeb/en/Table?IndicatorCode=35,0.5,UNECE annual conflicts with BAEL Q4
+Warsaw,youth_unemployment,unemployment_rate_under25_poland_countryeconomy,7.7,percent,2019,https://countryeconomy.com/labour-force-survey/poland?year=2019,0.2,secondary LFS annual
+Warsaw,long_term_unemployment,long_term_unemployment_rate_poland_q4,0.6,percent_of_labour_force,2019,https://ycharts.com/indicators/poland_longterm_unemployment_rate,0.2,secondary Eurostat series
+Warsaw,self_employed,own_account_share_poland_q4,17.7,percent_of_employed,2019,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/5475/4/36/1/aktywnosc_ekonomiczna_ludnosci_polski.pdf,0.5,GUS BAEL own-account incl employers definition as in text
+Warsaw,employment,employees_share_poland_q4,80.1,percent_of_employed,2019,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/5475/4/36/1/aktywnosc_ekonomiczna_ludnosci_polski.pdf,0.5,GUS BAEL
+Warsaw,self_employed,own_account_share_20_64_poland_eurostat,14,percent_of_employed,2019,https://ec.europa.eu/eurostat/web/products-eurostat-news/-/ddn-20200615-1,0.5,Eurostat own-account without employees age 20-64
+Warsaw,self_employed,self_employed_share_poland_oecd,20.0,percent_of_employed,2019,https://www.lps.polimi.it/wp-content/uploads/2021/03/Matsaganis_MBC-2021.pdf,0.2,conference slides citing OECD
+Warsaw,self_employed,self_employed_share_poland_worldbank_ilo,23.84,percent_of_employed,2019,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,GR,KG,PL,XK,EE",0.2,World Bank modelled ILO via secondary page conflicts with OECD
+Warsaw,working_week,average_weekly_hours_poland_q4,38.3,hours,2019,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/5475/4/36/1/aktywnosc_ekonomiczna_ludnosci_polski.pdf,0.5,GUS BAEL all jobs
+Warsaw,working_week,average_weekly_hours_urban_poland_q4,37.9,hours,2019,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/5475/4/36/1/aktywnosc_ekonomiczna_ludnosci_polski.pdf,0.7,urban proxy
+Warsaw,working_week,average_actual_weekly_hours_poland_roschart,39,hours,2019,https://roschart.ru/en/dataset/russia-strani-mira-03-2025-3-11-fakticheskaya-prodolzhitelno,0.2,secondary compilation
+Warsaw,sector_share,employed_share_services_poland_q4,58.2,percent_of_employed,2019,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/5475/4/36/1/aktywnosc_ekonomiczna_ludnosci_polski.pdf,0.5,GUS BAEL country
+Warsaw,sector_share,employed_share_industry_poland_q4,32.0,percent_of_employed,2019,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/5475/4/36/1/aktywnosc_ekonomiczna_ludnosci_polski.pdf,0.5,GUS BAEL country industrial sector
+Warsaw,sector_share,employed_share_agriculture_poland_q4,9.1,percent_of_employed,2019,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/5475/4/36/1/aktywnosc_ekonomiczna_ludnosci_polski.pdf,0.5,GUS BAEL country
+Warsaw,vacancies,vacancies_poland_end_dec,125.4,thousand_vacancies,2019,https://new.stat.gov.pl/sites/default/files/2025-10/popyt_na_prace_w_2019_roku.pdf,0.5,GUS demand for labour
+Warsaw,vacancies,vacancies_per_1000_lfs_unemployed_poland,258.0,vacancies_per_1000,2019,https://new.stat.gov.pl/sites/default/files/2025-10/popyt_na_prace_w_2019_roku.pdf,0.5,calculated 125.4k vacancies over 486k BAEL unemployed Q4 concepts differ
+Warsaw,turnover,share_employees_changed_job_poland,25,percent,2019,https://leasingteam.pl/en/blog/the-impact-of-pay-rises-on-employee-loyalty,0.2,agency report about last year published 2020
+Warsaw,job_search_duration,average_job_search_lower_positions_poland,2,months,2020,https://leasingteam.pl/en/blog/the-impact-of-pay-rises-on-employee-loyalty,0.2,agency estimate neighbouring year
+Warsaw,job_search_duration,average_job_search_managers_poland,12,months,2020,https://leasingteam.pl/en/blog/the-impact-of-pay-rises-on-employee-loyalty,0.2,agency estimate neighbouring year
+Warsaw,employment,employment_rate_mazowieckie_q4,59.2,percent,2019,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/5475/4/36/1/aktywnosc_ekonomiczna_ludnosci_polski.pdf,0.7,region BAEL Q4
+Warsaw,tenure,average_tenure_at_one_job_city,,years,2019,,,не найдено
+Berlin,unemployment,registered_unemployment_rate_city_dec,7.7,percent,2019,https://www.akb-kunststoff.de/system/files/downloads_und_vorschaubilder/pi_arbeitsmarkt_12_2019.pdf,1.0,Bundesagentur all civil labour force Dec
+Berlin,unemployment,registered_unemployed_city_dec,150150,persons,2019,https://www.akb-kunststoff.de/system/files/downloads_und_vorschaubilder/pi_arbeitsmarkt_12_2019.pdf,1.0,Dec
+Berlin,unemployment,registered_unemployed_city_annual_average,152565,persons,2019,http://www.biaj.de/images/2022-01-27_Arbeitslose_und_Langzeitarbeitslose_2019_bis_2021.pdf,0.7,BIAJ table from Bundesagentur statistics
+Berlin,unemployment,registered_unemployment_rate_men_city_dec,8.3,percent,2019,https://www.akb-kunststoff.de/system/files/downloads_und_vorschaubilder/pi_arbeitsmarkt_12_2019.pdf,1.0,Dec
+Berlin,unemployment,registered_unemployment_rate_women_city_dec,7.0,percent,2019,https://www.akb-kunststoff.de/system/files/downloads_und_vorschaubilder/pi_arbeitsmarkt_12_2019.pdf,1.0,Dec
+Berlin,youth_unemployment,registered_unemployment_rate_15_24_city_dec,7.8,percent,2019,https://www.akb-kunststoff.de/system/files/downloads_und_vorschaubilder/pi_arbeitsmarkt_12_2019.pdf,1.0,Dec
+Berlin,youth_unemployment,registered_unemployed_15_24_city_dec,12312,persons,2019,https://www.akb-kunststoff.de/system/files/downloads_und_vorschaubilder/pi_arbeitsmarkt_12_2019.pdf,1.0,Dec
+Berlin,youth_unemployment,youth_share_registered_unemployed_city_dec,8.2,percent,2019,https://www.akb-kunststoff.de/system/files/downloads_und_vorschaubilder/pi_arbeitsmarkt_12_2019.pdf,1.0,Dec
+Berlin,long_term_unemployment,long_term_unemployed_city_dec,37106,persons,2019,https://www.akb-kunststoff.de/system/files/downloads_und_vorschaubilder/pi_arbeitsmarkt_12_2019.pdf,1.0,Dec registered 12plus months
+Berlin,long_term_unemployment,long_term_share_registered_unemployed_city_dec,24.7,percent,2019,https://www.akb-kunststoff.de/system/files/downloads_und_vorschaubilder/pi_arbeitsmarkt_12_2019.pdf,1.0,Dec
+Berlin,vacancies,registered_vacancies_city_dec,24133,vacancies,2019,https://www.akb-kunststoff.de/system/files/downloads_und_vorschaubilder/pi_arbeitsmarkt_12_2019.pdf,1.0,Dec stock
+Berlin,vacancies,vacancies_per_1000_unemployed_city_dec,160.7,vacancies_per_1000,2019,https://www.akb-kunststoff.de/system/files/downloads_und_vorschaubilder/pi_arbeitsmarkt_12_2019.pdf,1.0,calculated 24133 per 150150
+Berlin,vacancies,vacancies_per_1000_unemployed_city_nov,177.4,vacancies_per_1000,2019,https://www.akb-kunststoff.de/system/files/downloads_und_vorschaubilder/pi_arbeitsmarkt_nov_2019.pdf,1.0,calculated 26386 per 148775 Nov
+Berlin,vacancies,average_vacancy_duration_city_may,107,days,2019,https://www.uvb-online.de/system/files/downloads_und_vorschaubilder/arbeitsmarktbericht_mai_2019.pdf,0.7,UVB report using Bundesagentur data May
+Berlin,employment,social_insurance_employees_city_oct,1564.6,thousand_persons,2019,https://www.akb-kunststoff.de/system/files/downloads_und_vorschaubilder/pi_arbeitsmarkt_12_2019.pdf,1.0,October
+Berlin,self_employed,self_employed_share_city,11.6,percent_of_employed,2019,https://download.statistik-berlin-brandenburg.de/c801a180c35a2b36/efa91bd45880/SB_A06-09-00_2025hj02_BE.pdf,1.0,self-employed and family helpers annual average revised series
+Berlin,self_employed,self_employed_city,240.7,thousand_persons,2019,https://download.statistik-berlin-brandenburg.de/c801a180c35a2b36/efa91bd45880/SB_A06-09-00_2025hj02_BE.pdf,1.0,annual average place of work
+Berlin,employment,total_employed_city,2071.7,thousand_persons,2019,https://download.statistik-berlin-brandenburg.de/c801a180c35a2b36/efa91bd45880/SB_A06-09-00_2025hj02_BE.pdf,1.0,annual average place of work
+Berlin,sector_share,employed_share_services_city,88.8,percent_of_employed,2019,https://download.statistik-berlin-brandenburg.de/c801a180c35a2b36/efa91bd45880/SB_A06-09-00_2025hj02_BE.pdf,1.0,calculated 1839.3k of 2071.7k
+Berlin,sector_share,employed_share_producing_city,11.2,percent_of_employed,2019,https://download.statistik-berlin-brandenburg.de/c801a180c35a2b36/efa91bd45880/SB_A06-09-00_2025hj02_BE.pdf,1.0,calculated 231.9k
+Berlin,sector_share,employed_share_manufacturing_city,5.7,percent_of_employed,2019,https://download.statistik-berlin-brandenburg.de/c801a180c35a2b36/efa91bd45880/SB_A06-09-00_2025hj02_BE.pdf,1.0,calculated 117.7k
+Berlin,sector_share,employed_share_construction_city,4.5,percent_of_employed,2019,https://download.statistik-berlin-brandenburg.de/c801a180c35a2b36/efa91bd45880/SB_A06-09-00_2025hj02_BE.pdf,1.0,calculated 92.8k
+Berlin,sector_share,employed_share_trade_transport_hospitality_city,20.2,percent_of_employed,2019,https://download.statistik-berlin-brandenburg.de/c801a180c35a2b36/efa91bd45880/SB_A06-09-00_2025hj02_BE.pdf,1.0,calculated 418.3k
+Berlin,sector_share,employed_share_ict_city,6.1,percent_of_employed,2019,https://download.statistik-berlin-brandenburg.de/c801a180c35a2b36/efa91bd45880/SB_A06-09-00_2025hj02_BE.pdf,1.0,calculated 126.3k
+Berlin,sector_share,employed_share_finance_insurance_city,1.9,percent_of_employed,2019,https://download.statistik-berlin-brandenburg.de/c801a180c35a2b36/efa91bd45880/SB_A06-09-00_2025hj02_BE.pdf,1.0,calculated 40.3k
+Berlin,sector_share,employed_share_real_estate_city,2.2,percent_of_employed,2019,https://download.statistik-berlin-brandenburg.de/c801a180c35a2b36/efa91bd45880/SB_A06-09-00_2025hj02_BE.pdf,1.0,calculated 44.9k
+Berlin,sector_share,employed_share_business_services_city,20.0,percent_of_employed,2019,https://download.statistik-berlin-brandenburg.de/c801a180c35a2b36/efa91bd45880/SB_A06-09-00_2025hj02_BE.pdf,1.0,calculated 413.6k
+Berlin,sector_share,employed_share_public_education_health_city,28.5,percent_of_employed,2019,https://download.statistik-berlin-brandenburg.de/c801a180c35a2b36/efa91bd45880/SB_A06-09-00_2025hj02_BE.pdf,1.0,calculated 590.9k
+Berlin,sector_share,employed_share_other_services_city,9.9,percent_of_employed,2019,https://download.statistik-berlin-brandenburg.de/c801a180c35a2b36/efa91bd45880/SB_A06-09-00_2025hj02_BE.pdf,1.0,calculated 205.1k incl private households
+Berlin,unemployment,registered_unemployment_rate_germany_dependent_basis,5.5,percent,2019,https://www.destatis.de/EN/Themes/Economy/Short-Term-Indicators/Long-Term-Series/Labour-Market/lrarb003ga.html,0.5,Destatis dependent civil work force denominator
+Berlin,unemployment,registered_unemployment_rate_germany_nov,4.8,percent,2019,https://www.arbeitsagentur.de/datei/ba900094.pdf,0.5,all civil labour force Nov
+Berlin,unemployment,ilo_unemployment_rate_germany_oct,3.1,percent,2019,https://www.arbeitsagentur.de/datei/ba900094.pdf,0.5,ILO concept Oct
+Berlin,youth_unemployment,youth_unemployment_rate_15_24_germany_unece,5.8,percent,2019,https://w3.unece.org/PXWeb/en/Table?IndicatorCode=35,0.5,UNECE country
+Berlin,long_term_unemployment,long_term_unemployment_rate_germany_q4,1.1,percent_of_labour_force,2019,https://ycharts.com/indicators/germany_longterm_unemployment_rate,0.2,secondary Eurostat series LFS concept
+Berlin,long_term_unemployment,long_term_share_registered_unemployed_germany,32.1,percent,2019,http://www.biaj.de/images/2022-01-27_Arbeitslose_und_Langzeitarbeitslose_2019_bis_2021.pdf,0.5,annual average registered concept differs from LFS
+Berlin,working_week,full_time_usual_weekly_hours_germany,41.0,hours,2019,https://www.destatis.de/EN/Press/2021/04/PE21_N026_13.html,0.5,Destatis full-time
+Berlin,working_week,full_time_weekly_hours_germany_alt,41.3,hours,2019,https://www.destatis.de/EN/Press/2020/11/PE20_468_133.html,0.5,Destatis second release slight definition difference
+Berlin,working_week,average_actual_weekly_hours_germany_roschart,35,hours,2019,https://roschart.ru/en/dataset/russia-strani-mira-03-2025-3-11-fakticheskaya-prodolzhitelno,0.2,secondary all employed incl part-time
+Berlin,turnover,labour_fluctuation_coefficient_germany,33.1,percent,2019,https://ideas.repec.org/a/zbw/iwktre/268513.html,0.5,IW institute abstract country sector values not in abstract
+Berlin,self_employed,self_employed_share_germany_oecd,9.6,percent_of_employed,2019,https://www.lps.polimi.it/wp-content/uploads/2021/03/Matsaganis_MBC-2021.pdf,0.2,conference slides citing OECD
+Berlin,self_employed,self_employed_share_germany_worldbank_ilo,9.58,percent_of_employed,2019,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,GR,KG,PL,XK,EE",0.2,World Bank modelled ILO via secondary page
+Berlin,self_employed,own_account_share_20_64_germany_eurostat,5,percent_of_employed,2019,https://ec.europa.eu/eurostat/web/products-eurostat-news/-/ddn-20200615-1,0.5,Eurostat own-account without employees
+Berlin,job_search_duration,average_job_search_duration_city,,months,2019,,,не найдено
+Berlin,tenure,average_tenure_at_one_job_city,,years,2019,,,не найдено
+London,unemployment,unemployment_rate_city_aug_oct,4.5,percent,2019,https://cy.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/regionallabourmarket/december2019/pdf,1.0,ONS London Aug-Oct age 16plus
+London,employment,employment_rate_16_64_city_aug_oct,74.8,percent,2019,https://cy.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/regionallabourmarket/december2019/pdf,1.0,ONS London
+London,employment,inactivity_rate_16_64_city_aug_oct,21.7,percent,2019,https://cy.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/regionallabourmarket/december2019/pdf,1.0,ONS London
+London,sector_share,services_share_workforce_jobs_city_sep,91.8,percent,2019,https://cy.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/regionallabourmarket/december2019/pdf,1.0,ONS Sep
+London,working_week,average_actual_weekly_hours_city,33.7,hours,2019,https://cy.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/regionallabourmarket/december2019/pdf,1.0,12 months ending Jun 2019
+London,youth_unemployment,unemployment_rate_16_19_city,28,percent,2018,https://www.london.gov.uk/media/15398/download,0.7,GLA ESF document neighbouring year
+London,youth_unemployment,unemployment_rate_20_24_city,11,percent,2018,https://www.london.gov.uk/media/15398/download,0.7,GLA ESF document neighbouring year
+London,youth_unemployment,youth_unemployment_rate_15_24_uk_unece,11.2,percent,2019,https://w3.unece.org/PXWeb/en/Table?IndicatorCode=35,0.5,UNECE country
+London,youth_unemployment,youth_unemployment_rate_16_24_uk,11.4,percent,2019,https://researchbriefings.files.parliament.uk/documents/CBP-8657/CBP-8657.pdf,0.5,House of Commons Library May-Jul
+London,long_term_unemployment,unemployed_over_12_months_uk,327,thousand_persons,2019,https://researchbriefings.files.parliament.uk/documents/CBP-8657/CBP-8657.pdf,0.5,May-Jul country
+London,long_term_unemployment,long_term_share_unemployed_uk,25.3,percent_of_unemployed,2019,https://researchbriefings.files.parliament.uk/documents/CBP-8657/CBP-8657.pdf,0.5,calculated 327k of 1290k
+London,vacancies,vacancies_uk_sep_nov,794,thousand_vacancies,2019,https://WWW.ONS.GOV.UK/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/uklabourmarket/december2019,0.5,ONS country
+London,vacancies,vacancies_per_1000_unemployed_uk,620,vacancies_per_1000,2019,https://WWW.ONS.GOV.UK/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/uklabourmarket/december2019,0.5,calculated 794k vacancies per 1281k unemployed periods slightly offset
+London,vacancies,vacancies_per_100_employee_jobs_uk,2.7,vacancies_per_100_jobs,2019,https://backup.ons.gov.uk/wp-content/uploads/sites/3/2019/08/Vacancies-and-jobs-in-the-UK-August-2019.pdf,0.5,ONS May-Jul country
+London,self_employed,self_employed_share_city,17,percent_of_employed,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,0.7,GLA annex APS context circa 2019-20 exact year not pinned
+London,self_employed,self_employed_share_uk_oecd,15.6,percent_of_employed,2019,https://www.lps.polimi.it/wp-content/uploads/2021/03/Matsaganis_MBC-2021.pdf,0.2,conference slides citing OECD
+London,self_employed,self_employed_share_uk_worldbank_ilo,15.01,percent_of_employed,2019,"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,GR,KG,PL,XK,EE",0.2,World Bank modelled ILO via secondary page
+London,self_employed,self_employed_share_uk_hoc,15.0,percent_of_employed,2019,https://researchbriefings.files.parliament.uk/documents/CBP-8657/CBP-8657.pdf,0.5,calculated 4.93m of 32.78m May-Jul
+London,sector_share,employment_share_agriculture_city_bres,0,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,sector_share,employment_share_mining_utilities_city_bres,1,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,sector_share,employment_share_manufacturing_city_bres,2,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,sector_share,employment_share_construction_city_bres,4,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,sector_share,employment_share_motor_trades_city_bres,1,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,sector_share,employment_share_wholesale_city_bres,3,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,sector_share,employment_share_retail_city_bres,7,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,sector_share,employment_share_transport_city_bres,5,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,sector_share,employment_share_accommodation_food_city_bres,8,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,sector_share,employment_share_ict_city_bres,8,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,sector_share,employment_share_finance_city_bres,7,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,sector_share,employment_share_property_city_bres,3,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,sector_share,employment_share_professional_city_bres,13,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,sector_share,employment_share_admin_support_city_bres,11,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,sector_share,employment_share_public_admin_city_bres,4,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,sector_share,employment_share_education_city_bres,7,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,sector_share,employment_share_health_city_bres,10,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,sector_share,employment_share_arts_other_city_bres,5,percent,2019,https://www.london.gov.uk/sites/default/files/final_-_lsr_annexes_-_march_2021.pdf,1.0,BRES 2019 via GLA
+London,working_week,average_weekly_hours_uk,32.2,hours,2019,https://WWW.ONS.GOV.UK/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/uklabourmarket/december2019,0.5,ONS Aug-Oct country actual
+London,working_week,average_actual_weekly_hours_uk_roschart,36,hours,2019,https://roschart.ru/en/dataset/russia-strani-mira-03-2025-3-11-fakticheskaya-prodolzhitelno,0.2,secondary compilation conflicts with ONS
+London,working_week,full_time_usual_weekly_hours_uk_eurostat,42.3,hours,2016,https://ec.europa.eu/eurostat/web/products-eurostat-news/-/ddn-20180125-1,0.5,outside window chart data 2016 no 2019 full-time UK figure opened
+London,tenure,average_tenure_with_one_employer_uk,8.0,years,2019,https://www.statista.com/chart/20571/average-time-spend-with-one-employer-in-selected-oecd-countries/?srsltid=AfmBOoqM7JfoRRSYarOzYb-cMyKxKmBju4hczwtz--ER5g-zHXWidOZU,0.2,Statista chart of OECD figures country
+London,tenure,average_tenure_at_one_job_city,,years,2019,,,не найдено
+London,turnover,staff_turnover_rate_city,,percent,2019,,,не найдено
+London,job_search_duration,average_job_search_duration_city,,months,2019,,,не найдено
+London,vacancies,vacancies_per_1000_unemployed_city,,vacancies_per_1000,2019,,,не найдено

@@ -1,0 +1,419 @@
+country_or_city,indicator,year,value,unit,source_url,confidence,comment
+Лиссабон,"Медианная цена продажи жилья, весь город",2019 (12 мес. до III кв.),3205,EUR/м²,https://eco.sapo.pt/2020/01/30/em-lisboa-e-porto-ha-freguesias-onde-os-precos-das-casas-subiram-40-no-lumiar-cairam/,0.8,INE через ECO; взято из прошлого захода (housing-cars-2019-v3.csv).
+Лиссабон,"Медианная цена продажи, центр: Santo António",2019 (12 мес. до III кв.),4889,EUR/м²,https://eco.sapo.pt/2020/01/30/em-lisboa-e-porto-ha-freguesias-onde-os-precos-das-casas-subiram-40-no-lumiar-cairam/,0.8,INE через ECO; взято из прошлого захода (housing-cars-2019-v3.csv).
+Лиссабон,"Медианная цена продажи, окраина: Santa Clara",2019 (12 мес. до III кв.),2090,EUR/м²,https://eco.sapo.pt/2020/01/30/em-lisboa-e-porto-ha-freguesias-onde-os-precos-das-casas-subiram-40-no-lumiar-cairam/,0.8,INE через ECO; взято из прошлого захода (housing-cars-2019-v3.csv).
+Лиссабон,"Медианная цена продажи, весь город",2020,не найдено,,,0.0,"Искал значения INE за 2020 по городу, не нашёл открывающейся страницы."
+Лиссабон,"Медианная цена продажи, весь город",2021,не найдено,,,0.0,INE 1106_2022.pdf не открылся.
+Лиссабон,"Медианная цена продажи жилья, весь город",2022,3872,EUR/м²,https://eco.sapo.pt/2023/04/21/preco-da-habitacao-subiu-26-em-2022/,0.8,INE (сделки) через ECO.
+Лиссабон,Медианная цена продажи по району (freguesia): Santo António (центр),2022,5753,EUR/м²,https://eco.sapo.pt/2023/04/21/preco-da-habitacao-subiu-26-em-2022/,0.8,INE через ECO.
+Лиссабон,Медианная цена продажи по району (freguesia): Marvila,2022,5440,EUR/м²,https://eco.sapo.pt/2023/04/21/preco-da-habitacao-subiu-26-em-2022/,0.8,INE через ECO.
+Лиссабон,Медианная цена продажи по району (freguesia): Campo de Ourique,2022,4760,EUR/м²,https://eco.sapo.pt/2023/04/21/preco-da-habitacao-subiu-26-em-2022/,0.8,INE через ECO.
+Лиссабон,Медианная цена продажи по району (freguesia): Alvalade,2022,4271,EUR/м²,https://eco.sapo.pt/2023/04/21/preco-da-habitacao-subiu-26-em-2022/,0.8,INE через ECO.
+Лиссабон,Медианная цена продажи по району (freguesia): Belém,2022,4265,EUR/м²,https://eco.sapo.pt/2023/04/21/preco-da-habitacao-subiu-26-em-2022/,0.8,INE через ECO.
+Лиссабон,Медианная цена продажи по району (freguesia): São Vicente,2022,4200,EUR/м²,https://eco.sapo.pt/2023/04/21/preco-da-habitacao-subiu-26-em-2022/,0.8,INE через ECO.
+Лиссабон,Медианная цена продажи по району (freguesia): Ajuda,2022,4068,EUR/м²,https://eco.sapo.pt/2023/04/21/preco-da-habitacao-subiu-26-em-2022/,0.8,INE через ECO.
+Лиссабон,Медианная цена продажи по району (freguesia): Areeiro,2022,3793,EUR/м²,https://eco.sapo.pt/2023/04/21/preco-da-habitacao-subiu-26-em-2022/,0.8,INE через ECO.
+Лиссабон,Медианная цена продажи по району (freguesia): Carnide,2022,3649,EUR/м²,https://eco.sapo.pt/2023/04/21/preco-da-habitacao-subiu-26-em-2022/,0.8,INE через ECO.
+Лиссабон,Медианная цена продажи по району (freguesia): Campolide,2022,3559,EUR/м²,https://eco.sapo.pt/2023/04/21/preco-da-habitacao-subiu-26-em-2022/,0.8,INE через ECO.
+Лиссабон,Медианная цена продажи по району (freguesia): Lumiar,2022,3371,EUR/м²,https://eco.sapo.pt/2023/04/21/preco-da-habitacao-subiu-26-em-2022/,0.8,INE через ECO.
+Лиссабон,Медианная цена продажи по району (freguesia): Penha de França,2022,3246,EUR/м²,https://eco.sapo.pt/2023/04/21/preco-da-habitacao-subiu-26-em-2022/,0.8,INE через ECO.
+Лиссабон,Медианная цена продажи по району (freguesia): Beato,2022,3009,EUR/м²,https://eco.sapo.pt/2023/04/21/preco-da-habitacao-subiu-26-em-2022/,0.8,INE через ECO.
+Лиссабон,Медианная цена продажи по району (freguesia): Santa Clara (окраина),2022,2622,EUR/м²,https://eco.sapo.pt/2023/04/21/preco-da-habitacao-subiu-26-em-2022/,0.8,INE через ECO.
+Лиссабон,"Медианная цена продажи жилья, весь город (скользящие 12 мес.)",2023-Q1,3965,EUR/м²,https://ine.pt/documentos/municipios/1106_2024.pdf,1.0,"INE, официальная статистика по муниципалитету."
+Лиссабон,"Медианная цена продажи жилья, весь город (скользящие 12 мес.)",2023-Q2,4080,EUR/м²,https://ine.pt/documentos/municipios/1106_2024.pdf,1.0,"INE, официальная статистика по муниципалитету."
+Лиссабон,"Медианная цена продажи жилья, весь город (скользящие 12 мес.)",2023-Q3,4151,EUR/м²,https://ine.pt/documentos/municipios/1106_2024.pdf,1.0,"INE, официальная статистика по муниципалитету."
+Лиссабон,"Медианная цена продажи жилья, весь город (скользящие 12 мес.)",2023-Q4,4167,EUR/м²,https://ine.pt/documentos/municipios/1106_2024.pdf,1.0,"INE, официальная статистика по муниципалитету."
+Лиссабон,"Медианная цена продажи жилья, весь город (скользящие 12 мес.)",2024-Q1,4188,EUR/м²,https://ine.pt/documentos/municipios/1106_2024.pdf,1.0,"INE, официальная статистика по муниципалитету."
+Лиссабон,"Медианная цена продажи жилья, весь город (скользящие 12 мес.)",2024-Q2,4203,EUR/м²,https://ine.pt/documentos/municipios/1106_2024.pdf,1.0,"INE, официальная статистика по муниципалитету."
+Лиссабон,"Медианная цена продажи жилья, весь город",2024,4340,EUR/м²,https://www.rtp.pt/noticias/pais/precos-da-habitacao-subiram-103-em-2024_a1649818,0.8,INE через RTP; по Португалии 1777.
+Лиссабон,"Медианная цена продажи жилья, весь город",2025,4875,EUR/м²,https://eco.sapo.pt/2026/04/24/preco-por-m2-sobe-mais-no-parque-das-nacoes-veja-as-freguesias-em-lisboa-e-porto-onde-as-casas-sao-mais-caras/,0.8,"INE через ECO; +12,3% за год."
+Лиссабон,"Медианная цена продажи, центр: Santo António",2025,6819,EUR/м²,https://eco.sapo.pt/2026/04/24/preco-por-m2-sobe-mais-no-parque-das-nacoes-veja-as-freguesias-em-lisboa-e-porto-onde-as-casas-sao-mais-caras/,0.8,INE через ECO.
+Лиссабон,Изменение медианной цены: Parque das Nações,2025,22.2,% за год,https://eco.sapo.pt/2026/04/24/preco-por-m2-sobe-mais-no-parque-das-nacoes-veja-as-freguesias-em-lisboa-e-porto-onde-as-casas-sao-mais-caras/,0.8,INE через ECO; самый быстрый рост.
+Лиссабон,Изменение медианной цены: Marvila,2025,-10.6,% за год,https://eco.sapo.pt/2026/04/24/preco-por-m2-sobe-mais-no-parque-das-nacoes-veja-as-freguesias-em-lisboa-e-porto-onde-as-casas-sao-mais-caras/,0.8,INE через ECO; единственное заметное падение.
+Лиссабон,"Медианная цена продажи, Португалия (для сравнения)",2021-Q4,1355,EUR/м²,https://observador.pt/2022/04/21/precos-das-casas-aceleraram-no-quarto-trimestre-com-subida-homologa-de-141/,0.5,"INE через Observador, по стране; Большой Лиссабон (AML) 1904."
+Лиссабон,Аренда новых договоров по району: центр (Misericórdia),2019,14.49,EUR/м²/мес,https://executivedigest.sapo.pt/os-municipios-e-freguesias-onde-as-rendas-estao-mais-caras-lisboa-e-a-rainha-dos-precos-altos/,0.6,INE через Executive Digest; взято из прошлого захода (housing-cars-2019-v3.csv).
+Лиссабон,Аренда новых договоров: весь город,2019-H2,11.96,EUR/м²/мес,https://executivedigest.sapo.pt/os-municipios-e-freguesias-onde-as-rendas-estao-mais-caras-lisboa-e-a-rainha-dos-precos-altos/,0.6,INE; взято из прошлого захода (housing-cars-2019-v3.csv).
+Лиссабон,Аренда новых договоров: окраина (Santa Clara),2019-H2,8.82,EUR/м²/мес,https://executivedigest.sapo.pt/os-municipios-e-freguesias-onde-as-rendas-estao-mais-caras-lisboa-e-a-rainha-dos-precos-altos/,0.6,INE; взято из прошлого захода (housing-cars-2019-v3.csv).
+Лиссабон,Аренда 1-к и 2-к по районам (EUR/мес),2019–2025,не найдено,,,0.0,INE даёт аренду только за м²; по типам квартир по районам не нашёл.
+Лиссабон,Срок продажи / срок аренды (дней на рынке),2019–2025,не найдено,,,0.0,
+Лиссабон,Комиссия агента при продаже (обычно платит продавец),2020,5,% цены + НДС,https://eco.sapo.pt/2020/08/18/quanto-cobra-uma-imobiliaria-para-vender-uma-casa-e-para-arrendar/,0.3,Отраслевая норма по СМИ; взято из прошлого захода (housing-cars-2019-v3.csv).
+Лиссабон,"Налог на покупку IMT (собственное жильё): 0% до 92 407 €, затем 2/5/7/8%, свыше 574 323 € — 6% от всей цены",2019,0–8,% цены,https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cimt/ra/Pages/cimt17ra_201603.aspx,0.9,Ставки 2019; взято из прошлого захода (housing-cars-2019-v3.csv).
+Лиссабон,Гербовый сбор (Imposto do Selo) при покупке,2019,0.8,% цены,https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/selo/ra/Pages/ccod-selo-tabgiselora_201909.aspx,0.9,взято из прошлого захода (housing-cars-2019-v3.csv).
+Лиссабон,"Налог на продажу (резидент): облагается 50% прироста по прогрессивной шкале 12,5–48%; освобождение при реинвестиции в своё жильё за 36 мес.",2026,50% прироста × 12.5–48,% ставки,https://taxsummaries.pwc.com/portugal/individual/income-determination,0.5,"PwC Worldwide Tax Summaries, ставки 2026; для 2019 шкала другая — не проверял."
+Лиссабон,"Налог на недвижимость IMI (Лиссабон, городская недвижимость)",2026,0.3,% кадастровой стоимости в год,https://eco.sapo.pt/2025/12/10/camara-de-lisboa-aprova-manutencao-da-taxa-minima-de-imi-e-devolucao-total-do-irs/,0.8,"Минимум по закону (диапазон 0,3–0,45%); статья говорит «сохранить», значит и раньше 0,3%, но годы не названы."
+Лиссабон,Средняя сумма нового ипотечного кредита (Португалия),2023,136967,EUR,https://www.bportugal.pt/sites/default/files/documents/2025-07/ramc2024.pdf,0.5,"Banco de Portugal, по стране."
+Лиссабон,Средняя сумма нового ипотечного кредита (Португалия),2024,142791,EUR,https://www.bportugal.pt/sites/default/files/documents/2025-07/ramc2024.pdf,0.5,"Banco de Portugal, по стране."
+Лиссабон,Средний срок новой ипотеки (Португалия),2024,30.6,лет,https://www.bportugal.pt/sites/default/files/documents/2025-07/ramc2024.pdf,0.5,"Banco de Portugal; 2023 тоже 30,6."
+Лиссабон,"Ипотечная ставка: фиксированная (новые договоры, Португалия)",2023,4.2,% годовых (номинальная),https://www.bportugal.pt/sites/default/files/documents/2025-07/ramc2024.pdf,0.5,Banco de Portugal.
+Лиссабон,"Ипотечная ставка: фиксированная (новые договоры, Португалия)",2024,3.7,% годовых (номинальная),https://www.bportugal.pt/sites/default/files/documents/2025-07/ramc2024.pdf,0.5,Banco de Portugal.
+Лиссабон,"Ипотечная ставка: смешанная, начальный фикс. период",2023,3.66,% годовых,https://www.bportugal.pt/sites/default/files/documents/2025-07/ramc2024.pdf,0.5,Banco de Portugal.
+Лиссабон,"Ипотечная ставка: смешанная, начальный фикс. период",2024,3.25,% годовых,https://www.bportugal.pt/sites/default/files/documents/2025-07/ramc2024.pdf,0.5,Banco de Portugal; 82% новых договоров в 2024 смешанные (45% в 2023).
+Лиссабон,"Полная стоимость ипотеки TAEG, средняя",2023,6.2,% годовых,https://www.bportugal.pt/sites/default/files/documents/2025-07/ramc2024.pdf,0.5,Banco de Portugal.
+Лиссабон,"Полная стоимость ипотеки TAEG, средняя",2024,5.9,% годовых,https://www.bportugal.pt/sites/default/files/documents/2025-07/ramc2024.pdf,0.5,Banco de Portugal.
+Лиссабон,Ипотечная ставка,2019,не найдено,,,0.0,Отчёт BdP 2024 даёт только 2023–2024; ECB API не открылся.
+Лиссабон,Типичный первый взнос (LTV),2019–2025,не найдено,,,0.0,В отчёте BdP 2024 нет LTV.
+Лиссабон,Доля сделок за наличные,2019–2025,не найдено,,,0.0,
+Варшава,"Цена сделки, медиана: первичный рынок",2019,9000,PLN/м²,https://nbp.pl/wp-content/uploads/2022/09/raport_2019_miasta.pdf,0.9,NBP; взято из прошлого захода (housing-cars-2019-v3.csv).
+Варшава,"Цена сделки, медиана: вторичный рынок",2019,9266,PLN/м²,https://nbp.pl/wp-content/uploads/2022/09/raport_2019_miasta.pdf,0.9,NBP; взято из прошлого захода (housing-cars-2019-v3.csv).
+Варшава,Цена по району (объявления): Śródmieście (центр),2019,13000,PLN/м²,https://sonarhome.pl/raporty/ceny-mieszkan-w-warszawie-w-2019,0.3,"Портал Sonarhome, цены предложения, не сделки. ~ I кв. 2019"
+Варшава,Цена по району (объявления): Ochota (середина),2019,9761,PLN/м²,https://sonarhome.pl/raporty/ceny-mieszkan-w-warszawie-w-2019,0.3,"Портал Sonarhome, цены предложения, не сделки. "
+Варшава,Цена по району (объявления): Praga-Północ,2019,9062,PLN/м²,https://sonarhome.pl/raporty/ceny-mieszkan-w-warszawie-w-2019,0.3,"Портал Sonarhome, цены предложения, не сделки. "
+Варшава,Цена по району (объявления): Praga-Południe,2019,8561,PLN/м²,https://sonarhome.pl/raporty/ceny-mieszkan-w-warszawie-w-2019,0.3,"Портал Sonarhome, цены предложения, не сделки. февраль 2019"
+Варшава,Цена по району (объявления): Białołęka (окраина),2019,6862,PLN/м²,https://sonarhome.pl/raporty/ceny-mieszkan-w-warszawie-w-2019,0.3,"Портал Sonarhome, цены предложения, не сделки. "
+Варшава,Цена по району (объявления): Rembertów (окраина),2019,6299,PLN/м²,https://sonarhome.pl/raporty/ceny-mieszkan-w-warszawie-w-2019,0.3,"Портал Sonarhome, цены предложения, не сделки. "
+Варшава,Цена по району (объявления): Wawer (окраина),2019,6057,PLN/м²,https://sonarhome.pl/raporty/ceny-mieszkan-w-warszawie-w-2019,0.3,"Портал Sonarhome, цены предложения, не сделки. "
+Варшава,Цена по городу (объявления),2018-12,9210,PLN/м²,https://sonarhome.pl/raporty/ceny-mieszkan-w-warszawie-w-2019,0.3,Sonarhome.
+Варшава,"Цена сделки (нотариальные акты), квартиры до 35 м²",2019-Q4,9761,PLN/м²,https://www.bankier.pl/wiadomosc/Ceny-transakcyjne-mieszkan-IV-kw-2020-r-Raport-8070578.html,0.6,"Bankier.pl, Puls Biznesu и Cenatorium; без деления на рынки."
+Варшава,"Цена сделки (нотариальные акты), квартиры 35–60 м²",2019-Q4,9087,PLN/м²,https://www.bankier.pl/wiadomosc/Ceny-transakcyjne-mieszkan-IV-kw-2020-r-Raport-8070578.html,0.6,"Bankier.pl, Puls Biznesu и Cenatorium; без деления на рынки."
+Варшава,"Цена сделки (нотариальные акты), квартиры 60–80 м²",2019-Q4,8914,PLN/м²,https://www.bankier.pl/wiadomosc/Ceny-transakcyjne-mieszkan-IV-kw-2020-r-Raport-8070578.html,0.6,"Bankier.pl, Puls Biznesu и Cenatorium; без деления на рынки."
+Варшава,"Цена сделки (нотариальные акты), квартиры более 80 м²",2019-Q4,10198,PLN/м²,https://www.bankier.pl/wiadomosc/Ceny-transakcyjne-mieszkan-IV-kw-2020-r-Raport-8070578.html,0.6,"Bankier.pl, Puls Biznesu и Cenatorium; без деления на рынки."
+Варшава,"Цена сделки (нотариальные акты), квартиры до 35 м²",2020-Q3,10309,PLN/м²,https://www.bankier.pl/wiadomosc/Ceny-transakcyjne-mieszkan-IV-kw-2020-r-Raport-8070578.html,0.6,"Bankier.pl, Puls Biznesu и Cenatorium; без деления на рынки."
+Варшава,"Цена сделки (нотариальные акты), квартиры 35–60 м²",2020-Q3,9667,PLN/м²,https://www.bankier.pl/wiadomosc/Ceny-transakcyjne-mieszkan-IV-kw-2020-r-Raport-8070578.html,0.6,"Bankier.pl, Puls Biznesu и Cenatorium; без деления на рынки."
+Варшава,"Цена сделки (нотариальные акты), квартиры 60–80 м²",2020-Q3,9308,PLN/м²,https://www.bankier.pl/wiadomosc/Ceny-transakcyjne-mieszkan-IV-kw-2020-r-Raport-8070578.html,0.6,"Bankier.pl, Puls Biznesu и Cenatorium; без деления на рынки."
+Варшава,"Цена сделки (нотариальные акты), квартиры более 80 м²",2020-Q3,10762,PLN/м²,https://www.bankier.pl/wiadomosc/Ceny-transakcyjne-mieszkan-IV-kw-2020-r-Raport-8070578.html,0.6,"Bankier.pl, Puls Biznesu и Cenatorium; без деления на рынки."
+Варшава,"Цена сделки (нотариальные акты), квартиры до 35 м²",2020-Q4,10392,PLN/м²,https://www.bankier.pl/wiadomosc/Ceny-transakcyjne-mieszkan-IV-kw-2020-r-Raport-8070578.html,0.6,"Bankier.pl, Puls Biznesu и Cenatorium; без деления на рынки."
+Варшава,"Цена сделки (нотариальные акты), квартиры 35–60 м²",2020-Q4,9712,PLN/м²,https://www.bankier.pl/wiadomosc/Ceny-transakcyjne-mieszkan-IV-kw-2020-r-Raport-8070578.html,0.6,"Bankier.pl, Puls Biznesu и Cenatorium; без деления на рынки."
+Варшава,"Цена сделки (нотариальные акты), квартиры 60–80 м²",2020-Q4,9298,PLN/м²,https://www.bankier.pl/wiadomosc/Ceny-transakcyjne-mieszkan-IV-kw-2020-r-Raport-8070578.html,0.6,"Bankier.pl, Puls Biznesu и Cenatorium; без деления на рынки."
+Варшава,"Цена сделки (нотариальные акты), квартиры более 80 м²",2020-Q4,10789,PLN/м²,https://www.bankier.pl/wiadomosc/Ceny-transakcyjne-mieszkan-IV-kw-2020-r-Raport-8070578.html,0.6,"Bankier.pl, Puls Biznesu и Cenatorium; без деления на рынки."
+Варшава,Цена сделки NBP по городу,2021,не найдено,,,0.0,"Отчёты Bankier за IV кв. 2021 не открылись; NBP дал только темп: I кв. 2022 первичный +16,4%, вторичный +5,1% г/г."
+Варшава,"Цена сделки, первичный рынок (средняя)",2022-Q4,12836,PLN/м²,https://strefainwestorow.pl/artykuly/nieruchomosci/20240213/ceny-mieszkania-nbp-4-kwartal-2023,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена предложения, первичный рынок",2022-Q4,13009,PLN/м²,https://strefainwestorow.pl/artykuly/nieruchomosci/20240213/ceny-mieszkania-nbp-4-kwartal-2023,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена сделки, вторичный рынок (средняя)",2022-Q4,13026,PLN/м²,https://strefainwestorow.pl/artykuly/nieruchomosci/20240213/ceny-mieszkania-nbp-4-kwartal-2023,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена предложения, вторичный рынок",2022-Q4,13499,PLN/м²,https://strefainwestorow.pl/artykuly/nieruchomosci/20240213/ceny-mieszkania-nbp-4-kwartal-2023,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена сделки, первичный рынок (средняя)",2023-Q3,13980,PLN/м²,https://strefainwestorow.pl/artykuly/nieruchomosci/20240213/ceny-mieszkania-nbp-4-kwartal-2023,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена предложения, первичный рынок",2023-Q3,14880,PLN/м²,https://strefainwestorow.pl/artykuly/nieruchomosci/20240213/ceny-mieszkania-nbp-4-kwartal-2023,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена сделки, вторичный рынок (средняя)",2023-Q3,12818,PLN/м²,https://strefainwestorow.pl/artykuly/nieruchomosci/20240213/ceny-mieszkania-nbp-4-kwartal-2023,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена предложения, вторичный рынок",2023-Q3,14922,PLN/м²,https://strefainwestorow.pl/artykuly/nieruchomosci/20240213/ceny-mieszkania-nbp-4-kwartal-2023,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена сделки, первичный рынок (средняя)",2023-Q4,14847,PLN/м²,https://strefainwestorow.pl/artykuly/nieruchomosci/20240213/ceny-mieszkania-nbp-4-kwartal-2023,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена предложения, первичный рынок",2023-Q4,15561,PLN/м²,https://strefainwestorow.pl/artykuly/nieruchomosci/20240213/ceny-mieszkania-nbp-4-kwartal-2023,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена сделки, вторичный рынок (средняя)",2023-Q4,13318,PLN/м²,https://strefainwestorow.pl/artykuly/nieruchomosci/20240213/ceny-mieszkania-nbp-4-kwartal-2023,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена предложения, вторичный рынок",2023-Q4,16666,PLN/м²,https://strefainwestorow.pl/artykuly/nieruchomosci/20240213/ceny-mieszkania-nbp-4-kwartal-2023,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена сделки, первичный рынок (средняя)",2024-Q1,15896,PLN/м²,https://strefainwestorow.pl/nieruchomosci/zmiana-cen-transakcyjnych-mieszkan-nbp,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена сделки, вторичный рынок (средняя)",2024-Q1,15230,PLN/м²,https://strefainwestorow.pl/nieruchomosci/zmiana-cen-transakcyjnych-mieszkan-nbp,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена сделки, первичный рынок (средняя)",2024-Q3,16323,PLN/м²,https://strefainwestorow.pl/nieruchomosci/ceny-transakcyjne-mieszkan-nbp-3q25,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена сделки, вторичный рынок (средняя)",2024-Q3,16869,PLN/м²,https://strefainwestorow.pl/nieruchomosci/ceny-transakcyjne-mieszkan-nbp-3q25,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена сделки, первичный рынок (средняя)",2024-Q4,16553,PLN/м²,https://strefainwestorow.pl/nieruchomosci/zmiana-cen-transakcyjnych-mieszkan-nbp,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена сделки, вторичный рынок (средняя)",2024-Q4,16960,PLN/м²,https://strefainwestorow.pl/nieruchomosci/zmiana-cen-transakcyjnych-mieszkan-nbp,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена сделки, первичный рынок (средняя)",2025-Q1,16383,PLN/м²,https://strefainwestorow.pl/nieruchomosci/zmiana-cen-transakcyjnych-mieszkan-nbp,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена сделки, вторичный рынок (средняя)",2025-Q1,16459,PLN/м²,https://strefainwestorow.pl/nieruchomosci/zmiana-cen-transakcyjnych-mieszkan-nbp,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена сделки, первичный рынок (средняя)",2025-Q2,16386,PLN/м²,https://strefainwestorow.pl/nieruchomosci/ceny-transakcyjne-mieszkan-nbp-3q25,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена сделки, вторичный рынок (средняя)",2025-Q2,16530,PLN/м²,https://strefainwestorow.pl/nieruchomosci/ceny-transakcyjne-mieszkan-nbp-3q25,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена сделки, первичный рынок (средняя)",2025-Q3,16294,PLN/м²,https://strefainwestorow.pl/nieruchomosci/ceny-transakcyjne-mieszkan-nbp-3q25,0.8,NBP через Strefa Inwestorów.
+Варшава,"Цена сделки, вторичный рынок (средняя)",2025-Q3,16405,PLN/м²,https://strefainwestorow.pl/nieruchomosci/ceny-transakcyjne-mieszkan-nbp-3q25,0.8,NBP через Strefa Inwestorów.
+Варшава,"Аренда: ставка в объявлениях, весь город",2019-Q4,60.4,PLN/м²/мес,https://nbp.pl/wp-content/uploads/2022/09/raport_2019_miasta.pdf,0.9,NBP; взято из прошлого захода (housing-cars-2019-v3.csv).
+Варшава,"Аренда: медиана по городу, квартира 50 м²",2019-Q3,2864,PLN/мес,https://bank.pl/?p=301786,0.3,"Expander и Rentier.io, объявления."
+Варшава,Аренда 1-к и 2-к по районам,2019–2025,не найдено,,,0.0,В прошлом заходе и сейчас не нашёл по районам.
+Варшава,Срок продажи на вторичном рынке,2025-Q3,125,дней,https://nbp.pl/wp-content/uploads/2025/12/Informacja-o-cenach-mieszkan-w-III-2025.pdf,0.5,"NBP; примерно одинаково во всех группах городов, не только Варшава."
+Варшава,Срок продажи на первичном рынке (6 крупнейших рынков),2025-Q3,6.1,кварталов,https://nbp.pl/wp-content/uploads/2025/12/Informacja-o-cenach-mieszkan-w-III-2025.pdf,0.5,NBP; время распродажи предложения застройщиков.
+Варшава,Срок аренды (дней на рынке),2019–2025,не найдено,,,0.0,
+Варшава,Комиссия агента,2019–2025,не найдено,,,0.0,И в прошлом заходе не нашёл.
+Варшава,"Налог на покупку PCC (вторичный рынок, платит покупатель)",2019,2,% цены,https://www.podatki.gov.pl/media/5851/podatek_od_czyn-_cyw-pr-_od_um-_sprzedazy_2019.pdf,0.9,На первичном рынке вместо PCC — НДС в цене. взято из прошлого захода (housing-cars-2019-v3.csv).
+Варшава,"Налог на продажу: 19% с дохода, если продано в течение 5 лет после конца года покупки",2026,19,% дохода,https://taxsummaries.pwc.com/poland/individual/income-determination,0.5,PwC Tax Summaries; правило по стране.
+Варшава,Налог на недвижимость (ставка за м² в Варшаве),2019–2025,не найдено,,,0.0,Не искал отдельно из-за времени.
+Варшава,Типичный первый взнос (допущение NBP; Rekomendacja S требует минимум 20%),2022-Q1,25,% цены,https://nbp.pl/wp-content/uploads/2022/09/ceny_mieszkan_03_2022.pdf,0.5,"NBP, допущение модели для 7 крупнейших городов."
+Варшава,Срок ипотеки (допущение NBP),2025-Q3,25,лет,https://nbp.pl/wp-content/uploads/2025/12/Informacja-o-cenach-mieszkan-w-III-2025.pdf,0.5,"NBP, допущение модели."
+Варшава,Доля новых ипотек с фиксированной ставкой (Польша),2025-Q3,76,%,https://nbp.pl/wp-content/uploads/2025/12/Informacja-o-cenach-mieszkan-w-III-2025.pdf,0.5,NBP.
+Варшава,Ипотечная ставка,2019–2025,не найдено,,,0.0,"В отчётах NBP, что я открыл, ставки в цифрах не было."
+Варшава,"Доля покупок за наличные, первичный рынок, 7 крупнейших городов",2020-Q4,60,%,https://nbp.pl/wp-content/uploads/2022/09/ceny_mieszkan_03_2022.pdf,0.6,NBP; Варшава отдельно не выделена.
+Варшава,"Доля покупок за наличные, первичный рынок, 7 крупнейших городов",2021-Q4,54,%,https://nbp.pl/wp-content/uploads/2022/09/ceny_mieszkan_03_2022.pdf,0.6,NBP; Варшава отдельно не выделена.
+Варшава,"Доля покупок за наличные, первичный рынок, 7 крупнейших городов",2022-Q1,51,%,https://nbp.pl/wp-content/uploads/2022/09/ceny_mieszkan_03_2022.pdf,0.6,NBP; Варшава отдельно не выделена.
+Варшава,"Доля покупок за наличные, первичный рынок, 7 крупнейших городов",2024-Q3,56,%,https://nbp.pl/wp-content/uploads/2025/12/Informacja-o-cenach-mieszkan-w-III-2025.pdf,0.6,NBP; Варшава отдельно не выделена.
+Варшава,"Доля покупок за наличные, первичный рынок, 7 крупнейших городов",2024-Q4,57,%,https://nbp.pl/wp-content/uploads/2025/12/Informacja-o-cenach-mieszkan-w-III-2025.pdf,0.6,NBP; Варшава отдельно не выделена.
+Варшава,"Доля покупок за наличные, первичный рынок, 7 крупнейших городов",2025-Q1,54,%,https://nbp.pl/wp-content/uploads/2025/12/Informacja-o-cenach-mieszkan-w-III-2025.pdf,0.6,NBP; Варшава отдельно не выделена.
+Варшава,"Доля покупок за наличные, первичный рынок, 7 крупнейших городов",2025-Q2,51,%,https://nbp.pl/wp-content/uploads/2025/12/Informacja-o-cenach-mieszkan-w-III-2025.pdf,0.6,NBP; Варшава отдельно не выделена.
+Варшава,"Доля покупок за наличные, первичный рынок, 7 крупнейших городов",2025-Q3,46,%,https://nbp.pl/wp-content/uploads/2025/12/Informacja-o-cenach-mieszkan-w-III-2025.pdf,0.6,NBP; Варшава отдельно не выделена.
+Берлин,Квартиры: медиана сделок (Gutachterausschuss),2019,4446,EUR/м²,https://www.berliner-mieterverein.de/magazin/online/panorama/bericht-des-gutachterausschusses-fuer-immobilienwerte-belegt-investoren-unbeeindruckt-vom-mietendeckel-092013b.htm,0.9,взято из прошлого захода (housing-cars-2019-v3.csv).
+Берлин,"Квартиры: средняя цена в объявлениях, весь город (CBRE)",2019,4630,EUR/м²,https://www.haufe.de/download/wohnmarktreport-berlin-2020-515600.pdf,0.6,взято из прошлого захода (housing-cars-2019-v3.csv).
+Берлин,Квартиры в объявлениях: центр (Mitte),2019,5372,EUR/м²,https://www.haufe.de/download/wohnmarktreport-berlin-2020-515600.pdf,0.6,CBRE; взято из прошлого захода (housing-cars-2019-v3.csv).
+Берлин,Квартиры в объявлениях: окраина (Marzahn-Hellersdorf),2019,2893,EUR/м²,https://www.haufe.de/download/wohnmarktreport-berlin-2020-515600.pdf,0.6,CBRE; взято из прошлого захода (housing-cars-2019-v3.csv).
+Берлин,Квартиры: средняя цена сделки (Gutachterausschuss),2020,4735,EUR/м²,https://www.berliner-mieterverein.de/aktuelles/immobilienmarktbericht-berlin-2020-2021-des-gutachterausschusses-spuerbare-zurueckhaltung-auf-dem-berliner-immobilienmarkt-pm2139/,0.8,"Гутахтерский комитет через Berliner Mieterverein; +6% к 2019. Не сказано, среднее или медиана."
+Берлин,Квартиры: средняя цена сделки (Gutachterausschuss),2021,4957,EUR/м² (?),https://www.berliner-mieterverein.de/aktuelles/immobilienmarktbericht-berlin-2021-2022-des-gutachterausschusses-starke-preissteigerungen-beim-handel-mit-bebauten-grundstuecken-sowie-eigentumswohnungen-lassen-mieterhoehungen-befuerchten-pm2232/,0.5,"На странице «pro Eigentumswohnung», но по смыслу это за м²; +12% к 2020. Сомнительно."
+Берлин,"Новостройки: средняя цена, средние районы",2021,6554,EUR/м²,https://www.berliner-mieterverein.de/aktuelles/immobilienmarktbericht-berlin-2021-2022-des-gutachterausschusses-starke-preissteigerungen-beim-handel-mit-bebauten-grundstuecken-sowie-eigentumswohnungen-lassen-mieterhoehungen-befuerchten-pm2232/,0.8,Первые продажи.
+Берлин,"Новостройки: средняя цена, хорошие районы",2021,8139,EUR/м²,https://www.berliner-mieterverein.de/aktuelles/immobilienmarktbericht-berlin-2021-2022-des-gutachterausschusses-starke-preissteigerungen-beim-handel-mit-bebauten-grundstuecken-sowie-eigentumswohnungen-lassen-mieterhoehungen-befuerchten-pm2232/,0.8,Первые продажи.
+Берлин,Квартиры: оборот ÷ площадь (мой расчёт),2022,5706,EUR/м²,https://www.berlin.de/gutachterausschuss/_assets/amarktinformationen/amarktanalyse/04-02-010-2312.pdf,0.6,"Расчёт мой: 5 907,5 млн € / 1 035,3 тыс. м². Сделок 14 128."
+Берлин,Квартиры: оборот ÷ площадь (мой расчёт),2023,5460,EUR/м²,https://www.berlin.de/gutachterausschuss/_assets/amarktinformationen/amarktanalyse/04-02-010-2312.pdf,0.6,"Расчёт мой: 4 563,7 млн € / 835,8 тыс. м². Сделок 11 734; средняя цена −5% г/г (предварительно)."
+Берлин,Квартиры: средняя цена сделки,2024,5251,EUR/м²,https://www.berlin.de/sen/sbw/presse/pressemeldungen/pressemitteilung.1588960.php,1.0,"Сенат Берлина, Gutachterausschuss; −1% г/г; сделок 16 631."
+Берлин,Новостройки: средняя цена сделки,2024,7912,EUR/м²,https://www.berlin.de/sen/sbw/presse/pressemeldungen/pressemitteilung.1588960.php,1.0,+1% г/г.
+Берлин,Квартиры: средняя цена сделки,2025,5511,EUR/м²,https://www.berlin.de/sen/stadt/presse/pressemeldungen/pressemitteilung.1699073.php,1.0,+5% г/г; сделок 18 303.
+Берлин,Новостройки: средняя цена сделки,2025,8108,EUR/м²,https://www.berlin.de/sen/stadt/presse/pressemeldungen/pressemitteilung.1699073.php,1.0,+2% г/г.
+Берлин,"Квартиры: самая дорогая сделка, Mitte",2025,22350,EUR/м²,https://www.berlin.de/sen/stadt/presse/pressemeldungen/pressemitteilung.1699073.php,1.0,"Около 6,5 млн €."
+Берлин,Цены сделок по районам,2020–2025,не найдено,,,0.0,В пресс-релизах только по городу; полный отчёт с районами не открыл.
+Берлин,Аренда в объявлениях: центр (Mitte),2019,13.42,EUR/м²/мес,https://www.haufe.de/download/wohnmarktreport-berlin-2020-515600.pdf,0.6,CBRE/Berlin Hyp; взято из прошлого захода (housing-cars-2019-v3.csv).
+Берлин,Аренда в объявлениях: весь город,2019,10.44,EUR/м²/мес,https://www.haufe.de/download/wohnmarktreport-berlin-2020-515600.pdf,0.6,CBRE/Berlin Hyp; взято из прошлого захода (housing-cars-2019-v3.csv).
+Берлин,Аренда в объявлениях: окраина (Marzahn-Hellersdorf),2019,7.89,EUR/м²/мес,https://www.haufe.de/download/wohnmarktreport-berlin-2020-515600.pdf,0.6,CBRE/Berlin Hyp; взято из прошлого захода (housing-cars-2019-v3.csv).
+Берлин,Аренда 1-к и 2-к по районам,2019–2025,не найдено,,,0.0,
+Берлин,Срок продажи / аренды (дней на рынке),2019–2025,не найдено,,,0.0,
+Берлин,Комиссия маклера при покупке (до реформы 23.12.2020 обычно платил покупатель),2019,7.14,% цены с НДС,https://dserver.bundestag.de/btd/19/158/1915827.pdf,0.6,"Бундестаг; с конца 2020 делится поровну, у покупателя максимум половина. взято из прошлого захода (housing-cars-2019-v3.csv)."
+Берлин,Налог на покупку Grunderwerbsteuer (Берлин),2019,6,% цены,https://www.berlin.de/sen/finanzen/steuern/informationen-fuer-steuerzahler-/faq-steuern/artikel.9062.php,0.9,взято из прошлого захода (housing-cars-2019-v3.csv).
+Берлин,"Налог на продажу: прирост облагается по личной шкале, только если продано в течение 10 лет",2026,10,лет (срок освобождения),https://taxsummaries.pwc.com/germany/individual/income-determination,0.5,PwC Tax Summaries; с 2024 порог 1000 € прибыли в год.
+Берлин,Налог на недвижимость Grundsteuer (Берлин),2019–2025,не найдено,,,0.0,Не нашёл понятной ставки на квартиру.
+Берлин,Ипотечная ставка (10 лет фикс.),2019,не найдено,,,0.0,Bundesbank отдаёт только график; в таблице СМИ 2019 пропущен.
+Берлин,"Ипотечная ставка, 10 лет фиксации (Германия)",2020,0.80,% годовых,https://www.ftd.de/finanzen/immobilien/bauzinsen-entwicklung-tabelle/,0.2,Таблица СМИ без названного источника.
+Берлин,"Ипотечная ставка, 10 лет фиксации (Германия)",2021,1.20,% годовых,https://www.ftd.de/finanzen/immobilien/bauzinsen-entwicklung-tabelle/,0.2,Таблица СМИ без названного источника.
+Берлин,"Ипотечная ставка, 10 лет фиксации (Германия)",2022,2.90,% годовых,https://www.ftd.de/finanzen/immobilien/bauzinsen-entwicklung-tabelle/,0.2,Таблица СМИ без названного источника.
+Берлин,"Ипотечная ставка, 10 лет фиксации (Германия)",2023,4.50,% годовых,https://www.ftd.de/finanzen/immobilien/bauzinsen-entwicklung-tabelle/,0.2,Таблица СМИ без названного источника.
+Берлин,"Ипотечная ставка, 10 лет фиксации (Германия)",2024,3.90,% годовых,https://www.ftd.de/finanzen/immobilien/bauzinsen-entwicklung-tabelle/,0.2,Таблица СМИ без названного источника.
+Берлин,"Ипотечная ставка, 10 лет фиксации (Германия)",2025,3.57,% годовых,https://www.ftd.de/finanzen/immobilien/bauzinsen-entwicklung-tabelle/,0.2,Таблица СМИ без названного источника.
+Берлин,Типичный первый взнос и срок ипотеки,2019–2025,не найдено,,,0.0,
+Берлин,Доля сделок за наличные,2019–2025,не найдено,,,0.0,
+Лондон,"Средняя цена жилья, весь Лондон",2019-12,483922,GBP за объект,https://www.gov.uk/government/news/uk-house-price-index-for-december-2019,1.0,"UK HPI (Land Registry/ONS); +2,3% г/г. Цена за объект, не за м²."
+Лондон,"Средняя цена жилья, весь Лондон",2024-12,549000,GBP за объект,https://www.gov.uk/government/news/uk-house-price-index-for-december-2024,1.0,UK HPI; 0% г/г.
+Лондон,Средняя цена за м²,2019–2025,не найдено,,,0.0,"UK HPI даёт цену за объект, за м² официальной не нашёл."
+Лондон,"Средняя цена жилья, весь Лондон","2020–2023, 2025",не найдено,,,0.0,Открыл только декабрь 2019 и 2024.
+Лондон,Средняя цена жилья по району: Kensington and Chelsea (центр),2019-12,1294907,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Kensington and Chelsea (центр),2024-12,1070326,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: City of Westminster (центр),2019-12,984511,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: City of Westminster (центр),2024-12,868377,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Camden,2019-12,779779,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Camden,2024-12,830814,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Hammersmith and Fulham,2019-12,699566,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Hammersmith and Fulham,2024-12,751526,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Islington,2019-12,629529,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Islington,2024-12,657500,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Wandsworth,2019-12,603883,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Wandsworth,2024-12,677987,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Hackney,2019-12,556223,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Hackney,2024-12,601175,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Lambeth,2019-12,519275,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Lambeth,2024-12,561293,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Southwark,2019-12,512669,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Southwark,2024-12,573036,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Tower Hamlets,2019-12,457449,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Tower Hamlets,2024-12,510154,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Greenwich,2019-12,400164,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Greenwich,2024-12,485772,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Croydon (окраина),2019-12,374089,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Croydon (окраина),2024-12,409982,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Newham,2019-12,360691,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Newham,2024-12,426048,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Bexley (окраина),2019-12,341237,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Bexley (окраина),2024-12,403541,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Barking and Dagenham (окраина),2019-12,303631,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена жилья по району: Barking and Dagenham (окраина),2024-12,355594,GBP за объект,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,Средняя цена: первые покупатели,2019-12,423201,GBP,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена: первые покупатели,2024-12,473282,GBP,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,Средняя цена: покупки за наличные,2019-12,508340,GBP,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена: покупки за наличные,2024-12,580393,GBP,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,Средняя цена: покупки в ипотеку,2019-12,476543,GBP,https://www.gov.uk/government/statistics/uk-house-price-index-england-december-2019/uk-house-price-index-england-december-2019,1.0,UK HPI.
+Лондон,Средняя цена: покупки в ипотеку,2024-12,542905,GBP,https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2024/uk-house-price-index-england-december-2024,1.0,UK HPI.
+Лондон,"Аренда, медиана, весь Лондон (все типы)",2018-10…2019-09,1450,GBP/мес,https://www.ons.gov.uk/peoplepopulationandcommunity/housing/bulletins/privaterentalmarketsummarystatisticsinengland/october2018toseptember2019,0.9,ONS; взято из прошлого захода (housing-cars-2019-v3.csv).
+Лондон,Аренда 1-к: Westminster (центр),2023-10…2024-09,2513,GBP/мес,https://www.simplybusiness.co.uk/knowledge/articles/2019/09/average-rent-in-london-guide-for-buy-to-let-landlords/,0.4,"ONS через страницу Simply Business; в статье «average», вероятно медиана ONS. Таблица ONS (xlsx) не открылась."
+Лондон,Аренда 1-к: Kensington and Chelsea (центр),2023-10…2024-09,2400,GBP/мес,https://www.simplybusiness.co.uk/knowledge/articles/2019/09/average-rent-in-london-guide-for-buy-to-let-landlords/,0.4,"ONS через страницу Simply Business; в статье «average», вероятно медиана ONS. Таблица ONS (xlsx) не открылась."
+Лондон,Аренда 1-к: Camden,2023-10…2024-09,2013,GBP/мес,https://www.simplybusiness.co.uk/knowledge/articles/2019/09/average-rent-in-london-guide-for-buy-to-let-landlords/,0.4,"ONS через страницу Simply Business; в статье «average», вероятно медиана ONS. Таблица ONS (xlsx) не открылась."
+Лондон,Аренда 1-к: Croydon (окраина),2023-10…2024-09,1173,GBP/мес,https://www.simplybusiness.co.uk/knowledge/articles/2019/09/average-rent-in-london-guide-for-buy-to-let-landlords/,0.4,"ONS через страницу Simply Business; в статье «average», вероятно медиана ONS. Таблица ONS (xlsx) не открылась."
+Лондон,Аренда 1-к: Barking and Dagenham (окраина),2023-10…2024-09,1200,GBP/мес,https://www.simplybusiness.co.uk/knowledge/articles/2019/09/average-rent-in-london-guide-for-buy-to-let-landlords/,0.4,"ONS через страницу Simply Business; в статье «average», вероятно медиана ONS. Таблица ONS (xlsx) не открылась."
+Лондон,Аренда 1-к: Bexley (окраина),2023-10…2024-09,1200,GBP/мес,https://www.simplybusiness.co.uk/knowledge/articles/2019/09/average-rent-in-london-guide-for-buy-to-let-landlords/,0.4,"ONS через страницу Simply Business; в статье «average», вероятно медиана ONS. Таблица ONS (xlsx) не открылась."
+Лондон,Аренда 1-к: весь Лондон,2023-10…2024-09,1500,GBP/мес,https://www.simplybusiness.co.uk/knowledge/articles/2019/09/average-rent-in-london-guide-for-buy-to-let-landlords/,0.4,"ONS через страницу Simply Business; в статье «average», вероятно медиана ONS. Таблица ONS (xlsx) не открылась."
+Лондон,Аренда 2-к: Westminster (центр),2023-10…2024-09,3325,GBP/мес,https://www.simplybusiness.co.uk/knowledge/articles/2019/09/average-rent-in-london-guide-for-buy-to-let-landlords/,0.4,"ONS через страницу Simply Business; в статье «average», вероятно медиана ONS. Таблица ONS (xlsx) не открылась."
+Лондон,Аренда 2-к: Kensington and Chelsea (центр),2023-10…2024-09,3250,GBP/мес,https://www.simplybusiness.co.uk/knowledge/articles/2019/09/average-rent-in-london-guide-for-buy-to-let-landlords/,0.4,"ONS через страницу Simply Business; в статье «average», вероятно медиана ONS. Таблица ONS (xlsx) не открылась."
+Лондон,Аренда 2-к: Camden,2023-10…2024-09,2500,GBP/мес,https://www.simplybusiness.co.uk/knowledge/articles/2019/09/average-rent-in-london-guide-for-buy-to-let-landlords/,0.4,"ONS через страницу Simply Business; в статье «average», вероятно медиана ONS. Таблица ONS (xlsx) не открылась."
+Лондон,Аренда 2-к: Islington,2023-10…2024-09,2492,GBP/мес,https://www.simplybusiness.co.uk/knowledge/articles/2019/09/average-rent-in-london-guide-for-buy-to-let-landlords/,0.4,"ONS через страницу Simply Business; в статье «average», вероятно медиана ONS. Таблица ONS (xlsx) не открылась."
+Лондон,Аренда 2-к: Barking and Dagenham (окраина),2023-10…2024-09,1450,GBP/мес,https://www.simplybusiness.co.uk/knowledge/articles/2019/09/average-rent-in-london-guide-for-buy-to-let-landlords/,0.4,"ONS через страницу Simply Business; в статье «average», вероятно медиана ONS. Таблица ONS (xlsx) не открылась."
+Лондон,Аренда 2-к: Bexley (окраина),2023-10…2024-09,1500,GBP/мес,https://www.simplybusiness.co.uk/knowledge/articles/2019/09/average-rent-in-london-guide-for-buy-to-let-landlords/,0.4,"ONS через страницу Simply Business; в статье «average», вероятно медиана ONS. Таблица ONS (xlsx) не открылась."
+Лондон,Аренда 2-к: Croydon (окраина),2023-10…2024-09,1500,GBP/мес,https://www.simplybusiness.co.uk/knowledge/articles/2019/09/average-rent-in-london-guide-for-buy-to-let-landlords/,0.4,"ONS через страницу Simply Business; в статье «average», вероятно медиана ONS. Таблица ONS (xlsx) не открылась."
+Лондон,Аренда 2-к: весь Лондон,2023-10…2024-09,1750,GBP/мес,https://www.simplybusiness.co.uk/knowledge/articles/2019/09/average-rent-in-london-guide-for-buy-to-let-landlords/,0.4,"ONS через страницу Simply Business; в статье «average», вероятно медиана ONS. Таблица ONS (xlsx) не открылась."
+Лондон,Аренда 1-к и 2-к по районам,2019,не найдено,,,0.0,"Таблица GLA 2019 Q3 — xlsx, не читается."
+Лондон,Срок продажи / аренды (дней на рынке),2019–2025,не найдено,,,0.0,
+Лондон,Комиссия агента при продаже (средняя по UK),2019,1.4,% цены,https://propertyindustryeye.com/estate-agents-now-charging-1-4-average-commission-claim/,0.3,Оценка сервиса Compare My Move. взято из прошлого захода (housing-cars-2019-v3.csv).
+Лондон,"Налог на покупку SDLT: 0% до £125k, 2% до £250k, 5% до £925k, 10% до £1,5m, 12% выше; +3% за второе жильё",2019,0–12,% по ступеням,https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-4-december-2014-to-7-july-2020,0.9,взято из прошлого захода (housing-cars-2019-v3.csv).
+Лондон,"Налог на покупку SDLT (текущий): те же ступени; надбавка 5% за второе жильё, 2% для нерезидентов",2026,"0–12 (+5, +2)",% по ступеням,https://www.gov.uk/stamp-duty-land-tax/residential-property-rates,1.0,GOV.UK; первые покупатели 0% до £300k и 5% до £500k.
+Лондон,Налог на продажу CGT (не основное жильё): базовая ставка / высшая,2026,18 / 24,%,https://www.gov.uk/capital-gains-tax/rates,1.0,"GOV.UK, с 6.04.2026; при продаже своего основного жилья налог обычно не платят."
+Лондон,"Налог на жильё Council tax, Band D, средний по Лондону (с GLA)",2019-20,1477,GBP/год,https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/789613/Council_tax_levels_set_by_local_authorities_in_England_2019-20.pdf,1.0,"Внутренний Лондон (только боро) 938, внешний 1298."
+Лондон,"Налог на жильё Council tax, Band D, средний по Лондону (с GLA)",2023-24,1789,GBP/год,https://www.gov.uk/government/statistics/council-tax-levels-set-by-local-authorities-in-england-2023-to-2024/council-tax-levels-set-by-local-authorities-in-england-2023-to-2024,1.0,"Внутренний 1086, внешний 1530, доля GLA 434."
+Лондон,Ипотечная ставка: эффективная по новым кредитам (UK),2019-12,1.88,% годовых,https://www.bankofengland.co.uk/statistics/effective-interest-rates/2019/december-2019,0.5,"Bank of England, по стране."
+Лондон,Ипотечная ставка: эффективная по новым кредитам (UK),2023-12,5.28,% годовых,https://www.bankofengland.co.uk/statistics/money-and-credit/2023/december-2023,0.5,"Bank of England, по стране."
+Лондон,Ипотечная ставка: эффективная по новым кредитам (UK),2025-12,4.15,% годовых,https://www.bankofengland.co.uk/statistics/money-and-credit/2025/december-2025,0.5,"Bank of England, по стране."
+Лондон,Типичный первый взнос и срок ипотеки,2019–2025,не найдено,,,0.0,
+Лондон,Доля сделок за наличные,2019–2025,не найдено,,,0.0,"UK HPI даёт цены наличных сделок, но не их долю."
+Нью-Йорк,"Манхэттен: средняя цена за кв. фут, все квартиры",2019,1657,USD/кв. фут,http://www.millersamuel.com/wp-content/uploads/2021/02/manhattan_10yr_2020_v4.pdf,0.6,Miller Samuel; взято из прошлого захода (housing-cars-2019-v3.csv).
+Нью-Йорк,"Манхэттен: кондо, средняя цена за кв. фут",2019,2098,USD/кв. фут,http://www.millersamuel.com/wp-content/uploads/2021/02/manhattan_10yr_2020_v4.pdf,0.6,Miller Samuel; взято из прошлого захода (housing-cars-2019-v3.csv).
+Нью-Йорк,"Квинс (окраина): кондо, средняя цена за кв. фут",2019-Q4,1129,USD/кв. фут,https://Compass.com/ucfe-assets/research/research-v2.3.2/assets/Queens_Quarterly_Market_Insights_Report_Q4_2019.pdf,0.6,Compass; взято из прошлого захода (housing-cars-2019-v3.csv).
+Нью-Йорк,"Манхэттен: средняя цена за кв. фут, все квартиры",2024-Q4,1697,USD/кв. фут,https://elliman.com/media/Manhattan_Q4_2025_63fbaed055.pdf,0.6,Douglas Elliman / Miller Samuel.
+Нью-Йорк,"Манхэттен: кооперативы, средняя цена за кв. фут",2024-Q4,1236,USD/кв. фут,https://elliman.com/media/Manhattan_Q4_2025_63fbaed055.pdf,0.6,Elliman.
+Нью-Йорк,"Манхэттен: кондо, средняя цена за кв. фут",2024-Q4,2127,USD/кв. фут,https://elliman.com/media/Manhattan_Q4_2025_63fbaed055.pdf,0.6,Elliman.
+Нью-Йорк,Манхэттен: медианная цена продажи,2024-Q4,1100000,USD,https://elliman.com/media/Manhattan_Q4_2025_63fbaed055.pdf,0.6,Elliman.
+Нью-Йорк,Манхэттен: срок продажи (дней на рынке),2024-Q4,78,дней,https://elliman.com/media/Manhattan_Q4_2025_63fbaed055.pdf,0.6,Elliman.
+Нью-Йорк,Манхэттен: скидка от цены объявления,2024-Q4,9.2,%,https://elliman.com/media/Manhattan_Q4_2025_63fbaed055.pdf,0.6,Elliman.
+Нью-Йорк,Манхэттен: доля сделок за наличные,2024-Q4,62.3,%,https://elliman.com/media/Manhattan_Q4_2025_63fbaed055.pdf,0.6,"Elliman; у кондо в IV кв. 2025 — 74,4%."
+Нью-Йорк,"Манхэттен: средняя цена за кв. фут, все квартиры",2025-Q4,1629,USD/кв. фут,https://elliman.com/media/Manhattan_Q4_2025_63fbaed055.pdf,0.6,Douglas Elliman / Miller Samuel.
+Нью-Йорк,"Манхэттен: кооперативы, средняя цена за кв. фут",2025-Q4,1154,USD/кв. фут,https://elliman.com/media/Manhattan_Q4_2025_63fbaed055.pdf,0.6,Elliman.
+Нью-Йорк,"Манхэттен: кондо, средняя цена за кв. фут",2025-Q4,2099,USD/кв. фут,https://elliman.com/media/Manhattan_Q4_2025_63fbaed055.pdf,0.6,Elliman.
+Нью-Йорк,Манхэттен: медианная цена продажи,2025-Q4,1125000,USD,https://elliman.com/media/Manhattan_Q4_2025_63fbaed055.pdf,0.6,Elliman.
+Нью-Йорк,Манхэттен: срок продажи (дней на рынке),2025-Q4,74,дней,https://elliman.com/media/Manhattan_Q4_2025_63fbaed055.pdf,0.6,Elliman.
+Нью-Йорк,Манхэттен: скидка от цены объявления,2025-Q4,5.1,%,https://elliman.com/media/Manhattan_Q4_2025_63fbaed055.pdf,0.6,Elliman.
+Нью-Йорк,Манхэттен: доля сделок за наличные,2025-Q4,64.7,%,https://elliman.com/media/Manhattan_Q4_2025_63fbaed055.pdf,0.6,"Elliman; у кондо в IV кв. 2025 — 74,4%."
+Нью-Йорк,Индекс цен StreetEasy: Манхэттен,2019-11,1095097,USD,https://streeteasy.com/blog/november-2019-market-reports,0.3,"StreetEasy, индекс цен (типичная цена)."
+Нью-Йорк,Индекс цен StreetEasy: Бруклин,2019-11,701201,USD,https://streeteasy.com/blog/november-2019-market-reports,0.3,"StreetEasy, индекс цен (типичная цена)."
+Нью-Йорк,Индекс цен StreetEasy: Северный Бруклин,2019-11,1137751,USD,https://streeteasy.com/blog/november-2019-market-reports,0.3,"StreetEasy, индекс цен (типичная цена)."
+Нью-Йорк,Индекс цен StreetEasy: Квинс,2019-11,510201,USD,https://streeteasy.com/blog/november-2019-market-reports,0.3,"StreetEasy, индекс цен (типичная цена)."
+Нью-Йорк,Индекс аренды StreetEasy: Манхэттен,2019-11,3308,USD/мес,https://streeteasy.com/blog/november-2019-market-reports,0.3,StreetEasy.
+Нью-Йорк,Индекс аренды StreetEasy: Даунтаун Манхэттена,2019-11,3826,USD/мес,https://streeteasy.com/blog/november-2019-market-reports,0.3,StreetEasy.
+Нью-Йорк,Индекс аренды StreetEasy: Бруклин,2019-11,2725,USD/мес,https://streeteasy.com/blog/november-2019-market-reports,0.3,StreetEasy.
+Нью-Йорк,Индекс аренды StreetEasy: Северный Бруклин,2019-11,3225,USD/мес,https://streeteasy.com/blog/november-2019-market-reports,0.3,StreetEasy.
+Нью-Йорк,Индекс аренды StreetEasy: Квинс,2019-11,2194,USD/мес,https://streeteasy.com/blog/november-2019-market-reports,0.3,StreetEasy.
+Нью-Йорк,Медианная цена продажи: Манхэттен,2023-Q4,1116667,USD,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI по данным StreetEasy.
+Нью-Йорк,Медианная цена продажи: Манхэттен,2024-Q4,1075833,USD,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI по данным StreetEasy.
+Нью-Йорк,Медианная цена продажи: Бруклин,2023-Q4,916833,USD,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI по данным StreetEasy.
+Нью-Йорк,Медианная цена продажи: Бруклин,2024-Q4,972000,USD,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI по данным StreetEasy.
+Нью-Йорк,Медианная цена продажи: Квинс,2023-Q4,660833,USD,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI по данным StreetEasy.
+Нью-Йорк,Медианная цена продажи: Квинс,2024-Q4,705667,USD,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI по данным StreetEasy.
+Нью-Йорк,Медианная цена продажи: Бронкс,2023-Q4,560000,USD,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI по данным StreetEasy.
+Нью-Йорк,Медианная цена продажи: Бронкс,2024-Q4,604333,USD,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI по данным StreetEasy.
+Нью-Йорк,Медианная цена продажи: весь город,2023-Q4,764755,USD,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI по данным StreetEasy.
+Нью-Йорк,Медианная цена продажи: весь город,2024-Q4,799333,USD,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI по данным StreetEasy.
+Нью-Йорк,"Аренда, медиана объявлений: Манхэттен",2023-Q4,4166.67,USD/мес,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI / StreetEasy.
+Нью-Йорк,"Аренда, медиана объявлений: Манхэттен",2024-Q4,4257.67,USD/мес,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI / StreetEasy.
+Нью-Йорк,"Аренда, медиана объявлений: Бруклин",2023-Q4,3331.67,USD/мес,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI / StreetEasy.
+Нью-Йорк,"Аренда, медиана объявлений: Бруклин",2024-Q4,3452,USD/мес,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI / StreetEasy.
+Нью-Йорк,"Аренда, медиана объявлений: Квинс",2023-Q4,2898.33,USD/мес,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI / StreetEasy.
+Нью-Йорк,"Аренда, медиана объявлений: Квинс",2024-Q4,3000,USD/мес,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI / StreetEasy.
+Нью-Йорк,"Аренда, медиана объявлений: Бронкс",2023-Q4,2523,USD/мес,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI / StreetEasy.
+Нью-Йорк,"Аренда, медиана объявлений: Бронкс",2024-Q4,2880,USD/мес,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Baruch NERI / StreetEasy.
+Нью-Йорк,"Аренда 1-к, медиана объявлений, весь город",2023-Q4,3335,USD/мес,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,По районам не дано.
+Нью-Йорк,"Аренда 1-к, медиана объявлений, весь город",2024-Q4,3356.67,USD/мес,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,По районам не дано.
+Нью-Йорк,"Аренда 2-к, медиана объявлений, весь город",2023-Q4,3842.67,USD/мес,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,По районам не дано.
+Нью-Йорк,"Аренда 2-к, медиана объявлений, весь город",2024-Q4,3921.67,USD/мес,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,По районам не дано.
+Нью-Йорк,"Срок продажи, весь город",2024-Q4,75,дней,https://zicklin.baruch.cuny.edu/wp-content/uploads/sites/10/2025/06/NYC-Housing-Market-Trends_2024Q4-compressed.pdf,0.6,Манхэттен 88 дней.
+Нью-Йорк,Срок аренды (дней на рынке),2019–2025,не найдено,,,0.0,
+Нью-Йорк,Комиссия агента при продаже (в среднем по США),2019,5,% цены,https://consumerfed.org/wp-content/uploads/2019/10/Real-Estate-Commissioner-Report.pdf,0.6,«Чуть выше 5%»; взято из прошлого захода (housing-cars-2019-v3.csv).
+Нью-Йорк,"Налог на передачу города RPTT: 1% до $500k, 1,425% выше",2019,1–1.425,% цены,https://www.nyc.gov/site/finance/property/property-real-property-transfer-tax-rptt.page,0.9,Обычно платит продавец. взято из прошлого захода (housing-cars-2019-v3.csv).
+Нью-Йорк,"Налог штата на передачу: 0,4% (жильё до $3M), 0,65% от $3M с июля 2019",2019,0.4–0.65,% цены,https://www.nixonpeabody.com/insights/alerts/2019/04/03/new-york-transfer-tax-increase,0.6,взято из прошлого захода (housing-cars-2019-v3.csv).
+Нью-Йорк,"Mansion tax покупателя: от 1% ($1–2M) до 3,9% (>$25M)",2019,1–3.9,% цены,https://www.nixonpeabody.com/insights/alerts/2019/04/03/new-york-transfer-tax-increase,0.6,взято из прошлого захода (housing-cars-2019-v3.csv).
+Нью-Йорк,"Налог на продажу своего жилья: не облагается прирост до $250k (пара $500k), если жил 2 из 5 лет",2026,250000 / 500000,USD,https://www.irs.gov/taxtopics/tc701,1.0,"IRS, федеральное правило."
+Нью-Йорк,"Налог на недвижимость, класс 1 (дома на 1–3 семьи)",2019/20,21.167,% от оценочной стоимости,https://www.nyc.gov/site/finance/property/property-tax-rates.page,1.0,"NYC Department of Finance; ставка от оценочной (assessed) стоимости, которая намного ниже рыночной."
+Нью-Йорк,"Налог на недвижимость, класс 2 (многоквартирные, кооп/кондо)",2019/20,12.473,% от оценочной стоимости,https://www.nyc.gov/site/finance/property/property-tax-rates.page,1.0,NYC Department of Finance.
+Нью-Йорк,"Налог на недвижимость, класс 1 (дома на 1–3 семьи)",2020/21,21.045,% от оценочной стоимости,https://www.nyc.gov/site/finance/property/property-tax-rates.page,1.0,"NYC Department of Finance; ставка от оценочной (assessed) стоимости, которая намного ниже рыночной."
+Нью-Йорк,"Налог на недвижимость, класс 2 (многоквартирные, кооп/кондо)",2020/21,12.267,% от оценочной стоимости,https://www.nyc.gov/site/finance/property/property-tax-rates.page,1.0,NYC Department of Finance.
+Нью-Йорк,"Налог на недвижимость, класс 1 (дома на 1–3 семьи)",2021/22,19.963,% от оценочной стоимости,https://www.nyc.gov/site/finance/property/property-tax-rates.page,1.0,"NYC Department of Finance; ставка от оценочной (assessed) стоимости, которая намного ниже рыночной."
+Нью-Йорк,"Налог на недвижимость, класс 2 (многоквартирные, кооп/кондо)",2021/22,12.235,% от оценочной стоимости,https://www.nyc.gov/site/finance/property/property-tax-rates.page,1.0,NYC Department of Finance.
+Нью-Йорк,"Налог на недвижимость, класс 1 (дома на 1–3 семьи)",2022/23,20.309,% от оценочной стоимости,https://www.nyc.gov/site/finance/property/property-tax-rates.page,1.0,"NYC Department of Finance; ставка от оценочной (assessed) стоимости, которая намного ниже рыночной."
+Нью-Йорк,"Налог на недвижимость, класс 2 (многоквартирные, кооп/кондо)",2022/23,12.267,% от оценочной стоимости,https://www.nyc.gov/site/finance/property/property-tax-rates.page,1.0,NYC Department of Finance.
+Нью-Йорк,"Налог на недвижимость, класс 1 (дома на 1–3 семьи)",2023/24,20.085,% от оценочной стоимости,https://www.nyc.gov/site/finance/property/property-tax-rates.page,1.0,"NYC Department of Finance; ставка от оценочной (assessed) стоимости, которая намного ниже рыночной."
+Нью-Йорк,"Налог на недвижимость, класс 2 (многоквартирные, кооп/кондо)",2023/24,12.502,% от оценочной стоимости,https://www.nyc.gov/site/finance/property/property-tax-rates.page,1.0,NYC Department of Finance.
+Нью-Йорк,"Налог на недвижимость, класс 1 (дома на 1–3 семьи)",2024/25,20.085,% от оценочной стоимости,https://www.nyc.gov/site/finance/property/property-tax-rates.page,1.0,"NYC Department of Finance; ставка от оценочной (assessed) стоимости, которая намного ниже рыночной."
+Нью-Йорк,"Налог на недвижимость, класс 2 (многоквартирные, кооп/кондо)",2024/25,12.500,% от оценочной стоимости,https://www.nyc.gov/site/finance/property/property-tax-rates.page,1.0,NYC Department of Finance.
+Нью-Йорк,"Налог на недвижимость, класс 1 (дома на 1–3 семьи)",2025/26,19.843,% от оценочной стоимости,https://www.nyc.gov/site/finance/property/property-tax-rates.page,1.0,"NYC Department of Finance; ставка от оценочной (assessed) стоимости, которая намного ниже рыночной."
+Нью-Йорк,"Налог на недвижимость, класс 2 (многоквартирные, кооп/кондо)",2025/26,12.439,% от оценочной стоимости,https://www.nyc.gov/site/finance/property/property-tax-rates.page,1.0,NYC Department of Finance.
+Нью-Йорк,"Ипотечная ставка, 30 лет фикс., среднегодовая (США)",2019,3.94,% годовых,https://www.rocketmortgage.com/learn/historical-mortgage-rates-30-year-fixed,0.5,"Freddie Mac PMMS через Rocket Mortgage, по стране."
+Нью-Йорк,"Ипотечная ставка, 30 лет фикс., среднегодовая (США)",2020,3.11,% годовых,https://www.rocketmortgage.com/learn/historical-mortgage-rates-30-year-fixed,0.5,"Freddie Mac PMMS через Rocket Mortgage, по стране."
+Нью-Йорк,"Ипотечная ставка, 30 лет фикс., среднегодовая (США)",2021,2.96,% годовых,https://www.rocketmortgage.com/learn/historical-mortgage-rates-30-year-fixed,0.5,"Freddie Mac PMMS через Rocket Mortgage, по стране."
+Нью-Йорк,"Ипотечная ставка, 30 лет фикс., среднегодовая (США)",2022,5.34,% годовых,https://www.rocketmortgage.com/learn/historical-mortgage-rates-30-year-fixed,0.5,"Freddie Mac PMMS через Rocket Mortgage, по стране."
+Нью-Йорк,"Ипотечная ставка, 30 лет фикс., среднегодовая (США)",2023,6.81,% годовых,https://www.rocketmortgage.com/learn/historical-mortgage-rates-30-year-fixed,0.5,"Freddie Mac PMMS через Rocket Mortgage, по стране."
+Нью-Йорк,"Ипотечная ставка, 30 лет фикс., среднегодовая (США)",2024,6.72,% годовых,https://www.rocketmortgage.com/learn/historical-mortgage-rates-30-year-fixed,0.5,"Freddie Mac PMMS через Rocket Mortgage, по стране."
+Нью-Йорк,"Ипотечная ставка, 30 лет фикс., среднегодовая (США)",2025,6.47,% годовых,https://www.rocketmortgage.com/learn/historical-mortgage-rates-30-year-fixed,0.5,"Freddie Mac PMMS через Rocket Mortgage, по стране."
+Нью-Йорк,Типичный первый взнос,2019–2025,не найдено,,,0.0,
+Токио,Новостройки 23 районов: средняя цена за м²,2019-01…04,1177250,JPY/м²,https://resources.realestate.co.jp/news/what-is-the-average-sales-price-for-a-tokyo-apartment-in-2019-and-are-prices-up-compared-to-2018/,0.6,Институт экономики недвижимости (REEI); взято из прошлого захода (housing-cars-2019-v3.csv).
+Токио,Новостройки 23 районов: средняя цена квартиры,2025,136130000,JPY,https://www.nippon.com/ja/japan-data/h02685/,0.8,"REEI через nippon.com; +21,8% г/г; центральные 6 районов 195 030 000."
+Токио,"Новостройки, весь столичный регион: средняя цена",2025,91820000,JPY,https://www.nippon.com/ja/japan-data/h02685/,0.6,REEI.
+Токио,Новостройки 23 районов: средняя цена,2020–2024,не найдено,,,0.0,Ряд по годам не нашёл в открытых страницах.
+Токио,Вторичка 23 районов: цена сделки за м²,2023-Q2,1060300,JPY/м²,https://www.reins.or.jp/pdf/trend/sf/sf_202404-06.pdf,0.8,"REINS (東日本レインズ), 106,03 ман иен."
+Токио,Вторичка 23 районов: цена сделки за м²,2024-Q2,1148200,JPY/м²,https://www.reins.or.jp/pdf/trend/sf/sf_202404-06.pdf,0.8,"REINS, 114,82 ман иен; +8,3% г/г; 4301 сделка."
+Токио,Вторичка 23 районов: цена 70 м²,2025-08,107210000,JPY,https://www.nli-research.co.jp/files/topics/83484_ext_18_0.pdf?site=nli,0.6,"Tokyo Kantei через NLI; ≈1,53 млн иен/м² — мой расчёт."
+Токио,Цены по районам (центр/окраина),2019–2025,не найдено,,,0.0,Только аренда по районам (ниже).
+Токио,"Аренда 1K–1DK, центр (Минато)",2023-02,114500,JPY/мес,https://toushi.homes.co.jp/column/research/regional_market/beginner613/,0.3,"LIFULL HOME'S, цены объявлений."
+Токио,"Аренда 1K–1DK, окраина (Адачи)",2023-02,68800,JPY/мес,https://toushi.homes.co.jp/column/research/regional_market/beginner613/,0.3,LIFULL HOME'S.
+Токио,Аренда 2-к (2LDK) по районам,2019–2025,не найдено,,,0.0,
+Токио,Срок продажи / аренды (дней на рынке),2019–2025,не найдено,,,0.0,REINS в отчёте не даёт.
+Токио,"Комиссия агента: предел 3% от части цены свыше ¥4 млн (+ ¥60 тыс.), без налога",2019,3,% цены,https://www.mlit.go.jp/common/000005996.pdf,0.6,взято из прошлого захода (housing-cars-2019-v3.csv).
+Токио,"Налог на приобретение (不動産取得税), льготная ставка для жилья",2019,3,% кадастровой стоимости,https://www.tax.metro.tokyo.lg.jp/book/2020/pdf/202012.pdf,0.9,взято из прошлого захода (housing-cars-2019-v3.csv).
+Токио,Налог на продажу: прирост при владении >5 лет,2026,20.315,%,https://taxsummaries.pwc.com/japan/individual/income-determination,0.5,"PwC; ≤5 лет — 39,63%. Вычет 30 млн иен за своё жильё страница не подтвердила."
+Токио,Налог на продажу: прирост при владении ≤5 лет,2026,39.63,%,https://taxsummaries.pwc.com/japan/individual/income-determination,0.5,PwC.
+Токио,Налог на недвижимость 固定資産税 (23 района),2026,1.4,% кадастровой стоимости в год,https://www.tax.metro.tokyo.lg.jp/kazei/real_estate/kotei_tosi,1.0,Для небольшого жилого участка база 1/6; новое жильё −50% на 3 года.
+Токио,Городской плановый налог 都市計画税,2026,0.3,% кадастровой стоимости в год,https://www.tax.metro.tokyo.lg.jp/kazei/real_estate/kotei_tosi,1.0,Для небольшого жилого участка база 1/3.
+Токио,"Ипотечная ставка Flat35, 21–35 лет (Япония)",2019-01,1.33,% годовых,https://www.rakuten-bank.co.jp/home-loan/rate/rate_trend.html,0.5,Таблица Rakuten Bank (со страховкой 団信); по стране.
+Токио,"Ипотечная ставка Flat35, 21–35 лет (Япония)",2020-01,1.27,% годовых,https://www.rakuten-bank.co.jp/home-loan/rate/rate_trend.html,0.5,Таблица Rakuten Bank (со страховкой 団信); по стране.
+Токио,"Ипотечная ставка Flat35, 21–35 лет (Япония)",2021-01,1.29,% годовых,https://www.rakuten-bank.co.jp/home-loan/rate/rate_trend.html,0.5,Таблица Rakuten Bank (со страховкой 団信); по стране.
+Токио,"Ипотечная ставка Flat35, 21–35 лет (Япония)",2022-01,1.30,% годовых,https://www.rakuten-bank.co.jp/home-loan/rate/rate_trend.html,0.5,Таблица Rakuten Bank (со страховкой 団信); по стране.
+Токио,"Ипотечная ставка Flat35, 21–35 лет (Япония)",2023-01,1.68,% годовых,https://www.rakuten-bank.co.jp/home-loan/rate/rate_trend.html,0.5,Таблица Rakuten Bank (со страховкой 団信); по стране.
+Токио,"Ипотечная ставка Flat35, 21–35 лет (Япония)",2024-01,1.87,% годовых,https://www.rakuten-bank.co.jp/home-loan/rate/rate_trend.html,0.5,Таблица Rakuten Bank (со страховкой 団信); по стране.
+Токио,"Ипотечная ставка Flat35, 21–35 лет (Япония)",2025-01,1.86,% годовых,https://www.rakuten-bank.co.jp/home-loan/rate/rate_trend.html,0.5,Таблица Rakuten Bank (со страховкой 団信); по стране.
+Токио,"Ипотечная ставка Flat35, 21–35 лет (Япония)",2026-12,3.85,% годовых,https://www.rakuten-bank.co.jp/home-loan/rate/rate_trend.html,0.5,Таблица Rakuten Bank (со страховкой 団信); по стране.
+Токио,Срок ипотеки Flat35 (максимум),2019,21–35,лет,https://www.rakuten-bank.co.jp/home-loan/rate/rate_trend.html,0.5,Диапазон срока в таблице.
+Токио,Типичный первый взнос,2019–2025,не найдено,,,0.0,
+Токио,Доля сделок за наличные,2019–2025,не найдено,,,0.0,
+Киев,Первичный рынок: средняя цена,2019,1468,USD/м²,https://en.interfax.com.ua/news/economic/639129.html,0.3,Interfax-Украина; взято из прошлого захода (housing-cars-2019-v3.csv).
+Киев,Первичный рынок: Печерский район (от),2019,1823,USD/м²,https://en.interfax.com.ua/news/economic/639129.html,0.3,Interfax; взято из прошлого захода (housing-cars-2019-v3.csv).
+Киев,Первичный рынок: средняя цена,2021-01,27700,UAH/м²,https://thepage.ua/ua/real-estate/cini-na-kvartiri-u-2021-roci-zrosli-u-kiyevi-ta-u-bilshosti-regioniv-ukrayini-najbilshe-zhitla-vveli-v-ekspluataciyu-v-peredmisti-stolici,0.3,ЛУН Місто через The Page.
+Киев,Первичный рынок: средняя цена,2021-12,34700,UAH/м²,https://thepage.ua/ua/real-estate/cini-na-kvartiri-u-2021-roci-zrosli-u-kiyevi-ta-u-bilshosti-regioniv-ukrayini-najbilshe-zhitla-vveli-v-ekspluataciyu-v-peredmisti-stolici,0.3,ЛУН Місто через The Page; +25% за год.
+Киев,Первичный рынок: средняя цена,2025-01,53300,UAH/м²,https://lun.ua/misto/report-1-2025.pdf,0.3,ЛУН Місто.
+Киев,Первичный рынок: средняя цена,2025-04,53700,UAH/м²,https://lun.ua/misto/report-1-2025.pdf,0.3,ЛУН Місто.
+Киев,Вторичный рынок: цена 1-к и 2-к,2023-05,1330 / 1340,USD/м²,https://lun.ua/misto/report-1-2025.pdf,0.3,"ЛУН Місто, объявления."
+Киев,Вторичный рынок: цена 1-к и 2-к,2025-04,1500,USD/м²,https://lun.ua/misto/report-1-2025.pdf,0.3,ЛУН Місто; 3-к 1600.
+Киев,Вторичный рынок: цена за м²,"2019–2022, 2024",не найдено,,,0.0,
+Киев,"Вторичный рынок: средняя цена 1-к, центр (Печерский)",2025-Q1,116000,USD,https://lun.ua/misto/report-1-2025.pdf,0.3,ЛУН.
+Киев,"Вторичный рынок: средняя цена 1-к, окраина (Деснянский)",2025-Q1,41000,USD,https://lun.ua/misto/report-1-2025.pdf,0.3,ЛУН.
+Киев,"Вторичный рынок: средняя цена 1-к / 2-к, весь город",2025-04,63000 / 100000,USD,https://lun.ua/misto/report-1-2025.pdf,0.3,ЛУН.
+Киев,"Аренда 1-к, центр (Печерский)",2019-H1,14500,UAH/мес,https://24tv.ua/kyivnews/ru/arenda_kvartir_v_kieve_ceny_v_raznyh_rajonah_s_nachala_goda__infografika_n1188768,0.3,OLX; взято из прошлого захода (housing-cars-2019-v3.csv).
+Киев,"Аренда 1-к, Шевченковский",2019-H1,9400,UAH/мес,https://24tv.ua/kyivnews/ru/arenda_kvartir_v_kieve_ceny_v_raznyh_rajonah_s_nachala_goda__infografika_n1188768,0.3,OLX через 24 канал; другая публикация того же исследования даёт 9800 (строка ниже). взято из прошлого захода (housing-cars-2019-v3.csv).
+Киев,"Аренда 1-к, Шевченковский",2019-H1,9800,UAH/мес,https://glavcom.ua/kyiv/news/skilki-koshtuje-orenda-kvartiri-v-kijevi-de-naydeshevshe-i-naydorozhche-615543.html,0.3,OLX через Главком; расходится с 24 каналом (9400). взято из прошлого захода (housing-cars-2019-v3.csv).
+Киев,"Аренда 1-к, окраина (Деснянский)",2019-H1,6500,UAH/мес,https://24tv.ua/kyivnews/ru/arenda_kvartir_v_kieve_ceny_v_raznyh_rajonah_s_nachala_goda__infografika_n1188768,0.3,OLX через 24 канал; взято из прошлого захода (housing-cars-2019-v3.csv).
+Киев,"Аренда 1-к, центр (Печерский)",2025-04,37600,UAH/мес,https://lun.ua/misto/report-1-2025.pdf,0.3,ЛУН.
+Киев,"Аренда 1-к, Шевченковский",2025-04,23000,UAH/мес,https://lun.ua/misto/report-1-2025.pdf,0.3,ЛУН.
+Киев,"Аренда 1-к, окраина (Деснянский)",2025-04,9000,UAH/мес,https://lun.ua/misto/report-1-2025.pdf,0.3,ЛУН.
+Киев,"Аренда 1-к / 2-к, весь город",2025-Q1,17000 / 27000,UAH/мес,https://lun.ua/misto/report-1-2025.pdf,0.3,ЛУН; 3-к 43 200.
+Киев,Срок продажи на вторичке,2024-04,45,дней,https://lun.ua/misto/report-1-2025.pdf,0.3,ЛУН.
+Киев,Срок продажи на вторичке,2025-01,80,дней,https://lun.ua/misto/report-1-2025.pdf,0.3,"ЛУН, примерно."
+Киев,Срок продажи на вторичке,2025-03,52,дней,https://lun.ua/misto/report-1-2025.pdf,0.3,ЛУН.
+Киев,Срок аренды (экспозиция объявления),2025-03,6,дней,https://lun.ua/misto/report-1-2025.pdf,0.3,ЛУН; в январе–феврале около недели.
+Киев,Комиссия риелтора (обычно платит покупатель),2019,5,% цены,https://mind.ua/publications/20196891-ne-viddati-zajvogo-yaki-platezhi-obovyazkovi-pri-kupivli-prodazhu-kvartir,0.6,Mind; взято из прошлого захода (housing-cars-2019-v3.csv).
+Киев,Покупка: сбор в Пенсионный фонд (первая покупка освобождена),2019,1,% цены,https://mind.ua/publications/20196891-ne-viddati-zajvogo-yaki-platezhi-obovyazkovi-pri-kupivli-prodazhu-kvartir,0.6,взято из прошлого захода (housing-cars-2019-v3.csv).
+Киев,Продажа: госпошлина (продавец),2019,1,% цены,https://mind.ua/publications/20196891-ne-viddati-zajvogo-yaki-platezhi-obovyazkovi-pri-kupivli-prodazhu-kvartir,0.6,взято из прошлого захода (housing-cars-2019-v3.csv).
+Киев,Продажа: военный сбор,2019,1.5,% цены,https://mind.ua/publications/20196891-ne-viddati-zajvogo-yaki-platezhi-obovyazkovi-pri-kupivli-prodazhu-kvartir,0.6,взято из прошлого захода (housing-cars-2019-v3.csv).
+Киев,Продажа: НДФЛ (при второй продаже за год или владении <3 лет),2019–2025,не найдено,,,0.0,
+Киев,Налог на недвижимость (Киев),2019–2025,не найдено,,,0.0,
+Киев,Ипотека «єОселя»: ставка для льготных категорий (с 11-го года 6%),2026,3,% годовых,https://privatbank.ua/kredity/e-oselya,0.6,ПриватБанк; программа с 2022–2023.
+Киев,Ипотека «єОселя»: ставка для остальных (с 11-го года 10%),2026,7,% годовых,https://privatbank.ua/kredity/e-oselya,0.6,ПриватБанк.
+Киев,Ипотека «єОселя»: минимальный первый взнос,2026,20,% цены,https://privatbank.ua/kredity/e-oselya,0.6,ПриватБанк.
+Киев,Ипотека «єОселя»: максимальный срок,2026,20,лет,https://privatbank.ua/kredity/e-oselya,0.6,240 месяцев.
+Киев,Ипотечная ставка (рынок),2019,не найдено,,,0.0,
+Киев,Доля сделок за наличные,2019–2025,не найдено,,,0.0,
+Дубай,"Квартиры, цена в объявлениях: Downtown Dubai (центр)",2019,1799,AED/кв. фут,https://www.bayut.com/mybayut/bayut-market-report-property-prices-dubai-2019/,0.3,"Bayut, цены предложения."
+Дубай,"Квартиры, цена в объявлениях: Palm Jumeirah",2019,1394,AED/кв. фут,https://www.bayut.com/mybayut/bayut-market-report-property-prices-dubai-2019/,0.3,"Bayut, цены предложения."
+Дубай,"Квартиры, цена в объявлениях: Dubai Marina",2019,1326,AED/кв. фут,https://www.bayut.com/mybayut/bayut-market-report-property-prices-dubai-2019/,0.3,"Bayut, цены предложения."
+Дубай,"Квартиры, цена в объявлениях: Business Bay",2019,1308,AED/кв. фут,https://www.bayut.com/mybayut/bayut-market-report-property-prices-dubai-2019/,0.3,"Bayut, цены предложения."
+Дубай,"Квартиры, цена в объявлениях: JBR",2019,1196,AED/кв. фут,https://www.bayut.com/mybayut/bayut-market-report-property-prices-dubai-2019/,0.3,"Bayut, цены предложения."
+Дубай,"Квартиры, цена в объявлениях: JLT",2019,928,AED/кв. фут,https://www.bayut.com/mybayut/bayut-market-report-property-prices-dubai-2019/,0.3,"Bayut, цены предложения."
+Дубай,"Квартиры, цена в объявлениях: JVC (середина)",2019,872,AED/кв. фут,https://www.bayut.com/mybayut/bayut-market-report-property-prices-dubai-2019/,0.3,"Bayut, цены предложения."
+Дубай,"Квартиры, цена в объявлениях: Dubai Sports City",2019,729,AED/кв. фут,https://www.bayut.com/mybayut/bayut-market-report-property-prices-dubai-2019/,0.3,"Bayut, цены предложения."
+Дубай,"Квартиры, цена в объявлениях: Dubai Silicon Oasis",2019,689,AED/кв. фут,https://www.bayut.com/mybayut/bayut-market-report-property-prices-dubai-2019/,0.3,"Bayut, цены предложения."
+Дубай,"Квартиры, цена в объявлениях: International City (окраина)",2019,486,AED/кв. фут,https://www.bayut.com/mybayut/bayut-market-report-property-prices-dubai-2019/,0.3,"Bayut, цены предложения."
+Дубай,"Квартиры: средняя цена сделки, весь город",2021,14707,AED/м²,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,"Dubai Land Department, годовой обзор 2025."
+Дубай,"Виллы: средняя цена сделки, весь город",2021,9277,AED/м²,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD.
+Дубай,Квартиры люкс: средняя цена сделки,2021,34771,AED/м²,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD.
+Дубай,"Аренда жилых квартир (freehold), средняя",2021,698,AED/м²/год,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD.
+Дубай,Число сделок с недвижимостью,2021,83000,сделок,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD; 2021–2023 округлено в отчёте.
+Дубай,"Квартиры: средняя цена сделки, весь город",2022,17733,AED/м²,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,"Dubai Land Department, годовой обзор 2025."
+Дубай,"Виллы: средняя цена сделки, весь город",2022,9994,AED/м²,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD.
+Дубай,Квартиры люкс: средняя цена сделки,2022,40713,AED/м²,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD.
+Дубай,"Аренда жилых квартир (freehold), средняя",2022,741,AED/м²/год,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD.
+Дубай,Число сделок с недвижимостью,2022,120000,сделок,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD; 2021–2023 округлено в отчёте.
+Дубай,"Квартиры: средняя цена сделки, весь город",2023,18856,AED/м²,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,"Dubai Land Department, годовой обзор 2025."
+Дубай,"Виллы: средняя цена сделки, весь город",2023,12436,AED/м²,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD.
+Дубай,Квартиры люкс: средняя цена сделки,2023,45217,AED/м²,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD.
+Дубай,"Аренда жилых квартир (freehold), средняя",2023,1030,AED/м²/год,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD.
+Дубай,Число сделок с недвижимостью,2023,165000,сделок,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD; 2021–2023 округлено в отчёте.
+Дубай,"Квартиры: средняя цена сделки, весь город",2024,19423,AED/м²,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,"Dubai Land Department, годовой обзор 2025."
+Дубай,"Виллы: средняя цена сделки, весь город",2024,14602,AED/м²,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD.
+Дубай,Квартиры люкс: средняя цена сделки,2024,39413,AED/м²,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD.
+Дубай,"Аренда жилых квартир (freehold), средняя",2024,1005,AED/м²/год,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD.
+Дубай,Число сделок с недвижимостью,2024,225291,сделок,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD; 2021–2023 округлено в отчёте.
+Дубай,"Квартиры: средняя цена сделки, весь город",2025,20666,AED/м²,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,"Dubai Land Department, годовой обзор 2025."
+Дубай,"Виллы: средняя цена сделки, весь город",2025,16791,AED/м²,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD.
+Дубай,Квартиры люкс: средняя цена сделки,2025,41739,AED/м²,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD.
+Дубай,"Аренда жилых квартир (freehold), средняя",2025,1141,AED/м²/год,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD.
+Дубай,Число сделок с недвижимостью,2025,270328,сделок,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD; 2021–2023 округлено в отчёте.
+Дубай,Квартиры люкс: Marsa Dubai (Marina),2025,46122,AED/м²,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,DLD.
+Дубай,Цена сделки по городу,2020,не найдено,,,0.0,Обзор DLD начинается с 2021.
+Дубай,Доля регистраций ипотеки среди всех сделок (мой расчёт),2025,15.9,%,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,0.6,Расчёт мой: 42 884 / 270 328. Это не доля наличных покупок напрямую.
+Дубай,Доля off-plan в стоимости инвестиций,2025,63.3,%,https://dubailand.gov.ae/media/gpzjz0se/dubai-real-estate-market-annual-data-review-2025-english.pdf,1.0,"DLD; 2024 — 61,0%."
+Дубай,Аренда 1-к и 2-к по районам,2020–2025,не найдено,,,0.0,Есть только 2019 Bayut (в блоке 3).
+Дубай,Срок продажи / аренды (дней на рынке),2019–2025,не найдено,,,0.0,
+Дубай,Сбор DLD при покупке (обычно платит покупатель),2026,4,% цены,https://www.bayut.com/mybayut/cost-buying-property-dubai/,0.3,"Bayut, статья 2019 с обновлениями; официальную страницу DLD не открыл."
+Дубай,Комиссия агента при покупке,2026,2 + НДС 5%,% цены,https://www.bayut.com/mybayut/cost-buying-property-dubai/,0.3,Bayut.
+Дубай,Регистрация ипотеки,2026,0.25,% суммы кредита,https://www.bayut.com/mybayut/cost-buying-property-dubai/,0.3,Bayut; плюс 250 AED.
+Дубай,Налог на продажу (прирост капитала),2026,0,%,https://taxsummaries.pwc.com/united-arab-emirates/individual/income-determination,0.5,PwC: подоходного налога для физлиц в ОАЭ нет.
+Дубай,Ежегодный налог на недвижимость,2026,нет; жилищный сбор 5% от оценочной годовой аренды через счёт DEWA,,https://www.bayut.com/mybayut/cost-buying-property-dubai/,0.3,"Bayut; формулировка статьи, проверить по Dubai Municipality."
+Дубай,"Максимальный LTV: экспат, первое жильё до 5 млн AED",2020,80,% цены,https://rulebook.centralbank.ae/node/2850,0.9,"Центробанк ОАЭ, правила C 31/2013 (ред. 08.04.2020); значит взнос от 20%. Свыше 5 млн — 70%, второе жильё — 60%, off-plan — 50%."
+Дубай,"Максимальный LTV: гражданин ОАЭ, первое жильё до 5 млн AED",2020,85,% цены,https://rulebook.centralbank.ae/node/2850,0.9,ЦБ ОАЭ.
+Дубай,Максимальный срок ипотеки,2020,25,лет,https://rulebook.centralbank.ae/node/2850,0.9,ЦБ ОАЭ; платежи по долгам не более 50% дохода.
+Дубай,Ипотечная ставка,2019–2025,не найдено,,,0.0,

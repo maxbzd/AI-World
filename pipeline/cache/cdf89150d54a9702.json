@@ -1,0 +1,353 @@
+{
+  "head" : {
+    "vars" : [ "d", "dLabel", "pop", "time" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q1577772"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Desnianskyi District"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "368400"
+      },
+      "time" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2016-01-01T00:00:00Z"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q1585799"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Pecherskyi District"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "240000"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q1817299"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Shevchenko Raion"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "233000"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q2248375"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Holosiiv Raion"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "253124"
+      },
+      "time" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2022-01-01T00:00:00Z"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q2367180"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Obolon Raion"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "320000"
+      },
+      "time" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2017-01-01T00:00:00Z"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q2381039"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Sviatoshynskyi District"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "318400"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q368316"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Oroch people"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "288"
+      },
+      "time" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2001-01-01T00:00:00Z"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q368316"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Oroch people"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "527"
+      },
+      "time" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2021-01-01T00:00:00Z"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q368316"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Oroch people"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "1000"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q528868"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Solomianka Raion"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "373641"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q56364503"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "census in Kyiv in 1874"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "127251"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q606937"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Dnipro Raion"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "328725"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q892548"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Podil Raion"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "200617"
+      },
+      "time" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2017-04-01T00:00:00Z"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q1970473"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Darnytskyi District"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "347512"
+      },
+      "time" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2022-01-01T00:00:00Z"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q4428238"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Solomyanka"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "68"
+      },
+      "time" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "1858-01-01T00:00:00Z"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q4428238"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Solomyanka"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "3910"
+      },
+      "time" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "1874-01-01T00:00:00Z"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q4428238"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Solomyanka"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "13108"
+      },
+      "time" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "1909-06-01T00:00:00Z"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q4428238"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Solomyanka"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "23384"
+      },
+      "time" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "1916-01-01T00:00:00Z"
+      }
+    }, {
+      "d" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q16699774"
+      },
+      "dLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Zaliznychnyi District"
+      },
+      "pop" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "200000"
+      },
+      "time" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "1984-01-01T00:00:00Z"
+      }
+    } ]
+  }
+}

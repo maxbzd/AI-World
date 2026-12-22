@@ -1,0 +1,22 @@
+[package]
+name = "aiworld-core"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }
+libm = "0.2.16"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+toml = "1.2.3"
+ureq = { version = "3.6.0", features = ["platform-verifier"] }
+
+[[bin]]
+name = "aiworld"
+path = "src/main.rs"
+
+[[example]]
+name = "social80"
+path = "../lab/world-v6/80-social/run.rs"

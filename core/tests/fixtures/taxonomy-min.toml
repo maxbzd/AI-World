@@ -1,0 +1,290 @@
+# Test fixture: a minimal taxonomy. The real one is data/world/kyiv-2019/taxonomy.toml.
+
+[[category]]
+id = "espresso"
+parent = ""
+title = "Cup of espresso coffee"
+leaf = true
+unit = "cup"
+median_uah = 45.0
+sigma = 0.3
+cogs_ratio = 0.3
+tradable = 0.2
+quality_elasticity = 0.6
+sold_by = ["food_venue"]
+keywords = ["espresso", "coffee", "latte", "cappuccino"]
+provenance = "placeholder"
+source = "test fixture"
+confidence = 0.1
+
+[[category]]
+id = "croissant"
+parent = ""
+title = "Fresh croissant"
+leaf = true
+unit = "item"
+median_uah = 35.0
+sigma = 0.3
+cogs_ratio = 0.35
+tradable = 0.4
+quality_elasticity = 0.5
+sold_by = ["food_venue", "retail_shop"]
+keywords = ["croissant", "bakery", "pastry", "bun"]
+provenance = "placeholder"
+source = "test fixture"
+confidence = 0.1
+
+[[category]]
+id = "burger"
+parent = ""
+title = "Burger meal"
+leaf = true
+unit = "meal"
+median_uah = 120.0
+sigma = 0.3
+cogs_ratio = 0.4
+tradable = 0.4
+quality_elasticity = 0.5
+sold_by = ["food_venue"]
+keywords = ["burger", "fast food", "fries"]
+provenance = "placeholder"
+source = "test fixture"
+confidence = 0.1
+
+[[category]]
+id = "restaurant_meal"
+parent = ""
+title = "Restaurant meal"
+leaf = true
+unit = "meal"
+median_uah = 350.0
+sigma = 0.3
+cogs_ratio = 0.35
+tradable = 0.1
+quality_elasticity = 0.8
+sold_by = ["food_venue", "hospitality"]
+keywords = ["restaurant meal", "dinner", "lunch", "restaurant"]
+provenance = "placeholder"
+source = "test fixture"
+confidence = 0.1
+
+[[category]]
+id = "haircut_service"
+parent = ""
+title = "Haircut"
+leaf = true
+unit = "visit"
+median_uah = 300.0
+sigma = 0.3
+cogs_ratio = 0.1
+tradable = 0.0
+quality_elasticity = 0.6
+sold_by = ["local_service", "beauty_salon"]
+keywords = ["haircut", "barber", "hairdresser"]
+provenance = "placeholder"
+source = "test fixture"
+confidence = 0.1
+
+[[category]]
+id = "taxi_ride"
+parent = ""
+title = "Taxi ride"
+leaf = true
+unit = "ride"
+median_uah = 110.0
+sigma = 0.3
+cogs_ratio = 0.3
+tradable = 0.0
+quality_elasticity = 0.4
+sold_by = ["transport_service"]
+keywords = ["taxi ride", "taxi", "ride"]
+provenance = "placeholder"
+source = "test fixture"
+confidence = 0.1
+
+[[category]]
+id = "cinema_ticket"
+parent = ""
+title = "Cinema ticket"
+leaf = true
+unit = "ticket"
+median_uah = 110.0
+sigma = 0.3
+cogs_ratio = 0.5
+tradable = 0.2
+quality_elasticity = 0.4
+sold_by = ["entertainment_venue"]
+keywords = ["cinema ticket", "cinema", "movie"]
+provenance = "placeholder"
+source = "test fixture"
+confidence = 0.1
+
+[[category]]
+id = "medicine_pack"
+parent = ""
+title = "Pack of common medicine"
+leaf = true
+unit = "pack"
+median_uah = 90.0
+sigma = 0.3
+cogs_ratio = 0.6
+tradable = 0.7
+quality_elasticity = 0.3
+sold_by = ["pharmacy"]
+keywords = ["pharmacy medicine", "medicine", "pills", "pharmacy"]
+provenance = "placeholder"
+source = "test fixture"
+confidence = 0.1
+
+[[category]]
+id = "led_bulb"
+parent = ""
+title = "LED light bulb"
+leaf = true
+unit = "item"
+median_uah = 60.0
+sigma = 0.3
+cogs_ratio = 0.55
+tradable = 0.8
+quality_elasticity = 0.7
+sold_by = ["retail_shop", "manufacturing", "online_store"]
+keywords = ["led bulb", "light bulb", "lamp bulb", "bulb"]
+provenance = "placeholder"
+source = "test fixture"
+confidence = 0.1
+
+[[category]]
+id = "thermometer"
+parent = ""
+title = "Digital thermometer"
+leaf = true
+unit = "item"
+median_uah = 180.0
+sigma = 0.3
+cogs_ratio = 0.6
+tradable = 0.8
+quality_elasticity = 0.7
+sold_by = ["retail_shop", "hardware_maker", "online_store"]
+keywords = ["thermometer", "digital thermometer"]
+provenance = "placeholder"
+source = "test fixture"
+confidence = 0.1
+
+[[category]]
+id = "notebook"
+parent = ""
+title = "Paper notebook"
+leaf = true
+unit = "item"
+median_uah = 40.0
+sigma = 0.3
+cogs_ratio = 0.5
+tradable = 0.7
+quality_elasticity = 0.4
+sold_by = ["retail_shop", "manufacturing"]
+keywords = ["notebook", "paper notebook", "copybook"]
+provenance = "placeholder"
+source = "test fixture"
+confidence = 0.1
+
+[[category]]
+id = "phone_case"
+parent = ""
+title = "Phone case"
+leaf = true
+unit = "item"
+median_uah = 150.0
+sigma = 0.3
+cogs_ratio = 0.45
+tradable = 0.8
+quality_elasticity = 0.7
+sold_by = ["retail_shop", "online_store"]
+keywords = ["phone case", "case"]
+provenance = "placeholder"
+source = "test fixture"
+confidence = 0.1
+
+[[category]]
+id = "headphones"
+parent = ""
+title = "Wireless headphones"
+leaf = true
+unit = "item"
+median_uah = 1500.0
+sigma = 0.3
+cogs_ratio = 0.65
+tradable = 0.9
+quality_elasticity = 1.2
+sold_by = ["retail_shop", "hardware_maker", "online_store"]
+keywords = ["headphones", "wireless headphones", "earbuds"]
+provenance = "placeholder"
+source = "test fixture"
+confidence = 0.1
+
+[[category]]
+id = "laptop"
+parent = ""
+title = "Laptop computer"
+leaf = true
+unit = "item"
+median_uah = 24000.0
+sigma = 0.3
+cogs_ratio = 0.75
+tradable = 0.9
+quality_elasticity = 1.2
+sold_by = ["retail_shop", "hardware_maker", "online_store"]
+keywords = ["laptop", "computer", "notebook computer", "pc"]
+provenance = "placeholder"
+source = "test fixture"
+confidence = 0.1
+
+[[category]]
+id = "app_subscription"
+parent = ""
+title = "Mobile app subscription"
+leaf = true
+unit = "month"
+median_uah = 120.0
+sigma = 0.3
+cogs_ratio = 0.1
+tradable = 0.8
+quality_elasticity = 1.0
+sold_by = ["software_startup", "game_studio"]
+keywords = ["app subscription", "mobile app", "app"]
+provenance = "placeholder"
+source = "test fixture"
+confidence = 0.1
+
+[[category]]
+id = "consulting_hour"
+parent = ""
+title = "Consulting hour"
+leaf = true
+unit = "hour"
+median_uah = 900.0
+sigma = 0.3
+cogs_ratio = 0.1
+tradable = 0.1
+quality_elasticity = 1.0
+sold_by = ["consulting", "agency"]
+keywords = ["consulting hour", "consulting", "consultation"]
+provenance = "placeholder"
+source = "test fixture"
+confidence = 0.1
+
+[[category]]
+id = "ai_api_million_tokens"
+parent = ""
+title = "AI model API, one million tokens"
+leaf = true
+unit = "1M tokens"
+median_uah = 250.0
+sigma = 0.3
+cogs_ratio = 0.4
+tradable = 0.9
+quality_elasticity = 1.4
+sold_by = ["ai_lab"]
+keywords = ["ai api", "model api", "ai model", "language model", "llm"]
+provenance = "placeholder"
+source = "test fixture"
+confidence = 0.1

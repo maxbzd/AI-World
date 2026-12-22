@@ -1,0 +1,98 @@
+# One file per city: data/world/cities/<city_id>/city_core.toml   (city_id: kyiv warsaw lisbon berlin london newyork sanfrancisco tokyo ...)
+# Rules: every number carries a year (target 2019, else nearest and say so), a source, a confidence 0..1.
+# Unknown = leave the field out. NEVER guess to fill a gap. Money is in LOCAL currency, nominal, as of the stated year.
+
+[city]
+id = ""                 # lowercase latin, no spaces
+name = ""
+country = ""            # ISO 3166-1 alpha-2
+currency = ""           # ISO 4217
+languages = []          # ISO 639-1, most spoken first
+timezone = ""           # IANA
+population_city = 0     # inhabitants of the city proper, 2019
+population_metro = 0
+area_km2 = 0.0
+
+[fx]                    # average rate for 2019: how many LOCAL units per 1 USD and per 1 EUR
+per_usd = 0.0
+per_eur = 0.0
+source_url = ""
+source_name = ""
+
+[inflation]             # CPI, annual average change in %, national or city
+y2019 = 0.0
+y2020 = 0.0
+y2021 = 0.0
+y2022 = 0.0
+y2023 = 0.0
+source_url = ""
+
+[labor]
+median_gross_monthly = 0.0       # all employees, city if available else country
+mean_gross_monthly = 0.0
+minimum_wage_monthly = 0.0       # statutory, gross
+unemployment_rate_pct = 0.0
+weekly_hours_full_time = 0.0
+paid_leave_days_min = 0
+retirement_age_m = 0
+retirement_age_f = 0
+median_net_monthly = 0.0
+source_url = ""
+confidence = 0.0
+
+[tax]
+# income tax as ordered brackets on ANNUAL gross: [upper_bound_local (0 = no limit), rate_pct]. Use the 2019 rules.
+income_brackets = []             # e.g. [[10000, 0], [40000, 12], [0, 32]]
+social_employee_pct = 0.0        # employee social/pension/health contributions, share of gross
+social_employer_pct = 0.0
+vat_standard_pct = 0.0
+property_tax_note = ""           # one sentence: how owners are taxed each year, with rate
+transfer_tax_buy_pct = 0.0       # tax/stamp duty paid by the buyer on a typical flat
+source_url = ""
+confidence = 0.0
+
+[housing]
+owner_occupied_share_pct = 0.0
+mortgage_rate_pct = 0.0          # typical fixed/variable new-loan rate, 2019
+mortgage_term_years = 0
+mortgage_max_ltv_pct = 0.0
+mortgage_min_downpayment_pct = 0.0
+buy_transaction_costs_pct = 0.0  # notary+agent+registry+tax paid by buyer, total, % of price
+rent_deposit_months = 0.0
+rent_agent_fee_months = 0.0      # months of rent paid to the agent by the tenant (0 if none)
+typical_flat_1br_m2 = 0.0
+typical_flat_2br_m2 = 0.0
+rent_regulation_note = ""        # one sentence
+foreigners_may_buy = ""          # "yes" | "yes with restrictions: ..." | "no"
+source_url = ""
+confidence = 0.0
+
+[transport]
+fuel_price_per_litre_95 = 0.0
+public_transport_monthly_pass = 0.0
+public_transport_single_ticket = 0.0
+taxi_start = 0.0
+taxi_per_km = 0.0
+car_ownership_per_1000 = 0
+driving_licence_cost_total = 0.0
+annual_vehicle_tax_note = ""     # one sentence with rule
+mandatory_insurance_note = ""    # one sentence with typical annual price for a mid car
+source_url = ""
+confidence = 0.0
+
+[health]
+system_note = ""                 # one sentence: public/insurance, what a resident pays
+gp_visit_private = 0.0
+public_coverage_note = ""
+source_url = ""
+
+[education]
+university_year_public_citizen = 0.0
+university_year_public_foreigner = 0.0
+kindergarten_month_public = 0.0
+source_url = ""
+
+[culture]
+languages_learn_difficulty_note = ""
+typical_foreign_communities = []        # ["ukrainian", "turkish", ...] largest immigrant groups, 2019
+religion_note = ""

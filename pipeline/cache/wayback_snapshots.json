@@ -1,0 +1,13 @@
+{
+ "https://kyivmetro.com.ua": {},
+ "https://www.numbeo.com/cost-of-living/in/Kiev": {
+  "closest": {
+   "available": true,
+   "status": "200",
+   "timestamp": "20190406055333",
+   "url": "http://web.archive.org/web/20190406055333/https://www.numbeo.com/cost-of-living/in/Kiev"
+  }
+ },
+ "https://www.numbeo.com/cost-of-living/in/Kiev?displayCurrency=UAH": {},
+ "ukrstat.gov.ua/operativ/operativ2019/ct/cn_rik/cn_u/ipc_rik_u2019.htm": {}
+}

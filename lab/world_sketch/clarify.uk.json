@@ -1,0 +1,12 @@
+{
+  "schema": "world-sketch/1",
+  "add": [
+    {"id":"@repair","name":"Леся Сад","sex":"female","age":31,"city":"kyiv","district":"podilskyi","biography":"Лагодить годинники."},
+    {"id":"@paint","name":"Леся Сад","sex":"female","age":37,"city":"kyiv","district":"holosiivskyi","biography":"Малює вітрини."}
+  ],
+  "edit": [],
+  "links": [],
+  "firms": [],
+  "assumptions": ["Дві різні людини з однаковим ім’ям."],
+  "questions": ["Хто відкриває майстерню: Леся з Подолу чи Леся з Голосієва?"]
+}

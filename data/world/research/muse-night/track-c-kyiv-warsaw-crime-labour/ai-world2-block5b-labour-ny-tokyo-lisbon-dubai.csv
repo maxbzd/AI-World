@@ -1,0 +1,238 @@
+city,category,item,value,unit,year,source_url,confidence,comment
+New York,unemployment,unemployment rate NYC annual average NSA,4.0,percent,2019,https://www.bls.gov/regions/northeast/data/xg-tables/ro2xglausnyc.htm,1.0,official city BLS LAUS
+New York,labour_force,labour force NYC annual average,4278064,persons,2019,https://www.bls.gov/regions/northeast/data/xg-tables/ro2xglausnyc.htm,1.0,official city BLS LAUS NSA
+New York,labour_force,employed NYC annual average,4107885,persons,2019,https://www.bls.gov/regions/northeast/data/xg-tables/ro2xglausnyc.htm,1.0,official city BLS LAUS NSA
+New York,unemployment,unemployed NYC annual average,170179,persons,2019,https://www.bls.gov/regions/northeast/data/xg-tables/ro2xglausnyc.htm,1.0,official city BLS LAUS NSA
+New York,unemployment,unemployment rate NYC December NSA,3.4,percent,2019,https://www.bls.gov/regions/northeast/data/xg-tables/ro2xglausnyc.htm,1.0,official city monthly
+New York,unemployment,U-6 underutilization rate NYC,8.0,percent,2019,https://www.bls.gov/regions/northeast/news-release/2020/laborunderutilization_newyork_20200304.htm,1.0,official city BLS
+New York,long_term_unemployment,U-1 unemployed 15 weeks or more share of labour force NYC,2.0,percent,2019,https://www.bls.gov/regions/northeast/news-release/2020/laborunderutilization_newyork_20200304.htm,1.0,official city; not share of unemployed
+New York,unemployment,U-5 rate NYC,5.0,percent,2019,https://www.bls.gov/regions/northeast/news-release/2020/laborunderutilization_newyork_20200304.htm,1.0,official city BLS
+New York,unemployment,marginally attached workers NYC,43700,persons,2019,https://www.bls.gov/regions/northeast/news-release/2020/laborunderutilization_newyork_20200304.htm,1.0,official city BLS
+New York,unemployment,discouraged workers NYC,20000,persons,2019,https://www.bls.gov/regions/northeast/news-release/2020/laborunderutilization_newyork_20200304.htm,1.0,official city BLS
+New York,youth_unemployment,youth unemployment rate age 16-24 NYC first 10 months,10.1,percent,2019,https://www.osc.ny.gov/reports/osdc/new-york-citys-uneven-recovery-youth-labor-force-struggling,0.9,official state comptroller; part year
+New York,youth_unemployment,youth labour force participation age 16-24 NYC first 10 months,45.3,percent,2019,https://www.osc.ny.gov/reports/osdc/new-york-citys-uneven-recovery-youth-labor-force-struggling,0.9,official; part year
+New York,youth_unemployment,youth unemployment Black NYC,15.5,percent,2019,https://www.osc.ny.gov/reports/osdc/new-york-citys-uneven-recovery-youth-labor-force-struggling,0.9,official; first 10 months
+New York,youth_unemployment,youth unemployment White NYC,9.0,percent,2019,https://www.osc.ny.gov/reports/osdc/new-york-citys-uneven-recovery-youth-labor-force-struggling,0.9,official; first 10 months
+New York,youth_unemployment,youth unemployment Hispanic NYC,10.5,percent,2019,https://www.osc.ny.gov/reports/osdc/new-york-citys-uneven-recovery-youth-labor-force-struggling,0.9,official; first 10 months
+New York,unemployment,unemployment rate NYC ACS,5.7,percent,2018,https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/econ_2018acs1yr_nyc.pdf,0.7,neighbouring year; contradicts BLS LAUS
+New York,employed_by_sector,share employed education and health and social assistance NYC,26.6,percent of employed,2018,https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/econ_2018acs1yr_nyc.pdf,0.7,ACS neighbouring year
+New York,employed_by_sector,share employed professional scientific management admin waste NYC,14.4,percent of employed,2018,https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/econ_2018acs1yr_nyc.pdf,0.7,ACS neighbouring year
+New York,employed_by_sector,share employed arts entertainment recreation accommodation food NYC,10.7,percent of employed,2018,https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/econ_2018acs1yr_nyc.pdf,0.7,ACS neighbouring year
+New York,employed_by_sector,share employed finance insurance real estate NYC,9.3,percent of employed,2018,https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/econ_2018acs1yr_nyc.pdf,0.7,ACS neighbouring year
+New York,employed_by_sector,share employed retail trade NYC,8.8,percent of employed,2018,https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/econ_2018acs1yr_nyc.pdf,0.7,ACS neighbouring year
+New York,employed_by_sector,share employed transportation warehousing utilities NYC,7.0,percent of employed,2018,https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/econ_2018acs1yr_nyc.pdf,0.7,ACS neighbouring year
+New York,employed_by_sector,share employed construction NYC,5.4,percent of employed,2018,https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/econ_2018acs1yr_nyc.pdf,0.7,ACS neighbouring year
+New York,employed_by_sector,share employed manufacturing NYC,3.0,percent of employed,2018,https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/econ_2018acs1yr_nyc.pdf,0.7,ACS neighbouring year
+New York,employed_by_sector,share employed information NYC,3.7,percent of employed,2018,https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/econ_2018acs1yr_nyc.pdf,0.7,ACS neighbouring year
+New York,employed_by_sector,share employed public administration NYC,3.8,percent of employed,2018,https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/econ_2018acs1yr_nyc.pdf,0.7,ACS neighbouring year
+New York,self_employed,share self-employed own not incorporated business NYC,6.5,percent of employed,2018,https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/econ_2018acs1yr_nyc.pdf,0.7,ACS; incorporated not separate here
+New York,employed_by_sector,share private wage and salary workers NYC,80.4,percent of employed,2018,https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/econ_2018acs1yr_nyc.pdf,0.7,ACS neighbouring year
+New York,employed_by_sector,share government workers NYC,13.0,percent of employed,2018,https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/census/acs/econ_2018acs1yr_nyc.pdf,0.7,ACS neighbouring year
+New York,unemployment,unemployment rate USA,3.7,percent,2019,https://www.bls.gov/cps/aa2019/cpsaat05.htm,0.5,country not city
+New York,youth_unemployment,unemployment rate age 16-19 USA,12.7,percent,2019,https://www.bls.gov/cps/aa2019/cpsaat05.htm,0.5,country not city
+New York,job_search_duration,mean duration of unemployment USA,21.6,weeks,2019,https://www.bls.gov/cps/aa2019/cpsaat30.htm,0.5,country not city
+New York,job_search_duration,median duration of unemployment USA,9.1,weeks,2019,https://www.bls.gov/cps/aa2019/cpsaat30.htm,0.5,country not city
+New York,long_term_unemployment,share unemployed 27 weeks or more USA,21.1,percent of unemployed,2019,https://www.bls.gov/cps/aa2019/cpsaat29.htm,0.5,country not city
+New York,job_search_duration,share unemployed less than 5 weeks USA,34.8,percent of unemployed,2019,https://www.bls.gov/cps/aa2019/cpsaat29.htm,0.5,country not city
+New York,tenure,median tenure with current employer USA January,4.1,years,2020,https://www.bls.gov/opub/ted/2020/median-tenure-with-current-employer-was-4-point-1-years-in-january-2020.htm,0.5,country; no Jan 2019 survey
+New York,tenure,share tenure 12 months or less USA January,22.2,percent,2020,https://www.bls.gov/opub/ted/2020/median-tenure-with-current-employer-was-4-point-1-years-in-january-2020.htm,0.5,country; neighbouring year
+New York,vacancies,vacancies per 1000 unemployed USA derived from 0.8 unemployed per opening,1250,per 1000 unemployed,2019,https://www.bls.gov/opub/mlr/2020/article/job-openings-hires-and-quits-set-record-highs-in-2019.htm,0.4,derived; country; Mar-Oct ratio
+New York,vacancies,job openings total nonfarm USA December SA,6423,thousand openings,2019,https://www.bls.gov/news.release/archives/jolts_02112020.htm,0.5,country; Dec release vintage
+New York,vacancies,job openings Northeast region December NSA,1055,thousand openings,2019,https://www.bls.gov/news.release/archives/jolts_02112020.htm,0.7,region not city
+New York,turnover,total separations rate USA annual,45.0,percent of average employment,2019,https://www.bls.gov/news.release/archives/jolts_03172020.htm,0.5,country annual estimates
+New York,turnover,quits rate USA annual,27.9,percent of average employment,2019,https://www.bls.gov/news.release/archives/jolts_03172020.htm,0.5,country
+New York,turnover,layoffs and discharges rate USA annual,14.4,percent of average employment,2019,https://www.bls.gov/news.release/archives/jolts_03172020.htm,0.5,country
+New York,turnover,total separations rate leisure and hospitality USA December SA,6.9,percent monthly,2019,https://www.bls.gov/news.release/archives/jolts_02112020.htm,0.5,country; monthly not annual
+New York,turnover,total separations rate construction USA December SA,5.8,percent monthly,2019,https://www.bls.gov/news.release/archives/jolts_02112020.htm,0.5,country; monthly
+New York,turnover,total separations rate professional and business services USA December SA,5.1,percent monthly,2019,https://www.bls.gov/news.release/archives/jolts_02112020.htm,0.5,country; monthly
+New York,turnover,total separations rate retail trade USA December SA,4.6,percent monthly,2019,https://www.bls.gov/news.release/archives/jolts_02112020.htm,0.5,country; monthly
+New York,turnover,total separations rate manufacturing USA December SA,2.6,percent monthly,2019,https://www.bls.gov/news.release/archives/jolts_02112020.htm,0.5,country; monthly
+New York,turnover,total separations rate finance and insurance USA December SA,2.0,percent monthly,2019,https://www.bls.gov/news.release/archives/jolts_02112020.htm,0.5,country; monthly
+New York,turnover,total separations rate government USA December SA,1.5,percent monthly,2019,https://www.bls.gov/news.release/archives/jolts_02112020.htm,0.5,country; monthly
+New York,working_week,average weekly hours total private USA derived mean of 12 months,34.4,hours per week,2019,https://WWW.BLS.GOV/ces/data/employment-and-earnings/2019/summarytable_201912.htm,0.5,derived; country SA
+New York,working_week,average annual hours actually worked USA,1823,hours per year,2019,"https://data-explorer.oecd.org/vis?fs[0]=Topic,1%7CEmployment%23JOB%23%7CEmployment%20indicators%23JOB_EMP%23&pg=0&fc=Topic&bp=true&snb=37&vw=tb&df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HW%40DF_AVG_ANN_HRS_WKD&df[ag]=OECD.ELS.SAE&df[vs]=1.0&dq=AUS%2BAUT%2BBEL%2BCAN%2BCHL%2BCOL%2BCRI%2BCZE%2BDNK%2BEST%2BFIN%2BFRA%2BDEU%2BGRC%2BHUN%2BISL%2BIRL%2BISR%2BITA%2BJPN%2BKOR%2BLVA%2BLTU%2BLUX%2BMEX%2BNLD%2BNZL%2BNOR%2BPOL%2BPRT%2BSVK%2BSVN%2BESP%2BSWE%2BCHE%2BTUR%2BGBR%2BUSA%2BOECD........_T....&pd=2010,&to[TIME_PERIOD]=false&ly[cl]=TIME_PERIOD&ly[rs]=LABOUR_FORCE_STATUS&ly[rw]=REF_AREA",0.5,country OECD
+New York,self_employed,share self-employed USA ILO modelled,6.09,percent of employed,2019,https://www.indexmundi.com/facts/indicators/SL.EMP.SELF.ZS/rankings,0.4,country aggregator ILOSTAT
+New York,vacancies,vacancies per 1000 unemployed NYC,,per 1000 unemployed,2019,,,не найдено
+New York,tenure,average tenure NYC,,years,2019,,,не найдено
+New York,turnover,staff turnover by sector NYC,,percent,2019,,,не найдено
+Tokyo,labour_force,labour force Tokyo,8254,thousand persons,2019,https://www.sangyo-rodo.metro.tokyo.lg.jp/toukei/Total.pdf,1.0,official Tokyo TMG
+Tokyo,labour_force,employed persons Tokyo,8061,thousand persons,2019,https://www.sangyo-rodo.metro.tokyo.lg.jp/toukei/Total.pdf,1.0,official Tokyo TMG
+Tokyo,unemployment,unemployed persons Tokyo,193,thousand persons,2019,https://www.sangyo-rodo.metro.tokyo.lg.jp/toukei/Total.pdf,1.0,official Tokyo TMG
+Tokyo,labour_force,employees Tokyo,7312,thousand persons,2019,https://www.sangyo-rodo.metro.tokyo.lg.jp/toukei/Total.pdf,1.0,official Tokyo TMG
+Tokyo,self_employed,self-employed workers Tokyo,608,thousand persons,2019,https://www.sangyo-rodo.metro.tokyo.lg.jp/toukei/Total.pdf,1.0,official Tokyo TMG
+Tokyo,labour_force,population aged 15 and over Tokyo,12343,thousand persons,2019,https://www.sangyo-rodo.metro.tokyo.lg.jp/toukei/Total.pdf,1.0,official Tokyo TMG
+Tokyo,unemployment,unemployment rate Tokyo derived 193 of 8254,2.34,percent,2019,https://www.sangyo-rodo.metro.tokyo.lg.jp/toukei/Total.pdf,0.9,derived from official counts
+Tokyo,self_employed,share self-employed of employed Tokyo derived,7.54,percent of employed,2019,https://www.sangyo-rodo.metro.tokyo.lg.jp/toukei/Total.pdf,0.9,derived 608 of 8061
+Tokyo,employed_by_sector,share employees of employed Tokyo derived,90.71,percent of employed,2019,https://www.sangyo-rodo.metro.tokyo.lg.jp/toukei/Total.pdf,0.9,derived 7312 of 8061
+Tokyo,employed_by_sector,share tertiary industry of employed Tokyo,83.7,percent of employed,2017,https://www.sangyo-rodo.metro.tokyo.lg.jp/toukei/Total.pdf,0.6,outside window; no 2019 share found
+Tokyo,unemployment,unemployment rate Japan,2.4,percent,2019,http://statdb.mol.gov.tw/html/nat/table4.3.pdf,0.5,country; secondary compilation of Statistics Bureau
+Tokyo,youth_unemployment,youth unemployment age 15-24 Japan modelled,3.9,percent,2019,https://www.apo-tokyo.org/wp-content/uploads/2022/09/Inclusive-Productivity-Engaging-the-Youth.pdf,0.4,country World Bank modelled via APO
+Tokyo,youth_unemployment,unemployment rate age 20-24 Japan,4.2,percent,2019,http://statdb.mol.gov.tw/html/nat/table4.3.pdf,0.5,country
+Tokyo,youth_unemployment,unemployment rate age 25-29 Japan,3.6,percent,2019,http://statdb.mol.gov.tw/html/nat/table4.3.pdf,0.5,country
+Tokyo,youth_unemployment,unemployment rate age 15-19 Japan,2.5,percent,2019,http://statdb.mol.gov.tw/html/nat/table4.3.pdf,0.5,country
+Tokyo,unemployment,unemployment rate Japan March SA,2.5,percent,2019,https://www.jil.go.jp/english/jli/documents/2019/015-05.pdf,0.5,country monthly
+Tokyo,unemployment,unemployment rate Japan April SA,2.4,percent,2019,https://www.jil.go.jp/english/jli/documents/2019/016-05.pdf,0.5,country monthly
+Tokyo,vacancies,job openings per applicant Japan annual,1.60,ratio,2019,https://www.nippon.com/en/articles/-/17921,0.2,media; public employment offices
+Tokyo,vacancies,vacancies per 1000 applicants Japan derived,1600,per 1000 applicants,2019,https://www.nippon.com/en/articles/-/17921,0.2,derived; applicants not all unemployed
+Tokyo,vacancies,active job openings per applicant Japan March SA,1.63,ratio,2019,https://www.jil.go.jp/english/jli/documents/2019/015-05.pdf,0.5,country monthly MHLW via JILPT
+Tokyo,vacancies,active job openings per applicant Japan November all occupations,1.48,ratio,2019,https://www.mhlw.go.jp/content/11600000/000617969.pdf,0.5,country; differs from annual 1.60 definition
+Tokyo,vacancies,vacancies per 1000 applicants Japan November derived,1480,per 1000 applicants,2019,https://www.mhlw.go.jp/content/11600000/000617969.pdf,0.4,derived; applicants not all unemployed
+Tokyo,vacancies,active job openings per applicant information processing engineers Japan,2.28,ratio,2019,https://www.mhlw.go.jp/content/11600000/000617969.pdf,0.5,country occupation
+Tokyo,labour_force,foreign-national personnel working in Japan,1.66,million persons,2019,https://www.mhlw.go.jp/content/11600000/000617969.pdf,0.5,country MHLW pamphlet
+Tokyo,turnover,separation rate Japan,15.6,percent,2019,https://hardestmarket.com/turnover/,0.3,agency compilation of MHLW Employment Trends
+Tokyo,turnover,hiring rate Japan,16.7,percent,2019,https://hardestmarket.com/turnover/,0.3,agency compilation of MHLW
+Tokyo,tenure,average employee tenure Japan,11.9,years,2016,https://www.jil.go.jp/english/jli/documents/2017/001-06.pdf,0.4,outside window; no 2018-2020 level found
+Tokyo,tenure,average tenure male workers Japan,13.3,years,2016,https://www.jil.go.jp/english/jli/documents/2017/001-06.pdf,0.4,outside window MHLW wage survey
+Tokyo,tenure,average tenure female workers Japan,9.3,years,2016,https://www.jil.go.jp/english/jli/documents/2017/001-06.pdf,0.4,outside window MHLW wage survey
+Tokyo,tenure,average tenure firms over 1000 employees Japan,13.6,years,2016,https://www.jil.go.jp/english/jli/documents/2017/001-06.pdf,0.4,outside window
+Tokyo,tenure,share workers tenure under 5 years Japan,34.6,percent,2016,https://www.jil.go.jp/english/jli/documents/2017/001-06.pdf,0.4,outside window
+Tokyo,tenure,share workers tenure 10 years or more Japan,44.5,percent,2016,https://www.jil.go.jp/english/jli/documents/2017/001-06.pdf,0.4,outside window
+Tokyo,working_week,average annual hours actually worked Japan,1644,hours per year,2019,"https://data-explorer.oecd.org/vis?fs[0]=Topic,1%7CEmployment%23JOB%23%7CEmployment%20indicators%23JOB_EMP%23&pg=0&fc=Topic&bp=true&snb=37&vw=tb&df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HW%40DF_AVG_ANN_HRS_WKD&df[ag]=OECD.ELS.SAE&df[vs]=1.0&dq=AUS%2BAUT%2BBEL%2BCAN%2BCHL%2BCOL%2BCRI%2BCZE%2BDNK%2BEST%2BFIN%2BFRA%2BDEU%2BGRC%2BHUN%2BISL%2BIRL%2BISR%2BITA%2BJPN%2BKOR%2BLVA%2BLTU%2BLUX%2BMEX%2BNLD%2BNZL%2BNOR%2BPOL%2BPRT%2BSVK%2BSVN%2BESP%2BSWE%2BCHE%2BTUR%2BGBR%2BUSA%2BOECD........_T....&pd=2010,&to[TIME_PERIOD]=false&ly[cl]=TIME_PERIOD&ly[rs]=LABOUR_FORCE_STATUS&ly[rw]=REF_AREA",0.5,country OECD
+Tokyo,working_week,average annual working hours Japan Penn World Table via aggregator,1687.8,hours per year,2019,https://geofactbook.com/fact/average-annual-working-hours/2019,0.2,aggregator; contradicts OECD 1644
+Tokyo,self_employed,share self-employed Japan ILO modelled,10.05,percent of employed,2019,https://www.indexmundi.com/facts/indicators/SL.EMP.SELF.ZS/rankings,0.4,country aggregator ILOSTAT
+Tokyo,youth_unemployment,youth unemployment rate Tokyo,,percent,2019,,,не найдено
+Tokyo,long_term_unemployment,long-term unemployment share Tokyo or Japan,,percent of unemployed,2019,,,не найдено
+Tokyo,job_search_duration,average job search duration Tokyo or Japan,,weeks,2019,,,не найдено
+Tokyo,turnover,staff turnover by sector Tokyo or Japan,,percent,2019,,,не найдено
+Tokyo,working_week,average working week length Tokyo,,hours per week,2019,,,не найдено
+Tokyo,employed_by_sector,share employed by detailed sector Tokyo,,percent of employed,2019,,,не найдено
+Lisbon,unemployment,unemployment rate Lisbon metropolitan area AML,7.1,percent,2019,http://ra2019.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=481534102&att_display=n&att_download=y,0.7,metro region not city proper INE
+Lisbon,unemployment,unemployment rate female AML,7.9,percent,2019,http://ra2019.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=481534102&att_display=n&att_download=y,0.7,metro region INE
+Lisbon,youth_unemployment,youth unemployment age 15-24 AML,21.2,percent,2019,http://ra2019.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=481534102&att_display=n&att_download=y,0.7,metro region INE
+Lisbon,long_term_unemployment,long-term unemployed share AML,50.8,percent of unemployed,2019,http://ra2019.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=481534102&att_display=n&att_download=y,0.7,metro region INE
+Lisbon,labour_force,active population AML,1433.0,thousand persons,2019,http://ra2019.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=481534102&att_display=n&att_download=y,0.7,metro region INE
+Lisbon,labour_force,employed AML,1331.2,thousand persons,2019,http://ra2019.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=481534102&att_display=n&att_download=y,0.7,metro region INE
+Lisbon,unemployment,unemployed AML,101.8,thousand persons,2019,http://ra2019.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=481534102&att_display=n&att_download=y,0.7,metro region INE
+Lisbon,unemployment,unemployment rate Portugal,6.5,percent,2019,https://www.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=417311478&att_display=n&att_download=y,0.5,country INE
+Lisbon,youth_unemployment,youth unemployment age 15-24 Portugal,18.3,percent,2019,https://www.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=417311478&att_display=n&att_download=y,0.5,country INE
+Lisbon,long_term_unemployment,long-term unemployed share Portugal,49.9,percent of unemployed,2019,https://www.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=417311478&att_display=n&att_download=y,0.5,country INE
+Lisbon,unemployment,unemployed Portugal,339.5,thousand persons,2019,https://www.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=417311478&att_display=n&att_download=y,0.5,country INE
+Lisbon,labour_force,employed Portugal INE,4913.1,thousand persons,2019,https://www.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=417311478&att_display=n&att_download=y,0.5,country; differs PORDATA total
+Lisbon,unemployment,labour underutilisation rate Portugal,12.7,percent,2019,https://www.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=417311478&att_display=n&att_download=y,0.5,country INE
+Lisbon,youth_unemployment,NEET rate age 15-34 Portugal,9.5,percent,2019,https://www.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=417311478&att_display=n&att_download=y,0.5,country INE
+Lisbon,unemployment,unemployment rate Portugal Q4,6.7,percent,2019,https://www.ine.pt/ngt_server/attachfileu.jsp?look_parentBoui=417311478&att_display=n&att_download=y,0.5,country quarter
+Lisbon,unemployment,unemployment rate Portugal Q2,6.3,percent,2019,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=354100989&DESTAQUEStema=5414314&DESTAQUESmodo=2,0.5,country quarter
+Lisbon,youth_unemployment,youth unemployment Portugal Q2,18.1,percent,2019,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=354100989&DESTAQUEStema=5414314&DESTAQUESmodo=2,0.5,country quarter
+Lisbon,long_term_unemployment,long-term share Portugal Q2,53.1,percent of unemployed,2019,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=354100989&DESTAQUEStema=5414314&DESTAQUESmodo=2,0.5,country quarter
+Lisbon,self_employed,share self-employed mainland Portugal,16.5,percent of employed,2019,https://en.crlaborais.pt/documents/194426/0/EMPLOYMENT+AND+TRAINING+REPORT+2019/33610d60-6c86-4e1f-baa8-59e451700a69,0.5,mainland country report
+Lisbon,employed_by_sector,share employees of employed mainland Portugal,83.1,percent of employed,2019,https://en.crlaborais.pt/documents/194426/0/EMPLOYMENT+AND+TRAINING+REPORT+2019/33610d60-6c86-4e1f-baa8-59e451700a69,0.5,mainland
+Lisbon,employed_by_sector,share employed services mainland Portugal,69.6,percent of employed,2019,https://en.crlaborais.pt/documents/194426/0/EMPLOYMENT+AND+TRAINING+REPORT+2019/33610d60-6c86-59e451700a69,0.5,mainland
+Lisbon,employed_by_sector,share employed industry construction energy water mainland,25.1,percent of employed,2019,https://en.crlaborais.pt/documents/194426/0/EMPLOYMENT+AND+TRAINING+REPORT+2019/33610d60-6c86-59e451700a69,0.5,mainland
+Lisbon,employed_by_sector,share full-time of employed mainland Portugal,89.8,percent of employed,2019,https://en.crlaborais.pt/documents/194426/0/EMPLOYMENT+AND+TRAINING+REPORT+2019/33610d60-6c86-59e451700a69,0.5,mainland
+Lisbon,employed_by_sector,share fixed-term of employees mainland Portugal,17.5,percent of employees,2019,https://en.crlaborais.pt/documents/194426/0/EMPLOYMENT+AND+TRAINING+REPORT+2019/33610d60-6c86-59e451700a69,0.5,mainland
+Lisbon,youth_unemployment,youth unemployment age 15-24 mainland Portugal,17.9,percent,2019,https://en.crlaborais.pt/documents/194426/0/EMPLOYMENT+AND+TRAINING+REPORT+2019/33610d60-6c86-59e451700a69,0.5,mainland; differs INE Portugal 18.3
+Lisbon,long_term_unemployment,long-term share mainland Portugal,49.3,percent of unemployed,2019,https://en.crlaborais.pt/documents/194426/0/EMPLOYMENT+AND+TRAINING+REPORT+2019/33610d60-6c86-59e451700a69,0.5,mainland 12 months or more
+Lisbon,labour_force,employment total Portugal PORDATA,4789.9,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,0.5,country; differs INE 4913.1 coverage
+Lisbon,employed_by_sector,employed manufacturing Portugal,831.0,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,0.5,country PORDATA INE
+Lisbon,employed_by_sector,employed construction Portugal,305.2,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,0.5,country
+Lisbon,employed_by_sector,employed wholesale retail repair Portugal,707.8,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,0.5,country
+Lisbon,employed_by_sector,employed accommodation and food Portugal,323.6,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,0.5,country
+Lisbon,employed_by_sector,employed education Portugal,418.2,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,0.5,country
+Lisbon,employed_by_sector,employed health and social work Portugal,472.6,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,0.5,country
+Lisbon,employed_by_sector,employed agriculture forestry fishing Portugal,133.8,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,0.5,country
+Lisbon,employed_by_sector,employed transportation and storage Portugal,220.3,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,0.5,country
+Lisbon,employed_by_sector,employed financial and insurance Portugal,101.5,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+sector+of+economic+activity-3384,0.5,country
+Lisbon,self_employed,self-employed workers Portugal,679.8,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+situation+in+main+occupation+-35,0.5,country PORDATA INE
+Lisbon,self_employed,self-employed employers Portugal,238.5,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+situation+in+main+occupation+-35,0.5,country
+Lisbon,self_employed,self-employed isolated workers Portugal,441.3,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+situation+in+main+occupation+-35,0.5,country
+Lisbon,employed_by_sector,employees Portugal PORDATA,4092.4,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+situation+in+main+occupation+-35,0.5,country
+Lisbon,self_employed,share self-employed Portugal derived PORDATA,14.19,percent of employed,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+situation+in+main+occupation+-35,0.4,derived 679.8 of 4789.9; contradicts 16.5
+Lisbon,employed_by_sector,full-time employed Portugal,4383.0,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+full+and+part+time-356,0.5,country
+Lisbon,employed_by_sector,part-time employed Portugal,406.9,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+full+and+part+time-356,0.5,country
+Lisbon,employed_by_sector,share part-time Portugal derived,8.49,percent of employed,2019,https://www.pordata.pt/en/portugal/employment+total+and+full+and+part+time-356,0.4,derived 406.9 of 4789.9
+Lisbon,labour_force,employed age 15-24 Portugal,304.3,thousand persons,2019,https://www.pordata.pt/en/portugal/employment+total+and+by+age+group-31,0.5,country
+Lisbon,employed_by_sector,employees permanent contract Portugal,3238.0,thousand persons,2019,https://www.pordata.pt/en/portugal/employees+total+and+by+contract+type+-844,0.5,country
+Lisbon,employed_by_sector,employees fixed-term contract Portugal,722.9,thousand persons,2019,https://www.pordata.pt/en/portugal/employees+total+and+by+contract+type+-844,0.5,country
+Lisbon,job_search_duration,unemployed seeking under 1 year Portugal,170.2,thousand persons,2019,https://www.pordata.pt/en/portugal/unemployment+total+and+by+duration+of+job+seeking-360,0.5,country count not mean duration
+Lisbon,long_term_unemployment,unemployed seeking 1 year or more Portugal,168.4,thousand persons,2019,https://www.pordata.pt/en/portugal/unemployment+total+and+by+duration+of+job+seeking-360,0.5,country count
+Lisbon,unemployment,unemployed seeking first job Portugal,37.5,thousand persons,2019,https://www.pordata.pt/en/portugal/unemployment+total+and+by+type+of+unemployment+-358,0.5,country
+Lisbon,unemployment,unemployed seeking new job Portugal,301.1,thousand persons,2019,https://www.pordata.pt/en/portugal/unemployment+total+and+by+type+of+unemployment+-358,0.5,country
+Lisbon,unemployment,registered unemployed seeking new job mainland yearly average,262.9,thousand persons,2019,https://www.pordata.pt/en/portugal/unemployment+registered+at+the+public+employment+office+seeking+a+new+job+(yearly+average)+total+and+by+large+sectors+of+economic+activity+%e2%80%93+mainland+portugal-320,0.5,registered not LFS
+Lisbon,unemployment,registered unemployed tertiary sector mainland,186.6,thousand persons,2019,https://www.pordata.pt/en/portugal/unemployment+registered+at+the+public+employment+office+seeking+a+new+job+(yearly+average)+total+and+by+large+sectors+of+economic+activity+%e2%80%93+mainland+portugal-320,0.5,registered mainland
+Lisbon,working_week,average working week employees Portugal,34.1,hours per week,2019,https://www.pordata.pt/en/portugal/average+length+of+working+week+by+employees+total+and+by+sector+of+economic+activity-361,0.5,country employees
+Lisbon,working_week,average working week employees agriculture fishing Portugal,35.2,hours per week,2019,https://www.pordata.pt/en/portugal/average+length+of+working+week+by+employees+total+and+by+sector+of+economic+activity-361,0.5,country sector
+Lisbon,working_week,average working week employees industry Portugal,35.3,hours per week,2019,https://www.pordata.pt/en/portugal/average+length+of+working+week+by+employees+total+and+by+sector+of+economic+activity-361,0.5,country sector
+Lisbon,working_week,average working week employees commerce Portugal,35.2,hours per week,2019,https://www.pordata.pt/en/portugal/average+length+of+working+week+by+employees+total+and+by+sector+of+economic+activity-361,0.5,country sector
+Lisbon,working_week,average working week employees banks insurance Portugal,36.2,hours per week,2019,https://www.pordata.pt/en/portugal/average+length+of+working+week+by+employees+total+and+by+sector+of+economic+activity-361,0.5,country sector
+Lisbon,working_week,average working week employees public admin education health Portugal,31.9,hours per week,2019,https://www.pordata.pt/en/portugal/average+length+of+working+week+by+employees+total+and+by+sector+of+economic+activity-361,0.5,country sector
+Lisbon,working_week,average working week employed population Portugal,35,hours per week,2019,https://www.pordata.pt/en/portugal/average+length+of+working+week+of+employed+population+total+and+by+occupational+situation-940,0.5,country rounded; differs employees 34.1
+Lisbon,working_week,average working week employers Portugal,44,hours per week,2019,https://www.pordata.pt/en/portugal/average+length+of+working+week+of+employed+population+total+and+by+occupational+situation-940,0.5,country rounded
+Lisbon,working_week,average annual hours actually worked Portugal,1741,hours per year,2019,"https://data-explorer.oecd.org/vis?fs[0]=Topic,1%7CEmployment%23JOB%23%7CEmployment%20indicators%23JOB_EMP%23&pg=0&fc=Topic&bp=true&snb=37&vw=tb&df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HW%40DF_AVG_ANN_HRS_WKD&df[ag]=OECD.ELS.SAE&df[vs]=1.0&dq=AUS%2BAUT%2BBEL%2BCAN%2BCHL%2BCOL%2BCRI%2BCZE%2BDNK%2BEST%2BFIN%2BFRA%2BDEU%2BGRC%2BHUN%2BISL%2BIRL%2BISR%2BITA%2BJPN%2BKOR%2BLVA%2BLTU%2BLUX%2BMEX%2BNLD%2BNZL%2BNOR%2BPOL%2BPRT%2BSVK%2BSVN%2BESP%2BSWE%2BCHE%2BTUR%2BGBR%2BUSA%2BOECD........_T....&pd=2010,&to[TIME_PERIOD]=false&ly[cl]=TIME_PERIOD&ly[rs]=LABOUR_FORCE_STATUS&ly[rw]=REF_AREA",0.5,country OECD
+Lisbon,vacancies,job vacancy rate whole economy Portugal Q2,1.0,percent,2019,https://ec.europa.eu/eurostat/documents/2995521/10059855/3-16092019-AP-EN.pdf/10f37684-2673-26f6-5923-b8509d6e6e25,0.5,country Eurostat quarter
+Lisbon,vacancies,job vacancy rate industry and construction Portugal Q2,0.9,percent,2019,https://ec.europa.eu/eurostat/documents/2995521/10059855/3-16092019-AP-EN.pdf/10f37684-2673-26f6-5923-b8509d6e6e25,0.5,country Eurostat
+Lisbon,vacancies,job vacancy rate services G-N Portugal Q2,1.6,percent,2019,https://ec.europa.eu/eurostat/documents/2995521/10059855/3-16092019-AP-EN.pdf/10f37684-2673-26f6-5923-b8509d6e6e25,0.5,country Eurostat branch
+Lisbon,vacancies,unfilled vacancies Portugal annual OECD via FRED,17120.92,persons,2019,https://fred.stlouisfed.org/data/LMJVTTUVPTA647S,0.5,country registered vacancies SA
+Lisbon,vacancies,vacancies per 1000 unemployed Portugal derived,50.43,per 1000 unemployed,2019,https://fred.stlouisfed.org/data/LMJVTTUVPTA647S,0.4,derived 17120.92 of 339500 unemployed
+Lisbon,employed_by_sector,share employed services Portugal ILO modelled,69.83,percent of employed,2019,https://www.indexmundi.com/facts/portugal/indicator/SL.SRV.EMPL.ZS,0.4,country aggregator ILOSTAT
+Lisbon,self_employed,share self-employed Portugal ILO modelled,16.86,percent of employed,2019,https://www.indexmundi.com/facts/indicators/SL.EMP.SELF.ZS/rankings,0.4,country aggregator; contradicts derived 14.19
+Lisbon,labour_force,personnel employed in enterprises Portugal,4320492,persons,2019,https://www.pordata.pt/en/portugal/personnel+employed+in+enterprises+total+and+by+sector+of+economic+activity-2895,0.5,country enterprises not LFS employed
+Lisbon,tenure,decline average tenure women Portugal 2012-2019 more than,12,percent decline,2019,https://www.aarpinternational.org/file%20library/llel/OECD-Retaining-talent-at-all-ages.pdf,0.5,OECD change not tenure level
+Lisbon,unemployment,unemployment rate Lisbon city proper,,percent,2019,,,не найдено
+Lisbon,tenure,average tenure level Portugal or Lisbon,,years,2019,,,не найдено
+Lisbon,turnover,staff turnover by sector Portugal or Lisbon,,percent,2019,,,не найдено
+Lisbon,job_search_duration,mean job search duration Portugal or Lisbon,,months,2019,,,не найдено
+Dubai,unemployment,unemployment rate Dubai,0.5,percent,2019,"https://WWW.DSC.GOV.AE/Public Documents/DUBAI LABOUR FORCE SURVEY 2019 En.pdf",1.0,official emirate DSC LFS
+Dubai,unemployment,unemployment rate Emiratis Dubai,4.2,percent,2019,"https://WWW.DSC.GOV.AE/Public Documents/DUBAI LABOUR FORCE SURVEY 2019 En.pdf",1.0,official DSC
+Dubai,unemployment,unemployment rate non-Emiratis Dubai,0.3,percent,2019,"https://WWW.DSC.GOV.AE/Public Documents/DUBAI LABOUR FORCE SURVEY 2019 En.pdf",1.0,official DSC
+Dubai,labour_force,refined economic participation rate Dubai,82.8,percent,2019,"https://WWW.DSC.GOV.AE/Public Documents/DUBAI LABOUR FORCE SURVEY 2019 En.pdf",1.0,official DSC
+Dubai,labour_force,economic participation Emiratis Dubai,49.4,percent,2019,"https://WWW.DSC.GOV.AE/Public Documents/DUBAI LABOUR FORCE SURVEY 2019 En.pdf",1.0,official DSC
+Dubai,labour_force,economic participation non-Emiratis Dubai,85.1,percent,2019,"https://WWW.DSC.GOV.AE/Public Documents/DUBAI LABOUR FORCE SURVEY 2019 En.pdf",1.0,official DSC
+Dubai,labour_force,employed total Dubai,2283901,persons,2019,"https://WWW.DSC.GOV.AE/Public Documents/DUBAI LABOUR FORCE SURVEY 2019 En.pdf",1.0,official DSC residents
+Dubai,labour_force,employed Emiratis Dubai,86546,persons,2019,"https://WWW.DSC.GOV.AE/Public Documents/DUBAI LABOUR FORCE SURVEY 2019 En.pdf",1.0,official DSC
+Dubai,unemployment,unemployment rate Dubai,0.5,percent,2018,https://www.thenationalnews.com/uae/only-0-5-of-dubai-population-out-of-work-but-emirati-unemployment-on-the-rise-1.862907,0.4,neighbouring year DSC via media
+Dubai,labour_force,economic participation Dubai,83.2,percent,2018,https://www.urdupoint.com/en/middle-east/unemployment-in-dubai-lowest-worldwide-dubai-624591.html,0.4,neighbouring year DSC via media
+Dubai,labour_force,employed Dubai,2242363,persons,2018,https://www.thenationalnews.com/uae/only-0-5-of-dubai-population-out-of-work-but-emirati-unemployment-on-the-rise-1.862907,0.4,neighbouring year DSC via media
+Dubai,unemployment,unemployed persons Dubai,10468,persons,2018,https://www.urdupoint.com/en/middle-east/unemployment-in-dubai-lowest-worldwide-dubai-624591.html,0.4,neighbouring year DSC via media
+Dubai,unemployment,unemployment rate Emiratis Dubai,4.0,percent,2018,https://connector.ae/updates/5146/dubai-records-lowest-unemployment-rate-in-dubai,0.4,neighbouring year DSC via media
+Dubai,unemployment,unemployment rate Emirati males Dubai,2.7,percent,2018,https://www.urdupoint.com/en/middle-east/unemployment-in-dubai-lowest-worldwide-dubai-624591.html,0.4,neighbouring year DSC via media
+Dubai,unemployment,unemployment rate non-Emirati males Dubai,0.2,percent,2018,https://www.urdupoint.com/en/middle-east/unemployment-in-dubai-lowest-worldwide-dubai-624591.html,0.4,neighbouring year DSC via media
+Dubai,unemployment,unemployment rate non-Emirati females Dubai,1.0,percent,2018,https://www.urdupoint.com/en/middle-east/unemployment-in-dubai-lowest-worldwide-dubai-624591.html,0.4,neighbouring year DSC via media
+Dubai,labour_force,share males of employed Dubai,81.3,percent of employed,2018,https://www.thenationalnews.com/uae/only-0-5-of-dubai-population-out-of-work-but-emirati-unemployment-on-the-rise-1.862907,0.4,neighbouring year DSC via media
+Dubai,labour_force,share females of employed Dubai,18.7,percent of employed,2018,https://www.thenationalnews.com/uae/only-0-5-of-dubai-population-out-of-work-but-emirati-unemployment-on-the-rise-1.862907,0.4,neighbouring year DSC via media
+Dubai,labour_force,employed Emiratis Dubai,82630,persons,2018,https://gulfbusiness.com/dubais-unemployment-rate-stood-0-5-2018/,0.4,neighbouring year DSC via media
+Dubai,employed_by_sector,private sector registered labour force Dubai total,2625109,persons,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-economic-activity-and-emirate-2019/,0.7,MoHRE via GLMM; excl free zones; exceeds DSC residents
+Dubai,employed_by_sector,private sector workers construction Dubai,868433,persons,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-economic-activity-and-emirate-2019/,0.7,registered private sector only
+Dubai,employed_by_sector,private sector workers trade and repair Dubai,631670,persons,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-economic-activity-and-emirate-2019/,0.7,registered private sector only
+Dubai,employed_by_sector,private sector workers business activities Dubai,362671,persons,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-economic-activity-and-emirate-2019/,0.7,registered private sector only
+Dubai,employed_by_sector,private sector workers transport storage communications Dubai,207507,persons,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-economic-activity-and-emirate-2019/,0.7,registered private sector only
+Dubai,employed_by_sector,private sector workers manufacturing Dubai,180859,persons,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-economic-activity-and-emirate-2019/,0.7,registered private sector only
+Dubai,employed_by_sector,private sector workers hotels and restaurants Dubai,120805,persons,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-economic-activity-and-emirate-2019/,0.7,registered private sector only
+Dubai,employed_by_sector,private sector workers financial intermediation Dubai,48531,persons,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-economic-activity-and-emirate-2019/,0.7,registered private sector only
+Dubai,employed_by_sector,private sector workers education Dubai,39615,persons,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-economic-activity-and-emirate-2019/,0.7,registered private sector only
+Dubai,employed_by_sector,private sector workers health and social work Dubai,39560,persons,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-economic-activity-and-emirate-2019/,0.7,registered private sector only
+Dubai,employed_by_sector,share construction of Dubai private registered derived,33.08,percent,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-economic-activity-and-emirate-2019/,0.6,derived 868433 of 2625109
+Dubai,employed_by_sector,share trade repair of Dubai private registered derived,24.06,percent,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-economic-activity-and-emirate-2019/,0.6,derived 631670 of 2625109
+Dubai,employed_by_sector,share employed private sector UAE,70.7,percent of employed 15+,2019,https://gulfmigration.grc.net/uae-percentage-distribution-of-employed-population-aged-15-and-above-by-sex-and-sector-of-economic-activity-2021-2/,0.5,country FCSC via GLMM
+Dubai,employed_by_sector,share employed local government UAE,6.5,percent of employed 15+,2019,https://gulfmigration.grc.net/uae-percentage-distribution-of-employed-population-aged-15-and-above-by-sex-and-sector-of-economic-activity-2021-2/,0.5,country FCSC via GLMM
+Dubai,employed_by_sector,share employed federal government UAE,3.8,percent of employed 15+,2019,https://gulfmigration.grc.net/uae-percentage-distribution-of-employed-population-aged-15-and-above-by-sex-and-sector-of-economic-activity-2021-2/,0.5,country
+Dubai,employed_by_sector,share employed private households UAE,12.7,percent of employed 15+,2019,https://gulfmigration.grc.net/uae-percentage-distribution-of-employed-population-aged-15-and-above-by-sex-and-sector-of-economic-activity-2021-2/,0.5,country
+Dubai,employed_by_sector,share employed shared sector UAE,4.6,percent of employed 15+,2019,https://gulfmigration.grc.net/uae-percentage-distribution-of-employed-population-aged-15-and-above-by-sex-and-sector-of-economic-activity-2021-2/,0.5,country
+Dubai,employed_by_sector,share employed Emiratis in private sector UAE,8.0,percent of employed Emiratis,2019,https://gulfmigration.grc.net/uae-percentage-distribution-of-employed-population-aged-15-and-above-by-sex-and-sector-of-economic-activity-2021-2/,0.5,country
+Dubai,employed_by_sector,share employed Emiratis federal government UAE,40.5,percent of employed Emiratis,2019,https://gulfmigration.grc.net/uae-percentage-distribution-of-employed-population-aged-15-and-above-by-sex-and-sector-of-economic-activity-2021-2/,0.5,country
+Dubai,employed_by_sector,share employed Emiratis local government UAE,37.7,percent of employed Emiratis,2019,https://gulfmigration.grc.net/uae-percentage-distribution-of-employed-population-aged-15-and-above-by-sex-and-sector-of-economic-activity-2021-2/,0.5,country
+Dubai,labour_force,private sector employed total UAE,5094407,persons,2019,https://gulfmigration.grc.net/uae-employed-workers-in-the-private-sector-by-nationality-emirati-non-emirati-2018-2022/,0.5,country MoHRE via GLMM excl free zones
+Dubai,labour_force,private sector employed Emiratis UAE,26921,persons,2019,https://gulfmigration.grc.net/uae-employed-workers-in-the-private-sector-by-nationality-emirati-non-emirati-2018-2022/,0.5,country
+Dubai,labour_force,private sector employed non-Emiratis UAE,5067486,persons,2019,https://gulfmigration.grc.net/uae-employed-workers-in-the-private-sector-by-nationality-emirati-non-emirati-2018-2022/,0.5,country
+Dubai,labour_force,share Emiratis of UAE private employed derived,0.53,percent,2019,https://gulfmigration.grc.net/uae-employed-workers-in-the-private-sector-by-nationality-emirati-non-emirati-2018-2022/,0.4,derived 26921 of 5094407
+Dubai,employed_by_sector,private sector labour force total UAE by occupation table,5094783,persons,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-occupation-2011-2022/,0.5,country; differs nationality table total
+Dubai,employed_by_sector,private sector elementary occupations UAE,1294972,persons,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-occupation-2011-2022/,0.5,country occupation
+Dubai,employed_by_sector,private sector craft and related trades UAE,1143592,persons,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-occupation-2011-2022/,0.5,country occupation
+Dubai,employed_by_sector,private sector service and sales workers UAE,764004,persons,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-occupation-2011-2022/,0.5,country occupation
+Dubai,employed_by_sector,private sector professionals UAE,455044,persons,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-occupation-2011-2022/,0.5,country occupation
+Dubai,employed_by_sector,private sector managers UAE,198765,persons,2019,https://gulfmigration.grc.net/uae-total-labour-force-in-the-private-sector-by-occupation-2011-2022/,0.5,country occupation
+Dubai,youth_unemployment,youth unemployment UAE,7.5,percent,2019,https://link.springer.com/chapter/10.1007/978-981-19-7796-1_30,0.3,country academic citing FCSA; not Dubai
+Dubai,youth_unemployment,youth unemployment female UAE,12.8,percent,2019,https://link.springer.com/chapter/10.1007/978-981-19-7796-1_30,0.3,country academic
+Dubai,youth_unemployment,youth unemployment male UAE,5.7,percent,2019,https://link.springer.com/chapter/10.1007/978-981-19-7796-1_30,0.3,country academic
+Dubai,turnover,average staff turnover UAE Nadia,9,percent,2019,https://form.hrflag.com/WebAPI/UnZipFile/NADIA%20%E8%96%AA%E9%87%91%E8%B0%83%E6%9F%A5%202019-2020%20NADIA%20Salary%20Survey%202019-2020.pdf,0.2,agency survey; rises from 8
+Dubai,turnover,overall attrition rate UAE Nadia,8,percent,2018,https://gulfnews.com/business/is-the-uae-still-a-job-hoppers-market-staff-turnover-rates-slowing-down-says-new-report-1.1549180110344,0.2,agency via media neighbouring year
+Dubai,turnover,voluntary turnover UAE Mercer more than,7,percent,2019,https://www.thenationalnews.com/business/money/uae-salaries-to-increase-by-4-5-in-2020-new-survey-finds-1.924242,0.2,agency survey via media; lower bound
+Dubai,turnover,involuntary turnover UAE Mercer about,4.5,percent,2019,https://www.thenationalnews.com/business/money/uae-salaries-to-increase-by-4-5-in-2020-new-survey-finds-1.924242,0.2,agency survey via media
+Dubai,working_week,statutory normal working week private sector UAE,48,hours per week,2019,https://gulfnews.com/uae/do-you-know-how-many-hours-you-have-to-work-in-the-uae-1.1569132691530,0.2,statutory not average actual
+Dubai,working_week,average annual working hours UAE Penn World Table via aggregator,2706.89,hours per year,2019,https://geofactbook.com/fact/average-annual-working-hours/2019,0.2,country aggregator; no OECD UAE
+Dubai,self_employed,share self-employed UAE ILO modelled,4.94,percent of employed,2019,https://www.indexmundi.com/facts/indicators/SL.EMP.SELF.ZS/rankings,0.4,country aggregator ILOSTAT
+Dubai,youth_unemployment,youth unemployment rate Dubai,,percent,2019,,,не найдено
+Dubai,long_term_unemployment,long-term unemployment share Dubai or UAE,,percent of unemployed,2019,,,не найдено
+Dubai,job_search_duration,average job search duration Dubai or UAE,,weeks,2019,,,не найдено
+Dubai,tenure,average tenure Dubai or UAE,,years,2019,,,не найдено
+Dubai,vacancies,vacancies per 1000 unemployed Dubai or UAE,,per 1000 unemployed,2019,,,не найдено
+Dubai,turnover,staff turnover by sector Dubai or UAE,,percent,2019,,,не найдено

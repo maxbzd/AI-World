@@ -1,0 +1,716 @@
+url,title,what_taken,block,country
+http://devodubai.com/guides/electric-cars,"Electric cars in Dubai, explained","Salik, парковка 2020-2022, зарядки",1,AE
+https://brook-drive.rent/uae-fuel-price-history/,UAE Fuel Price History - Brook Drive,цены бензина 2018-2025 диапазоны и месяцы,1,AE
+https://dewa.gov.ae/en/about-us/media-publications/latest-news/2026/1/he-saeed-mohammed-al-tayer,"HE Saeed Mohammed Al Tayer: 1,860 charging points in Dubai","контекст Green Charger, типы зарядок",1,AE
+https://evlife.world/mena/ev-news/dubais-ev-fleet-grows-to-over-40000/,"Dubai EV fleet passes 39,000 - evlife","зарядки 2023-2025, парк окт 2024, сессии",1,AE
+https://gulfnews.com/uae/dubais-green-drive-electric-vehicle-fleet-tops-41000-amid-rapid-adoption-1.500281921,"Dubai EV fleet tops 41,000 - Gulf News","парк середины 2025, МВтч, пользователи",1,AE
+https://hauslogic.ae/insights/ev-home-charging-dewa-bill-dubai-villa,EV Home Charging DEWA Bill - Haus Logic,"тариф DEWA по шкалам, субсидия зарядника",1,AE
+https://iotee.ae/uae-fuel-prices/,UAE Fuel Prices - IOTee,среднегодовые цены топлива 2023-2025,1,AE
+https://mei.nus.edu.sg/think_in/gulf-states-give-a-jolt-to-electric-vehicles/,Gulf States Give a Jolt to Electric Vehicles,"продажи/доля ОАЭ, зарядки страны, льготы",1,AE
+https://moei.gov.ae/en/media-center/news/13/7/2023/minister-of-energy-and-infrastructure-outlines-details-of-national-electric-vehicles-policy,Minister outlines National Electric Vehicles Policy - MoEI,"цели -40% энергии, -10 млн т CO2, 50% к 2050",1,AE
+https://ptr.inc/saudi-arabia-and-the-uae-two-different-ev-markets-facing-a-difficult-year/,Saudi Arabia and the UAE: Two Different EV Markets - PTR,"продажи BEV/PHEV ОАЭ 2022-2025, доля, бренды",1,AE
+https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/policies/transport-and-infrastructure/national-electric-vehicles-policy,National Electric Vehicles Policy - UAE Government,"цель 50% к 2050, закупки Дубая, такси",1,AE
+https://uae.arabiawheel.com/new-car/electric-cars,New Electric Cars Prices UAE - ArabiaWheel,"цены моделей в ОАЭ, число моделей",1,AE
+https://uae.yallamotor.com/used-cars/dubai/volkswagen/ft_electric,Electric Used Volkswagen Dubai - YallaMotor,цены импортных ID.4/ID.6/ID.7,1,AE
+https://www.pwc.com/m1/en/publications/emobility-outlook-2024-uae-edition.html,eMobility Outlook 2024: UAE Edition,"парк Дубая/Абу-Даби, зарядки, цели, льготы, жара",1,AE
+https://www.utilities-me.com/news/dubai-ev-growth,Dubai EV growth - Utilities Middle East,парк Дубая 2024/2025,1,AE
+https://bev-database.com/cars-list/tesla/model-3,Tesla Model 3 BEV Database,Model 3 prices Europe/DE,1,DE
+https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20250506-2,Eurostat household electricity 2024,DE electricity price H2 2024,1,DE
+https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers,Germany EVs Radial Insights,KBA DE BEV units/share/fleet,1,DE
+https://www.vda.de/en/press/press-releases/2025/251104_PM_VDA_E-Charging_Network_Ranking,VDA e-charging ranking 2025,DE charging points and EV fleet 2024-2025,1,DE
+https://www.evspecifications.com/en/comparison/bd237427,EV specifications comparison,VW ID.3 prices DE GB,1,DE;GB
+https://www.iea.org/reports/global-ev-outlook-2024/trends-in-electric-cars,IEA Global EV Outlook 2024 trends,"DE BEV/PHEV share 2023, EV share 2022-2023, GB EV share, subsidy end",1,DE;GB
+https://alternative-fuels-observatory.ec.europa.eu/general-information/news/eafo-analysis-trends-ev-charging-infrastructure-across-europe,EAFO charging trends,charging points and fleet Q1 2024 DE GB PT,1,DE;GB;PT
+https://nestmeister.de/en/ev-charging/ev-battery-life/,EV battery life,battery warranty/degradation,1,DE;GB;PT
+https://soundingmaps.com/europe-ev-cars/,Where Europe Drives Electric,BEV fleet share/units 2024 DE GB PT Eurostat/DfT,1,DE;GB;PT
+https://www.best-selling-cars.com/europe/2025-full-year-europe-bev-electric-car-sales-per-european-country/,2025 Europe BEV sales per country,ACEA BEV units/share 2024-2025 DE GB PT,1,DE;GB;PT
+https://www.energiafutura.cl/en/news/countries-that-sell-the-most-electric-cars-2026-world-ranking-and-chiles-place,Countries that sell most electric cars,"IEA EV units DE GB 2018-2025, PT 2025",1,DE;GB;PT
+https://www.zsw-bw.de/en/media-center/data-service.html,ZSW Data Service,"stock/sales DE GB PT 2021-2025, DE BEV/PHEV and models",1,DE;GB;PT
+https://cifraatlas.com/fuel-prices/week/2024-12-02,Fuel prices week 2 Dec 2024,DE PT petrol price,1,DE;PT
+https://europe-data.com/what-eu-country-pays-the-most-for-household-electricity/?utm_source=chatgpt.com,Household electricity EU,DE PT electricity price Eurostat,1,DE;PT
+https://www.evcompared.co.uk/news/plug-in-car-grant-still-available/,Plug-in Car Grant history,GB subsidy history,1,GB
+https://www.gov.uk/government/statistics/electric-vehicle-public-charging-infrastructure-statistics-july-2024/electric-vehicle-public-charging-infrastructure-statistics-july-2024,UK public charging July 2024,GB charging devices 2023-2024,1,GB
+https://www.ofgem.gov.uk/news/new-energy-price-cap-level-january-march-2024-starts-today,Ofgem price cap Jan-Mar 2024,GB electricity price,1,GB
+https://www.tgpp-autocare.com/blog/3259931_is-it-time-to-switch-to-an-electric-car,Switch to electric car UK,"GB residual, prices, battery life",1,GB
+https://www.webuyanycar.com/about-us/press-centre/ev-statistics/,Electric car market statistics,"GB BEV/PHEV/HEV shares 2018-2025, residual, grant",1,GB
+https://daxstreet.com/guide/426991/10-ev-battery-prices-from-2010-to-2026/,10 EV Battery Prices 2010-2026 - DAX Street/BNEF,"цена батареи 2018-2020, LFP 2023",1,GLOBAL
+https://evmagazine.com/mobility/geotab-reveals-ev-batteries-now-lasting-more-than-20-years,Geotab EV Batteries Lasting More Than 20 Years - EV Magazine,"деградация 1.8%/2.3%, срок службы 20+ лет",1,GLOBAL
+https://evseekers.com/ev-battery-prices-by-year/,EV Battery Prices by Year - EvSeekers/BNEF,"цена батареи BNEF 2020-2025, BEV/LFP/NMC/Китай",1,GLOBAL
+https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-affordability,Trends in electric car affordability - IEA GEVO 2025,"медиана Китая, премии Германия/США, падение цены батареи",1,GLOBAL
+https://www.iseecars.com/car/kia-ev6/resale-value,Kia EV6 Resale Value - iSeeCars,остаточная стоимость EV6 и сегментов,1,GLOBAL
+https://carimports.co.zw/car/bXcoZGVAzMCpOY/NISSAN/DAYZ/2020/,Nissan Dayz Japan list prices carimports,цены Dayz бензиновый kei аналог,1,JP
+https://carimports.mw/car/bSUpcQb122MbBy/NISSAN/LEAF/2024/,Nissan Leaf Japan list prices carimports,цены Leaf new in Japan по периодам релиза,1,JP
+https://cnevpost.com/2023/09/20/byd-launches-dolphin-in-japan/,BYD Dolphin in Japan,цены Dolphin/Atto 3 JPY 2023,1,JP
+https://evsworldwide.com/market-intelligence/japan,Japan EV Market 2026 (EVS Worldwide),парк/регистрации plug-in JP зарядка CHAdeMO BYD,1,JP
+https://geofactbook.com/countries/japan/share-of-new-cars-sold-that-are-electric,Japan Share of New Cars Sold That Are Electric,доля BEV+PHEV JP 2018-2025 IEA/OWID,1,JP
+https://insideevs.com/news/587101/nissan-mitsubishi-debut-sakura-ekx-electric-kei-cars-japan/,Nissan Sakura and Mitsubishi eK X EV debut,цены Sakura/eK X EV 2022 субсидия 550k,1,JP
+https://kiraresearch.com/en/insights/automotive-japan-ev-transition-2027,Japan's EV transition (KIRA Research),HEV доля JATO BEV пик CEV 850k зарядка цель,1,JP
+https://olmack.com/countries/japan/,Energy in Japan Olmack,электричество JP household октябрь 2021-2025 JPY/kWh,1,JP
+https://www.jpchecker.com/blogs/view/toyota-bz4x-grade-guide-2026-g-vs-z-explained-plus-the-new-bz4x-touring,Toyota bZ4X Grade Guide JP,цены bZ4X JPY до/после окт 2025,1,JP
+https://www.trade.gov/country-commercial-guides/japan-automotive,Japan - Automotive (trade.gov),JAMA продажи JP всего/легковые/kei/HEV/BEV 2021-2024,1,JP
+https://alternative-fuels-observatory.ec.europa.eu/general-information/news/poland-3-decrease-bev-registrations-compared-2023-2024,Poland 3% decrease BEV registrations 2024 EAFO,"BEV PL 2024, доля рынка, топ моделей, бюджет субсидий",1,PL
+https://autopan.pl/blog/elektryk-hybryda-czy-diesel-koszty-utrzymania-2026/,Elektryk hybryda czy diesel koszty 2026 AutoPan,"потеря стоимости EV vs бензин за 3 года конец 2022-конец 2025, рынок DE",1,PL
+https://fleetscope.dawidolko.pl/en/electric/,EV registrations in Poland and the EU by year | Fleetscope,"регистрации BEV/PHEV/HEV, доля plug-in, парк PL 2018-2025",1,PL
+https://moto.co.pl/tesla-model-3-2023-cena-w-polsce-opis-i-dane-techniczne-1182607.html,Tesla Model 3 2023 cena w Polsce,цена Tesla Model 3 PL начало 2023,1,PL
+https://olmack.com/countries/poland/,Energy in Poland Olmack,цена электроэнергии домохозяйств PL 2019-2025 Eurostat,1,PL
+https://pire.pl/dofinansowanie-do-samochodu-elektrycznego-naszeauto/,Dofinansowanie do samochodu elektrycznego PIRE,"субсидии PL Zielony Samochod, Moj elektryk, NaszEauto суммы и лимиты",1,PL
+https://polandinsight.com/the-number-of-electric-cars-in-poland-has-exceeded-57-thousand-98711/,Number of electric cars in Poland exceeded 57 thousand,"парк BEV/PHEV/HEV PL конец 2023, зарядные точки",1,PL
+https://www.fuel-prices.eu/Poland/29-06-2026/,Poland fuel prices EU Weekly Oil Bulletin,средняя годовая цена Pb95 PL 2018-2025,1,PL
+https://www.otomoto.pl/news/licznik-elektromobilnosci-2024-podsumowanie-oml,Licznik Elektromobilnosci 2024 Otomoto,"парк BEV/PHEV PL конец 2024, зарядные точки 2024",1,PL
+https://www.superauto.pl/artykuly/najtansze-samochody-elektryczne-na-rynku,Najtansze samochody elektryczne Superauto.pl,цены EV PL 2022 и Dacia Spring осень 2025,1,PL
+https://www.wezwleasing.eu/blog/chi%C5%84skie-samochody-w-polsce-2025-oferta-koszty-osi%C4%85gi-i-opinie,Chinskie samochody w Polsce 2025 Wezwleasing,цены BYD/MG/Nissan Leaf и бензиновых Skoda/Toyota PL сентябрь 2025,1,PL
+https://alternative-fuels-observatory.ec.europa.eu/general-information/news/portugal-launches-2025-incentive-programmes-boost-zero-emission-mobility,Portugal 2025 incentives EAFO,"PT subsidy 2025, Jan BEV share",1,PT
+https://alternative-fuels-observatory.ec.europa.eu/general-information/news/portugal-record-ev-sales-2024,Portugal record EV sales 2024,PT BEV/PHEV units and BEV share 2024,1,PT
+https://www.mobie.pt/en/noticias-e-imprensa/mobilidade-eletrica-em-portugal-registou-melhor-ano-de-sempre-e-ultrapassou-todas-as-metas,Mobi.E Portugal 2024,PT charging points/stations 2024,1,PT
+https://www.jdpower.com/business/news/portugal-packs-a-punch-in-the-european-ev-market/,Portugal EV market JD Power,"PT shares/units/subsidy, DE EV share",1,PT;DE
+https://add5000.com/en/petrol-diesel-prices-ukraine-seasonality,Petrol and diesel prices in Ukraine since 2017,"цена A-95 декабрь по годам UA, Госстат",1,UA
+https://auto.ria.com/uk/auto_byd_song_plus-champion_36508605.html,AUTO.RIA BYD Song Plus 2024,одно объявление BYD Song Plus UA 2024 цена UAH/USD,1,UA
+https://business.rayon.in.ua/news/773954-ukrainskiy-rinok-elektromobiliv-torik-zris-na-38,Український ринок електромобілів торік зріс на 38%,"BEV регистрации UA 2024 Укравтопром, доля новых, топ моделей",1,UA
+https://delo.ua/auto/skilki-koshtuye-rozmitnennya-elektromobilya-457390/,Скільки коштує розмитнення електромобіля 2026,"льготы EV UA: НДС, пошлина, акциз, пенсионный сбор, отмена с 2026",1,UA
+https://grinchenko-inform.kubg.edu.ua/electric-car-imports-to-ukraine-reach-nearly-1-billion-in-2024/,Electric car imports to Ukraine 2024,"импорт EV UA 9 мес 2024, доля б/у, поставщики",1,UA
+https://kyivobl.hsc.gov.ua/author/7440_chn_pravki/page/7/,Регіональний сервісний центр МВС,"регистрации EV UA 2021-2024 и 8 мес 2025, освобождение от пенсионного сбора",1,UA
+https://odessa-journal.com/ukrainians-imported-over-100000-cars-in-the-first-four-months-of-2024,Ukraine Car Imports Surge 2024,"импорт EV UA 4 мес 2024 по странам, новые/б/у, США/Германия",1,UA
+https://open4business.com.ua/en/electric-vehicle-fleet-in-ukraine-more-than-doubled-in-2025/,Electric vehicle fleet in Ukraine doubled in 2025,"BEV UA 2025, доля новых, доля в новых авто, б/у топ",1,UA
+https://uk.wikipedia.org/wiki/%D0%95%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%BE%D0%B1%D1%96%D0%BB%D1%96_%D0%B2_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96,Електромобілі в Україні,регистрации и парк EV/гибридов UA 2018-2021,1,UA
+https://www.mev.gov.ua/en/storinka/tariffs-and-prices,Tariffs and Prices Ministry of Energy Ukraine,тариф электроэнергии население UA 2024,1,UA
+https://www.researchgate.net/publication/403074019_Market_Study_of_Electric_Transport_and_Charging_Station_Networks_2025,Market Study of Electric Transport and Charging Station Networks 2025 Ukraine,"зарядные станции/порты UA 2021-2025, парк, средние цены EV в USD",1,UA
+https://www.transportenvironment.org/articles/electric-resilience-how-ukraine-became-a-rising-star-in-ev-mobility,Electric resilience: Ukraine EV mobility T&E,"парк BEV UA 2022 и после 2025, доля б/у, зарядка, цены электричества",1,UA
+https://carbuzz.com/tesla-model-y-price-history-where-it-started-where-its-going/,Tesla Model Y Price History,цены Model Y 2020-2025 Equinox EV Mach-E 2025,1,US
+https://carcalculus.com/cars/tesla/model-3/1st-generation,2017-2023 Tesla Model 3 Car Calculus,цены Model 3 MSRP диапазоны 2018-2023,1,US
+https://fred.stlouisfed.org/data/GASREGA?utm_source=chatgpt.com,FRED GASREGA US Regular Gas Price,бензин US EIA годовые средние 2018-2025 USD/gal,1,US
+"https://mediaroom.kbb.com/2024-01-16-Americans-Buy-Nearly-1-2-Million-Electric-Vehicles-to-Hit-Record-in-2023,-According-to-Latest-Kelley-Blue-Book-Data?asPDF=1",Kelley Blue Book EV sales 2023 mediaroom,Cox/KBB BEV продажи/доля 2022-2023 модели Tesla доля,1,US
+https://scraping-agency.com/stats/vehicles/electric-car-sales-share/united-states/,Electric car share of sales - United States,доля BEV+PHEV US 2018-2025 IEA,1,US
+https://theenergycollective.com/electric-cars/,Electric cars in the US by the numbers,Argonne продажи/доли BEV PHEV HEV парк батарея Cox 2025 модели,1,US
+https://truedrivingcost.com/articles/ev-charging-infrastructure-growth,EV Charging Infrastructure Growth in America,AFDC публичные порты/локации US 2019 2021-2023,1,US
+https://www.carexpert.com.au/car-news/how-much-more-electric-cars-depreciate-than-petrol-diesel-or-hybrids,iSeeCars depreciation (CarExpert),остаточная стоимость EV 5 лет US 2023 исследование,1,US
+https://www.carivo.co/cars/chevrolet-bolt-ev-2018,2018 Chevrolet Bolt EV (Carivo),цены Bolt EV 2018-2023,1,US
+https://www.carji.net/toyota/camry,Toyota Camry Price by Year,цены Camry бензиновый аналог 2018-2025,1,US
+https://www.energy.gov/sites/default/files/2023-08/clean-vehicle-tax-credits_new-cars.pdf,Clean Vehicle Tax Credits (energy.gov PDF),IRA кредит 7500/3750 капы MSRP MAGI условия,1,US
+https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-markets-2,IEA Global EV Outlook 2025 - Trends in electric car markets,US продажи/доля 2024 Tesla доля кредит point-of-sale лизинг,1,US
+https://www.speccomparepro.com/generation/ford-mustang-mach-e-2021,Ford Mustang Mach-E SpecComparePro,цены Mach-E Select RWD 2021-2025,1,US
+https://www.energiafutura.cl/en/news/countries-with-the-most-public-ev-chargers-2026-world-ranking-and-chiles-place,Countries with most public EV chargers,IEA публичные зарядные точки US/JP 2018-2025,1,US/JP
+https://countrydata.com/united-arab-emirates/technology.html,UAE technology ITU,интернет мобильные фикс ШПД по годам,2,AE
+https://dubaitweet.com/how-much-does-internet-and-mobile-plans-cost-per-month-in-dubai/,Dubai internet mobile costs,цены du Etisalat домашний мобильный 5G,2,AE
+https://enumdigital.com/blog/decoding-uae-social-media-trends-insights-and-statistics-for-2024/,UAE social media 2024,соцсети по годам и платформы,2,AE
+https://estasoft.com/blogs/insights/ecommerce-in-dubai-and-the-uae-2026,UAE ecommerce,рынок доля розницы платежи,2,AE
+https://rasid.app/prices,UAE subscription prices,Netflix Spotify Disney+ talabat Deliveroo Careem цены,2,AE
+https://www.dubaitripguide.com/careem-vs-uber-dubai/,Careem vs Uber Dubai,тариф такси за км,2,AE
+https://www.globaldata.com/media/banking/payment-cards-account-40-e-commerce-payments-uae-reveals-globaldata/,UAE ecommerce payments GlobalData,рынок и доли платежей карты кошельки наличные,2,AE
+https://www.horex.ae/blog/delivery-platform-commission-rates-uae/,UAE delivery commission,Talabat Deliveroo доли и комиссии,2,AE
+https://www.worlddata.info/asia/arab-emirates/telecommunication.php,UAE telecommunication,5G 4G покрытие скорости Ookla,2,AE
+https://countrydata.com/germany/technology.html,Germany Infrastructure and Technology,мобильные и фиксированный ШПД DE,2,DE
+https://datareportal.com/reports/digital-2026-germany,Digital 2026: Germany,интернет/скорость/соцсети DE 2025,2,DE
+https://ecommercegermany.com/blog/biggest-market-in-dach-german-e-commerce-revenues-shrink-for-the-first-time-ever/,German E-Commerce revenues shrink,e-commerce DE доля и выручка,2,DE
+https://invokely.ai/en/internet-banking-use/germany,People using internet banking in Germany,онлайн-банк DE Eurostat,2,DE
+https://movieradar.tv/abo-preise,Streaming-Abo-Preise Deutschland,цены Netflix и Disney+ DE,2,DE
+https://secpaid.com/blog/launching-telemedicine-platform-germany/,Launching telemedicine platform in Germany,телемедицина и PayPal DE,2,DE
+https://sendseven.com/de/blog/whatsapp-statistiken-dach-2026,WhatsApp-Statistiken DACH 2026,WhatsApp/мессенджеры DE,2,DE
+https://sensortower.com/blog/2024-q3-unified-top-5-carpooling and ridesharing apps-units-de-63e3708de1714cfff1489d09,Top 5 Ridesharing Apps Germany Q3 2024,Uber/Bolt WAU DE,2,DE
+https://worlddiscoverydata.com/indicators/internet-use/country/deu/,Germany internet penetration trend,интернет-проникновение DE 2018-2024,2,DE
+https://www.bundesbank.de/en/press/press-releases/payment-behaviour-in-germany-in-2023-934894,Payment behaviour in Germany in 2023,наличные/дебет/мобильные платежи DE,2,DE
+https://www.business-sweden.com/insights/articles/germany-accelerates-digital-expansion-as-of-12-september-2025/?lang=en,Germany accelerates digital expansion,5G/FTTP/VHCN DE,2,DE
+https://www.silkdrive.com/insights/germany-social-media-statistics,Germany Social Media Statistics 2026,платформы DE 2025,2,DE
+https://honestlyranked.com/streaming/spotify/,Spotify Premium Price History,цены Spotify DE/GB 2026,2,DE/GB
+https://aexir.com/uk-takeaway-delivery-statistics,UK Takeaway and Food Delivery Statistics,доставка еды GB заказы/GTV/комиссия,2,GB
+https://comms-link.com/broadband/broadband-price-trends-seven-year-analysis-rising-costs/,Broadband Price Trends UK,цена домашнего интернета GB,2,GB
+https://countrydata.com/united-kingdom/technology.html,United Kingdom Infrastructure and Technology,интернет/мобильные/фиксированный ШПД GB,2,GB
+https://deploi.ca/shopify/data/uk-online-share-of-retail,UK online share of retail sales since 2007,доля e-commerce GB 2018-2025,2,GB
+https://learningandwork.org.uk/adult-participation-in-learning-survey-2022/,Adult Participation in Learning Survey 2022,онлайн-обучение GB,2,GB
+https://mapsub.com/pricing/netflix-uk-price-history/,Netflix UK Price history,цены Netflix GB по годам,2,GB
+https://www.silkdrive.com/insights/uk-social-media-statistics,UK Social Media Statistics 2026,интернет и платформы GB 2025,2,GB
+https://www.ukfinance.org.uk/news-and-insight/press-release/one-third-uk-adults-now-use-mobile-contactless-payments,One third of UK adults now use mobile contactless,платежи/кошельки/онлайн-банк GB,2,GB
+https://www.ukfinance.org.uk/news-and-insight/press-release/ps1-trillion-worth-uk-card-transactions-in-2024,UK card transactions in 2024,карты и бесконтактные GB 2023-2024,2,GB
+https://4k8ktv.jp/en/2026/12/05/netflix-price-2026/,Netflix price 2026 Japan,Цены Netflix и Disney+ в Японии,2,JP
+https://about.paypay.ne.jp/en/pr/20231025/01/,Major Initiatives Implemented by PayPay and KPI Trends FY2023,Зарегистрированные пользователи PayPay в 2023 году,2,JP
+https://datareportal.com/reports/digital-2025-japan,Digital 2025: Japan,"Интернет, соцсети, скорости, LINE и рекламный охват Японии начало 2025",2,JP
+https://ecommerceviews.com/japan-ecommerce-meti-data/,Japan ecommerce METI data,"B2C e-commerce и EC ratio Японии по годам, METI",2,JP
+https://hoticeglobal.com/blog/trends/japans-top-social-media-platforms-in-2024/,Japan Top Social Media Platforms in 2024,"Пользователи Instagram, X, TikTok и LINE в Японии",2,JP
+https://japonity.com/tech/japan-fintech-revolution-cashless/,Japan Fintech Revolution: From Cash Society to Cashless Powerhouse,"Безналичные платежи Японии по годам, разбивка 2024, PayPay",2,JP
+https://mailmate.jp/blog/japan-food-delivery,Japan food delivery,"Доли Uber Eats Japan и Demae-can, партнёры и минимальный заказ",2,JP
+https://www.nippon.com/en/articles/print/17996,New Plans Bring Major Drop in Japan Mobile Phone Charges,Цена тарифа 20 ГБ в Токио в 2020 и 2021 годах,2,JP
+https://www.soumu.go.jp/johotsusintokei/whitepaper/eng/WP2025/pdf/12-chap1_sec11.pdf,"2025 White Paper on Information and Communications in Japan, Chapter 1 Section 11","Смартфон у домохозяйств и пользование интернетом в Японии, MIC",2,JP
+https://www.soumu.go.jp/main_sosiki/joho_tsusin/eng/pressrelease/2026/5/29_2.html,Communications Usage Trend Survey 2025,Смартфон у домохозяйств Японии в 2025 году,2,JP
+https://datareportal.com/reports/digital-2024-poland?rq=poland,Digital 2024: Poland,"интернет, соцсети, платформы, скорости PL 2024",2,PL
+https://datareportal.com/reports/digital-2026-poland,Digital 2026: Poland,"интернет, соцсети, платформы, скорости PL 2025",2,PL
+https://getplace.io/blog/poland-food-delivery-market-share,Poland Food Delivery Five Apps,доставка еды PL 2026,2,PL
+https://itscheaper.in/netflix/,Netflix price by country 2026,цена Netflix PL 2026,2,PL
+https://itscheaper.in/spotify/,Spotify price by country 2026,цена Spotify PL 2026,2,PL
+https://menuthere.com/en/delivery-app-commission,Delivery App Commission Rates 2026,комиссии доставки PL 2026,2,PL
+https://obtk.pl/en/how-to-select-social-media-channels-effectively-for-your-brand-strategy-in-the-polish-market-6-rules/,Social media channels in Poland 2025,интернет и соцсети PL начало 2025,2,PL
+https://palyri.com/en/blog/online-prescription-teleconsultation-poland-safety,Online Prescriptions in Poland,телемедицина PL,2,PL
+https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,Ukraine e-commerce market 2026 study,доля e-commerce PL в сравнении,2,PL
+https://w3.unece.org/SDG/en/Indicator?id=234,UNECE SDG 5G coverage,покрытие 5G PL 2018-2024,2,PL
+https://www.clubitc.eu/2025/02/24/over-2-4-bn-blik-transactions-in-2024-and-7-bn-in-10-years/,Over 2.4 bn BLIK transactions in 2024,BLIK PL 2024,2,PL
+https://www.revolut.com/en-PL/news/revolut_adds_blik_payment_method_in_poland/,Revolut adds BLIK in Poland,Revolut и BLIK PL 2024,2,PL
+https://www.visualizedata.org/places/ua/internet-users/,Using the internet in Ukraine,интернет PL 2024 ITU/WB,2,PL
+https://xyz.pl/poland-unpacked/from-scrolling-to-buying-tiktok-shop-to-launch-in-poland-3385/,TikTok Shop to launch in Poland,"e-commerce PL, Gemius, TikTok",2,PL
+https://Datareportal.com/reports/digital-2025-portugal,Digital 2025 Portugal,интернет соцсети скорости платформы,2,PT
+https://anacom.pt/render.jsp?contentId=1828833,ANACOM online purchases 2025,онлайн-покупки доставка еды стриминг e-commerce предприятий,2,PT
+https://autario.com/data/individuals-using-the-internet-for-doing-an-online-course-eurostat,Online course Eurostat,онлайн-образование PT,2,PT
+https://countrydata.com/portugal/technology.html,Portugal technology ITU,интернет мобильные фикс ШПД по годам,2,PT
+https://datareportal.com/reports/digital-2024-portugal,Digital 2024 Portugal,интернет соцсети скорости платформы,2,PT
+https://digital-strategy.ec.europa.eu/en/factpages/portugal-2024-digital-decade-country-report,Portugal Digital Decade 2024,5G покрытие eHealth навыки,2,PT
+https://digitao-nomads.com/destinations/portugal/guides/coworking-and-internet-in-portugal/,Internet in Portugal 2026,FTTH доли операторов цены домашнего и мобильного,2,PT
+https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Healthcare_activities_statistics_-_consultations,Eurostat teleconsultations,доля телеконсультаций PT,2,PT
+https://invokely.ai/en/internet-banking-use/portugal,Internet banking Portugal Eurostat,онлайн-банк 2018-2025,2,PT
+https://sensortower.com/blog/2024-q4-unified-top-5-food%20delivery%20services-units-pt-63da96fbe1714cfff1c1e5a1,Food delivery apps Portugal Q4 2024,Glovo Uber Eats Bolt Food активные пользователи,2,PT
+https://starna.app/en/portugal/lisbon/ride-hailing,Lisbon taxi ride-hailing,тариф такси за км surge,2,PT
+https://www.avforums.com/news/netflix-announces-monthly-price-increases-for-the-us-and-other-regions.22452/,Netflix price increase 2025,цены Netflix PT,2,PT
+https://www.pordata.pt/en/portugal/internet+access+subscribers-2093,PORDATA internet subscribers,абоненты интернета 2018-2025,2,PT
+https://www.pordata.pt/en/portugal/subscribers+++equipments+for+mobile+service+users-1180,PORDATA mobile subscribers,мобильные абоненты 2018-2025,2,PT
+https://xsolla.com/blog/xsolla-expands-payment-coverage-in-portugal-with-mb-way,MB WAY Portugal,пользователи транзакции покрытие,2,PT
+https://adsly.pro/guides/telegram-users-in-ukraine-2026/,Telegram Users in Ukraine 2026,"Telegram и платформы UA, опросы",2,UA
+https://aub.org.ua/en/94-6protsent-operatsii-z-kartkamy-u-2024-rotsi-buly-bezhotivkovymy-nbu-2/,Cashless card transactions 2024 NBU,безналичные платежи UA 2023-2024,2,UA
+https://datareportal.com/reports/digital-2021-ukraine,Digital 2021: Ukraine,"интернет, соцсети, мобильные подключения UA 2021",2,UA
+https://dev.ua/en/news/kyivstaruklon-1742411091,Kyivstar and Uklon deal figures,такси UA,2,UA
+https://en.wikipedia.org/wiki/Monobank_(Ukraine),Monobank (Ukraine),пользователи Monobank,2,UA
+https://itscheaper.in/netflix/,Netflix price by country 2026,цена Netflix UA 2026,2,UA
+https://itscheaper.in/spotify/,Spotify price by country 2026,цена Spotify UA 2026,2,UA
+https://menuthere.com/en/delivery-app-commission,Delivery App Commission Rates 2026,комиссии доставки UA 2026,2,UA
+https://mezha.ua/en/articles/tarifi-mobilnih-operatoriv-na-pochatku-2026-roku-porivnyuyemo-kyivstar-vodafone-ta-lifecell-308001/,Mobile tariffs in Ukraine 2026,тарифы операторов UA 2026,2,UA
+https://mezha.ua/en/articles/yakim-bude-internet-ta-cifrova-ekonomika-u-2026-roci-307553/,Digital year-end results for Ukraine,"интернет, скорости, соцсети UA 2025",2,UA
+https://spilnoagency.com.ua/en/instructions-us/ukraine-ecommerce-market-research-2026,Ukraine e-commerce market 2026 study,"e-commerce UA 2021-2025, чеки, посылки",2,UA
+https://w3.unece.org/SDG/en/Indicator?id=234,UNECE SDG 5G coverage,покрытие 5G UA 2021,2,UA
+https://www.visualizedata.org/places/ua/internet-users/,Using the internet in Ukraine,интернет UA 2018-2024 ITU/WB,2,UA
+https://datareportal.com/reports/digital-2025-united-states-of-america,Digital 2025: United States of America,"Интернет, соцсети, скорости и рекламный охват США начало 2025",2,US
+https://digitaltreed.com/statistics/payments/how-americans-pay,How Americans pay,"Доли наличных, кредитных и дебетовых карт и мобильные платежи США",2,US
+https://w3.unece.org/SDG/en/Indicator?id=234,UNECE SDG indicator 234,Покрытие населения 5G в США по годам,2,US
+https://www.atlasbig.com/economy/ecommerce-share-of-retail-sales,Ecommerce share of retail sales,"Доля и объём e-commerce США по годам, Census Bureau",2,US
+https://www.autoinsurance.com/research/rideshare-statistics/,2026 Rideshare Statistics,Доли Uber и Lyft на рынке rideshare США,2,US
+https://www.cabletv.com/news/streaming-service-price-increases,Streaming service price increases,Цены Netflix Standard и Disney+ Premium в США по годам,2,US
+https://www.demandsage.com/doordash-statistics/,DoorDash statistics,Пользователи и заказы DoorDash глобально по годам,2,US
+https://www.jamwise.org/p/spotify-price-increase-history/,Spotify price increase history,Цены Spotify Premium Individual в США,2,US
+https://www.markstudios.com/research/healthcare-video-statistics,Healthcare video statistics,Телемедицина взрослых и Medicare в США по годам,2,US
+https://www.onlinelearningstatistics.com/,Online learning statistics,Дистанционное обучение студентов США по годам,2,US
+https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/,Which social media platforms are most popular,"Использование Instagram, TikTok, X и WhatsApp взрослыми США по годам",2,US
+https://www.pewresearch.org/short-reads/2026/01/08/internet-use-smartphone-ownership-digital-divides-in-u-s/,"Internet use, smartphone ownership, digital divides in the US",Домашний broadband и смартфон взрослых США по годам,2,US
+https://www.teardown.ai/companies/instacart,"Instacart: business model, traction, and outlook","GTV, заказы и средний чек Instacart по годам",2,US
+https://hiringjet.com/blog/jet-remote-for-dubai-and-uae-job-seekers,HiringJet Remote Hybrid Jobs Dubai UAE,"GulfTalent 2024 паттерн 2/3, готовность к гибриду, Poly 2022",3,AE
+https://theco-spaces.com/downtown-dubai-coworking/,The Co-Spaces Downtown Dubai coworking,цены day pass/hot/dedicated desk AED,3,AE
+https://www.cbre.ae/insights/articles/is-there-a-supply-crisis-in-dubai-s-office-market,CBRE Is there a supply crisis in Dubai office market,"occupancy, prime/Grade A rent AED, One Zaabeel, supply",3,AE
+https://www.cushwake.ae/en/news/dubai-office-space-to-remain-pivotal-in-2021-despite-boom-in-remote-working,Cushman Wakefield Core Dubai office pivotal 2021,"вакантность Grade A/B 2020, stock, падение аренд",3,AE
+https://www.insider-realestate.com/en/offices,Insider Offices in Dubai rents and yields 2025,"вакантность 2020/2025, Grade A rent, вводы по годам, DIFC",3,AE
+https://www.khaleejtimes.com/uae/government/new-uae-weekend-and-working-hours-in-2022-all-your-questions-answered,Khaleej Times New UAE weekend 2022,"4.5-дневная неделя госсектора, часы",3,AE
+https://www.legal500.com/intelligence/united-arab-emirates/immigration/uae's-remote-work-revolution-the-virtual-visa-advantage,Legal500 UAE Remote Work Revolution,"remote visa пороги 3500/5000 USD, пошлины, срок",3,AE
+https://www.nishimura.com/sites/default/files/images/en_71475.pdf,Nishimura/Afridi UAE COVID measures 26 Apr 2020,"смягчение Дубая, 30% в офисах, штрафы",3,AE
+"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",Self-employment annual series World Bank - Argos,DE/GB self-employed share 2018-2025,3,DE
+https://edworking.com/research/eu-work-from-home-hybrid-shift-2025,Edworking EU Work From Home Statistics 2025,Eurostat 2025 DE/PT/PL,3,DE
+https://pmc.ncbi.nlm.nih.gov/articles/PMC9322333/,Comparison of Germany and UK COVID - PMC,Germany lockdown dates 2020,3,DE
+https://www.berlin-partner.de/en/news/detail/coworking-in-berlin?tx_news_pi1%5BcurrentPage%5D=8&cHash=613183f4f93048bf4ea8f14672bc559e,Coworking in Berlin - Berlin Partner 2024,"Berlin coworking ~250, рост с 2020",3,DE
+https://www.cushmanwakefield.com/en/germany/news/2023/10/bueromarkt-berlin,Office vacancy in Berlin Q3 2023 - Cushman & Wakefield,"Berlin vacancy 2019/2023, rents Q3 2023",3,DE
+https://www.cushmanwakefield.com/en/germany/news/2025/01/buerovermietung-deutschland-top-5-einzelmaerkte,Top 5 German office markets Q4 2024 - Cushman & Wakefield,Berlin vacancy/rent/takeup 2023-2024,3,DE
+https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html,Homeoffice 2024 - destatis press release N051,"DE wfh 2019-2024, интенсивность, расстояние, возраст",3,DE
+https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension3/3_11_homeoffice.html,Employed persons working from home - destatis,"DE wfh 2019/2020/2023, профессии, самозанятые",3,DE
+https://www.ifo.de/en/press-release/2023-07-18/people-united-states-work-14-days-week-home-average,People in US Work 1.4 Days - ifo 2023,"DE/GB wfh days 2023, желания и планы GB",3,DE
+https://www.ifo.de/en/press-release/2025-05-02/germans-work-from-home-more-than-employees-in-other-countries,Germans Work From Home More - ifo 2025,DE/GB wfh days degree holders 2024-25,3,DE
+https://www.talentup.io/blog/4-day-week/,4-Day Week Results - TalentUp,"UK 2022 и DE 2024 пилоты, job ads 2024-2025",3,DE
+"https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,FI",Self-employment annual series World Bank - Argos,DE/GB self-employed share 2018-2025,3,GB
+https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf,Characteristics of homeworkers GB Sep2022-Jan2023 - ONS,"GB hybrid/home only, London, профессии, доход",3,GB
+https://commonslibrary.parliament.uk/research-briefings/cbp-9068,Coronavirus history of English lockdown laws - Commons Library,England lockdown dates 2020-2021,3,GB
+https://en.savills.pt/research_articles/254204/356157-0,Spotlight Central London Office Q4 2023 - Savills,London vacancy/rents 2023,3,GB
+https://nexudus.com/blog/what-is-the-coworking-capital-of-the-world/,What is the coworking capital - Nexudus/BNG,London coworking 1322 и цена стола 2022,3,GB
+https://post.parliament.uk/research-briefings/post-pb-0049,The impact of remote and hybrid working - POST Parliament,"GB wfh 2019/2020/2022, wellbeing",3,GB
+https://www.ifo.de/en/press-release/2023-07-18/people-united-states-work-14-days-week-home-average,People in US Work 1.4 Days - ifo 2023,"DE/GB wfh days 2023, желания и планы GB",3,GB
+https://www.ifo.de/en/press-release/2025-05-02/germans-work-from-home-more-than-employees-in-other-countries,Germans Work From Home More - ifo 2025,DE/GB wfh days degree holders 2024-25,3,GB
+https://www.londonpropertyalliance.com/press-release-central-londons-office-market-outperforms-global-peers/,London Property Alliance Global Cities Survey,вакантность Лондон/Нью-Йорк/Берлин 2023-2024,3,GB
+https://www.savills.co.uk/insight-and-opinion/savills-news/371513/full-year-central-london-office-take-up-rose-in-2024-compared-to-2023,Full-year central London office take-up 2024 - Savills,London vacancy/rents 2024,3,GB
+https://www.talentup.io/blog/4-day-week/,4-Day Week Results - TalentUp,"UK 2022 и DE 2024 пилоты, job ads 2024-2025",3,GB
+https://en.japantravel.com/tokyo/coworking-spaces/61083,Coworking Spaces in Tokyo,WeWork/BizComfort/Station Work locations prices Tokyo,3,JP
+https://mktgdocs.cbre.com/2299/51a1ab0a-fbfa-49a1-bc2d-ffd773cb31e3-1832617057/Japan_Office_MarketView_Q4_202.pdf,CBRE Japan Office MarketView Q4 2025,Tokyo vacancy and rent Grade A/all-grade,3,JP
+https://research-highlights.keio.ac.jp/2023/08/a.html,Keio Digitalization and Telework Japan,JP telework 2020/2023 Токио и страна,3,JP
+https://www.cambridge.org/core/books/remote-work-and-labor-institutions/telework-in-japan/73F3793876486764F748945999B4ACBF,Telework in Japan (Chapter 5),"MIC companies telework, employed teleworkers Tokyo/nationwide, hybrid share",3,JP
+https://www.engadget.com/2019-11-05-microsoft-japan-four-day-work-productivity.html,Microsoft Japan four-day work week,Microsoft Japan trial employees productivity preference,3,JP
+https://www.nippon.com/en/articles/-/15064,Does the New Freelance Act Protect Freelancers?,Japan freelancers 2.09m 3.1% side jobs act date,3,JP
+https://www.nippon.com/en/articles/-/18371,Half of Tokyo Companies Still Offering Remote Work,Tokyo telework implementation and days per week Oct 2022,3,JP
+https://www.nomu.com/english/report/pdf/Real_Estate_Market_Trends_2025_Summer.pdf,Nomura Real Estate Market Trends Summer 2025,Tokyo office vacancy/rent 2024Q2-2025Q1 five wards,3,JP
+https://4dayweek.io/country/poland,4 Day Week in Poland,"PL 4-day pilot 2025, Eurostat employees WFH",3,PL
+https://apiardata.com/statistics/pl-self-employment-rate/,Poland Self-Employed Persons,PL self-employed count 2018-2025,3,PL
+https://apiardata.com/statistics/pl-usually-works-from-home-rate/,Poland Usually Works from Home Rate,PL usually WFH 2018-2025 Eurostat,3,PL
+https://archive.cij.world/ey-88-of-companies-that-have-implemented-remote-work-are-on-a-hybrid-model/,EY: 88% hybrid model,"PL hybrid share, office days, lump sum, law date",3,PL
+https://bulldogjob.com/it-report/2024/work,Working in IT - Polish IT Community Report 2024,"PL IT remote days 2022-2024, 4-day benefit",3,PL
+https://cushwakeen.prowly.com/267677-office-development-activity-in-warsaw-slows-down-sharply/text,Cushman Wakefield Warsaw Q3 2023,Warsaw vacancy/rent/stock 2023,3,PL
+https://cushwakeen.prowly.com/361669-warsaw-office-market-stable/text,Cushman Wakefield Warsaw Q3 2024,Warsaw vacancy/rent/stock 2024,3,PL
+https://officemarket.pl/en/summary-of-2024-and-key-outlook-for-2025-for-the-warsaw-office-real-estate-market,Savills Warsaw Office Market 2024,Warsaw vacancy/rent/coworking 2024,3,PL
+https://opus.pl/blog/analiza-trendow-w-pracy-biurowej-w-polsce-2023,Pracownicy biurowi w Polsce 2023,"GUS BAEL WFH Q1 2023, office supply",3,PL
+https://pie.net.pl/wp-content/uploads/2025/05/PEI_Weekly_EN_21-2025.pdf,PEI Economic Weekly 21/2025,"PL flexible/remote/hybrid companies, 4-day, hours",3,PL
+https://www.mdpi.com/2077-1444/15/3/354,COVID-19 Poland pandemic context MDPI,PL lockdown/restriction dates,3,PL
+https://mktgdocs.cbre.com/2299/28afa39d-4276-4a37-a97a-611f5cb67e03-1130509442/Figures_Lisbon_Office_Q4_2025.pdf,CBRE Lisbon Office Figures Q4 2025,"вакантность Q4, prime rent Historic/CBD1, годовой take-up",3,PT
+https://mktgdocs.cbre.com/2299/3e18da8d-da01-4927-9f35-9cd184484e71-1720049957/Figures_Lisbon_Office_Q1_2025.pdf,CBRE Lisbon Office Figures Q1 2025,"вакантность, prime/average rent, take-up, stock Лиссабона",3,PT
+https://workin.space/en/portugal/lisbon,workin.space Coworking in Lisbon,проверка коворкингов Лиссабона; цены страницы датированы 2026 и в строки периода не взяты,3,PT
+https://www.coverflex.com/blog/six-out-of-10-employees-in-portugal-have-flexible-benefits-flexibility-in-remuneration-increases-with-flexibility-at-work,Coverflex state of compensation 2021-22,"опрос гибрид/remote, желание 4-дневки",3,PT
+https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=493706352&DESTAQUESmodo=2,INE Context indicators COVID-19 Portugal Apr-Dec 2020,доля телеработы страна/AML/отрасли,3,PT
+https://www.savills.us/insight-and-opinion/savills-news/362935/office-market-performance-in-lisbon-and-porto,Savills Office market performance in Lisbon and Porto,"вакантность 2024, prime rent, stock, take-up янв-апр",3,PT
+https://www.theglobaleconomy.com/Portugal/self_employment/,TheGlobalEconomy Portugal Self-employment,"самозанятость 2022-2023, часы работы",3,PT
+https://www.theportugalguides.com/digital-nomad/portugal-digital-nomad-visa/,Portugal Guides D8 Digital Nomad Visa,"D8 запуск, доход 2025, пошлины, срок",3,PT
+https://www.xatakaon.com/business-and-economics/the-results-of-portugals-four-day-workweek-make-one-thing-clear-not-all-companies-can-handle-it/amp,Xataka Portugal four-day workweek results,"пилот 4-дневки: компании, здоровье, прибыль",3,PT
+http://www.baltijapublishing.lv/omp/index.php/bp/catalog/download/679/17918/38334-1?inline=1,Labour Economics in Context of Digitalization Ukraine,"UA remote/hybrid, freelance, salary 2022-2024",3,UA
+https://countrydata.com/ukraine/labor.html,Ukraine Labor Market CountryData,UA self-employed ILO 2018-2021,3,UA
+https://dev.ua/en/news/na-ukrainskomu-it-rynku-zbilshylas-kilkist-remout-vakansii-1736245637,dev.ua remote vacancies DOU 2024,UA IT remote vacancies 2024,3,UA
+https://en.thepage.ua/real-estate/share-of-flexible-offices-in-the-total-supply-of-office-space-in-kyiv-is-already-5percent-why-is-popularity-of-flexible-offices-growing/amp,Share of flexible offices Kyiv 5%,UA coworking area/share/brands,3,UA
+https://inventure.com.ua/en/analytics/investments/kyiv-office-market-review-2022,Kyiv Office Market Review 2022,Kyiv vacancy/rent/stock 2021-2022,3,UA
+https://open4business.com.ua/en/tag/cbre-ukraine-en/,CBRE Ukraine open4business,Kyiv vacancy alt/stock 2021-2024,3,UA
+https://www.deskmag.com/en/coworking-spaces/ukrainian-coworking-spaces-keep-the-flag-flying,How Ukrainian Coworking Spaces Keep Flag Flying,UA flex count/Kyiv share/occupancy,3,UA
+https://www.ponarseurasia.org/they-all-are-doing-badly-ukrainians-opinions-about-governance-during-the-pandemic/,PONARS Ukrainians governance pandemic,UA lockdown dates 2020-2021,3,UA
+https://www.ukrainerebuildnews.com/urn-daily-82/,URN Daily Kyiv office CBRE,Kyiv vacancy/rent/takeup 2021-2024,3,UA
+https://edc.nyc/sites/default/files/2023-09/NYCEDC-NYC-Economic-Snapshot-September-2023.pdf,NYC Economic Snapshot September 2023,NYC vacancy availability occupancy 2019 vs 2023,3,US
+https://mktgdocs.cbre.com/2299/e8dfd369-28af-410f-ad10-fbcab725469c-1166781576/NY_Manhattan_Q2_2025_FINAL.pdf,CBRE Manhattan Office Q2 2025,Manhattan vacancy availability rent submarkets,3,US
+https://remotelaws.com/statistics/work-from-home-by-state/,Work From Home Statistics by State Census ACS,ACS usually WFH US and New York state 2019-2025,3,US
+https://www.BLS.Gov/cps/telework/highlights.htm,Highlights of data on telework (August 2023),BLS telework rate by group industry occupation,3,US
+https://www.bls.gov/opub/ted/2023/about-1-in-3-workers-in-management-professional-and-related-occupations-teleworked-november-2023.htm,BLS telework November 2023 occupations,telework by occupation Nov 2023,3,US
+https://www.linkedin.com/pulse/november-2022-update-labor-markets-remain-resilient-/?trackingId=qsgkxcgVR%2BaV5LdLnKXahQ%3D%3D,LinkedIn November 2022 Update,remote postings/applications share sectors,3,US
+https://www.rewordin.com/blog/hybrid-remote-work-statistics-2026,Hybrid & Remote Work Statistics,"Gallup remote-capable trend, SWAA annual avg, pay-cut value",3,US
+https://www.workfromhomestatistics.com/,Work From Home Statistics 2026,"WFH paid days Oct/May, ACS shares",3,US
+https://epicuae.org/explainers/ai-regulation-uae-qatar-bahrain-oman-kuwait,AI Regulation in UAE Qatar Bahrain Oman Kuwait,UAE стратегия 2017 этика 2022 хартия 2024 PDPL,4,AE
+https://www.khaleejtimes.com/uae/transport/dubai-self-driving-robotaxis-autonomous-vehicle-data-safety,Dubai self-driving robotaxis,Dubai Law9 2023 Apollo permit 65 locations WeRide pilot target,4,AE
+https://automobilisto.de/en/magazine/market/future-of-driving-in-germany-evs-autonomous-2030,Future of driving in Germany,DE AV Act 2021 AFGBV liability Drive Pilot 95kmh,4,DE
+https://connectontech.bakermckenzie.com/eu-ai-act-published-dates-for-action/,EU AI Act Published: Dates for Action,даты EU AI Act публикация вступление запрет GPAI,4,DE
+https://www.publicsector.co.uk/article/8d0e5caa0d81501244cb76d67a1623d7,Automated Vehicles Act becomes law,UK Act 20May2024 potential investment trials,4,GB
+https://www.whitecase.com/insight-our-thinking/uks-context-based-ai-regulation-framework-governments-response,UK AI Regulation Framework Government Response,White Paper март 2023 ответ 06.02.2024 пять принципов Bletchley,4,GB
+https://9to5google.com/2024/02/08/google-gemini-advanced/,Google launches Gemini Advanced with Ultra 1.0,переименование Bard 08.02.2024 цена 19.99 150 стран,4,GLOBAL
+https://en.wikipedia.org/wiki/Claude_(chatbot),Claude (language model) - Wikipedia,даты версий Claude 2023-2025,4,GLOBAL
+https://en.wikipedia.org/wiki/Starship_Technologies,Starship Technologies,Starship UK US DE fleet deliveries locations payload cost,4,GLOBAL
+https://gptprompts.ai/midjourney-pricing,Midjourney Pricing in 2026,цены Basic Standard Pro Mega проверены 2026,4,GLOBAL
+https://techcrunch.com/2025/03/06/chatgpt-doubled-its-weekly-active-users-in-under-6-months-thanks-to-new-releases/,ChatGPT doubled its weekly active users,WAU ChatGPT 100/200/300/400 млн и мобильные 175 млн,4,GLOBAL
+https://voicebot.ai/2020/01/07/google-assistant-has-more-than-500-million-monthly-active-users-and-is-available-in-more-than-90-countries/,Google Assistant Has More Than 500 Million Monthly Active Users,Google Assistant 500 млн MAU 90 стран 1 млрд устройств Siri 375 млн,4,GLOBAL
+https://www.manilatimes.net/2025/02/18/tmt-newswire/pr-newswire/baidu-announces-fourth-quarter-and-fiscal-year-2024-results/2057310,Baidu Q4 2024 results,Apollo Go rides cumulative driverless Hong Kong,4,GLOBAL
+https://www.theregister.com/software/2022/06/21/github-copilot-launches-with-10/month-subscription-fee/701788,GitHub Copilot launches with $10/month subscription fee,GA 21.06.2022 цена 10/100 trial 60 дней доля кода 40%,4,GLOBAL
+https://www.volz-servos.com/company/news/detail/volz-servos-zipline-to-a-one-in-a-million-milestone-and-beyond/,Volz Servos Zipline one million milestone,Zipline 1m deliveries 70m miles Ghana,4,GLOBAL
+https://japannews.yomiuri.co.jp/business/economy/20230530-112732/,Japan first Level 4 service starts in Fukui,Eiheiji approval law licence route target,4,JP
+https://www.whitecase.com/insight-our-thinking/ai-watch-global-regulatory-tracker-japan,AI Watch Global regulatory tracker Japan,Japan AI Act 28.05.2025 и кабинет 28.02.2025,4,JP
+https://polandinsight.com/poland-prepares-for-autonomous-vehicle-testing-with-new-legislation-69290/,Poland prepares for autonomous vehicle testing,PL 2018 testing rules no commercial approval 2025 pilots,4,PL
+https://2024.ukrainianlawfirms.com/reviews/ai-regulation/,AI Regulation UkrainianLawFirms,дорожная карта UA октябрь 2023 Bletchley sui generis 25 лет гармонизация,4,UA
+https://en.wikipedia.org/wiki/Cruise_Origin,Cruise autonomous vehicle,Cruise permits fleet suspension GM funding Origin,4,US
+https://en.wikipedia.org/wiki/Nuro,Nuro,Nuro pilots partnerships pivot Japan robotaxi plan valuation,4,US
+https://newatlas.com/automotive/waymo-one-fully-driverless-phoenix/,Waymo opens fully driverless taxi service,Waymo One 2018 driverless Phoenix Oct2020 zone,4,US
+https://techcrunch.com/2023/02/01/openai-launches-chatgpt-plus-starting-at-20-per-month/,OpenAI launches ChatGPT Plus starting at $20 per month,цена Plus 20 USD сначала только США,4,US
+https://techcrunch.com/2023/09/07/anthropic-launches-a-paid-plan-for-its-ai-powered-chatbot/,Anthropic launches a paid plan for its AI-powered chatbot,Claude Pro 20 USD и 18 GBP запуск 07.09.2023,4,US
+https://techcrunch.com/2026/03/27/waymo-skyrocketing-ridership-in-one-chart/,Waymo skyrocketing ridership in one chart,Waymo weekly rides May2024 fleet Dec2025 Uber context,4,US
+https://techxplore.com/news/2025-09-amazon-zoox-robotaxi-las-vegas.html,Zoox launches robotaxi service Las Vegas,Zoox launch locations fleet Waymo cities acquisition,4,US
+https://wing.com/news/wing-and-walmart-announce-world-s-largest-drone-delivery-expansion-ever,Wing and Walmart drone delivery expansion,Wing Walmart stores reach expansion fulfillment time,4,US
+https://www.aboutamazon.com/news/devices/amazon-2025-devices-alexa-event-live-updates,All-new Alexa+ and more Amazon 2025 devices event,Alexa+ 26.02.2025 цена 19.99 USD бесплатно Prime роллаут США,4,US
+https://www.engadget.com/amazon-ends-scout-robot-test-113516997.html,Amazon ends Scout robot test,Scout pilot fleet shutdown team,4,US
+https://www.grocerydive.com/news/amazon-launches-same-day-drone-delivery-tolleson-arizona/732420/,Amazon launches drone delivery Tolleson,Prime Air 2022 Tolleson 2024 items College Station,4,US
+https://www.itechguides.com/microsoft-copilot-pro-launched-what-copilot-now-on-microsoft-365-meant-and-what-changed-by-2026/,Microsoft Copilot Pro Launched,цены Copilot Pro 20 и Microsoft 365 Copilot 30 дата 15.01.2024,4,US
+https://www.legal500.com/intelligence/united-states/technology/a-new-executive-order-has-been-issued-on-artificial-intelligence,A New Executive Order Has Been Issued On Artificial Intelligence,EO 14110 30.10.2023 отмена 20.01.2025 новый указ 23.01.2025,4,US
+https://www.sec.gov/Archives/edgar/data/0001832483/000183248325000107/serv-20250930xex991earning.htm,Serve Robotics Q3 2025 results SEC,Serve fleet daily active restaurants deliveries revenue,4,US
+https://www.techspot.com/news/108410-tesla-robotaxis-launch-austin-420-invite-only-service.html,Tesla robotaxis launch in Austin,Tesla Austin launch fare fleet hours Texas law Waymo fleet bound,4,US
+https://hurst-first.com/blog/starlink-uae-licence-availability-2026/,Starlink UAE licence availability,AE maritime licence 2024 residential нет до 2026,4C,AE
+https://www.emirates247.com/news/emirates/etisalat-launches-first-5g-network-in-mena-region-2019-05-31-1.684842,Etisalat launches first 5G MENA,запуск AE май 2019,4C,AE
+https://germanpedia.com/eu-fastest-internet-speed/,GermanPedia EU fastest internet Ookla Dec 2025,медианная мобильная скорость AE PT PL DE,4C,"AE,PT,PL,DE"
+https://w3.unece.org/SDG/en/Indicator?id=234,UNECE SDG 9.c.1 5G population coverage,покрытие 5G DE PL PT GB US UA по годам,4C,"DE,PL,PT,GB,US,UA"
+https://www.ofcom.org.uk/phones-and-broadband/coverage-and-speeds/connected-nations-update-spring-2024,Ofcom Connected Nations update Spring 2024,GB 5G premises 92% Jan2024,4C,GB
+https://resources.telegeography.com/5g-potential-in-europe,TeleGeography 5G Potential in Europe,запуски EE Vodafone абоненты и доля GB DE PL PT mid2024 UA нет 5G,4C,"GB,DE,PL,PT,UA"
+https://orbiteconomics.com/starlink-subscribers/,Orbit Economics Starlink subscribers,глобальные абоненты Starlink 2023-2025 SEC,4C,GLOBAL
+https://www.aap.com.au/aapreleases/cision20240228ae47820/,GSMA Intelligence 5G momentum 1.6bn,глобальные 5G подключения 2022-2023 операторы,4C,GLOBAL
+https://ssw.web.Docomo.ne.jp/orex/en/pressrelease/20200318.html,NTT Docomo launch 5G March 25 2020,запуск JP,4C,JP
+https://www.ookla.com/articles/japan-5g-q3-2025,Ookla Japan 5G Q3 2025,JP покрытие MIC скорость availability,4C,JP
+https://grupapolsatplus.pl/en/archive/plus-launches-first-and-only-commercial-5g-network-poland,Plus first commercial 5G Poland,запуск Plus 11.05.2020,4C,PL
+https://www.telecompaper.com/news/5g-grows-to-nearly-third-of-mobile-users-in-portugal--1530377,Telecompaper Portugal 5G ANACOM Q4 2024,PT абоненты и доля 5G,4C,PT
+https://mind.ua/en/publications/20249580-starlink-in-ukraine-how-to-connect-what-are-the-costs-traps-and-pitfalls,Mind.ua Starlink in Ukraine,UA терминалы 23000 цены спецтариф война,4C,UA
+https://www.engadget.com/2319572/how-much-starlink-cost-2020-vs-2026/,Engadget Starlink cost 2020 vs 2026,цены US 2020 2022 2023 запуск beta,4C,US
+https://www.mobileworldlive.com/verizon/verizon-stakes-5g-claim-with-mobile-launch/,Verizon stakes 5G claim Mobile World Live,запуск US Verizon и AT&T,4C,US
+https://ts2.tech/en/starlink-global-availability-and-impact-report/,Starlink Global Availability and Impact Report,даты Starlink US GB DE PL UA JP AE pending цены JP GB,4C,"US,GB,DE,PL,UA,JP,AE,PT"
+https://wow-emirates.com/all-you-want-to-know-about-dubais-e-scooter-permits/,E-Scooter Riding in Dubai rules and permits,цены и поездки 2023 гайд низкой надёжности,4E,AE
+https://www.wam.ae/en/details/1395303139307,Shared e-scooter trips 1 million 2022 RTA WAM,поездки разрешения районы Дубая,4E,AE
+https://ebikes-international.com/german-market-report-for-2023-shows-ebikes-at-53-surpass-bicycle-sales-at-47/,German Market Report 2023 ZIV,продажи и парк e-bike Германии,4E,DE
+https://www.berlin.de/en/getting-around/electric-scooter-sharing/,Electric Scooter Sharing Berlin.de,запуск шеринга Берлин июнь 2019,4E,DE
+https://www.berlin.de/en/getting-around/electric-scooter-sharing/5782900-5887714-tier.en.html,Dott former Tier Berlin.de,Tier с 2019; активация 1 евро; ребренд 2024,4E,DE
+https://www.bmv.de/SharedDocs/EN/Articles/StV/Roadtraffic/light-electric-vehicles-faq.html?nn=187598,BMV Personal Light Electric Vehicles FAQ,eKFV 2019 скорость возраст мощность,4E,DE
+https://tfl.gov.uk/info-for/media/press-releases/2025/may/tfl-publishes-new-data-on-london-s-e-scooter-rental-trial-as-wandsworth-joins-to-cover-even-more-of-the-capital,TfL e-scooter trial data May 2025,флот поездки боро парковки Лондона,4E,GB
+https://www.richmond.gov.uk/escooters,E-scooters Richmond upon Thames,цены Lime/Voi; правила триала,4E,GB
+https://techcrunch.com/2023/04/26/luup-raises-30m-ahead-of-japans-new-micromobility-rules/,Luup raises 30M TechCrunch,запуск флот порты Luup,4E,JP
+https://www.asahi.com/ajw/articles/14818632,Electric scooters will not require license Asahi,закон Японии 2023,4E,JP
+https://www.fun-japan.jp/en/articles/13652,LUUP Tokyo Tower Fun Japan,цены Luup и порты 2024,4E,JP
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7708937/,E-scooter sharing zones Poland dataset,операторы Варшавы август 2020,4E,PL
+https://www.nik.gov.pl/en/news/new-rules-for-scooters-a-follow-up-of-nik-s-recommendation.html,New rules for scooter users NIK,закон Польши 2021 скорость и возраст,4E,PL
+https://www.eu-startups.com/2018/12/voi-expands-to-lisbon/,VOI expands to Lisbon EU-Startups,запуск и цены Voi Лиссабон 2018,4E,PT
+https://en.ain.ua/2020/08/07/bolt-e-scooters-in-kyiv/,Bolt launches e-scooter rental in Kyiv,запуск и цены Bolt Киев,4E,UA
+https://en.ain.ua/2020/10/26/scroll-scooters-launches-in-kyiv/,Scroll scooters in partnership with Bird launches in Kyiv,запуск и цены Scroll/Bird,4E,UA
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12484279/,Micromobility Ukraine war stakeholders,операторы; закон 2023; уходы 2023-2024,4E,UA
+https://www.liga.net/en/economics/opinion/ot-igrushki-k-transportu-kak-elektrosamokaty-menyayut-oblik-gorodov-ukrainiy,Electric scooters in Ukraine LIGA,поездки Bolt 2024 и города 2025,4E,UA
+https://www.nyc.gov:443/html/dot/html/pr2021/pr21-015.shtml,NYC DOT three companies East Bronx pilot,операторы флот и цены NYC 2021,4E,US
+https://www.nyc.gov:443/html/dot/html/pr2022/expand-e-scooter-pilot-in-the-bronx.shtml,NYC DOT expand e-scooter pilot Bronx,поездки и флот фазы 2,4E,US
+https://solarquarter.com/2025/06/25/shams-dubai-rooftop-solar-initiative-connects-over-725-mw-to-grid-across-8430-buildings/,Shams Dubai connects over 725 MW,"AE мощность, здания, заявки",4F,AE
+https://greenion.de/en/eeg-verguetung-tabelle,German Feed-in Tariff EEG table,DE EEG тарифы 2023-2025,4F,DE
+https://www.brunner.de/en/service/subsidies/,Staatliche Foerderung fuer deine Heizung,DE BEG ставки и потолки,4F,DE
+https://www.carbonbrief.org/guest-post-heat-pumps-gained-european-market-share-in-2023-despite-falling-sales,Heat pumps gained European market share in 2023,"DE PL GB продажи и доли насосов, BUS",4F,"DE,PL,GB"
+https://www.surgepv.com/blog/solar-installation-cost-per-kwp-europe,Solar Cost per kWp Europe,Цены DE PL GB за кВт,4F,"DE,PL,GB"
+https://www.pv-magazine.com/2025/02/20/heat-pump-sales-dropped-across-large-european-markets-in-2024/,Heat pump sales dropped across large European markets in 2024,"EHPA 2024 агрегат, DE GB изменения",4F,"EU,DE,GB"
+https://www.solarpowerportal.co.uk/battery-storage/mcs-bess-and-heat-pumps-drive-record-year-for-small-scale-renewables-in-2024,MCS 2024 record year small-scale renewables,"GB MCS солнце, цена, насосы",4F,GB
+https://www.pv-magazine.com/2022/12/06/japan-on-track-to-hit-90-gw-of-pv-capacity-by-end-2023/,Japan on track to hit 90 GW PV,"JP мощность, FIT, цена за ватт",4F,JP
+https://besteon.pl/en/clean-air-my-heat-my-electricity-a-comparison-of-heat-pump-subsidies/,Comparison Clean Air My Heat My Electricity,"PL Czyste Powietrze, Moje Cieplo, Moj Prad",4F,PL
+https://reglobal.org/solar-power-outlook-for-eu-and-turkiye/,Solar Power Outlook for EU and Turkiye,SPE добавления PL PT 2023,4F,"PL,PT"
+https://www.erse.pt/en/communication/highlights/erse-releases-2024-electricity-self-consumption-report/,ERSE 2024 Electricity Self-Consumption Report,PT UPAC число и мощность,4F,PT
+https://www.iea.org/reports/policy-options-to-accelerate-distributed-solar-pv-in-ukraine/distributed-solar-pv-in-ukraine,Distributed solar PV in Ukraine IEA,"UA домохозяйства, кредит, зеленый тариф",4F,UA
+https://www.nrdc.org/stories/consumer-guide-inflation-reduction-act?gad_source=1&,Inflation Reduction Act Consumer Guide,"US ITC 30%, кредит насосов, HEAR, цена крыши",4F,US
+https://gsr.dididigital.de/modules/energy_supply/02_market_and_industry_trends/04_heatpumps,Market and Industry Trends Heat Pumps,"US отгрузки насосов 2023, контекст PL DE",4F,"US,PL,DE"
+https://blog.huntingcube.ai/tech-hiring-trends-dubai-2025-ai-cloud-fintech-talent-demand/,Tech Hiring Trends Dubai 2025: AI & Salary Guide,"Зарплаты AE 2025: AI/DS/DevOps/cyber и др, рост найма",5,AE
+https://pmc.ncbi.nlm.nih.gov/articles/PMC9914661/,Doctor for Every Citizen telehealth DHA (PMC),Телеконсультации DHA Дубай 2020-2021,5,AE
+https://soltech.solutions/wiki/shams-dubai-net-metering-vs-other-emirates-2026,Shams Dubai buildings and capacity (DEWA figures via SOLTECH),"Крышные СЭС Дубая 2019-2025, 111 монтажных компаний",5,AE
+https://www.aljazeera.com/news/2022/5/10/foreign-food-delivery-drivers-stage-rare-strike-in,Talabat food delivery drivers go on rare strike in Dubai (Al Jazeera 2022),"Заработок курьеров Talabat AE 2022, противоречия",5,AE
+https://www.mutant.ae/insights/marketing-salaries-dubai,"Digital Marketing Salary in Dubai (Mutant, Hays/MCG)",SMM/маркетинг зарплаты AE 2025,5,AE
+http://umweltbundesamt.de/indikator-beschaeftigte-im-bereich-erneuerbare,Indikator: Beschaeftigte im Bereich Erneuerbare Energien,"прямая занятость ВИЭ DE 276000 в 2023, +2.3% 2010-2023",5,DE
+https://data.pispace.eu/indicators/ict-specialists-share,ICT specialists in employment by country 2025 | PiSpace,доля ICT-специалистов DE 2018-2025 Eurostat isoc_sks_itspt,5,DE
+https://energiewende-tipps.de/energiewende-ist-jobmotor-fuer-deutschland/,Energiewende ist Jobmotor fuer Deutschland,"ВИЭ DE: брутто 406300, PV 98600, ветер 124600, тепловые насосы 71700 (2023), вакансии Energiewende 2019/2024",5,DE
+https://invokely.ai/en/ict-specialists-employment/germany,ICT specialists Germany Eurostat,доля ICT 2018-2025,5,DE
+https://thorstenmeyerai.com/reality-check/self-checkout-and-kiosks-when-the-customer-does-the-work-work-after-work-ep-24/,Self-Checkout and Kiosks | Thorsten Meyer AI,"self-checkout DE EHI авг 2025: 10366 магазинов, 38000+ машин, 710000 касс",5,DE
+https://www.aerzteblatt.de/news/psychotherapie-padiatrie-videosprechstunden-ambulante-versorgung-verzeichnet-plus-0efdb888-fc11-43de-abfd-2e81069a3a4a,Psychotherapie Paediatrie Videosprechstunden | Aerzteblatt,"видеоконсультации DE 2.7 млн в 2024, доли GP/психотерапии, Zi",5,DE
+https://www.bdzv-relevant.de/bdzv/bdzv-bericht-so-lief-2023-fuer-die-deutschen-zeitungen/,BDZV-Bericht: So lief 2023 fuer die deutschen Zeitungen,"тиражи print/e-paper DE 2023 и Q1 2024, выручка газет 2023",5,DE
+https://www.businesscoot.com/en/study/the-call-centre-market-germany,Call centre market in Germany | Businesscoot,"колл-центры DE Eurostat: 99253 занятых и оборот 2023-2024, чат/войсботы",5,DE
+https://careermetrics.co.uk/blog/uk-tech-salaries-2026-cyber-data-developers/,UK Tech Salaries (ONS ASHE 2025 analysis),медианы и jobs по IT-профессиям 2021-2025,5,GB
+https://data.fca.org.uk/artefacts/NSM/RNS/5572277.html,Deliveroo FY2024 preliminary results FCA RNS,"райдеры ~135k глобально, заказы/выручка 2023-2024",5,GB
+https://jobfacts.uk/jobs/retail-cashiers-and-check-out-operators/,Retail cashiers UK JobFacts/ONS,"зарплата кассиров, объявления 2018-2025",5,GB
+https://mcscertified.com/mcs-hits-record-number-of-certified-contractors/,MCS record certified contractors,GB solar/heat pump contractors и установки 2019-2025,5,GB
+https://www.aboutchromebooks.com/prompt-engineering-salary-statistics/,Prompt Engineering Salary Statistics AboutChromebooks,"UK IT Jobs Watch ads/медианы 2024-2025, US Glassdoor/BLS benchmark",5,GB
+https://hoticeglobal.com/blog/marketing/vtuber-marketing-japan/,VTuber Marketing in Japan (Yano Research),Рынок VTuber JP 2023-2025 и сегменты,5,JP
+https://shigoto-zukan.org/en/japan/data-scientist,"Data Scientist in Japan (Shigoto Zukan, MHLW)",Зарплата и openings ratio data scientist JP,5,JP
+https://www.irena.org/Digital-Report/Renewable-energy-and-jobs-Annual-review-2023,IRENA Renewable energy and jobs: Annual review 2023,Solar PV jobs и мощности JP 2022,5,JP
+https://www.nippon.com/en/articles/-/54914,AI Improved Accuracy Squeezes Translation Industry in Japan (Nippon.com/TSR),Продажи/прибыль 100 переводческих компаний JP FY2022/FY2025,5,JP
+https://www.nri.com/en/media/journal/20190708.html,Shortage of IT Human Resources in the Digital Era (NRI/METI),Дефицит IT-кадров JP прогноз 2020,5,JP
+https://www.stat.go.jp/english/data/nenkan/71nenkan/zenbun/en71/book/pageindices/index682.html,"Japan Statistical Yearbook 2022, newspaper circulation",Тиражи газет JP 2018-2020,5,JP
+https://www.tokyodev.com/articles/software-developer-salaries-in-japan,Software Developer Salaries in Japan (TokyoDev),"Медианы DS/DevOps/cloud JP 2025, ряд TokyoDev 2019-2025 и MHLW 2020-2024; открытая страница",5,JP
+https://www.tsukuba.ac.jp/en/research-news/20261015140000.html,Telemedicine Use Increased in Japan (Univ of Tsukuba),Доля использовавших телемедицину JP 2020/2024,5,JP
+https://programs.com/resources/total-cybersecurity-pros/,Number of Employed Cybersecurity Professionals (ISC2 via Programs.com),Cybersecurity workforce/gap JP и AE 2023-2024,5,JP/AE
+http://arxiv.org:443/abs/2106.12827,arXiv gig economy in Poland,"PL доля платформенных работников 2018-2020, открыта",5,PL
+https://axendi.com/blog/poland-back-office-services-for-banks/,Axendi Poland back-office ABSL,"PL BSS центры/занятость/front-office доля, открыта",5,PL
+https://bulldogjob.com/it-report/2024/salaries,Salaries in IT and Tech - Polish IT Community Report 2024,зарплаты по специализациям/договорам/городам 2022-2024,5,PL
+https://bulldogjob.pl/readme/wynagrodzenia-w-it-na-co-moga-liczyc-polscy-pracownicy,Bulldogjob IT earnings 2025,PL средние DS/ML/AI и DevOps UoP/B2B 2024/2025,5,PL
+https://kig.pl/aktualnosc-ekonomicz/place-polakow-wrzesniowy-raport-gus/,KIG GUS wages September 2024,"PL GUS зарплаты information-communication и экономика, открыта",5,PL
+https://managerplus.pl/wynagrodzenia-w-it-w-2025-r-kto-wygral-kto-stracil-co-przyniesie-2026,Manager+ No Fluff Jobs IT salaries 2025,"PL вилки Security/DevOps/AI/Data 2025, доли вакансий",5,PL
+https://www.pbc.pl/wp-content/uploads/2025/03/Raport_Audyt_PBC_2024.pdf,Audyt PBC 2024 report,"PL тираж аудируемой прессы и охват print/digital 2024, открыт PDF",5,PL
+https://www.randstad.pl/blog-hr/rekrutacja-pracownikow/co-warto-dzis-wiedziec-o-rynku-pracy-w-sektorze-oze/,Randstad OZE labour market Poland,"PL занятость ВИЭ/PV/ветер 2023-2024, открыта",5,PL
+https://invokely.ai/en/ict-specialists-employment/portugal,ICT specialists Portugal Eurostat,доля ICT 2018-2025,5,PT
+https://rejobs.org/pt/empregos-na-energia-solar,Empregos em energia solar | Rejobs.org,"мощности/генерация солнца PT, зарплаты установщиков PT и DE 2025, solar jobs DE 128000",5,PT
+https://www.apcontactcenters.pt/_files/ugd/43c603_98acb83a152a4e878fcb68c0f9eee280.pdf,Estudo de Caracterizacao e Benchmarking 2025 da APCC (press release),"контакт-центры PT: 64529 в выборке, вселенная 115000, зарплаты операторов/супервизоров 2023-2024, GenAI 35%, боты 14%",5,PT
+https://www.edstellar.com/blog/skills-in-demand-in-portugal,Top 10 In-Demand Skills in Portugal for 2026 | Edstellar,"вакансии IEFP, занятость/безработица INE, зарплаты Hays/Damia/Landing.jobs, ВИЭ 67000",5,PT
+https://www.erc.pt/en/about-erc-/news/-regulatory-report-2024-%E2%80%93-key-highlights/,Regulatory Report 2024 Key highlights | ERC,"периодические издания PT 1675 в 2024 (-40% с 2010), 83 муниципалитета без изданий",5,PT
+https://www.pordata.pt/en/portugal/average+monthly+earnings+of+employees+total+and+by+sex-375,Average monthly earnings of employees total and by sex | Pordata,средний месячный заработок PT 2018-2024,5,PT
+https://www.randstad.pt/candidatos/carreiras/social-media-manager/,Social media manager | Randstad Portugal,зарплата SMM PT 1010 EUR/мес по Jobted,5,PT
+https://www.tugadaily.com/news/teleconsultas-hospitais-sns-2026/,As teleconsultas nos hospitais do SNS | Tugadaily,телемедицина больниц SNS PT 2019-2025 по Portal da Transparencia,5,PT
+https://business-broker.com.ua/blog/zarplata-blohera-v-ukraini-skilky-realno-mozhna-zarobyty-shchomisiatsia/,Business Broker blogger earnings Ukraine,"UA диапазоны дохода блогеров 2025, открыта слабый источник",5,UA
+https://dou.ua/lenta/articles/salary-report-devops-summer-2025/,DOU DevOps SRE Security SysAdmin summer 2025,"UA медианы DevOps/DS/Security/SRE 2025, выборки",5,UA
+https://dou.ua/lenta/articles/top-it-earners-2026/,DOU top IT earners 2026 (data Dec 2025),"UA медиана/средняя, доли >6000 USD по DevOps и DS/ML/AI 2023/2025",5,UA
+https://medicine.rayon.in.ua/news/600415-u-dodatku-helsi-pokrashchili-kontrol-dlya-patsientiv-ikhnikh-medichnikh-zapisiv,Rayon Helsi app 2023,UA Helsi пользователи/брони/онлайн-консультации/врачи 2023,5,UA
+https://axis-intelligence.com/gig-economy-statistics/,Gig Economy Statistics Axis Intelligence,US Fed SHED/BLS/Pew и GB CIPD-ONS gig counts/shares,5,US
+https://backlinko.com/doordash-users,DoorDash statistics,курьеры и заработок 2021-2024,5,US
+https://doordash2024.publicfirst.co/,DoorDash Delivering the Goods Public First 2024,"Dashers >7млн, заработок >$16млрд, часы/недели 2024",5,US
+https://keepp.link/blog/creator-economy-statistics,Creator Economy Statistics Keepp,"US creator ad spend IAB, YouTube/TikTok jobs, Goldman/Adobe global",5,US
+https://link.springer.com/article/10.1186/s12962-026-00856-4,Telehealth utilization MEPS 2020-2023 Springer,"доля telehealth визитов по годам, платежи",5,US
+https://www.bls.gov/OOH/construction-and-extraction/solar-photovoltaic-installers.htm,Solar Photovoltaic Installers BLS OOH,"медиана, jobs, outlook +37%, openings 2025",5,US
+https://www.bls.gov/OOH/installation-maintenance-and-repair/wind-turbine-technicians.htm,Wind Turbine Technicians BLS OOH,"медиана, jobs, outlook +30%, openings 2025 (открыта)",5,US
+https://www.bls.gov/OOH/sales/cashiers.htm,Cashiers BLS OOH,"медиана, jobs, outlook, openings, p10/p90 2025",5,US
+https://www.bls.gov/ooh/computer-and-information-technology,Computer and Information Technology Occupations BLS OOH,медианы 2025 по IT-профессиям США,5,US
+https://www.bls.gov/ooh/installation-maintenance-and-repair/heating-air-conditioning-and-refrigeration-mechanics-and-installers.htm,Heating AC Refrigeration Mechanics Installers BLS OOH,прокси установщиков тепловых насосов: медиана/jobs/outlook 2025,5,US
+https://www.bls.gov/ooh/media-and-communication/home.htm,Media and Communication Occupations BLS OOH,"медианы редакторов/авторов/фотографов/видео 2025, openings",5,US
+https://www.bls.gov/ooh/media-and-communication/interpreters-and-translators.htm,Interpreters and Translators BLS OOH,"медиана, jobs, outlook +2%, openings 2025",5,US
+https://www.bls.gov/ooh/media-and-communication/public-relations-specialists.htm,Public Relations Specialists BLS OOH,"SMM-прокси: медиана, jobs, outlook, соцсети в обязанностях",5,US
+https://www.bls.gov/ooh/media-and-communication/reporters-correspondents-and-broadcast-news-analysts.htm,News Analysts Reporters Journalists BLS OOH,"медиана, jobs, outlook -6%, газетная медиана/доля 2025",5,US
+https://www.bls.gov/ooh/office-and-administrative-support/customer-service-representatives.htm,Customer Service Representatives BLS OOH,"медиана, jobs, outlook -5%, openings 2025",5,US
+https://www.fairhealth.org/press-release/in-december-telehealth-utilization-increased-nationally-and-in-every-region-except-the-west-where-it-decreased,FAIR Health telehealth Dec 2024,доля telehealth claim lines,5,US
+https://economictimes.ae/economy/electricity-and-water-tariffs/,UAE Electricity and Water Tariffs,базовый тариф DEWA Дубай ступени,6,AE
+https://en.aletihad.ae/news/business/4456680/uae-sees-dh6-6b-in-mobile-phone-imports-as-sellers-turn-to-5,UAE mobile phone imports IDC,средняя цена смартфона AE 2023,6,AE
+https://gulfnews.com/business/aviation/air-arabia-launches-mega-sale-to-top-destinations-including-india-fly-one-way-from-dh149-1.500213426,Air Arabia mega sale Gulf News,акционные тарифы Air Arabia 2025,6,AE
+https://hatief.com/apple-iphone-12-pro/,iPhone 12 Pro Price in UAE & Dubai,цены iPhone 12-14 Pro AE,6,AE
+https://jomla.ae/en/product/xiaomi-m365-pro-black-electric-scooter/,Xiaomi M365 Pro Jomla,электросамокат Xiaomi AE 1550,6,AE
+https://reviewcentralme.com/2020/09/17/sony-officially-announces-the-playstation-5-pricing-details-releasing-this-november/,Sony PlayStation 5 pricing UAE,PS5 AE 2099 запуск 2020,6,AE
+https://solarmatch.ae/guides/solar-panel-cost-dubai-villa/,Solar Panel Price in Dubai,диапазон установки 5кВт AE,6,AE
+https://www.digitalmusicnews.com/2018/11/14/spotify-official-uae-mena-launch/,Spotify launches in UAE and MENA,Spotify Premium AE 19.99 запуск 2018,6,AE
+https://www.esquireme.com/gaming/48160-you-can-now-pre-order-xbox-series-x-and-s-in-the-uae,You can now pre-order Xbox Series X and S in the UAE,Xbox Series X AE 2100 предзаказ 2020,6,AE
+https://www.khaleejtimes.com/entertainment/netflix-warner-bros-paramount-bid-impact-uae-viewers,Netflix-Warner Bros deal UAE viewers,Netflix Standard AE 39 до 2024 и 49 после,6,AE
+https://www.picodi.com/ae/bargain-hunting/price-of-subscriptions,Subscription services prices Picodi UAE,Netflix и Spotify AE октябрь 2022,6,AE
+http://www.frankfurt-live.com/fitnessketten-bauen-ihren-marktanteil-weiter-aus,Fitnessketten bauen ihren Marktanteil weiter aus,средний взнос фитнеса DE 2024 Deloitte/DSSV,6,DE
+https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20250506-2,Eurostat household electricity 2024,Электричество DE H2 2024,6,DE
+https://gruenes.haus/photovoltaik-preisentwicklung/,Die Preisentwicklung von Photovoltaik (bis März 2026),солнечная установка 5 кВт DE 2018-2025,6,DE
+https://movieradar.tv/abo-preise,Streaming-Abo-Preise: alle Erhöhungen seit 2019 | MovieRadar,хроника Netflix Standard DE 2018-2025,6,DE
+https://nielseniq.com/global/de/news-center/2022/herausfordernde-zeiten-fur-den-unterhaltungselektronikmarkt/,Herausfordernde Zeiten für den Unterhaltungselektronikmarkt,средняя цена ТВ DE H1 2021 и H1 2022 GfK,6,DE
+https://platprices.com/blog/168-ps5-price-history,PS5 Price History: Every Increase Since the 2020 Launch - PlatPrices,PS5 Европа 499.99 -> 549.99 в августе 2022,6,DE
+https://www.allround-pc.com/news/xiaomi-stellt-zwei-neue-e-scooter-mit-strassenzulassung-vor,Xiaomi stellt zwei neue E-Scooter mit Straßenzulassung vor,Xiaomi Mi Electric Scooter Pro 2 = 549 и 1S = 399 в 2020,6,DE
+https://www.appticker-news.de/news/iphone-17-pro-iphone-17-pro-max-das-sind-apples,iPhone 17 Pro & iPhone 17 Pro Max: Das sind Apples neue Flaggschiffe!,iPhone 17 Pro DE 1299 в 2025,6,DE
+https://www.bitkom.org/Presse/Presseinformation/Smartphone-Markt-Konjunktur-Trends-2023,Mehr als 38 Milliarden Euro Umsatz rund um Smartphones,"ASP смартфонов DE 2022 = 549, прогноз 2023",6,DE
+https://www.bitkom.org/Presse/Presseinformation/Smartphone-Markt-waechst-368-Milliarden-Euro,"Markt rund um Smartphones wächst auf 36,8 Milliarden Euro",ASP смартфонов DE 2021 = 539,6,DE
+https://www.bitkom.org/Presse/Presseinformation/mehr-als-40-Mrd.-Euro-Umsatz-Smartphones,Erstmals mehr als 40 Mrd. Euro Umsatz rund um Smartphones,"ASP смартфонов DE 2024 = 591, прогноз 2025 = 605",6,DE
+https://www.cio.de/article/4044407/iphone-17-pro-so-teuer-koennte-das-naechste-iphone-werden.html,iPhone 17 Pro: So teuer könnte das nächste iPhone werden,цены iPhone Pro DE 2019-2024,6,DE
+https://www.computerbase.de/news/apps/musikstreaming-spotify-premium-wird-noch-teurer-als-erwartet.93886/,Musikstreaming: Spotify Premium wird noch teurer als erwartet,Spotify Premium DE 9.99/10.99/12.99,6,DE
+https://www.electrify-europe.eu/en/electricite/prix/,Electricity prices in Europe | Electrify Europe,"электричество DE H1 2018-2025, Eurostat nrg_pc_204",6,DE
+https://www.ffa.de/files/dokumentenverwaltung/Kinoergebnisse-ab-2025/1%20Kino-%20und%20Filmergebnisse/Kino-%20und%20Filmergebnisse%202025.pdf,Kino-und Filmergebnisse 2025,средний билет DE 2021-2025 FFA,6,DE
+https://www.nextpit.de/tests/amazon-echo-dot-5rd-gen-test,Amazon Echo Dot 5 im Test: Aller Anfang ist rund!,Echo Dot 5 рекомендованная цена около 65 евро,6,DE
+https://www.ziv-zweirad.de/ziv-marktdaten-fahrraeder-und-e-bikes-2023-die-zahlen-im-detail/,ZIV-Marktdaten Fahrräder und E-Bikes 2023: Die Zahlen im Detail,средняя цена e-bike DE 2022-2023,6,DE
+https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,Netflix Price History: UK & US Price Hikes,Netflix Standard GB и US по годам,6,GB
+https://pennypast.co.uk/spotify-index,Spotify price history UK,Spotify Premium GB по годам,6,GB
+https://solar.org.uk/costs/price-history/,Solar panel price history UK solar.org.uk,Медиана DESNZ/MCS GBP/kW по финансовым годам,6,GB
+https://thepointsguy.com/airline/here-are-19-of-the-cheapest-destinations-to-fly-to-from-londons-airports,19 cheapest destinations from London The Points Guy,Стартовые return тарифы из Лондона 2023,6,GB
+https://vgsources.com/ps5-price-increases-in-multiple-countries-2022-2025-and-2026/,PS5 Price Increases by Market,PS5 disc RRP GB 2022/2025 и US запуск,6,GB
+https://www.bfi.org.uk/news/official-2022-statistics,BFI Official 2022 statistics,"Средний билет кино UK 2019,2021,2022",6,GB
+https://www.gov.scot/publications/fuel-poverty-scenario-modelling-based-on-ofgem-energy-price-caps-up-to-april-to-june-2026/,Fuel Poverty Scenario Modelling Ofgem caps gov.scot,Ofgem cap electricity p/kWh GB,6,GB
+https://www.iphonenation.com/history/,iPhone price history by year,Стартовые цены стандартных iPhone GB и US,6,GB
+https://www.purexbox.com/features/xbox-series-xs-how-their-prices-have-changed-over-the-past-five-years,Xbox Series X|S price changes,Xbox Series X GB и US,6,GB
+https://www.refurb.me/gb/stats/macbook-air,MacBook Air Release Dates UK refurb.me,Стартовые цены MacBook Air GB,6,GB
+https://www.techadvisor.com/article/1137378/amazon-echo-dot-5.html,Amazon Echo Dot 5 Tech Advisor,Echo Dot 5 цена GB и US 2022,6,GB
+https://www.techadvisor.com/article/2023751/iphone-16-3.html?newsid=1804&pagepos=9,Apple iPhone 16 Tech Advisor,iPhone 16 стартовая цена GB и US 2024,6,GB
+https://www.whathifi.com/tv-home-cinema/televisions/when-is-the-best-time-to-buy-an-oled-i-did-a-deep-dive-on-the-price-history-of-the-lg-c5-and-found-the-exact-time-to-purchase,LG C5 price history What Hi-Fi,LG C5 55 стартовая цена GB и US 2025,6,GB
+https://4k8ktv.jp/en/2026/12/05/netflix-price-2026/,Netflix price hike history Japan,история цен Netflix Standard JP,6,JP
+https://everymac.com/devices/global-prices/all-msrp-iphone-pro-prices-in-japan.html,Original Prices for All iPhone Pro in Japan,стартовые цены iPhone Pro JP 2019-2025,6,JP
+https://hdt.jp/2025/03/06/apple-unveils-macbook-air-with-m4-chip-a-refined-update-to-the-ultra-portable-lineup/amp/,MacBook Air M4 Japan,MacBook Air M4 JP 164800 и цена предшественника,6,JP
+https://olmack.com/countries/japan/,Energy in Japan Olmack,цена кВтч домохозяйств JP 2021-2025,6,JP
+https://sony.mediaroom.com/2016-09-07-Sony-Interactive-Entertainment-To-Launch-Slimmer-And-Lighter-PlayStation-4-In-September-Available-At-29-980-Yen-299-299-And-259,Sony PS4 Slim launch 29980 yen,PS4 Slim MSRP JP 29980 без налога,6,JP
+https://thisis-japan.com/japans-movie-ticket-prices-soar-to-2200-yen-exploring-cinema-trends-and-costs-in-2025/,Japan movie ticket prices 2200 yen,история цен билетов кино JP,6,JP
+https://www.flypeach.com/application/files/7417/0599/7437/2024123-Press-Release-J.pdf,Peach press release 2024 summer schedule,тарифы Peach из Токио 2024,6,JP
+https://www.solar-partners.jp/contents/102269.html,Solar Partners price survey 2024,средняя цена установки 5кВт JP 2023,6,JP
+https://www.creatoreconomyiq.com/news/what-s-the-value-of-spotify-subscription-across-100-music-markets,Value of Spotify Subscription 100 markets,Spotify JP 980 и AE 19.99 конец 2021,6,JP/AE
+https://www.gadgets360.com/mobiles/features/iphone-17-global-price-comparison-cheapest-country-9248694,iPhone 17 Price US vs UAE vs India,iPhone 17 Pro JP и AE 2025,6,JP/AE
+https://android.com.pl/tech/636996-ewolucja-iphone-cena-od-pierwszego-do-najnowszego-polska/,Android.com.pl эволюция iPhone,стартовые цены iPhone PL 2018–2023,6,PL
+https://boxofficelab.pl/static/58abc98ff18cc3b67b9d6004c839a706/Raport_PISF_2020_0411.pdf,PISF Box Office Polska 2020,средняя цена билета в кино PL 2018–2020,6,PL
+https://dealavo.com/pl/jak-podatek-handlowy-i-wzrost-kursu-dolara-wplynal-na-ceny-tabletow-i-smartfonow-drozej-az-o-4-w-3-miesiace/,Dealavo смартфоны PL,средняя цена предложения смартфона PL 2020–2021,6,PL
+https://enerad.pl/ceny-pradu/,Enerad ceny prądu,электричество PL G11 brutto 2018–2024,6,PL
+https://gaming.komputronik.pl/g/playstation-5-premiera-cena-gry/,Komputronik Gaming PS5,PS5 PL около 2499 PLN в 2022,6,PL
+https://gaming.komputronik.pl/g/xbox-series-x-i-xbox-series-s/,Komputronik Gaming Xbox,Xbox Series X PL премьера 2020: 2249 PLN,6,PL
+https://lepiej.tauron.pl/zielona-energia/ile-kosztuje-fotowoltaika-koszt-instalacji-i-urzadzen/,Tauron fotowoltaika,солнечная установка 5 кВт PL 2023: 17–25 тыс. PLN,6,PL
+https://www.chip.pl/2025/08/spotify-zdrozeje-wrzesien-czas-na-zmiany,CHIP Spotify PL,"Spotify PL 19,99 до янв.2024, 23,99 в 2024–2025",6,PL
+https://www.instalki.pl/news/tv-audio/jakie-telewizory-maja-polacy-hd-ready-wciaz-na-topie-tv-4k-w-ofensywie/,Instalki/GfK телевизоры PL,"средняя цена ТВ PL 2023: 2809 PLN, 55 дюймов 3289",6,PL
+https://www.sharesub.com/pl/brand/netflix?template=netflix-premium-bez-telewizji,Sharesub Netflix PL,"Netflix Premium PL: 52 до авг.2021, 60, 67 с авг.2024",6,PL
+https://www.tabletowo.pl/serwisy-platformy-streamingowe-vod-w-polsce-porownanie-2026/,Tabletowo VOD PL,Netflix PL Standard 43 PLN до авг.2024,6,PL
+https://data.pispace.eu/countries/portugal/electricity-price-households,Electricity price for households in Portugal,"электричество PT H1 2018-2025, Eurostat nrg_pc_204",6,PT
+https://everymac.com/devices/global-prices/all-msrp-iphone-prices-in-portugal.html,Original Prices for All iPhone in Portugal (2007-Current): EveryiPhone.com,стартовые цены iPhone Pro PT 2018-2025,6,PT
+https://ica-ip.pt/fotos/downloads/2ica_2025_estatistica_low-abril_181559347968b1a5a6a8eb4.pdf,FACTS AND FIGURES (ICA),средний билет PT 2020-2024 ICA,6,PT
+https://platprices.com/blog/168-ps5-price-history,PS5 Price History: Every Increase Since the 2020 Launch - PlatPrices,PS5 Европа 499.99 -> 549.99 в августе 2022,6,PT
+https://www.digitalmusicnews.com/2023/07/24/spotify-price-increases-july-2023/,"Spotify Price Increases Arrive in the U.S., 50+ Other Markets",Spotify Premium PT 7.99 с июля 2023,6,PT
+https://www.leak.pt/aumento-no-spotify/,O aumento do Spotify afinal não é assim tão pesado por isto!,Spotify Premium PT 8.99 с сентября 2025,6,PT
+https://www.leak.pt/netflix-aumentou-os-precos-em-portugal/,Netflix aumentou os preços em Portugal,Netflix Standard PT 10.99 -> 11.99 в августе 2021,6,PT
+https://www.myselfstudio.pt/en/blog/fitness-in-portugal-data-2026,Fitness in Portugal: Data and Statistics [2026 Study],средняя плата за фитнес PT 2023-2024 AGAP,6,PT
+https://www.netthings.pt/2022/06/oppo-marca-que-se-implantou-em-portugal-nos-ultimos-anos.html,"Oppo, a marca que se implantou em Portugal nos últimos anos",средняя цена смартфона PT 345 по GfK,6,PT
+https://24tv.ua/business/vartist-pidpiski-spotify-ukrayini-yaki-tarifi-dostupni-yih-perevagi_n2711108/amp,24tv Spotify UA,"Spotify UA Individual 4,99 USD, дек.2024",6,UA
+https://fin.informator.ua/uk/yak-zakonno-vstanoviti-domashni-sonyachni-eklektrostanciji-z-1-lipnya-pravila-minyayutsya,Informator СЕС UA,солнечная станция 5 кВт UA 2024: около 90000 UAH,6,UA
+https://gagadget.com/uk/80190-vid-39-999-grn-do-62-499-grn-vidomi-tsini-iphone-13-pro-ta-iphone-13-pro-max-v-ukrayini-amp/,Gagadget iPhone 13 Pro UA,iPhone 13 Pro UA 2021: 39999 UAH,6,UA
+https://repetitor.ua/skilky-koshtuye-kilovat-elektroenergiyi-dlya-naselennya-v-ukrayini-u-2025-roczi/,Repetitor тарифы UA,электричество UA 2022–2025,6,UA
+https://shoppingpl.com/post/257-litaky-do-polshchi-rozklad-rukhu-ta-tsiny-na-kvytky-u-2019-rotsi,Shoppingpl рейсы Киев–Польша 2019,цены «от» в одну сторону EUR по 8 маршрутам 2019,6,UA
+https://tech.liga.net/ua/ukraine/article/kak-ukraintsam-sekonomit-na-serialah-i-muzyke-izuchili-tseny-na-podpiski,Liga.net подписки UA,"Netflix UA Standard EUR 2021, Spotify UA 4,99 USD 2021",6,UA
+https://vertigo.com.ua/playstation-vs-xbox-vybyraiemo-ihrovu-konsol-novoho-pokolinnia/,Vertigo PS5 vs Xbox UA,PS5 UA 2020: 16799 UAH; Xbox официально не продавался,6,UA
+https://www.kinometro.ru/materials/show/name/kurs-na-zapad0109,Кинобизнес Украина,средняя цена билета в кино UA 2019–2021,6,UA
+https://www.ukr.net/news/details/technologies/79452922.html,UKR.NET/GfK смартфоны UA,средняя цена смартфона UA 5800 UAH 2019–2020,6,UA
+https://applescoop.org/story/every-macbook-air-in-order-all-28-models-2008-to-m5,Every MacBook Air in order AppleScoop,Стартовые цены MacBook Air US,6,US
+https://electrek.co/2018/05/01/xiaomi-m365-electric-scooter-review/,Xiaomi m365 electric scooter review Electrek,Xiaomi M365 цена US 2018,6,US
+https://escape.flights/domestic-airfare-sale-new-york-newark-to-from-various-domestic-destinations-90-149-r-t-boston-chicago-nashville-pittsburgh-more-mostly-nov-mar-united-jetblue-delta-america/,Domestic Airfare Sale New York Escape Flights,Акционные return тарифы из Нью-Йорка 2023,6,US
+https://filmgrail.com/research/average-movie-ticket-price/,Average Movie Ticket Price US,Средний билет кино US по годам,6,US
+https://findcheapstreaming.com/blog/the-complete-history-of-netflix-price-hikes/,Netflix Price History: UK & US Price Hikes,Netflix Standard US по годам,6,US
+https://mapsub.com/pricing/planet-fitness-price-history/,Planet Fitness Membership Cost History,Planet Fitness Classic US по годам,6,US
+https://mapsub.com/pricing/spotify-price-history/,Spotify Premium Price History,Spotify Premium US по годам,6,US
+https://newsroom.spotify.com/tag/price-increases/,Spotify price increases newsroom,"Spotify Premium US 2023, даты волн по странам",6,US
+https://panelcensus.com/rankings/price-trends,Solar price trends PanelCensus,Медиана LBNL USD/W US по годам,6,US
+https://platprices.com/blog/168-ps5-price-history,PS5 Price History PlatPrices,PS5 US/EU/UK 2020-2025,6,US
+https://vgsources.com/ps5-price-increases-in-multiple-countries-2022-2025-and-2026/,PS5 Price Increases by Market,PS5 disc RRP US,6,US
+https://www.businesswire.com/news/home/20230301005472/en/Global-Smartphone-Shipments-Expected-to-Decline-1.1-in-2023-as-Recovery-Is-Pushed-Forward-into-2024-Amidst-Weak-Demand-According-to-IDC-Tracker,IDC Global Smartphone Shipments Business Wire,Глобальный ASP 2019 и 2022,6,US
+https://www.cabletv.com/netflix/pricing,Netflix pricing history CableTV,Netflix Standard US 2018-2025,6,US
+https://www.eia.gov/electricity/annual/archive/2024/html/epa_02_07.html,EIA Table 2.7 Average Price of Electricity,Residential cents/kWh US 2018-2024,6,US
+https://www.iphonenation.com/history/,iPhone price history by year,Стартовые цены стандартных iPhone US,6,US
+https://www.purexbox.com/features/xbox-series-xs-how-their-prices-have-changed-over-the-past-five-years,Xbox Series X|S price changes,Xbox Series X US,6,US
+https://www.slideshare.net/slideshow/electronic-bicycles-are-a-growing-mode-of-transportation-around-the-world/274821559,Electronic bicycles presentation SlideShare,"Средняя цена e-bike US около 2600, исследование 2022",6,US
+https://www.techadvisor.com/article/1137378/amazon-echo-dot-5.html,Amazon Echo Dot 5 Tech Advisor,Echo Dot 5 цена US 2022,6,US
+https://www.techadvisor.com/article/2023751/iphone-16-3.html?newsid=1804&pagepos=9,Apple iPhone 16 Tech Advisor,iPhone 16 стартовая цена US 2024,6,US
+https://www.whathifi.com/tv-home-cinema/televisions/when-is-the-best-time-to-buy-an-oled-i-did-a-deep-dive-on-the-price-history-of-the-lg-c5-and-found-the-exact-time-to-purchase,LG C5 price history What Hi-Fi,LG C5 55 стартовая цена US 2025,6,US
+https://asianlite.com/2022/top-news/uae-central-bank-raises-base-rate/,UAE central bank raises base rate (Jul 2022),+75bp с 28.07.2022,7,AE
+https://centralbank.ae/media/0zrd25ln/cbuae-raises-the-base-rate-at-50-basis-points_en.pdf,CBUAE raises base rate 50bp (Dec 2022),3.9 to 4.4 с 15.12.2022,7,AE
+https://centralbank.ae/media/mghb3lk3/cbuae-raises-the-base-rate-at-25-basis-points_en.pdf,CBUAE raises base rate 25bp (Mar 2022),+25bp с 17.03.2022,7,AE
+https://centralbank.ae/media/mosnokus/cbuae-lowers-the-base-rate-by-50-basis-points_en.pdf,CBUAE lowers base rate by 50bp (Sep 2024),Base Rate 5.40 to 4.90 с 19.09.2024,7,AE
+https://economictimes.ae/economy/uae-interest-rates/,UAE Central Bank interest rate,Три снижения base rate в 2025 с датами,7,AE
+https://en.wikipedia.org/wiki/2024_United_Arab_Emirates_floods,2024 United Arab Emirates floods,"Наводнение 16.04.2024, ущерб, помощь",7,AE
+https://en.wikipedia.org/wiki/COVID-19_pandemic_in_United_Arab_Emirates,COVID-19 pandemic in the UAE,"Первый случай, школы, комендантский час, ослабление",7,AE
+https://en.wikipedia.org/wiki/Israel–United_Arab_Emirates_peace_agreement,Israel-UAE peace agreement,"Abraham Accords: объявление, подписание, вступление в силу",7,AE
+https://hindlaws.com/en/blog/uae-residence-visas-golden-green-work-family-residence-foreign-investors.html,UAE residence visas for foreign investors,"Decree-Law 29/2021, Cabinet Decision 65/2022, Golden/Green",7,AE
+https://iseteducation.org/business-events-tourism/expo-2020-dubai-case-study,Expo 2020 Dubai case study,"Expo даты и визиты, Expo City, COP28",7,AE
+https://u.ae/en/about-the-uae/digital-uae/data/data-protection-laws,Data protection laws - UAE Government,PDPL в силе с 02.01.2022,7,AE
+https://uaqftz.gov.ae/connect-uaq/uae-announces-reduced-working-week-to-boost-productivity,UAE reduced working week,Выходные сб-вс с 2022-01-01,7,AE
+https://uaqftz.gov.ae/uae-to-introduce-a-first-ever-corporate-tax-to-accelerate-development,UAE corporate tax,Корпоративный налог 9% с 2023-06-01,7,AE
+https://www.addleshawgoddard.com/en/insights/insights-briefings/2022/general/dubai-issues-new-virtual-assets-law/,Dubai virtual assets law,"Law No. 4 of 2022, VARA, даты",7,AE
+https://www.arabianbusiness.com/gcc/uae/uae-central-bank-cuts-base-rate-by-25bps,UAE central bank cuts base rate 25bp (Dec 2024),4.65 to 4.40 с 19.12.2024,7,AE
+https://www.arabianbusiness.com/gcc/uae/uae-culture-society/445618-dubai-eases-lockdown-restrictions-allows-movement-during-the-day,Dubai eases lockdown restrictions,"Ослабление локдауна 24.04.2020, метро 26.04",7,AE
+https://www.centralbank.ae/media/msqd2vyt/cbuae-raises-the-base-rate-at-75-basis-points_en.pdf,CBUAE raises base rate 75bp (Sep 2022),2.4 to 3.15 с 22.09.2022,7,AE
+https://www.centralbank.ae/media/rgzhkju5/cbuae-raises-the-base-rate-at-75-basis-points_en.pdf,CBUAE raises base rate 75bp (Nov 2022),3.15 to 3.90 с 03.11.2022,7,AE
+https://www.centralbank.ae/media/x1jezkmg/cbuae-raises-the-base-rate-at-25-basis-points_en.pdf,CBUAE raises base rate 25bp (Feb 2023),4.4 to 4.65 с 02.02.2023,7,AE
+https://www.khaleejtimes.com/business/uae-central-bank-raises-base-rate-by-25-basis-points,UAE Central Bank raises base rate (Jul 2023),5.15 to 5.40 с 27.07.2023,7,AE
+https://www.khaleejtimes.com/uae/uae-issues-landmark-reforms-to-civil-criminal-law,UAE landmark reforms to civil/criminal law,Реформы 07.11.2020,7,AE
+https://www.legal500.com/intelligence/united-arab-emirates/insurance/the-new-uae-unemployment-insurance-scheme-a-welcome-change,UAE unemployment insurance scheme,Страхование от безработицы с 2023-01-01,7,AE
+https://www.wam.ae/article/b62r0i3-cbuae-lowers-base-rate-basis-points,CBUAE lowers base rate 25bp (Nov 2024),4.90 to 4.65 с 08.11.2024,7,AE
+https://www.wam.ae/en/article/hszrengg-cbuae-raises-base-rate-basis-points,CBUAE raises base rate 50bp (May 2022),+50bp с 05.05.2022,7,AE
+https://www.wam.ae/en/article/hszrepp5-breaking-federal-supreme-council-elects-mohamed,Federal Supreme Council elects Mohamed bin Zayed President,Избрание президента 14.05.2022,7,AE
+https://www.wam.ae/en/details/1395303141678,UAE raises base rate by 25bp (Mar 2023),4.65 to 4.90 с 23.03.2023,7,AE
+https://www.wam.ae/en/details/1395303153737,CBUAE raises base rate 25bp (May 2023),4.90 to 5.15 с 04.05.2023,7,AE
+https://www.zawya.com/en/economy/gcc/borrowers-households-brace-for-higher-interest-rates-nok080nf,Borrowers brace for higher interest rates,Base Rate повышен до 0.4% в марте 2022,7,AE
+https://www.zawya.com/en/economy/gcc/uae-central-bank-increases-base-rate-by-75-bps-mauizios,UAE central bank increases base rate 75bp (Jun 2022),+75bp с 16.06.2022,7,AE
+https://www.zawya.com/en/world/middle-east/uae-fuel-prices-dip-to-lowest-in-8-months-here-is-how-petrol-rates-rose-and-fell-this-year-uqvtvtje,UAE fuel prices 2022,Super 98 по месяцам 2022,7,AE
+https://commission.europa.eu/news/ai-act-enters-force-2024-08-01_en,AI Act enters into force - European Commission,AI Act entry into force 1 Aug 2024,7,DE
+https://data.ipu.org/parliament/DE/DE-LC01/election/DE-LC01-E20210926&/,IPU Parline Germany Bundestag election 2021,"Election, coalition, Scholz dates",7,DE
+https://en.wikipedia.org/wiki/COVID-19_pandemic_in_Germany,COVID-19 pandemic in Germany - Wikipedia,"Lockdown, vaccination and restriction dates",7,DE
+https://en.wikipedia.org/wiki/Nord_Stream_pipelines_sabotage,Nord Stream pipelines sabotage - Wikipedia,"NS2 halt, gas flow cuts, explosions 26 Sep 2022",7,DE
+https://mykn.kuehne-nagel.com/news/article/germanys-rail-union-gdl-strikes-deal-with-deu-26-Mar-2024,Germany rail union GDL strikes deal - myKN Kuehne+Nagel,GDL strike rounds and 26 Mar 2024 agreement,7,DE
+https://static.eurofound.europa.eu/covid19db/cases/DE-2023-1_2883.html,Introduction of a citizen benefit - Eurofound,Buergergeld start and rates 2023-2024,7,DE
+https://www.BAMF.de/SharedDocs/Anlagen/EN/Forschung/Migrationsberichte/migrationsbericht-2023.html?nn=1748526,BAMF Migration Report 2023,Ukrainian refugees and asylum figures,7,DE
+https://www.base.bund.de/en/nuclear-safety/nuclear-phase-out/nuclear-phase-out.html,Nuclear phase-out in Germany - BASE,Nuclear shutdowns 2021 and 15 Apr 2023,7,DE
+https://www.centralbank.ie/statistics/interest-rates-exchange-rates/ecb-interest-rates,ECB Interest Rates - Central Bank of Ireland,ECB deposit facility rate history dates and values,7,DE
+https://www.deutschlandmuseum.de/en/history/calendar/2021-07-15-flooding-in-the-ahr-valley/,Flooding in Ahr Valley - Deutschlandmuseum Berlin,"Flood date, deaths, damage",7,DE
+https://www.energypolicy.columbia.edu/publications/understanding-germanys-gas-price-brake-balancing-fast-relief-and-complex-politics/,Understanding Germany Gas Price Brake - Columbia CGEP,"Gas price brake, protective shield, VAT cut",7,DE
+https://www.mindestlohn-kommission.de/en/Information-on-the-minimum-wage/Evolution-of-the-minimum-wage,Evolution of minimum wage - Mindestlohnkommission,Minimum wage rates 2022-2025,7,DE
+https://commonslibrary.parliament.uk/research-briefings/CBP-7960/,Brexit timeline - House of Commons Library,"Extension, election, withdrawal and transition dates",7,GB
+https://commonslibrary.parliament.uk/research-briefings/cbp-9068,Coronavirus history of English lockdown laws - Commons Library,England lockdown timeline,7,GB
+https://en.wikipedia.org/wiki/United_Kingdom_industrial_disputes_and_strikes_(2022%E2%80%93present),United Kingdom industrial disputes and strikes - Wikipedia,RMT and ASLEF strike dates and settlements,7,GB
+https://stateintegrity.org.uk/rates/national-living-wage,UK National Living Wage history - stateintegrity,NLW rates 2019-2025,7,GB
+https://www.bankofengland.co.uk/boeapps/database/Bank-Rate.asp?Travel=NIxSUx&FromSeries=1&ToSeries=50&DAT=RNG&FD=13&FM=Jan&FY=2017&TD=13&TM=Jan&TY=2017&FNY=&CSVF=TT&html.x=180&html.y=34&C=5JK&Filter=N,Bank of England Bank Rate history,Bank Rate changes 2020-2025 dates and values,7,GB
+https://www.gov.uk/government/news/uk-children-and-adults-to-be-safer-online-as-world-leading-bill-becomes-law,Online Safety Act becomes law - GOV.UK,Royal Assent 26 Oct 2023 and fines,7,GB
+https://www.gov.uk/government/publications/energy-bills-support/energy-price-guarantee-up-until-30-june-2023,Energy Price Guarantee - GOV.UK,EPG dates and typical bill,7,GB
+https://www.gov.uk/government/publications/immigration-information-for-ukrainians-in-the-uk-british-nationals-and-their-family-members/immigration-information-for-ukrainians-in-the-uk-british-nationals-and-their-family-members,Homes for Ukraine immigration information - GOV.UK,Scheme opening 18 Mar 2022 and terms,7,GB
+https://japan.kantei.go.jp/98_abe/actions/202004/_00037.html,Press Conference by the Prime Minister 30 April 2020,Дополнительный бюджет и выплата 100000 иен,7,JP
+https://www.bdo.global/en-gb/microsites/tax-newsletters/indirect-tax-news/issue-2-2019/japan-revision-of-japanese-consumption-tax-system,Revision of Japanese consumption tax system,Потребительский налог 10% и инвойсы 2023,7,JP
+https://www.bousai.go.jp/en/documentation/white_paper/pdf/2024/06_Appendix.pdf,Major Natural Disasters in Japan Appendix,Тайфуны ливни и землетрясение Ното,7,JP
+https://www.globalsecurity.org/military/world/japan/policy.htm,Japan - Security Policy,Стратегия безопасности 2022 и командование 2025,7,JP
+https://www.globalsecurity.org/military/world/japan/politics.htm,Japan - Politics,Выборы и премьер-министры Японии,7,JP
+https://www.iea.org/policies/16567-2022-comprehensive-emergency-measures-to-address-soaring-crude-oil-and-commodity-prices,2022 Comprehensive emergency measures Japan,Энергетические субсидии Японии 2022-2025,7,JP
+https://www.jftc.go.jp/en/about_jftc/annual_reports/2024.html,JFTC Annual Report FY2024,Закон о фрилансерах и мобильном ПО,7,JP
+https://www.kanpai-japan.com/node/8589,No More Border Closure in Japan After Covid Downgrade,Открытие границы и понижение класса COVID,7,JP
+https://www.nature.com/articles/s41598-024-78583-0,Local effects of NPIs in Japan,Периоды чрезвычайных мер Токио 2020-2022,7,JP
+https://www.nippon.com/en/articles/-/17743,Japan Lifts State of Emergency in All But Eight Prefectures,Хронология COVID Японии 2020,7,JP
+https://www.tochieye.com/en/terms/boj-rate-hike/,BOJ Policy Rate Hikes,Четыре изменения ставки Банка Японии 2024-2025,7,JP
+https://www.yourbright.co.jp/en/blog/specified-skilled-worker-guide/,Specified Skilled Worker System Guide,Миграционный статус SSW 2019-2024,7,JP
+https://atlas-politique.com/en/countries/pologne,Poland — Atlas politique,"Выборы, референдум, правительство PL 2019-2025",7,PL
+https://en.wikipedia.org/wiki/2024_Central_European_floods,2024 Central European floods,Наводнение Борис и стихийное бедствие PL,7,PL
+https://en.wikipedia.org/wiki/COVID-19_pandemic_in_Poland,COVID-19 pandemic in Poland,Даты пандемии и локдаунов PL,7,PL
+https://jakpolak.com/en/guides/800-plus-inflation-purchasing-power-2026/,Poland 800+ benefit,500+ универсализация 2019 и 800+ 2024,7,PL
+https://liczymyfinanse.pl/en/guides/nbp-interest-rates/,NBP interest rates,"Ставки NBP 2020-2025, каждое изменение",7,PL
+https://migrant.poznan.uw.gov.pl/en/slownik-pojec/m?title=&field_term_tematyka_tid=All,Department for Foreigners dictionary: minimum wage,Минимальная зарплата 2024-2025,7,PL
+https://monitor.civicus.org/explore/police-protection-whrd-after-escalating-threats-press-freedom-concerns-polandbelarus-border/,CIVICUS Monitor Poland/Belarus border,"Чрезвычайное положение на границе, аборты, трибунал и ЕС",7,PL
+https://www.bdo.pl/getattachment/Publikacje/Alerty-BDO/2022/Jest-juz-ustawa-o-pomocy-uchodzcom-z-Ukrainy/001-ALERT-BDO-spec_-22-EN.pdf.aspx?lang=en-GB&ext=.pdf,Act on assistance to Ukrainian refugees,"Спецзакон о помощи украинцам, PESEL, выплаты",7,PL
+https://www.csis.org/analysis/fracturing-solidarity-grain-trade-dispute-between-ukraine-and-european-union,Fracturing Solidarity: grain trade dispute,Зерновой запрет и блокады границы 2023-2024,7,PL
+https://www.gov.pl/web/primeminister/yearofsupport-highlights-of-the-governments-activities-in-2022,YearOfSupport gov.pl 2022,"Baltic Pipe, интерконнекторы, АЭС, заморозка цен",7,PL
+https://www.krgroup.eu/polish-deal-2-0/,Polish Deal 2.0,PIT 12% и льготы Польского лада 2022,7,PL
+https://cafimo.pt/en/blog/nhr-portugal/,NHR Portugal,Закрытие NHR для новых заявителей 2024-01-01,7,PT
+https://en.wikipedia.org/wiki/2020_in_Portugal,2020 in Portugal,Хроника COVID-19 и мер 2020,7,PT
+https://en.wikipedia.org/wiki/2021_Portuguese_presidential_election,2021 Portuguese presidential election,"Дата, результат, явка",7,PT
+https://en.wikipedia.org/wiki/2023_in_Portugal,2023 in Portugal,"Забастовки учителей, отставка Costa, пожары, NHR",7,PT
+https://en.wikipedia.org/wiki/2025_Portuguese_general_strike,2025 Portuguese general strike,Всеобщая забастовка 11.12.2025,7,PT
+"https://en.wikipedia.org/wiki/Agency_for_Integration,_Migration_and_Asylum",AIMA,"Создание AIMA 2023, упразднение SEF",7,PT
+https://en.wikipedia.org/wiki/Portuguese_legislative_elections,Portuguese legislative elections,Результаты и явка выборов 2019/2022/2024/2025,7,PT
+https://floodlist.com/europe/portugal-flood-lisbon-setubal-december-2022,FloodList Lisbon December 2022,Наводнения в Лиссабоне 7 и 13 декабря 2022,7,PT
+https://lisbonproperty.pt/guides/portugal-residency-visas/,Portugal residency visas,D8 октябрь 2022; golden visa недвижимость удалена октябрь 2023,7,PT
+https://mapping.emergency.copernicus.eu/news/information-bulletin-174-copernicus-emergency-management-service-monitors-wildfires-in-portugal/,Copernicus EMS wildfires Portugal,"Пожары сентября 2024, площади и потери",7,PT
+https://sempapelada.pt/en/guides/minimum-wage-portugal/,Minimum wage Portugal,Минимальная зарплата 2019-2025 по DGERT,7,PT
+https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=540332779&DESTAQUESmodo=2,INE CPI flash estimate October 2022,"Инфляция 10.2%, энергия +27.6%",7,PT
+https://www.pwc.pt/en/issues/2023/pwc-mais-habitacao-programme.pdf,PwC Mais Habitacao programme,"Law 56/2023 от 2023-10-06, аренда и AL",7,PT
+https://cms.law/en/ukr/legal-updates/ukraine-introduces-draft-laws-facilitating-use-of-electric-vehicles-and-electric-buses,Ukraine EV draft laws and tax amendments,EV налоговые льготы 2021-2022,7,UA
+https://en.wikipedia.org/wiki/COVID-19_pandemic_in_Ukraine,COVID-19 pandemic in Ukraine,"Даты пандемии, локдаунов, вакцинации UA",7,UA
+https://finliteracy.bank.gov.ua/en/monetary/archive-rish,NBU Key Policy Rate,"Ставки НБУ 2019-2025, каждое изменение",7,UA
+https://kyivindependent.com/key-events-of-1000-days-of-full-scale-invasion/,From Bucha to Kursk: 1000 days of war,Энергетические удары и блэкауты осенью 2022,7,UA
+https://resources.osce.org/odihr/elections/ukraine,Elections in Ukraine | OSCE,Даты выборов UA 2019-2020,7,UA
+https://taxpilotapp.com/blog/ukraine-expat-tax,Ukraine expat tax: FOP and military levy,"Военный сбор 2024-2025, законопроект о виртуальных активах",7,UA
+https://ukrainavi.com/en/ukraine-household-electricity-price-outage-schedules/,Ukraine household electricity price,Тарифы на электричество для населения 2021-2024,7,UA
+https://war.ukraine.ua/articles/russia-continues-to-blackmail-the-world-using-food/,One year into the Black Sea Grain Initiative,Подписание и истечение зерновой сделки,7,UA
+https://www.nemico.co/briefings/ukraine-front-file,Ukraine: the front file,"Фазы войны 2022-2025, зерновая сделка, Каховка",7,UA
+https://bitssecurity.com/fed-funds-target-range/,Fed Funds Target Range History Since 2018,22 изменения диапазона ФРС 2019-2025,7,US
+https://chambers.com/articles/us-chips-act-of-2022-inflation-reduction-act-and-their-implications-to-korean-companies,US CHIPS Act and Inflation Reduction Act,CHIPS IRA и EV-кредит,7,US
+https://covidproject.com/exhibit/LAW-204,States that issued lockdown and stay-at-home orders,Даты локдаунов штатов 2020,7,US
+https://en.wikipedia.org/wiki/2023_United_Auto_Workers_strike,2023 United Auto Workers strike,Забастовка UAW и соглашения с автопроизводителями,7,US
+https://en.wikipedia.org/wiki/2023_Writers_Guild_of_America_strike,2023 Writers Guild of America strike,Начало конец и ратификация забастовки сценаристов,7,US
+https://www.Legis.Iowa.gov/docs/publications/BL/1222694.pdf,COVID-19 Federal Stimulus Update June 2021,CARES Families First PPP American Rescue Plan,7,US
+https://www.kff.org/racial-equity-and-health-policy/title-42-and-its-impact-on-immigration-and-migrant-families/,Title 42 and its Impact on Immigration,Title 42 и пограничные меры 2024,7,US
+https://www.ncei.noaa.gov/access/billions/events.pdf,U.S. Billion-Dollar Weather and Climate Disasters,Ураганы Milton Helene Francine Debby Beryl Ian,7,US
+https://www.rabobank.com/knowledge/q011433173-us-elections-tariffs-and-legal-action,US elections tariffs and legal action,Выборы 5 ноября 2024 тарифы и инаугурация,7,US
+https://www.sec.gov/files/rules/sro/nysearca/2024/34-99306.pdf,SEC Order Bitcoin-Based Trust Shares,Одобрение спотовых биткоин-ETP 10 января 2024,7,US
+https://advanton.com/statistics/bank-branches-united-arab-emirates/,Advanton bank branches UAE,AE bank_branches 2018-2023,8,AE
+https://centralbank.ae/media/e0fje1ww/uae-monetary-banking-financial-markets-developments-report-q4-december-2019-03022020-3-final-_1.pdf,CBUAE Q4 2019 report,AE ATMs/branches 2018-2019,8,AE
+https://ent.news/2025/9/1465.pdf,JLL UAE Retail Q2 2025,AE retail vacancy/inventory,8,AE
+https://infrastructure.statizoid.com/stat/fixed-telephone-subscriptions/united-arab-emirates/,Statizoid fixed telephone UAE,AE fixed subs/penetration,8,AE
+https://www.7x.ae/media-center/news/7x-unveils-ambitious-expansion-plans,7X expansion 2024,Emirates Post 85 branches,8,AE
+https://www.bizpreneurme.com/more-uae-consumers-using-digital-payments-yet-23-of-transactions-still-in-cash-visas-latest-where-cash-hides-research/,Bizpreneur Visa Where Cash Hides,AE cash 2023,8,AE
+https://www.cbre.ae/insights/figures/uae-real-estate-market-review-q1-2024,CBRE UAE Q1 2024,Dubai office occupancy,8,AE
+https://www.rta.ae/wps/portal/rta/ae/home/news-and-media/all-news/NewsDetails/702-million-riders-used-public-transport-in-2023,RTA 702m riders 2023,Dubai taxi trips/passengers/share,8,AE
+https://data.worldbank.org/indicator/IT.MLT.MAIN?locations=DE,Fixed telephone subscriptions - Germany | World Bank Data,DE фиксированные телефонные подписки 2024,8,DE
+https://english.news.cn/20240312/5798a36d0fee4ac5839b8cfba91f29c0/c.html,Sales at German department stores fall (Xinhua/Destatis),DE продажи универмагов 2023 и магазины Galeria 2024,8,DE
+https://reporting-hub.group.dhl.com/2024-fy/en/combined-management-report/general-information/post-parcel-germany-division-2/,Post & Parcel Germany division Q4 2024 (DHL),DE точки продаж почты и рынок деловой почты 2023-2024,8,DE
+https://www.bundesbank.de/en/press/press-releases/changes-in-bank-office-statistics-in-2024-962986,Changes in bank office statistics in 2024 | Deutsche Bundesbank,DE отделения 2023-2024 и закрытия 2022-2024,8,DE
+https://www.bundesbank.de/en/press/press-releases/payment-behaviour-in-germany-in-2023-934894,Payment behaviour in Germany in 2023,"DE доля наличных 2021/2023, оборот, трудность доступа",8,DE
+https://www.bundesbank.de/en/tasks/topics/access-to-cash-in-germany-still-guaranteed-953962,Access to cash in Germany still guaranteed,DE банкоматы 2018 и около 2025,8,DE
+https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Equipment-Consumer-Durables/Tables/equipment-entertainment-territory-lwr.html?view=main%5BPrint%5D,Equipment of households with entertainment electronics (Destatis),DE домохозяйства с DVD/Blu-ray 2020 и 2025,8,DE
+https://www.gk-software.com/us/newsroom/blog/en-blog-20251203-self-checkout,Self-checkout is gaining momentum: EHI market survey 2025,DE магазины и системы self-checkout 2025,8,DE
+https://www.musikindustrie.de/fileadmin/bvmi/upload/05_Presse/05_Dokumente-zum-Download/2025/03_PM_BVMI_Music_Industry_in_Germany_2024_FINAL_2.pdf,Music industry in Germany 2024,"DE физическая музыка, CD и винил 2024",8,DE
+https://www.savills.co.uk/insight-and-opinion/savills-news/366986/top-six-german-office-markets,Top six German office markets (Savills),DE вакантность и поглощение офисов топ-6 2024,8,DE
+https://www.tatsachen-ueber-deutschland.de/en/media-and-communication/newspapers-and-magazines,Newspapers and magazines in Germany,DE число газет и тиражи 2024,8,DE
+https://www.taxi-heute.de/en/news/unternehmens-wirtschaft-und-branchen-nachrichten-sonst-bvtm-bundesverband-taxi-und-mietwagen-e-v-taxithemen-allg_taxi-festpreise-setzen-sich-weiter-durch-27691.html,Fixed taxi fares: news overview (taxi heute),DE такси и компании Берлина 2023-2024,8,DE
+https://brc.org.uk/news-and-events/news/corporate-affairs/2024/retailers-cautious-to-invest-in-new-stores/,Retailers cautious to invest in new stores (BRC/LDC),GB вакантность shopping centres и high street 2022-2023,8,GB
+https://compliancemonitoring.co.uk/data/access-to-cash-uk,Cash access UK: FCA access to cash coverage data,GB отделения банков и стационарные Post Office 2021-2025,8,GB
+https://www.bpi.co.uk/news/12870360,BPI Playback 2024,GB CD и винил в единицах 2024,8,GB
+https://www.businessexpert.co.uk/data/payments/cash-payments-statistics/,UK Cash Payments Statistics 2026,"GB доля наличных, объём наличных платежей, банкоматы LINK 2024-2025",8,GB
+https://www.cbre.co.uk/press-releases/strong-momentum-in-central-london-office-market-with-take-up-increasing,CBRE Central London office market Q4 2024,GB вакантность офисов Central London 2024,8,GB
+https://www.eraltd.org/streamed-and-retail-entertainment-sales-grew-four-times-faster-than-uk-economy-in-2025,Streamed and retail entertainment sales grew in 2025 (ERA),GB физическое видео/DVD/Blu-ray и физическая музыка 2025,8,GB
+https://www.gk-software.com/us/newsroom/blog/en-blog-20251203-self-checkout,Self-checkout is gaining momentum: EHI market survey 2025,GB примерное число магазинов с self-checkout,8,GB
+https://www.london.gov.uk/media/110425/download,London Assembly Transport Committee letter 6 Oct 2025,GB такси Лондона 2023/24 и PH-водители 2025,8,GB
+https://www.mediareform.org.uk/wp-content/uploads/2025/05/2025-Who-Owns-The-UK-Media-report.pdf,Who Owns the UK Media? 2025 Report,"GB тиражи национальных газет 2022/2024, локальные названия 2025",8,GB
+https://www.ofcom.org.uk/siteassets/resources/documents/research-and-data/multi-sector/infrastructure-research/connected-nations-2025/connected-nations-uk-report-2025.pdf,Connected Nations UK Report 2025,GB landline/PSTN/VoIP июль 2024-2025,8,GB
+https://fred.stlouisfed.org/data/JPNFCACNUM.txt,FRED JPNFCACNUM ATMs Japan,JP atms 2018-2024,8,JP
+https://japonity.com/tech/japan-fintech-revolution-cashless/,Japan fintech cashless Japonity,JP cashless ratio 2018-2024,8,JP
+https://mainichi.jp/english/articles/20260924/p2g/00m/0na/048000c,Mainichi office vacancy central Tokyo,JP Tokyo office vacancy 2019 and 2022,8,JP
+https://www.nippon.com/en/articles/-/18401,Japanese Department Store Sales Nippon,JP department store sales 2020 and 2022,8,JP
+https://www.nippon.com/en/japan-data/h01833/,Japan taxi industry lack of drivers Nippon,JP taxi drivers 2023,8,JP
+https://www.soumu.go.jp/johotsusintokei/whitepaper/eng/WP2024/pdf/02-chap1_sec12.pdf,MIC White Paper 2024 postal service,JP post offices FY2018-2023,8,JP
+https://www.stat.go.jp/english/data/nenkan/71nenkan/zenbun/en71/book/pageindices/index682.html,Japan Statistical Yearbook 2022 newspaper circulation,JP newspaper circulation 2018-2020,8,JP
+http://chartegy.com/data/series/WB%3AIT.MLT.MAIN.P2%3APOL,Poland Fixed telephone subscriptions per 100 (Chartegy / ITU-WB),Стационарная связь PL 2018-2024,8,PL
+https://Fred.Stlouisfed.org/series/POLFCAKNUM,ATMs Per 1000 Km2 for Poland (FRED / IMF),Плотность банкоматов PL 2020-2024,8,PL
+https://cushwakeen.prowly.com/377448-new-retail-supply-hits-its-highest-in-almost-a-decade/text,New retail supply Poland 2024 (Cushman & Wakefield),"Вакантность, footfall, сток и закрытия ТЦ PL 2024",8,PL
+https://cushwakeen.prowly.com/377851-2024-a-year-of-stabilisation-for-warsaws-office-market/text,Warsaw office market 2024 (Cushman & Wakefield),"Сток, ввод, вакантность офисов Варшавы 2024",8,PL
+https://konceptika.pl/projekt-research-bankowosc/,Projekt Research: Bankowość (Konceptika / KNF),Placówki и oddziały банков PL 2023,8,PL
+https://paypedia.org/encyclopedia/payments-in-central-and-eastern-europe,Payments in Central and Eastern Europe (Paypedia / NBP),Доля наличных PL 2023,8,PL
+https://politoskop.pl/pdfs/INT_10606_i10606-o1.pdf,Ответ министра по Poczta Polska 2025 (UKE),Сельские отделения почты PL и объём писем,8,PL
+https://www.cashless.pl/18897-number-of-atms-in-poland,Number of ATMs in Poland (cashless.pl / NBP),"Банкоматы PL 2025, снятия Q4 2024-2025",8,PL
+https://www.ebilet.pl/now/kogo-tak-naprawde-najchetniej-sluchaja-polacy-ten-ranking-mowi-wszystko/,Polish music market 2024 (eBilet / ZPAV),"CD, винил и доля стриминга PL 2024",8,PL
+https://www.exorigo-upos.com/blog/polish-consumer-on-grocery-shopping-automation-apps-and-loyalty-rewards/,Polish consumer grocery shopping (Exorigo-Upos / Inquiry),Использование касс самообслуживания PL 2024,8,PL
+https://www.pbc.pl/wp-content/uploads/2025/03/Raport_Audyt_PBC_2024.pdf,Raport Audyt PBC 2024,Распространение прессы и продажи дневников PL 2024,8,PL
+https://www.saa-authors.eu/file/1060/download,Poland audiovisual sector (SAA / EAO Yearbook),Physical video выручка PL 2018-2019,8,PL
+https://advanton.com/statistics/atms-portugal/,Advanton ATMs Portugal,PT atms 2018-2024,8,PT
+https://advanton.com/statistics/bank-branches-portugal/,Advanton bank branches Portugal,PT bank_branches 2018-2024,8,PT
+https://en.savills.pt/news-and-research/savills-news/382897/european-office-market-shows-sustained-growth-in-demand-and-prime-rents,Savills European office Q3 2025,Lisbon office vacancy,8,PT
+https://ineews.eu/streaming-domina-receitas-subscricoes-pagas-atingem-novo-maximo-e-vendas-no-vinil-continuam-solidas/,ineews Audiogest H1 2025,PT physical music,8,PT
+https://infrastructure.statizoid.com/stat/fixed-telephone-subscriptions/portugal/,Statizoid fixed telephone Portugal,PT fixed subs/penetration,8,PT
+https://link.springer.com/chapter/10.1007/978-3-032-37207-9_8,Springer Portugal taxi fleet,PT licensed/electric taxis,8,PT
+https://www.ctt.pt/grupo-ctt/investidores/informacao-financeira/principais-indicadores,CTT Principais Indicadores,PT post/mail 2023-2025,8,PT
+https://www.ecb.europa.eu/stats/ecb_surveys/space/shared/pdf/ecb.space2024~19d46f0f17.en.pdf,ECB SPACE 2024,PT cash share change,8,PT
+https://www.iberian.property/news/retail/portuguese-shopping-centres-break-sales-record-in-2024/,Iberian Property PT malls 2024,PT mall growth/cheque,8,PT
+https://www.pordata.pt/en/portugal/newspapers+and+other+periodicals+editions++print+run++circulation+and+copies+sold-402,PORDATA newspapers periodicals,PT copies/editions/print run,8,PT
+https://bank.gov.ua/en/news/all/bezgotivkovi-rozrahunki-u-2024-rotsi-suttyevo-perevajali-sered-operatsiy-z-platijnimi-kartkami,Cashless Payments Dominated Card Transactions in 2024 (NBU),"Банкоматы UA 2024, доля безналичных карточных операций",8,UA
+https://borgexpert.com/ru/news/taksy-vykhodyt-yz-teny-pravytelstvo-hotovyt-reformu-rynka-perevozok,Такси выходит из тени (Borg Expert),Лицензированные перевозчики такси UA 2025,8,UA
+https://forbes.ua/profile/fozzy-group-221,Fozzy Group profile (Forbes Ukraine),Кассы самообслуживания Сільпо и Фора 2020,8,UA
+https://geofactbook.com/countries/ukraine/atms-per-100000-adults,"Ukraine ATMs per 100,000 Adults (Geo Factbook / IMF FAS)",Банкоматы на 100 тыс. взрослых UA 2018-2024,8,UA
+https://infrastructure.statizoid.com/stat/fixed-telephone-subscriptions/ukraine/,Fixed telephone subscriptions in Ukraine (Statizoid / ITU),Стационарные подписки UA 2018-2023 и на 100 чел.,8,UA
+https://open4business.com.ua/en/rent-in-kyiv-shopping-centers-has-risen-to-22-4-per-meter-over-year/,Rent in Kyiv shopping centers has risen (UTG via Interfax),Вакантность и посещаемость ТЦ Киева 2021-2025,8,UA
+https://open4business.com.ua/en/tag/cbre-ukraine-en/,CBRE Ukraine office market (via Interfax),"Сток, ввод и вакантность офисов Киева",8,UA
+https://ukranews.com/en/news/980353-number-of-bank-outlets-down-198-to-5-138-in-2023,"Number of bank outlets down 198 to 5,138 in 2023 (Ukrainian News)",Отделения банков UA 2018-2023 и сокращения,8,UA
+https://www.medialandscapes.org/country/ukraine/media/print.html,Ukraine - Media Landscapes: Print,Печатные издания и тираж UA 2019,8,UA
+https://www.ukrposhta.ua/en/pro-ukrposhtu,About Ukrposhta,Стационарные и мобильные отделения Укрпошты,8,UA
+https://banks.data.fdic.gov/bankfind-suite/historical,FDIC BankFind Suite Annual Data Summaries,US bank_branches 2018-2025,8,US
+https://christopholivierconsulting.com/news-media-advertising-statistics/,Newspaper Advertising Total US Revenue by Year,US newspaper ad revenue and circulation,8,US
+https://cordcuttersnews.com/physical-dvd-blu-ray-are-getting-a-second-life-as-people-worry-about-streaming-prices/,Physical DVD Blu-ray Cord Cutters News,US dvd_physical_media 2018-2025,8,US
+https://coresight.com/research/the-american-mall-renaissance-a-bifurcated-sector-with-top-tier-assets-leading-the-way/,Coresight American Mall Renaissance,US mall occupancy,8,US
+https://digitaltreed.com/statistics/payments/how-americans-pay,How Americans pay DigitalTreed,US cash share 2018-2025,8,US
+https://mktgdocs.cbre.com/2299/bed5950c-d0a9-4442-8b7f-47dced03906d-2059969478/Q4-2025_U.S._Office_Figures.pdf,CBRE US Office Q4 2025,US office vacancy 2025,8,US
+https://tlchelp.io/stats/nyc-taxi-and-uber-trip-statistics,NYC Taxi and Uber Trip Statistics TLC,US NYC yellow taxi trips per day 2018-2025,8,US
+https://www.musicbusinessworldwide.com/us-recorded-music-industry-revenues-hit-17-1-billion-in-2023/,Music Business Worldwide RIAA 2023,US physical music 2023,8,US
+https://www.parcelarrive.com/data/how-many-post-offices-in-the-us,How Many Post Offices in the US Parcel Arrive,US post offices FY2020-2025,8,US
+https://www.prlog.org/12692587-new-study-shows-independent-operators-provide-majority-of-us-atms-serve-under-banked.pdf,PRLog NAC ATM study 2018,US atms 2018,8,US
+https://api.agentdatahub.de/datasets/wb.IT.MLT.MAIN.P2,Fixed telephone subscriptions per 100 people World Bank,JP 2023 and US 2024 fixed telephone,8,US/JP
+https://www.piratesofthesupermarket.com/statistics/self-checkout-statistics/,Self-Checkout Statistics Pirates of the Supermarket,US and JP self-checkout,8,US/JP
+https://www.vara.ae/en/about-vara/,About VARA,создание VARA март 2022 закон 4 2022,block4-d,AE
+https://www.dlapiper.com/en/insights/publications/2023/06/new-regulatory-framework-for-cryptoassets-in-the-eu,New regulatory framework for cryptoassets in the EU,даты MiCA вступление стейблкоины полное применение,block4-d,DE
+https://www.zawya.com/en/world/uk-and-europe/cryptocurrencies-growing-more-popular-in-eurozone-ecb-pdg9tmya,Cryptocurrencies growing more popular in eurozone ECB,ECB Германия 6% еврозона 9% и 4%,block4-d,DE
+https://www.fca.org.uk/firms/cryptoassets/marketing-uk-consumers,Cryptoasset firms marketing to UK consumers,дата режима FCA 8 октября 2023,block4-d,GB
+https://www.fca.org.uk/publications/fca-research/research-note-cryptoassets-consumer-research-2024,Research Note: Cryptoassets consumer research 2024,доля владельцев GB 12% 7 млн осведомленность 93%,block4-d,GB
+https://axis-intelligence.com/nft-statistics/,NFT Statistics,объемы NFT CryptoSlam DappRadar OpenSea,block4-d,GLOBAL
+https://coopboardgames.com/statistics/meta-quest-vs-playstation-vr2-sales-comparison/,Meta Quest vs PlayStation VR2 Sales Comparison,отгрузки PSVR2 Quest Vision Pro цены PSVR2,block4-d,GLOBAL
+https://cryptoprosperity.org/percentage-of-crypto-investors-in-the-world/,Percentage Of Crypto Investors In The World,Triple-A владельцы и доли AE US UA DE GLOBAL,block4-d,GLOBAL
+https://spawnpoint.be/meta-gaming-2026/,Meta and gaming Quest headsets Reality Labs losses,цены Quest убыток и выручка 2025 Quest 20 млн,block4-d,GLOBAL
+https://vrarwiki.com/wiki/Horizon_Worlds,Horizon Worlds VR AR Wiki,MAU Horizon 300k и ниже 200k даты запуска,block4-d,GLOBAL
+https://www.chainalysis.com/blog/2024-global-crypto-adoption-index/,2024 Global Crypto Adoption Index - Chainalysis,ранги US UA GB 2024,block4-d,GLOBAL
+https://www.digitaltrends.com/wearables/apple-lead-global-smartwatch-market-2024-lower-shipment-counterpoint-report/,Apple retains lead global smartwatch market,доля Apple 2023-2024 изменения отгрузок,block4-d,GLOBAL
+https://www.fastcompany.com/91154522/apple-vision-pro-sales-supply-chain-idc-asia-europe-price-cost?partner=rss&utm_source=rss&utm_medium=feed&utm_campaign=rss+fastcompany&utm_content=rss,Apple Vision Pro hits Europe Fast Company,цены Vision Pro US GB DE JP продажи IDC,block4-d,GLOBAL
+https://www.gamedeveloper.com/business/meta-s-speculative-reality-labs-division-continues-to-excel-at-losing-billions,Meta Reality Labs losing billions,убытки Reality Labs 2022-2024 выручка Q4 2024,block4-d,GLOBAL
+https://sbiferi.co.jp/assets/pdf/wp/wpe20250901_1.pdf,Who Holds Crypto Assets SBI-FERI,опрос JP US DE 2024 доли владения и портфеля,block4-d,JP
+https://www.legal500.com/intelligence/japan/technology/blockchain-%26-cryptocurrency-regulation-2024-japan-chapter,Blockchain and Cryptocurrency Regulation 2024 Japan,даты стейблкоин поправок Японии 2022-2023,block4-d,JP
+https://www.techtiper.com/how-many-poles-invest-bitcoin-nbp-cools-crypto-enthusiasm/,How Many Poles Invest in Bitcoin NBP,NBP CBOS доли Польши портфель PLN,block4-d,PL
+https://www.visualcapitalist.com/cp/crypto-popularity-in-europeans-union-nations/,Ranked Crypto Popularity Across EU Nations,Eurobarometer PT PL DE 2022,block4-d,PT
+https://thepublic.info/en/news/the-legalisation-of-cryptocurrency-how-does-it-not-work-in-ukraine,Legalisation of cryptocurrency Ukraine ThePublic,закон Украины 17 февраля 2022 не в силе,block4-d,UA
+https://walnutinvest.com/stats/crypto-ownership-statistics,Crypto Ownership Statistics,Fed SHED доли US 2021-2025,block4-d,US
+https://www.macobserver.com/tips/round-ups/apple-watch-price-history-399-249-799/,Apple Watch Price History,цены Apple Watch Series Ultra SE по годам,block4-d,US

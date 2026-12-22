@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Город, который не спит</title>
+<meta name="claude:search" content="Прототип симулятора жизни с ИИ-жителями: ночной 3D-город и глобус. Можно нажать на жителя, прочитать его мысли и биографию, ускорить время, устроить кризис или блэкаут и открыть газету. Тёмный интерфейс с тёплым светом окон, сценарий демонстрационный.">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+/* layout: full-screen 3D world, glass HUD top and bottom, sheets slide from below */
+:root{color-scheme:dark;--ink:#05070f;--glass:rgba(16,21,38,.68);--line:rgba(160,180,255,.14);--text:#eef1ff;--dim:#8d96b8;--lamp:#ffb454;--friend:#44e0b0;--war:#ff5470;--work:#7aa7ff;--d:'Unbounded',sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);font:400 14px/1.5 'Onest',system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+.g{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+</style>
+</head>
+<body>
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{z-index:0;position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:30px;background:rgba(8,11,24,.72);border:1px solid var(--line);font-size:12px;white-space:nowrap;will-change:transform}
+.tag i{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.tag.on{background:var(--text);color:var(--ink);font-weight:600}
+.tag.mini{padding-right:4px}.tag.mini span{display:none}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 45%,transparent 45%,rgba(3,4,10,.85));transition:background .8s}
+body.crisis #vig{background:radial-gradient(120% 80% at 50% 45%,transparent 30%,rgba(90,6,28,.75))}
+</style>
+<canvas id="gl"></canvas><div id="vig"></div><div id="labels"></div>
+
+<style>
+header::before{content:'';position:absolute;inset:-20px -14px -60px;background:linear-gradient(rgba(5,7,15,.9),transparent);z-index:-1;pointer-events:none}
+header{z-index:1;position:fixed;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+header>*{pointer-events:auto}
+#date{font:300 30px/1 var(--d);letter-spacing:-.02em}
+#sub{color:var(--dim);font-size:12px;margin-top:6px}
+#sub b{color:var(--lamp);font-weight:500}
+.time{display:flex;gap:2px;padding:4px;border-radius:30px}
+.time button{min-width:36px;height:32px;border-radius:30px;font-size:12px}
+.time button[aria-pressed=true]{background:var(--lamp);color:#1b1000;font-weight:600}
+nav{z-index:2;position:fixed;top:calc(78px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;padding:3px;border-radius:30px;white-space:nowrap}
+nav button{padding:5px 12px;border-radius:30px;font-size:12px;color:var(--dim)}
+nav button[aria-pressed=true]{background:rgba(255,255,255,.12);color:var(--text)}
+</style>
+<header>
+  <div><div id="date">Май 2028</div><div id="sub">Берлин, месяц <b id="mon">17</b> · демо без ИИ</div></div>
+  <div class="time g" role="group" aria-label="Скорость времени">
+    <button id="s0" data-s="0" aria-pressed="false" aria-label="Пауза">❚❚</button>
+    <button id="s1" data-s="1" aria-pressed="true">×1</button>
+    <button id="s4" data-s="4" aria-pressed="false">×4</button>
+  </div>
+</header>
+<nav class="g" aria-label="Масштаб">
+  <button id="vp" data-v="planet" aria-pressed="false">Планета</button>
+  <button id="vc" data-v="city" aria-pressed="true">Город</button>
+  <button id="vh" data-v="person" aria-pressed="false">Человек</button>
+  <button id="vm" data-v="me" aria-pressed="false">Жить</button>
+</nav>
+
+<style>
+#dock{z-index:2;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+#feed{padding:10px 14px;border-radius:18px;display:flex;gap:10px;align-items:flex-start;min-height:62px}
+#feed i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--c,var(--lamp));box-shadow:0 0 12px var(--c,var(--lamp))}
+#feed.in{animation:up .5s ease}
+@keyframes up{from{transform:translateY(8px);opacity:.2}}
+#acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#acts button{padding:10px 2px;border-radius:16px;font-size:12px}
+#acts button:active{transform:scale(.95)}
+</style>
+<div id="dock">
+  <div id="feed" class="g" aria-live="polite"><i></i><div id="feedt">Анна открыла доставку еды и взяла Марко удалённо из Белграда.</div></div>
+  <div id="acts">
+    <button class="g" id="a1">Кризис</button>
+    <button class="g" id="a2">Блэкаут</button>
+    <button class="g" id="a3">Удача</button>
+    <button class="g" id="a4">Газета</button>
+  </div>
+</div>
+
+<style>
+.sheet{z-index:3;position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;max-height:66%;overflow-y:auto;border-radius:28px 28px 0 0;padding:18px 20px calc(24px + env(safe-area-inset-bottom));background:rgba(11,15,30,.9);transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility .45s;visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+.x{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08)}
+.who{display:flex;gap:12px;align-items:center;padding-right:40px}
+.who i{width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 45%,#0b0f1e);box-shadow:0 0 28px var(--c)}
+h2{font:500 20px/1.2 var(--d)}
+.dim{color:var(--dim);font-size:12px}
+#mymoney,#money{font:700 34px/1.1 var(--d);margin:16px 0 2px;font-variant-numeric:tabular-nums}
+.bars{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}
+.bars span{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:4px}
+.bars em{display:block;height:100%;background:var(--c);transition:width .6s}
+blockquote{border-left:2px solid var(--c);padding:2px 0 2px 12px;margin:12px 0;font-size:16px}
+#why{padding:9px 16px;border-radius:30px;border:1px solid var(--line)}
+#whyt{margin-top:10px;color:var(--dim)}
+h3{font:500 13px var(--d);margin:20px 0 10px}
+.life{list-style:none;border-left:1px solid var(--line);margin-left:5px}
+.life li{position:relative;padding:0 0 14px 18px}
+.life li::before{content:'';position:absolute;left:-4px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.life li.turn::before{left:-6px;width:11px;height:11px;background:var(--c);box-shadow:0 0 12px var(--c)}
+#paper{max-height:82%}
+#paper h2{font:700 26px/1.15 var(--d);margin:14px 0 8px}
+#paper article{border-top:1px solid var(--line);padding:12px 0}
+#paper article b{font:500 15px/1.35 var(--d);display:block;margin-bottom:4px}
+.rel{display:flex;flex-wrap:wrap;gap:6px}
+.rel button{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:30px;border:1px solid var(--line);font-size:12px}
+.rel button::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--k)}
+#chat{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.msg{max-width:84%;padding:9px 13px;border-radius:18px 18px 18px 5px;background:rgba(255,255,255,.09);animation:up .35s ease}
+.msg b{display:block;font-size:11px;font-weight:600;color:var(--k,var(--dim))}
+.msg.mine{align-self:flex-end;border-radius:18px 18px 5px 18px;background:var(--lamp);color:#1b1000}
+.msg.sys{align-self:center;background:none;color:var(--dim);font-size:12px;text-align:center}
+#opts{display:flex;flex-direction:column;gap:6px}
+#opts button{padding:11px 14px;border-radius:16px;border:1px solid var(--line);text-align:left}
+#opts button:hover,.rel button:hover,#acts button:hover{border-color:var(--lamp)}
+@media (min-width:760px){
+.sheet,#paper{left:auto;right:12px;top:12px;bottom:12px;width:380px;margin:0;max-height:none;border-radius:24px;transform:translateX(110%)}
+.sheet.open{transform:none}
+header{transition:right .45s}body.panel header{right:406px}#dock{transition:right .45s}body.panel #dock{right:406px}
+}
+.bub{position:absolute;left:0;top:0;width:max-content;max-width:200px;padding:7px 11px;border-radius:14px 14px 14px 4px;background:rgba(238,241,255,.95);color:#0a0e1c;font-size:12px;line-height:1.35}
+.fl{position:absolute;left:0;top:0;font:500 12px var(--d);white-space:nowrap;text-shadow:0 1px 8px #000}
+</style>
+<aside class="sheet g" id="card" aria-label="Житель">
+  <button class="x" id="cx" aria-label="Закрыть">✕</button>
+  <div class="who"><i></i><div><h2 id="nm"></h2><div class="dim" id="role"></div></div></div>
+  <div id="money"></div><div class="dim">на счету</div>
+  <div class="bars"><div>Счастье<span><em id="b0"></em></span></div><div>Стресс<span><em id="b1"></em></span></div><div>Репутация<span><em id="b2"></em></span></div></div>
+  <blockquote id="th"></blockquote>
+  <button id="why" aria-expanded="false">Почему так решил?</button>
+  <p id="whyt" hidden></p>
+  <h3>Связи</h3><div class="rel" id="rel"></div>
+  <h3>Жизнь</h3><ul class="life" id="life"></ul>
+</aside>
+<aside class="sheet g" id="me" aria-label="Режим жителя" style="--c:#ffffff">
+  <button class="x" id="mx" aria-label="Выйти из режима жителя">✕</button>
+  <div class="who"><i></i><div><h2>Ты, 18</h2><div class="dim">Чужие мысли и связи тебе не видны</div></div></div>
+  <div id="mymoney"></div><div class="dim">на твоём счету</div>
+  <div id="chat" aria-live="polite"></div><div id="opts"></div>
+</aside>
+<aside class="sheet g" id="paper" aria-label="Газета">
+  <button class="x" id="px" aria-label="Закрыть">✕</button>
+  <div class="dim" id="pdate"></div><h2>Вечерний Берлин</h2><div id="news"></div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+const LAND='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAfAP8HAAAAAAAAAAAAAAAAAAAAAADo//z//wcAAAAAAAACAAAAAAAAAAAAhvvw//8PAPABAAAAwAMAAAAAAAAAwADkw////wEABAAAAABgAAAAAAAAAADAUT8A/v8PAAAAAAwA/j8AuAEAAAAAcBHtDcD/fwAAAAAwAPz/fwMAABCAAQD5w/wD8P8FAAAcAIL7//9//xOAAP/ff0668QD/HwAA+A8At///////v3/w/////x8++B8AAOD/1//7////////jP////+/+AE/gAcAn9f//////////w/w/////wEs4AEAAHz+////////////gL////8HeAAcAADg5///////////9ADgAf7/f4AnAAAAAH78////////H0QAAAiA//8f8AcAAIBB4////////38ADwAQAOD//5//AQAAHAT/////////A3AAAAAA/v//+T8AAGDz//////////8DAQAAAMD/////AwAAsP//////////LwAAAAAA6P///2IAAAD+//////////8CAAAAAAD///8/CAAA4P//////////JwAAAAAA8P///wYAAAD+/unz/////z8AAAAAAAD///8HAAAA/pgPPP//////MQAAAAAA8P//PwAAAMBD9v7n/////wcBAAAAAAD///8AAAAAPkD7f/7///8hEAAAAAAA4P//DwAAAIDhAv/n////f8YAAAAAAAD8//8AAAAA+AdE//////8jDwAAAAAAgP//AwAAAMD/APD/////PxgAAAAAAADw/x8AAAAA/n/v//////8HAAAAAAAAAPwDAgAAAOD////7////fwAAAAAAAACgHyAAAACA//9/f/7///8DAAAAAAAAAPQBAAAAAPj//+cv+P//PwAAAAAAAAAAHjAAAADA/////g/+//8EAAAAAAAAAOBhCAAAAP7//99/4D//AAAAAAAAAAAAPAMEAADA////+Qf84BcAAAAAAAAAAAA/AAAAAPz//58fgAf+QAAAAAAAAAAAAA8AAADg////ewA4gA8EAAAAAAAAAADAAAAAAPz//38BgAP4QQAAAAAAAAAAAAgPAADA////zwAwgAwQAAAAAAAAAAAA9Q8AAPj///8HAAVIAAAAAAAAAAAAAID/AQAA////fwBAAAAQAAAAAAAAAAAA+P8AAGDh//8DAAA0GAAAAAAAAAAAAID/HwAAAPj/HwAAgMIBAAAAAAAAAAAA/P8BAACA//8AAAAYXgAAAAAAAAAAAMD/fwAAAPz/BwAAAOOBAQAAAAAAAAAA/P8/AACA/z8AAABgbtQBAAAAAAAAAOD//w8AAPD/AwAAAAQIeAAAAAAAAAAA/P//AQAA/z8AAACAA4APAQAAAAAAAID//w8AAPD/AwAAAAARsEAAAAAAAAAA+P9/AAAA/j8AAAAAAAAAAAAAAAAAAAD//wcAAPD/QwAAAACAIwAAAAAAAAAA8P9/AAAA/z8EAAAAAD8GIAAAAAAAAAD8/wMAAPD/cQAAAAD4ZwAAAAAAAAAAgP8/AAAA/w8HAAAAgP8HAAAAAAAAAAD4/wMAAOD/MAAAAAD//wEBAAAAAAAAgP8PAAAA/g8DAAAA+P8fAAAAAAAAAAD4PwAAAOB/EAAAAID//wMAAAAAAAAAgP8DAAAA/AMAAAAA+P9/AAAAAAAAAAD8HwAAAMA/AAAAAID//wcAAAAAAAAAwP8BAAAA+AEAAAAA8P9/AAAAAAAAAAD8DwAAAIAPAAAAAAAP/gMAAAAAAAAAwB8AAAAAAAAAAAAAEIAfAAEAAAAAAAD+AwAAAAAAAAAAAAAA8AEgAAAAAAAA4AcAAAAAAAAAAAAAAAAAAAYAAAAAAABeAAAAAAAAAAAAAAAAwAAwAAAAAAAAwAMAAAAAAAAAAAAAAAAIgAEAAAAAAAAeAAAAAAAAAAAAAAAAAAAMAAAAAAAA4AEAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAABAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAB4AEDwn/8HAAAAAAAAAAAwAAAAAACA/P/h/////w8AAAAAAAAAwAcAAAD4////z///////PwAAAAAAHALwAACA//////////////8HAADw/y///wMAAP7/////////////HwAA+P///38AAID///////////////8AAPL/////BwAO////////////////DwAA8P////8HEPD//////////////z8AAOD/////////////////////////H/AfwP//////////////////////////////////////////////////////////////////////////////////////';
+const $=id=>document.getElementById(id);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+const P=[
+{n:'Анна',a:19,c:'#ffb454',r:'Основательница доставки еды',m:4200,s:[72,48,66],t:'Марко задерживает отчёты. Спрошу прямо, пока не поздно.',w:'Помнит, как её обманул первый поставщик. С тех пор проверяет всё, но боится потерять единственного разработчика.',l:[['18 лет','Приехала из Гамбурга с €600'],['18 лет и 7 мес','Отказалась от места в вузе ради своего дела',1],['19 лет','Наняла Марко после трёх созвонов']]},
+{n:'Марко',a:20,c:'#ff5470',r:'Разработчик, работает из Белграда',m:-1300,s:[31,84,40],t:'Долг горит. Продам базу один раз, никто не узнает.',w:'Матери нужна операция. Просить аванс стыдно: Анна и так платит ему из своих.',l:[['18 лет','Бросил учёбу, начал фрилансить'],['19 лет','Взял кредит под 29%',1],['20 лет','Мама заболела']]},
+{n:'Лена',a:18,c:'#44e0b0',r:'Курьер, учится по вечерам',m:870,s:[64,39,71],t:'Анне доверяю. Но хочу долю, а не зарплату.',w:'Видела, что без неё доставка встанет, и впервые решила это использовать.',l:[['18 лет','Поступила на вечернее'],['18 лет и 4 мес','Первая смена у Анны'],['18 лет и 9 мес','Спасла сорванный крупный заказ',1]]},
+{n:'Омар',a:22,c:'#7aa7ff',r:'Конкурент Анны',m:15000,s:[55,57,48],t:'Купить её клиентов дешевле, чем платить за рекламу.',w:'Деньги семьи, и отец ждёт результата к лету. Быстрый путь кажется единственным.',l:[['19 лет','Получил деньги от отца'],['20 лет','Первый бизнес закрылся за 4 месяца',1],['21 год','Запустил свою доставку']]},
+{n:'София',a:18,c:'#d58bff',r:'Рисует и торгует на рынке',m:310,s:[81,22,58],t:'Сегодня купили три картины. Может, это и правда работа?',w:'Ей важнее свобода, чем деньги. Пока хватает на комнату, менять ничего не станет.',l:[['18 лет','Ушла из дома'],['18 лет и 5 мес','Продала первую картину незнакомцу',1]]},
+{n:'Кендзи',a:23,c:'#8fe3ff',r:'Инженер, думает о Токио',m:9800,s:[43,66,62],t:'Если не уеду этой весной, не уеду никогда.',w:'Повышение обещают второй год. Перестал верить.',l:[['21 год','Устроился в банк'],['22 года','Расстался с девушкой',1],['23 года','Начал учить японский заново']]},
+{n:'Нина',a:19,c:'#ff9d7a',r:'Бариста, знает все сплетни',m:1450,s:[69,35,52],t:'Омар вчера спрашивал про Марко. Сказать Анне?',w:'Любит быть в центре. Но если ошибётся, потеряет обоих клиентов.',l:[['18 лет','Устроилась в кофейню у офиса Анны'],['19 лет','Услышала лишнее',1]]},
+{n:'Ты',a:18,c:'#ffffff',r:'',m:600,s:[50,50,50],t:'',w:'',l:[]}];
+const EV=[
+['Лена просит 10% в доставке. Анна берёт неделю подумать.',2,0,'Я хочу долю, а не ставку.','Дай мне неделю.'],
+['Нина услышала, что Омар ищет подход к Марко.',6,3,'Зачем тебе Марко?','Просто кофе. Не придумывай.'],
+['Марко скопировал базу клиентов на свой ноутбук.',1,0,'Работаю из дома, всё ок.','Отчёт жду в пятницу.'],
+['Омар перевёл Марко €2 000. Долг почти закрыт.',3,1,'Деньги у тебя. Где база?','Вечером. И это в последний раз.'],
+['София выставила картины в окне кофейни.',4,6,'Можно повешу у тебя три штуки?','Вешай. Процент обсудим.'],
+['Кендзи подал на рабочую визу в Японию.',5,0,'Через полгода меня тут не будет.','Серьёзно? А кто починит сайт?'],
+['Анна заметила, что клиентам пишет Омар.',0,1,'Откуда у Омара мои клиенты?','Понятия не имею.'],
+['Нина всё рассказала Анне.',6,0,'Это был Марко. Я слышала.','Ты уверена? Совсем?']];
+
+/* renderer */
+const R=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x05070f);
+scene.fog=new THREE.FogExp2(0x070a18,.0055);
+const cam=new THREE.PerspectiveCamera(42,1,1,900);
+const city=new THREE.Group(),planet=new THREE.Group();scene.add(city,planet);planet.visible=false;
+scene.add(new THREE.HemisphereLight(0x9db2ff,0x141020,2.3));
+const moon=new THREE.DirectionalLight(0xaebcff,1.1);moon.position.set(-40,70,30);scene.add(moon);
+
+function tex(size,draw){const c=document.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'),size);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const glowT=tex(128,(g,s)=>{const r=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,s,s)});
+const glow=(col,size,op)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:col,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.set(size,size,1);return s};
+
+/* ground, streets, river */
+const STEP=12,N=5;
+const flat=(w,d,col,y,op=1,add=false)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({color:col,transparent:op<1,opacity:op,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,depthWrite:op>=1}));m.rotation.x=-Math.PI/2;m.position.y=y;city.add(m);return m};
+flat(600,600,0x070a15,-.1);
+for(let i=-N;i<=N;i++){const o=i*STEP;
+  flat(2.2,N*2*STEP,0x111730,0.01*1).position.x=o;
+  flat(N*2*STEP,2.2,0x111730,0.02).position.z=o;
+  flat(.14,N*2*STEP,0xffa24a,.04,.28,true).position.x=o;
+  flat(N*2*STEP,.14,0xffa24a,.05,.28,true).position.z=o;
+}
+const river=new THREE.CatmullRomCurve3([[-90,.1,34],[-35,.1,20],[0,.1,31],[30,.1,17],[90,.1,26]].map(v=>new THREE.Vector3(...v)));
+const rp=river.getPoints(140),rv=[],ri=[];
+rp.forEach((p,i)=>{rv.push(p.x,.12,p.z-4,p.x,.12,p.z+4);if(i){const k=i*2;ri.push(k-2,k-1,k,k-1,k+1,k)}});
+const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(rv,3));rg.setIndex(ri);
+city.add(new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0x0e2a55,side:THREE.DoubleSide})));
+const shimmer=[];for(let i=0;i<90;i++){const p=river.getPoint(rnd());const s=glow(0x4d8dff,.8+rnd(),.5);s.position.set(p.x,.4,p.z+(rnd()-.5)*6);city.add(s);shimmer.push(s)}
+
+/* buildings with lit windows */
+const winTex=[0,1,2].map(()=>tex(128,(g,s)=>{g.fillStyle='#000';g.fillRect(0,0,s,s);for(let y=6;y<s;y+=14)for(let x=6;x<s;x+=16){const r=rnd();if(r<.34){g.fillStyle=r<.24?'#ffc477':r<.3?'#fff0d0':'#8fb6ff';g.globalAlpha=.45+rnd()*.55;g.fillRect(x,y,8,6)}}}));
+const walls=winTex.map(t=>new THREE.MeshLambertMaterial({color:0x27315c,emissive:0xffffff,emissiveMap:t,emissiveIntensity:1.35}));
+const roof=new THREE.MeshLambertMaterial({color:0x35417a});
+const boxG=new THREE.BoxGeometry(1,1,1);
+for(let i=-N;i<N;i++)for(let j=-N;j<N;j++){
+  const cx=i*STEP+STEP/2,cz=j*STEP+STEP/2;
+  for(let a=0;a<2;a++)for(let b=0;b<2;b++){
+    const x=cx+(a-.5)*4.4,z=cz+(b-.5)*4.4;
+    let near=false;for(let k=0;k<=80;k++){const p=river.getPoint(k/80);if(Math.hypot(p.x-x,p.z-z)<6.5){near=true;break}}
+    if(near||rnd()<.12)continue;
+    const d=Math.hypot(x,z),h=1.4+rnd()*3.5+Math.max(0,1-d/45)*rnd()*10;
+    const w=walls[(rnd()*3)|0],m=new THREE.Mesh(boxG,[w,w,roof,roof,w,w]);
+    m.scale.set(3+rnd()*.8,h,3+rnd()*.8);m.position.set(x,h/2,z);city.add(m);
+    if(h>10){const s=glow(0xff4a5e,1.6,.9);s.position.set(x,h+.5,z);city.add(s)}
+  }
+}
+/* traffic */
+const cars=[];for(let i=0;i<70;i++){const s=glow(rnd()<.5?0xffd9a0:0xff5d6e,1.1,.9);city.add(s);cars.push({s,ax:rnd()<.5,l:((rnd()*(2*N+1)|0)-N)*STEP+(rnd()<.5?-.55:.55),o:rnd()*120,v:(rnd()<.5?-1:1)*(3+rnd()*6)})}
+
+/* residents walk the street grid */
+const home=[[0,0],[-1,1],[1,-1],[2,1],[-2,-1],[1,-2],[-1,-1],[0,-1]];
+const ME=7;
+const labels=$('labels');
+P.forEach((p,i)=>{
+  const g=new THREE.Group(),col=new THREE.Color(p.c);
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.75,20,16),new THREE.MeshBasicMaterial({color:col}));body.position.y=1.4;
+  const halo=glow(col,6,.75);halo.position.y=1.4;
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.08,.35,14,10,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false}));beam.position.y=8;
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1.3,1.55,48),new THREE.MeshBasicMaterial({color:col,transparent:true,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.2;
+  g.add(body,halo,beam,ring);city.add(g);
+  const tag=document.createElement('button');tag.className='tag';tag.style.setProperty('--c',p.c);tag.innerHTML='<i></i><span>'+p.n+'</span>';tag.onclick=()=>i===ME?live():select(i);labels.appendChild(tag);
+  const [hx,hz]=home[i];g.position.set(hx*STEP,0,hz*STEP);
+  Object.assign(p,{g,ring,tag,home:[hx,hz],node:[hx,hz],next:[hx,hz],f:1,pulse:0});
+});
+
+/* relationship arcs with travelling light */
+const REL=[[0,1,0x7aa7ff],[0,2,0x44e0b0],[0,3,0xff5470],[1,3,0xff5470],[0,6,0x44e0b0],[4,6,0x44e0b0],[5,0,0x7aa7ff]];
+const arcs=[];function arc([a,b,c]){
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(41*3),3));
+  const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false}));
+  line.frustumCulled=false;const dots=[0,1,2].map(()=>glow(c,1.7,1));city.add(line,...dots);
+  arcs.push({a,b,line,dots,curve:new THREE.QuadraticBezierCurve3(new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3())})}
+REL.forEach(arc);const REL0=REL.length;
+function addRel(a,b,c){REL.push([a,b,c]);arc([a,b,c])}
+
+/* particles for god events */
+const sparks=[];function burst(pos,col,n){for(let i=0;i<n;i++){const s=glow(col,.9+rnd(),1);s.position.copy(pos);city.add(s);sparks.push({s,v:new THREE.Vector3((rnd()-.5)*14,6+rnd()*18,(rnd()-.5)*14),t:2.4})}}
+const shock=new THREE.Mesh(new THREE.RingGeometry(.93,1,90),new THREE.MeshBasicMaterial({color:0xff3d63,transparent:true,opacity:0,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));shock.rotation.x=-Math.PI/2;shock.position.y=.6;city.add(shock);let shockT=9;
+
+/* planet */
+const bits=atob(LAND),land=[],lc=[];
+const ll=(lat,lon,r)=>{const a=lat*Math.PI/180,o=lon*Math.PI/180;return new THREE.Vector3(r*Math.cos(a)*Math.sin(o),r*Math.sin(a),r*Math.cos(a)*Math.cos(o))};
+for(let y=0;y<90;y++)for(let x=0;x<180;x++){const i=y*180+x;if(bits.charCodeAt(i>>3)>>(i&7)&1){const lat=89-2*y,v=ll(lat,-179+2*x,30);land.push(v.x,v.y,v.z);const w=rnd()<.07;lc.push(w?1:.34,w?.72:.46,w?.36:.9)}}
+const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(land,3));pg.setAttribute('color',new THREE.Float32BufferAttribute(lc,3));
+const globe=new THREE.Group();planet.add(globe);
+globe.add(new THREE.Mesh(new THREE.SphereGeometry(29.5,64,48),new THREE.MeshBasicMaterial({color:0x080d20})),new THREE.Points(pg,new THREE.PointsMaterial({size:.62,vertexColors:true,fog:false})));
+const atm=glow(0x3558ff,92,.32);atm.material.fog=false;planet.add(atm);
+const PL=[['Берлин',52.5,13.4,0xffb454,5.2],['Белград',44.8,20.5,0xff5470,3],['Токио',35.7,139.7,0x8fe3ff,2.6],['Гамбург',53.5,10,0x44e0b0,1.8]];
+const flights=[];PL.forEach(([n,la,lo,c,s])=>{const m=glow(c,s,1);m.material.fog=false;m.position.copy(ll(la,lo,30.4));globe.add(m)});
+[[0,1,0x7aa7ff,34],[0,2,0x8fe3ff,50],[3,0,0x44e0b0,32]].forEach(([a,b,c,h])=>{const A=ll(PL[a][1],PL[a][2],30.2),B=ll(PL[b][1],PL[b][2],30.2),M=A.clone().add(B).normalize().multiplyScalar(h);const cu=new THREE.QuadraticBezierCurve3(A,M,B);globe.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cu.getPoints(60)),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.7,fog:false})));const d=glow(c,2.4,1);d.material.fog=false;globe.add(d);flights.push({cu,d})});
+globe.rotation.set(.75,-.3,0);
+const cityTags=PL.slice(0,3).map(([n,la,lo,c])=>{const b=document.createElement('button');b.className='tag';b.style.setProperty('--c','#'+c.toString(16).padStart(6,'0'));b.innerHTML='<i></i><span>'+n+'</span>';b.onclick=()=>n==='Берлин'?view('city'):say(n+': город подгрузится, когда туда переедет житель.','#8fe3ff');labels.appendChild(b);return{b,p:ll(la,lo,30.6)}});
+
+/* camera */
+let offX=0,offY=0,intro=false,mode='city',sel=-1,yaw=.6,pitch=.78,dist=92,tDist=92,tPitch=.78,drag=0,moved=0;
+const look=new THREE.Vector3(),tLook=new THREE.Vector3();
+function view(v){
+  intro=false;
+  if(v==='me'){live();return}
+  if(v==='person'){select(sel<0||sel===ME?0:sel);return}
+  mode=v;planet.visible=v==='planet';city.visible=v==='city';scene.fog.density=v==='planet'?0:.0055;
+  closeCard();
+  if(v==='planet'){tDist=132;dist=210;look.set(0,0,0);tLook.set(0,0,0)}else{tDist=92;tPitch=.78;tLook.set(0,0,0);if(dist>110)dist=170}
+  press(v);
+}
+function press(v){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+function select(i){
+  intro=false;leaveMe();
+  if(mode==='planet'){mode='city';planet.visible=false;city.visible=true;scene.fog.density=.0055;dist=160}
+  sel=i;tDist=44;tPitch=1.02;press('person');
+  $('paper').classList.remove('open');fill(true);$('card').classList.add('open');document.body.classList.add('panel');
+}
+function closeCard(){leaveMe();$('card').classList.remove('open');document.body.classList.remove('panel');sel=-1}
+function fill(reset){
+  if(sel<0)return;const p=P[sel];
+  $('card').style.setProperty('--c',p.c);$('nm').textContent=p.n+', '+p.a;$('role').textContent=p.r;
+  $('money').textContent=(p.m<0?'−':'')+'€'+Math.abs(Math.round(p.m)).toLocaleString('ru-RU');
+  p.s.forEach((v,i)=>$('b'+i).style.width=v+'%');
+  $('th').textContent='«'+p.t+'»';$('whyt').textContent=p.w;
+  $('rel').innerHTML='';REL.forEach(([a,b,c])=>{if(a!==sel&&b!==sel)return;const o=a===sel?b:a;if(o===ME)return;const el=document.createElement('button');el.style.setProperty('--k','#'+c.toString(16).padStart(6,'0'));el.textContent=P[o].n+', '+(c===0xff5470?'конфликт':c===0x44e0b0?'дружба':'работа');el.onclick=()=>{select(o)};$('rel').appendChild(el)});
+  $('life').innerHTML=p.l.map(([a,t,k])=>'<li class="'+(k?'turn':'')+'"><div class="dim">'+a+'</div>'+t+'</li>').join('');
+  if(reset){$('whyt').hidden=true;$('why').setAttribute('aria-expanded','false');$('card').scrollTop=0}
+}
+$('why').onclick=()=>{const h=!$('whyt').hidden;$('whyt').hidden=h;$('why').setAttribute('aria-expanded',!h)};
+$('cx').onclick=()=>{closeCard();tDist=92;tPitch=.78;press('city')};
+$('px').onclick=()=>$('paper').classList.remove('open');
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+
+const pts=new Map();let pinch=0;const cv=$('gl');
+cv.onpointerdown=e=>{intro=false;pts.set(e.pointerId,e);cv.setPointerCapture(e.pointerId);moved=0};
+cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,e);
+  if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pinch)tDist*=pinch/d;pinch=d}
+  else{const dx=e.clientX-o.clientX,dy=e.clientY-o.clientY;moved+=Math.abs(dx)+Math.abs(dy);drag=2;if(mode==='city'){yaw-=dx*.006;tPitch=Math.min(1.35,Math.max(.25,tPitch+dy*.004))}else{globe.rotation.y+=dx*.006;globe.rotation.x=Math.max(-1,Math.min(1.2,globe.rotation.x+dy*.004))}}
+  tDist=Math.max(mode==='planet'?70:25,Math.min(mode==='planet'?200:150,tDist))};
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0};
+cv.onwheel=e=>{tDist=Math.max(25,Math.min(190,tDist*(1+e.deltaY*.001)))};
+
+/* resident mode */
+P[ME].g.visible=false;
+const STORY={
+s:{in:[['Нина','Ты новенький? Анне нужен курьер, платит в тот же день.'],['Омар','Или бери у меня €3 000 и открывай своё. Вернёшь €4 000.']],o:[['Пойти курьером к Анне','job'],['Взять деньги Омара','debt'],['Никого не слушать и искать самому','solo']]},
+job:{d:420,rel:0,in:[['Анна','Выходишь завтра. Клиентскую базу никому.'],['Марко','Слушай, скинь мне список адресов. Дам €500.']],o:[['Отказать и рассказать Анне','loyal'],['Взять €500','leak']]},
+debt:{d:3000,rel:3,in:[['Омар','Деньги у тебя. Срок полгода. Первое задание: узнай, кто у Анны на базе.']],o:[['Вернуть всё сразу, пока не поздно','back'],['Согласиться','leak']]},
+solo:{d:-90,in:[['София','Мне некому развозить картины. Платить много не смогу, зато половина прибыли твоя.']],o:[['Стать партнёром','art'],['Это несерьёзно, пойти к Анне','job']]},
+loyal:{d:900,in:[['Анна','Спасибо. Я этого не забуду. Хочешь долю в доставке?']],end:'Через год у тебя 15% бизнеса и человек, который тебе верит.'},
+leak:{d:500,in:[['Нина','Я всё видела. Анна уже знает.']],end:'Деньги быстрые, а в этом районе тебе больше никто не даст работу.'},
+back:{d:-3000,in:[['Омар','Жаль. Запомню.']],end:'Ты без денег и без долгов. И с первым врагом.'},
+art:{d:260,rel:4,in:[['София','Продали две за неделю!']],end:'Маленькое дело, зато своё. Весной о вас напишет городская газета.'}};
+let started=false,typing=0;
+const euro=m=>(m<0?'−':'')+'€'+Math.abs(Math.round(m)).toLocaleString('ru-RU');
+function line(who,text,cls=''){const el=document.createElement('div');el.className='msg '+cls;const k=P.find(p=>p.n===who);if(k)el.style.setProperty('--k',k.c);if(who){const b=document.createElement('b');b.textContent=who;el.appendChild(b)}el.append(text);$('chat').appendChild(el);$('me').scrollTop=1e5}
+function option(t,go){const b=document.createElement('button');b.textContent=t;b.onclick=go;$('opts').appendChild(b)}
+function step(k){const n=STORY[k],run=++typing,me=P[ME];$('opts').innerHTML='';
+  if(n.d){me.m+=n.d;pop(ME,(n.d<0?'−':'+')+'€'+Math.abs(n.d),'fl',n.d<0?'#ff7088':'#5ff0bd',2)}
+  $('mymoney').textContent=euro(me.m);
+  if(n.rel!==undefined)addRel(ME,n.rel,n.rel===3?0xff5470:0x7aa7ff);
+  n.in.forEach(([w,t],i)=>setTimeout(()=>{if(run===typing)line(w,t)},500+i*900));
+  setTimeout(()=>{if(run!==typing)return;
+    if(n.end){line('',n.end,'sys');option('Прожить заново',restart)}else n.o.forEach(([t,to])=>option(t,()=>{line('',t,'mine');step(to)}))},500+n.in.length*900)}
+function restart(){P[ME].m=600;$('chat').innerHTML='';while(arcs.length>REL0){const a=arcs.pop();city.remove(a.line,...a.dots);REL.pop()}line('','День первый. Берлин, один рюкзак и €600.','sys');step('s')}
+function live(){
+  intro=false;if(mode!=='city'){mode='city';planet.visible=false;city.visible=true;scene.fog.density=.0055;dist=160}
+  $('card').classList.remove('open');$('paper').classList.remove('open');$('me').classList.add('open');document.body.classList.add('panel');
+  fog=true;sel=ME;tDist=46;tPitch=1.02;press('me');P[ME].g.visible=true;
+  pops.forEach(o=>o.t=o.life);say('Ты в городе. Что думают другие, неизвестно.','#ffffff');
+  if(!started){started=true;restart()}
+}
+function leaveMe(){if(!$('me').classList.contains('open'))return;$('me').classList.remove('open');document.body.classList.remove('panel');fog=false;sel=-1}
+$('mx').onclick=()=>{leaveMe();tDist=92;tPitch=.78;press('city')};
+
+/* time and events */
+const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+let speed=1,month=17,clock=0,ev=0,dark=0,crisis=0;
+const log=[['Анна открыла доставку и наняла Марко','Разработчик работает из Белграда. Знакомы три созвона.']];
+function say(t,c){$('feedt').textContent=t;const f=$('feed');f.style.setProperty('--c',c);f.classList.remove('in');void f.offsetWidth;f.classList.add('in')}
+function record(t,i){say(t,P[i].c);log.unshift([t,P[i].t?P[i].n+': «'+P[i].t+'»':'О тебе уже говорят в городе.']);log.length=Math.min(log.length,6)}
+function tick(){
+  month++;$('mon').textContent=month;$('date').textContent=MN[(month-17+4)%12]+' '+(2028+Math.floor((month-17+4)/12));
+  const before=P.map(p=>p.m);
+  P.forEach((p,i)=>{p.m+=[260,-90,70,410,20,330,60,0][i]*(crisis>0?-2.2:1)*(.5+rnd())});
+  const[t,i,j,x,y]=EV[ev++%EV.length];P[i].pulse=1.6;
+  if(!fog){record(t,i);talk(i,j,x,y);P.forEach((p,k)=>{if(k!==ME&&(sel<0||sel===k)){const d=Math.round(p.m-before[k]);pop(k,(d<0?'−':'+')+'€'+Math.abs(d),'fl',d<0?'#ff7088':'#5ff0bd',1.8)}})}
+  if(crisis>0&&!--crisis)document.body.classList.remove('crisis');
+  fill();
+}
+document.querySelectorAll('.time button').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('.time button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const god=f=>()=>{if(mode!=='city')view('city');f()};
+$('a1').onclick=god(()=>{crisis=3;shockT=0;document.body.classList.add('crisis');P.forEach(p=>{p.m*=p.m>0?.7:1.3;p.s[1]=Math.min(100,p.s[1]+18);p.s[0]=Math.max(0,p.s[0]-14);p.pulse=1.5});record('Кризис. Заказы упали, банки перестали давать в долг.',0);fill()});
+$('a2').onclick=god(()=>{dark=6;record('Блэкаут. Город погас, кухни и серверы стоят.',2)});
+$('a3').onclick=god(()=>{const i=sel<0?(rnd()*ME)|0:sel,p=P[i];p.m+=20000;p.s[0]=Math.min(100,p.s[0]+25);burst(p.g.position,0xffc861,90);p.pulse=2;record(i===ME?'Тебе достаётся €20 000 наследства.':p.n+' получает €20 000 наследства.',i);if(i===ME)$('mymoney').textContent=euro(p.m);fill()});
+$('a4').onclick=()=>{intro=false;closeCard();press(mode);$('pdate').textContent=$('date').textContent+' · выпуск № '+month;$('news').innerHTML=log.map(([h,s])=>'<article><b>'+h+'</b><span class="dim">'+s+'</span></article>').join('');$('paper').classList.add('open');$('paper').scrollTop=0};
+
+/* bloom */
+const ocam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),post=new THREE.Scene();post.add(quad);
+const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const sm=(uniforms,fragmentShader)=>new THREE.ShaderMaterial({uniforms,vertexShader:VS,fragmentShader,depthTest:false,depthWrite:false});
+const bright=sm({t:{value:null}},'uniform sampler2D t;varying vec2 u;void main(){vec3 c=texture2D(t,u).rgb;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.22,.8,l),1.);}');
+const blur=sm({t:{value:null},d:{value:new THREE.Vector2()}},'uniform sampler2D t;uniform vec2 d;varying vec2 u;void main(){vec3 c=texture2D(t,u).rgb*.227;c+=(texture2D(t,u+d*1.385).rgb+texture2D(t,u-d*1.385).rgb)*.316;c+=(texture2D(t,u+d*3.23).rgb+texture2D(t,u-d*3.23).rgb)*.07;gl_FragColor=vec4(c,1.);}');
+const mix=sm({t:{value:null},a:{value:null},b:{value:null}},'uniform sampler2D t,a,b;varying vec2 u;void main(){vec3 c=texture2D(t,u).rgb+texture2D(a,u).rgb*.55+texture2D(b,u).rgb*.75;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}');
+const rt=o=>new THREE.WebGLRenderTarget(2,2,Object.assign({type:THREE.HalfFloatType},o));
+const main=rt({samples:4}),h1=rt(),h2=rt(),q1=rt(),q2=rt();
+const pass=(m,to)=>{quad.material=m;R.setRenderTarget(to);R.render(post,ocam)};
+const soften=(src,a,b,w,h)=>{blur.uniforms.t.value=src;blur.uniforms.d.value.set(1/w,0);pass(blur,a);blur.uniforms.t.value=a.texture;blur.uniforms.d.value.set(0,1/h);pass(blur,b)};
+function draw(){
+  R.setRenderTarget(main);R.render(scene,cam);
+  bright.uniforms.t.value=main.texture;pass(bright,h1);
+  soften(h1.texture,h2,h1,h1.width,h1.height);soften(h1.texture,q1,q2,q1.width,q1.height);soften(q2.texture,q1,q2,q1.width,q1.height);
+  mix.uniforms.t.value=main.texture;mix.uniforms.a.value=h1.texture;mix.uniforms.b.value=q2.texture;pass(mix,null);
+}
+
+/* speech bubbles and money floating over heads */
+const pops=[];let fog=false;
+function pop(i,text,cls,col,life,delay=0){const el=document.createElement('div');el.className=cls;el.textContent=text;if(col)el.style.color=col;el.style.display='none';labels.appendChild(el);pops.push({el,i,t:-delay,life,rise:cls==='fl'})}
+function talk(i,j,a,b){if(fog)return;pops.filter(o=>!o.rise).forEach(o=>o.t=o.life);pop(i,a,'bub','',3.6);pop(j,b,'bub','',3.6,1.5)}
+
+/* loop */
+const v=new THREE.Vector3();
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);const pr=R.getPixelRatio();main.setSize(w*pr,h*pr);h1.setSize(w/2,h/2);h2.setSize(w/2,h/2);q1.setSize(w/8,h/8);q2.setSize(w/8,h/8);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+function place(el,world,show){v.copy(world).project(cam);if(!show||v.z>1){el.style.display='none';return}el.style.display='';el.style.transform='translate(-50%,-100%) translate('+((v.x+1)/2*innerWidth)+'px,'+((1-v.y)/2*innerHeight)+'px)'}
+let last=performance.now(),T=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+  if(speed){clock+=dt*speed;if(clock>6){clock=0;tick()}}
+  P.forEach((p,i)=>{
+    p.f+=dt*speed*.17;
+    if(p.f>=1){p.f=0;p.node=p.next;const[x,z]=p.node,o=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[x+a,z+b]).filter(([a,b])=>Math.abs(a-p.home[0])<=1&&Math.abs(b-p.home[1])<=1&&!(b===2&&a<3));p.next=o.length?o[(rnd()*o.length)|0]:p.home}
+    p.g.position.set((p.node[0]+(p.next[0]-p.node[0])*p.f)*STEP,0,(p.node[1]+(p.next[1]-p.node[1])*p.f)*STEP);
+    p.pulse=Math.max(0,p.pulse-dt);
+    const k=(T*.8+i*.3)%1;p.ring.scale.setScalar(1+k*(p.pulse?4:1.3));p.ring.material.opacity=1-k;
+  });
+  arcs.forEach((a,i)=>{
+    const A=P[a.a].g.position,B=P[a.b].g.position,c=a.curve;c.v0.set(A.x,1.4,A.z);c.v2.set(B.x,1.4,B.z);c.v1.set((A.x+B.x)/2,8+A.distanceTo(B)*.45,(A.z+B.z)/2);
+    const arr=a.line.geometry.attributes.position.array;for(let k=0;k<=40;k++){c.getPoint(k/40,v);arr[k*3]=v.x;arr[k*3+1]=v.y;arr[k*3+2]=v.z}a.line.geometry.attributes.position.needsUpdate=true;
+    const mine=fog?(a.a===ME||a.b===ME):(sel<0||a.a===sel||a.b===sel);a.line.visible=P[a.a].g.visible&&P[a.b].g.visible;a.line.material.opacity=mine?.75:fog?0:.1;
+    a.dots.forEach((d,k)=>{c.getPoint((T*.22+k/3+i*.13)%1,d.position);d.visible=mine&&a.line.visible});
+  });
+  cars.forEach(c=>{const q=((c.o+T*c.v)%120+120)%120-60;c.s.position.set(c.ax?q:c.l,.5,c.ax?c.l:q)});
+  shimmer.forEach((s,i)=>s.material.opacity=.25+.3*Math.sin(T*2+i));
+  dark=Math.max(0,dark-dt);const lit=dark>0?(dark<1?1.35*(1-dark):.03):1.35;walls.forEach(w=>w.emissiveIntensity+=(lit-w.emissiveIntensity)*Math.min(1,dt*8));
+  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.t-=dt;s.v.y-=14*dt;s.s.position.addScaledVector(s.v,dt);s.s.material.opacity=Math.max(0,s.t/2);if(s.t<=0){city.remove(s.s);s.s.material.dispose();sparks.splice(i,1)}}
+  shockT+=dt;shock.scale.setScalar(1+shockT*45);shock.material.opacity=Math.max(0,1-shockT/1.8);
+
+  const e=1-Math.pow(.02,dt);drag=Math.max(0,drag-dt);
+  if(!calm&&!drag&&!pts.size){if(mode==='city')yaw+=dt*.04;else globe.rotation.y+=dt*.02}
+  dist+=(tDist-dist)*e;pitch+=(tPitch-pitch)*e;
+  if(mode==='city'){
+    if(sel>=0)tLook.copy(P[sel].g.position);else tLook.set(0,0,0);
+    look.lerp(tLook,e);
+    const d=dist*(cam.aspect<.8&&sel<0?1.28:1);
+    cam.position.set(look.x+d*Math.cos(pitch)*Math.sin(yaw),d*Math.sin(pitch),look.z+d*Math.cos(pitch)*Math.cos(yaw));
+    cam.lookAt(look);
+    /* lift the subject above the card */
+    const wide=innerWidth>=760;offX+=((sel>=0&&wide?196:0)-offX)*e;offY+=((sel>=0&&!wide?innerHeight*.21:0)-offY)*e;
+    cam.setViewOffset(innerWidth,innerHeight,offX,offY,innerWidth,innerHeight);
+  }else{
+    globe.rotation.y+=(yaw-.6-(globe.userData.y||0));globe.userData.y=yaw-.6;
+    cam.clearViewOffset();cam.position.set(0,0,dist*(cam.aspect<.8?1.35:1));cam.lookAt(0,0,0);
+  }
+  cam.updateMatrixWorld();globe.updateMatrixWorld();
+  const placed=[];
+  P.forEach((p,i)=>{
+    v.copy(p.g.position);v.y=3.6;place(p.tag,v,mode==='city'&&p.g.visible);
+    p.tag.classList.toggle('on',i===sel);
+    if(mode==='city'&&p.g.visible){v.copy(p.g.position);v.y=3.6;v.project(cam);const x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;const hit=i!==sel&&placed.some(([a,b])=>Math.abs(a-x)<70&&Math.abs(b-y)<26);p.tag.classList.toggle('mini',hit);placed.push([x,y])}
+  });
+  cityTags.forEach(c=>{v.copy(c.p);globe.localToWorld(v);place(c.b,v,mode==='planet'&&v.z>8)});
+  flights.forEach((f,i)=>f.cu.getPoint((T*.18+i*.4)%1,f.d.position));
+  for(let k=pops.length-1;k>=0;k--){const o=pops[k];o.t+=dt;
+    if(o.t>=o.life){o.el.remove();pops.splice(k,1);continue}
+    const p=P[o.i];v.copy(p.g.position);v.y=3.6;place(o.el,v,mode==='city'&&o.t>=0);
+    if(o.el.style.display!=='none'){o.el.style.transform+=' translate('+(o.rise?0:36)+'px,'+(o.rise?-26-o.t*18:-30)+'px)';o.el.style.opacity=Math.min(1,(o.life-o.t)*2)}}
+  draw();
+  if(intro&&T>2.6){intro=false;view('city')}
+}
+function loop(n){frame(n);requestAnimationFrame(loop)}
+if(!calm){intro=true;mode='planet';planet.visible=true;city.visible=false;scene.fog.density=0;dist=240;tDist=118;press('planet')}
+window.__step=(s)=>{for(let i=0;i<s*20;i++){frame(last+50)}};
+if(!window.__noloop)requestAnimationFrame(loop);
+</script>
+</body>
+</html>

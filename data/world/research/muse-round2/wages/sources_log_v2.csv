@@ -1,0 +1,908 @@
+city,wave,url,what_got,date,http_status
+Kyiv,1,https://blog.olx.ua/21585/najpopulyarnisha-robitnicha-profesiya-2019-prodavec/,OLX H2 2019 Kyiv sphere medians + occupation medians country-wide,2026-12-12,200
+Kyiv,1,https://blog.olx.ua/27683/itogi-rynka-truda-kogo-iskali-i-skolko-platili-v-2021-godu/,OLX 2021 means seller/driver/loader/cook/guard/nanny,2026-12-12,200
+Kyiv,1,https://www.slideshare.net/slideshow/2019-187777417/187777417,Derzhstat Sep 2019 mean wage Kyiv 15626 + by activity,2026-12-12,200
+Kyiv,1,https://drive.google.com/file/d/16lGhjK7MduxC3YYxj-MiMBFVMBZtc9lB/preview,Derzhstat 2019 annual mean wage by activity (xlsx snippet),2026-12-12,200
+Kyiv,1,https://ukrstat.gov.ua/express/expr_old/expr2019/07/103.pdf,Derzhstat Jun 2019 mean wage by activity,2026-12-12,200
+Kyiv,1,https://injobe.com/en/blog/dlya-shukachiv/serednya-zarplata-v-kievi,Kyiv mean wage 2019 = 15776 UAH,2026-12-12,200
+Kyiv,1,https://gazeta.ua/articles/economics/_komu-proponuyut-najbilshe-roboti-pyatirka-zatrebuvanih-fahivciv/902894,Work.ua May 2019 vacancy means seller/cook/accountant,2026-12-12,200
+Kyiv,1,https://ru.osvita.ua/school/65955/print/,teacher avg salary Aug 2019 7349 + tariff categories,2026-12-12,200
+Kyiv,1,https://www.unian.net/society/zarplaty-uchiteley-zarplaty-pedagogam-v-2021-godu-budut-povysheny-v-dva-etapa-mon-novosti-ukrainy-amp-11186162.html,teacher tariff Jan 2019 no category 3496,2026-12-12,200
+Kyiv,1,https://vesti-ua.net/news/society/132252-ukrainskiy-styd-obnarodovany-zarplaty-otechestvennyh-vrachey.html,physician/nurse tariff rates 2019,2026-12-12,200
+Kyiv,1,https://www.ainfos.ca/en/ainfos43660.html,Ministry of Health avg physician pay Dec 2020 ~9000,2026-12-12,200
+Kyiv,1,https://www.slovoidilo.ua/promise/37444.html,police inspector pay from 10700 in 2019,2026-12-12,200
+Kyiv,1,https://uzhgorod.in/en/who-will-have-higher-salaries-in-the-new-year/,contract servicemen over 10000 in 2019; min wage 4173,2026-12-12,200
+Kyiv,1,https://docs.dtkt.ua/doc/1214.534.24?page=8,judge base salary 25 subsistence minima from 2019,2026-12-12,200
+Kyiv,1,https://moodle.cuspu.edu.ua/images/files-2019/03/gazeta_2019.pdf,ETS tariff table 01.01.2019 by grade/profession,2026-12-12,200
+Kyiv,1,https://www.slideshare.net/slideshow/sunvery-salary-guide2019/167147120,Sunvery 2019 IT salaries USD by level (OCR partly garbled),2026-12-12,200
+Kyiv,1,https://indigohire.com/blog/why-is-it-a-good-idea-to-start-an-it-business-in-ukraine,DOU early 2019 junior/senior Java USD,2026-12-12,200
+Kyiv,1,https://dna325.com/blog/non-technical-it-specialist-salary-report-q1-2019/,"DNA325 Q1 2019 non-tech IT medians USD, opened in full",2026-12-12,200
+Kyiv,1,https://en.ain.ua/2024/05/10/ukrainian-software-developers-salaries-2019/,DOU Dec 2018-Jan 2019; game dev avg 2018 USD 1375,2026-12-12,200
+Kyiv,1,https://www.slideshare.net/slideshow/2019-pay-survey-of-manufacturing-companies-western-ukraine-is-now-available/190329194,manufacturing Western Ukraine Oct 2019 pay ranges,2026-12-12,200
+Kyiv,1,https://fedsalary.com/ua/jobs/special-inclusive-education-specialists/,Derzhstat Oct 2020 education occupation group means,2026-12-12,200
+Kyiv,1,https://fedsalary.com/ua/jobs/ships-deck-crews/,Derzhstat Oct 2020 deck crews/locomotive drivers/motor vehicle drivers means,2026-12-12,200
+Kyiv,1,http://fedsalary.com/check-pay/?place=national%2Fua&job=511,Derzhstat Oct 2020 travel attendants mean 9233,2026-12-12,200
+Kyiv,1,https://www.dsnews.ua/ukr/economics/smelyanskiy-utverzhdaet-chto-nekotorye-pochtalony-zarabatyvayut-do-1-tysyachi-dollarov-v-mesyac-05072021-430144,postman official rate 6000 Jul 2021,2026-12-12,200
+Kyiv,1,https://www.indexmundi.com/facts/ukraine/official-exchange-rate,official exchange rate 2019 avg 25.85 UAH/USD,2026-12-12,200
+Kyiv,1,https://index.minfin.com.ua/en/economy/index/inflation/,"CPI Ukraine 2019 +4.1%, 2020 +5.0%, 2021 +10.0%",2026-12-12,200
+Kyiv,1,https://news.finance.ua/ua/hto-v-kyyevi-otrymuye-naybil-shi-zarplaty-dani-centru-zaynyatosti,"Kyiv employment centre vacancy maxima, not medians - not used",2026-12-12,200
+Kyiv,1,https://www.paylab.com/ua/salaryinfo/service-industries,Paylab mixed-year ranges - not used,2026-12-12,200
+Warsaw,1,https://wartowiedziec.pl/polityka-zdrowotna/62074-przychody-zawodow-medycznych-w-2019-r?tmpl=component&format=pdf,PIE 2019 medical incomes medians,2026-12-12,200
+Warsaw,1,https://xyz.pl/poland-unpacked/polish-hospitals-bid-for-doctors-here-is-how-the-system-drives-up-pay-rates-1313/,PIE doctors median 16882 p75 26661,2026-12-12,200
+Warsaw,1,https://legislacja.rcl.gov.pl/docs//516/12323901/12623245/12623246/dokument413859.pdf,resident doctor rates 2019,2026-12-12,200
+Warsaw,1,https://kb.pl/inne/zarobki/ile-zarabia-lekarz-poznaj-zarobki-lekarzy-roznych-specjalizacji/,GUS 2020 medical group means,2026-12-12,200
+Warsaw,1,https://pl.indeed.com/porady-zawodowe/zarobki-wynagrodzenie/ile-zarabia-psycholog,psychologist mean 2019,2026-12-12,200
+Warsaw,1,https://www.researchgate.net/publication/350911422_Analiza_ekonomiczna_zawodu_fizjoterapeuty_w_krajach_OECD_-_od_ksztalcenia_po_zarobki,2018 medians physio/paramedic/pharmacist/psychologist,2026-12-12,200
+Warsaw,1,https://zory.test.znp.edu.pl/files/2022/04/MINIMALNE-WYNAGRODZENIE-ZASADNICZE-NAUCZYCIELI-OD-1-STYCZNIA-2019.pdf,teacher grid 2019,2026-12-12,200
+Warsaw,1,https://api.sejm.gov.pl/eli/acts/DU/2019/249/text.pdf,teacher grid regulation 2019,2026-12-12,200
+Warsaw,1,https://en.warsawnow.pl/od-1-wrzesnia-2019-roku-wzrosnie-wynagrodzenie-nauczycieli/,teacher raise Sep 2019,2026-12-12,200
+Warsaw,1,https://portal.librus.pl/szkola/artykuly/rozporzadzenie-w-sprawie-wynagrodzenia-zasadniczego-nauczycieli,teacher grid +9.6% Sep 2019,2026-12-12,200
+Warsaw,1,https://znp.po.edu.pl/wp-content/uploads/2018/12/20181127KomunikatKwestor.pdf,academic grid 2019,2026-12-12,200
+Warsaw,1,https://bip.ump.edu.pl/attachments/download/19828,academic rates Poznan 2019,2026-12-12,200
+Warsaw,1,https://www.careersinpoland.com/article/work/salaries-2020-in-poland,Hays 2020 finance/HR/IT table (opened),2026-12-12,200
+Warsaw,1,https://www.careersinpoland.com/article/work/2020-hays-salary-guide-for-poland-salaries-in-sales-marketing-procurement-and-logistics,Hays 2020 sales/logistics snippet; open failed 429,2026-12-12,429
+Warsaw,1,https://wp-insights.s3.eu-central-1.amazonaws.com/wp-content/uploads/2020/01/11115550/Raport-No-Fluff-Jobs-Rynek-pracy-IT-2019-1.pdf,No Fluff Jobs IT 2019 medians,2026-12-12,200
+Warsaw,1,http://mindboxgroup.com/what-characterizes-the-polish-it-market/,No Fluff ranges 2019-2021,2026-12-12,200
+Warsaw,1,https://futurecollars.com/jak-wygladal-rynek-pracy-it-w-polsce-w-roku-2020/,No Fluff 2019 UoP 8-13k summary,2026-12-12,200
+Warsaw,1,https://olgamie.github.io/2020/02/03/data-science-salary-survey-in-poland-2019/,DS net survey 2019,2026-12-12,200
+Warsaw,1,https://wynagrodzenia.pl/oferta-sprzedazy/raport-placowy-sedlak-amp-sedlak-dla-branzy-it-2019,"Sedlak IT report 2019 paid, no rates",2026-12-12,200
+Warsaw,1,https://nszzfsg.pl/wp-content/uploads/2018/10/KW_1328872_DB.pdf,police/fire/soldier average pay 2019,2026-12-12,200
+Warsaw,1,https://eli.gov.pl/api/acts/DU/2019/135/text.pdf,soldier base grid 2019,2026-12-12,200
+Warsaw,1,https://pitd.org.pl/reports/pl/pl_0034_Zarobki-kierowcow-zawodowych-w-Polsce_nowefio.pdf,truck driver net medians 2019,2026-12-12,200
+Warsaw,1,https://logistyka.net.pl/en/drivers-in-poland-earn-more/,driver earnings summary,2026-12-12,200
+Warsaw,1,https://airwork.nl/antwoord/wat-verdient-een-piloot-bij-lot-polish-airlines,LOT pilot base 2018,2026-12-12,200
+Warsaw,1,https://www.gov.pl/web/family/minimum-wage-up-in-2019,minimum wage 2250 in 2019,2026-12-12,200
+Warsaw,1,https://eli.gov.pl/api/acts/DU/2018/1794/text/O/D20181794.pdf,minimum wage regulation 2019,2026-12-12,200
+Warsaw,1,https://www.ainfos.ca/20/apr/ainfos00801.html,civil servant pay 2019,2026-12-12,200
+Warsaw,1,https://www.ainfos.ca/en/ainfos41239.html,university cleaners ~1700 net 2019,2026-12-12,200
+Warsaw,1,https://stat.gov.pl/files/gfx/portalinformacyjny/en/defaultaktualnosci/3292/17/7/1/structure_of_wages_and_salaries_by_occupations_in_october_2020.pdf,GUS Oct 2020 major groups (opened),2026-12-12,200
+Warsaw,1,https://wbj.pl/pie-median-wage-rising-fastest-in-decade/post/125287,GUS median Oct 2018 4094.98,2026-12-12,200
+Warsaw,1,https://warszawa.praca.gov.pl/documents/8188477/8203596/Tabela%20wynagrodze%C5%84%202022.pdf/3d40798b-b32e-41b0-bae5-a3d3e4bc59ee?t=1644593207815,Warsaw minimum wage table 2022,2026-12-12,200
+Warsaw,1,https://saldopartner.pl/en/calculators/inflation-calculator/,GUS CPI by year,2026-12-12,200
+Warsaw,1,https://hnarzedzia.pl/en/finance/inflation-calculator-poland/,GUS CPI by year,2026-12-12,200
+Warsaw,1,https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-pot-inflacja-/miesieczne-wskazniki-cen-towarow-i-uslug-konsumpcyjnych-od-1982-roku/,GUS CPI monthly,2026-12-12,200
+Warsaw,1,https://tvfcons.pl/en/indicators/inflation-in-poland,CPI 2023-2025,2026-12-12,200
+Warsaw,1,https://www.zycieinspiruje.pl/ile-zarabia-gornik/,miner average 7200 end 2019,2026-12-12,200
+Warsaw,1,https://2016.kig.pl/wp-content/uploads/2018/08/Comiesięczny-przegląd-sytuacji-gospodarczej-w-branżach-27.02.2019.pdf,sector wages Jan 2019/2018,2026-12-12,200
+Warsaw,1,https://polskirynekwegla.pl/sites/default/files/StPu/19/2019.11_zatrudnienie%2C%20wydajno%C5%9B%C4%87%2C%20p%C5%82ace.pdf,coal mining wages Nov 2019,2026-12-12,200
+Warsaw,1,https://verseoads.com/ile-zarabia-specjalista-ds-marketingu/,marketing specialist median 4800 (2020),2026-12-12,200
+Warsaw,1,https://npseo.pl/ile-zarabia-taksowkarz/,taxi gross ranges undated/~2025,2026-12-12,200
+Warsaw,1,https://business-career.eu/average-cashier-seller-position-salaries_llih.a,cashier/seller up to 4000 gross 2019,2026-12-12,200
+Warsaw,1,https://www.gowork.pl/poradnik/23/zarobki/ile-zarabia-sedzia-zarobki-sedziow-w-polsce/,judge multipliers,2026-12-12,200
+Warsaw,1,https://online.flipbuilder.com/myab/kaxf/files/basic-html/page39.html,avg wage Q2 2018 4521.1,2026-12-12,200
+Warsaw,1,"https://stat.gov.pl/en/latest-statistical-news/communications-and-announcements/list-of-communiques-and-announcements/average-gross-wage-in-the-fourth-quarter-2019,281,25.html",avg wage Q4 2019,2026-12-12,200
+Warsaw,1,https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultaktualnosci/5474/1/35/1/zatrudnienie_i_wynagrodzenia_w_gospodarce_narodowej_i_polrocze_2019.pdf,GUS employment/wages H1 2019,2026-12-12,200
+Warsaw,1,https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultaktualnosci/5474/18/3/1/pracujacy_i_wynagrodzenia_w_gospodarce_narodowej_w_2020_roku_dane_wstepne.pdf,GUS wages by section 2020,2026-12-12,200
+Warsaw,1,https://proguest.pl/wp-content/uploads/2019/10/Raport-Wynagrodzen-2019.pdf,"Proguest HVAC/construction report 2019, rates not extracted",2026-12-12,200
+Warsaw,1,https://interviewme.pl/blog/jak-zostac-weterynarzem,"vet median Feb 2025, not used",2026-12-12,200
+Warsaw,1,https://zarobkilekarzy.pl/mechanizmy/ustawa-podwyzkowa/,medical minimum law history,2026-12-12,200
+Warsaw,1,https://www.nfz-warszawa.pl/gfx/nfz-warszawa/userfiles/_public/dla_swiadczeniodawcy/zalaczniki/03122019_komunikat_pip_19.11.2019_na_strone_zow_nfz.pdf,nurse raise 1200 from Jul 2019,2026-12-12,200
+Warsaw,1,http://www.nfz-katowice.pl/dokumenty/72/komunik-CNFZ-wynagrodz_pieleg_polozne.pdf,nurse/midwife raise 2019,2026-12-12,200
+Warsaw,1,https://npseo.pl/ile-zarabia-sedzia/,"judge pay current, not used",2026-12-12,200
+Warsaw,1,https://eli.gov.pl/api/acts/DU/2019/1856/text/O/D20191856.pdf,court staff grid 2019,2026-12-12,200
+Warsaw,1,https://legislacja.gov.pl/docs//517/12321582/12585074/dokument419720.pdf,court/prosecution staff pay 2019,2026-12-12,200
+Warsaw,1,https://pl.indeed.com/cmp/Lidl/salaries,"Lidl salaries current, not used",2026-12-12,200
+Warsaw,1,https://edcpolska.pl/ile-zarabia-listonosz/,"postman median current, not used",2026-12-12,200
+Warsaw,1,https://karierosfera.pl/ile-zarabia-listonosz-poznaj-stawki-na-tym-stanowisku/,"postman 2026, not used",2026-12-12,200
+Warsaw,1,https://mamychwile.pl/ile-zarabia-pracownik-socjalny-2/,"social worker 2023 range, not used",2026-12-12,200
+Warsaw,1,https://nieferie.pl/ile-zarabia-pracownik-hotelu-stawki-dodatki-i-roznice-miedzy-stanowiskami,"hotel pay current, not used",2026-12-12,200
+Warsaw,1,https://zielonydomdabki.pl/zarobki-w-hotelu-ile-mozna-zarobic-w-2024/,"hotel pay 2024, not used",2026-12-12,200
+Warsaw,1,https://www.profit24.pl/ile-zarabia-maszynista-jak-nim-zostac/,"train driver current, not used",2026-12-12,200
+Warsaw,1,https://karierosfera.pl/ile-zarabia-maszynista-pkp-przeglad-zarobkow/,"train driver current, not used",2026-12-12,200
+Warsaw,1,https://nazarazezarazek.pl/ile-zarabia-kierowca-autobusu/,"bus driver current, not used",2026-12-12,200
+Warsaw,1,https://prominpartner.com/en/blog/how-much-does-a-taxi-driver-earn-in-poland/,"taxi 2026, not used",2026-12-12,200
+Warsaw,1,https://agmertaxi.pl/en/blog/ile-zarabia-kierowca-taxi/,"taxi 2026, not used",2026-12-12,200
+Warsaw,1,https://avalon-logistics.pl/en/news/how-much-does-a-taxi-driver-earn/,taxi undated range,2026-12-12,200
+Warsaw,1,https://bazanet.pl/ile-zarabia-sie-w-gastro/,"gastro ranges undated, not used",2026-12-12,200
+Warsaw,1,https://www.zieloni2004.pl/ile-zarabia-spawacz/,"welder range undated, not used",2026-12-12,200
+Warsaw,1,https://findyourownway.pl/ile-zarabia-elektryk-i-od-czego-zalezy-jego-pensja,"electrician GUS Oct 2024, not used",2026-12-12,200
+Warsaw,1,https://taxcare.pl/ile-zarabia-gornik-poznaj-stawki-na-tym-stanowisku/,"miner current, not used",2026-12-12,200
+Warsaw,1,https://www.mining.com/web/kghm-gives-employees-10-raise/,"KGHM avg wage, not used",2026-12-12,200
+Warsaw,1,https://fotserv.pl/ile-zarabia-fotograf-miesiecznie-zarobki-na-etacie-i-wlasnej-dzialalnosci,"photographer current, not used",2026-12-12,200
+Warsaw,1,https://polandunraveled.com/average-salary-in-poland/,sector wages Feb 2018,2026-12-12,200
+Warsaw,1,https://pl.wikipedia.org/wiki/Przeci%C4%99tne_wynagrodzenie,avg wage 2018 4585.03,2026-12-12,200
+Warsaw,1,https://freenance.io/earnings/average-salary-poland-2026/,inflation/wage history snippet,2026-12-12,200
+Warsaw,1,https://poznan.stat.gov.pl/kalendarium/18-03-2022.html?pdf=1,GUS Poznan Oct 2020 structure notice,2026-12-12,200
+Warsaw,1,https://new.stat.gov.pl/en/publications-portal/average-paid-employment-and-average-gross-wages-and-salaries-enterprise-65,enterprise avg wage Dec 2019,2026-12-12,200
+Warsaw,1,https://new.stat.gov.pl/en/publications-portal/average-paid-employment-and-average-gross-wages-and-salaries-enterprise-70,enterprise avg wage Jul 2019,2026-12-12,200
+Warsaw,1,https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultaktualnosci/5498/1/91/1/sytuacja_spoleczno-gospodarcza_kraju_w_listopadzie_2019.pdf,GUS socio-economic Nov 2019,2026-12-12,200
+Warsaw,1,https://wiiw.ac.at/data-by-indicators-iii-structural-indicators-5-average-gross-monthly-wages-by-activities-p-5121.html,wiiw wages by activity 2019 handbook,2026-12-12,200
+Warsaw,1,https://zalewskiconsulting.pl/minimum-salary-higher-in-2019/,minimum wage 2019 summary,2026-12-12,200
+Warsaw,1,"https://www.bpg.pl/en/news/minimum-wage-and-minimum-hourly-rate-in-poland-from-2019,427",minimum wage 2019 summary,2026-12-12,200
+Warsaw,1,https://pl.icalculator.com/salary-calculator/annual/2019.html,PIT rates 2019,2026-12-12,200
+Warsaw,1,https://www.liczbnik.pl/en/salaries/grafik-komputerowy,"graphic designer 2026, not used",2026-12-12,200
+Warsaw,1,https://optisalary.com/salary?job=graphic-design-specialist&country=poland,"graphic designer 2025, not used",2026-12-12,200
+Warsaw,1,https://seo-www.pl/blog/graphic-designer-kim-jest-czym-sie-zajmuje-i-ile-zarabia-projektant-graficzny-kompletny-przewodnik/,"graphic designer current, not used",2026-12-12,200
+Warsaw,1,https://polandhandbook.com/what-salary-should-i-expect-as-a-developer-in-poland/,"developer current, not used",2026-12-12,200
+Warsaw,1,https://www.portfel.pl/ile-zarabia-programista-w-polsce-zarobki-i-widelki-placowe/,"developer 2026, not used",2026-12-12,200
+Warsaw,1,https://fantastikresimler.net/juniors-and-promotions-a-problem-in-it/,"IT juniors survey, not used",2026-12-12,200
+Warsaw,1,https://en.prothomalo.com/amp/story/environment/A-way-of-life-for-Poland-s-mining-region,miner take-home 2018,2026-12-12,200
+Warsaw,1,https://obyna3.pl/ile-zarabia-sedzia/,judge pay 2023 frozen base,2026-12-12,200
+Warsaw,1,https://seasonalworkvisa.com/room-attendant-hotel-cleaner-jobs-in-poland-for-foreigners/,"hotel cleaner current, not used",2026-12-12,200
+Warsaw,1,https://www.intra-biznes.pl/ile-zarabia-listonosz-poczty-polskiej-sprawdz-aktualne-wynagrodzenia/,"postman current, not used",2026-12-12,200
+Warsaw,1,https://bip.kedzierzynkozle.pl/attachments/download/11700,municipal payroll plan form 2019,2026-12-12,200
+Warsaw,1,https://euroflation.com/poland/inflation,HICP inflation,2026-12-12,200
+Warsaw,1,https://www.macrotrends.net/global-metrics/countries/POL/united-kingdom/inflation-rate-cpi,CPI history,2026-12-12,200
+Warsaw,1,https://www.focus-economics.com/country-indicator/Poland/inflation/,CPI history,2026-12-12,200
+Warsaw,1,https://financecalculator.eu/inflation/poland,CPI history,2026-12-12,200
+Warsaw,1,https://tomekmaciejewski.pl/najbardziej-oplacalne-zawody-gdzie-zarobisz-najwiecej,"GUS Oct 2024 groups, not used",2026-12-12,200
+Warsaw,1,https://www.trinet.com.pl/porownywarka-wynagrodzen-gus-2026/,GUS wage comparator 2026,2026-12-12,200
+Warsaw,1,https://www.trinet.com.pl/srednia-krajowa/,avg wage history,2026-12-12,200
+Warsaw,1,http://syrowka.com/artykuly/najlepiej-platne-zawody/,"best paid jobs current, not used",2026-12-12,200
+Warsaw,1,https://www.edukardio.pl/srednie-wynagrodzenie-w-polsce-w-2026-roku-dane-gus-mediana-i-kwota-netto/,"avg wage 2026, not used",2026-12-12,200
+Warsaw,1,https://digitalnexus.pl/en/polska/mediana-wynagrodzen-w-polsce-tyle-zarabia-typowy-pracownik-nowe-dane-gus/,"median wage Jun 2026, not used",2026-12-12,200
+Warsaw,1,https://bnip.pl/ile-zarabia-kierowca-pociagu/,"train driver current, not used",2026-12-12,200
+Warsaw,1,https://infojob.pl/zarobki-maszynisty-pkp-praca-satysfakcjonujaca-czy-ciezki-kawalek-chleba/,"train driver 2023, not used",2026-12-12,200
+Warsaw,1,https://prawojazdywroclaw.pl/ile-naprawde-zarabia-kierowca-ubera-w-duzym-miescie-liczby-bez-sciemy,"Uber Warsaw current, not used",2026-12-12,200
+Warsaw,1,https://prominpartner.com/en/blog/how-much-can-you-earn-on-uber/,"Uber earnings current, not used",2026-12-12,200
+Warsaw,1,https://prominpartner.com/en/blog/hidden-costs-of-being-a-taxi-driver-and-courier/,"taxi/courier costs current, not used",2026-12-12,200
+Berlin,1,https://www.lohnhelden.net/gehalt-tarif/gehaelter-nach-beruf,Entgeltatlas 2025 table 99 occupations median+quartiles country,2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt,Destatis Apr 2025 medians list 227 occupations (search snippets; direct open 429 earlier),2026-12-12,429
+Berlin,1,https://cvbooster.ai/de/tools/brutto-netto-rechner,Destatis medians list in brutto-netto page snippets,2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/kassierer,cashier median 2917,2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/kellner,waiter median 2815 + hotel/gastro comparisons,2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/fleischer,butcher median 3138,2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/florist,florist median 2559,2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/landwirt,"farmer 2750, livestock 2913",2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/foerster,forester median 5075,2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/fotograf,photographer median 3443,2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/softwareentwickler,software developer Destatis median 6000,2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/ingenieur,"mech 6614, electrical 6709, civil-planning 5728",2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/taxifahrer,"taxi 2520, truck 3262, bus 3585",2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/erzieher,kindergarten educator Destatis 3995,2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/chemiker,"chemist 7086, Chemikant 4942, lab 4317",2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/stadtplaner,"urban planner 6354, architect 4500",2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/hotelfachmann,"hotel service 3034, helper 2702",2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/journalist,journalist median 4728,2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/architekt,architect Destatis median 4500,2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/mta,radiographer MTA median 4443,2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/dolmetscher,translator/interpreter median 3730,2026-12-12,200
+Berlin,1,https://cvbooster.ai/de/gehalt/sonderpaedagoge,special needs teacher median 5110,2026-12-12,200
+Berlin,1,https://www.jobs.de/blog/karriere-arbeitswelt/erzieher-gehalt,Berlin Erzieher 3965,2026-12-12,200
+Berlin,1,https://www.jobs.de/blog/karriere-arbeitswelt/fachkraft-fuer-lagerlogistik,"Berlin warehouse 3173, helper 2897",2026-12-12,200
+Berlin,1,https://www.jobs.de/blog/im-beruf/berufsbild-einzelhandelskaufmann,Berlin retail 2956,2026-12-12,200
+Berlin,1,https://www.jobs.de/blog/karriere-arbeitswelt/verkaeufer,retail salesperson Berlin/country,2026-12-12,200
+Berlin,1,https://www.jobs.de/blog/im-beruf/lkw-fahrer-berufsbild,Berlin truck driver 3338,2026-12-12,200
+Berlin,1,https://www.jobs.de/blog/karriere-arbeitswelt/kfz-mechatroniker-gehalt,Berlin auto mechanic 4010,2026-12-12,200
+Berlin,1,https://www.jobs.de/blog/karriere-arbeitswelt/mfa-gehalt,Berlin MFA 3416,2026-12-12,200
+Berlin,1,https://www.jobs.de/blog/karriere-arbeitswelt/pflegehelfer,Berlin care helpers,2026-12-12,200
+Berlin,1,https://www.jobs.de/blog/jobsuche-bewerbung/zehn-interessante-jobs-fuer-schreibtischmuffel,Entgeltatlas table excerpts,2026-12-12,200
+Berlin,1,https://www.bib-info.de/fileadmin/public/Dokumente_und_Bilder/Komm_KEB/Tarif_Laender/2019/Entgelttabelle_TV-L_2019-2021.pdf,TV-L 2019 grid E1-E15,2026-12-12,200
+Berlin,1,https://www.gew.de/troed2019/fragen-und-antworten,TV-L 2019 context,2026-12-12,200
+Berlin,1,https://www.kavsh.de/download/anlage-c-zum-tvoed-k-aerztinnen-aerzte-tabelle-01.04.2019-29.02.2020.pdf,TVöD-K Ärzte 2019 grid,2026-12-12,200
+Berlin,1,https://www.umg.eu/fileadmin/Redaktion/Dachportal/006_Ueber_uns/id143_Vorstand/id146_Ressort_Wirtschaftsfuehrung_Administration/Tarifvertraege/Tabelle_TV-AErzte_2019.pdf,TV-Ärzte 2019 university grid,2026-12-12,200
+Berlin,1,https://www.beamtenbesoldung.org/images/pdf/2018/berlin.pdf,Berlin Besoldung 2018/2019 A4-A13 R1,2026-12-12,200
+Berlin,1,https://www.buzer.de/BBVAnpG_2018.htm,federal Besoldung 2018 A7/A9 soldier proxy,2026-12-12,200
+Berlin,1,https://www.berlin.de/sen/bjf/service/newsletter/newsletter.787673.php,Berlin primary teachers E13 2019,2026-12-12,200
+Berlin,1,https://www.berlin.de/politik-und-verwaltung/rundschreiben/index.php?category=SenWiEnBe&issue_no=2&issue_year=2019&send=1,minimum wage 2019 9.19 EUR/h,2026-12-12,200
+Berlin,1,https://www.destatis.de/DE/Presse/Pressemitteilungen/2020/01/PD20_003_611.html,inflation 2019 +1.4%,2026-12-12,200
+Berlin,1,https://www.destatis.de/DE/Presse/Pressemitteilungen/2021/01/PD21_025_611.html,inflation 2020 +0.5%,2026-12-12,200
+Berlin,1,https://www.smart-rechner.de/inflation/ratgeber/inflationsraten_deutschland.php,"CPI table 2019=99.5, 2025=121.9",2026-12-12,200
+Berlin,1,https://www.destatis.de/DE/Presse/Pressemitteilungen/2020/03/PD20_N015_623.html,Destatis 2019 system-relevant means (nurse 3502 etc.),2026-12-12,200
+Berlin,1,https://www.destatis.de/DE/Themen/Arbeit/Verdienste/Verdienste-Branche-Berufe/_inhalt.html,Destatis earnings overview,2026-12-12,200
+Berlin,1,https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/03/PD26_103_62.html,Destatis Apr 2025 means Maurer 3910 Friseur 2470,2026-12-12,200
+Berlin,1,https://www.bundestag.de/webarchiv/presse/hib/2020_09/710764-710764,BA 2019 overall median 3401,2026-12-12,200
+Berlin,1,https://www.bundestag.de/webarchiv/presse/hib/2019_10/661192-661192,BA nursing/elderly medians 2018,2026-12-12,200
+Berlin,1,https://statistik.arbeitsagentur.de/DE/Navigation/Statistiken/Themen-im-Fokus/Entgelt/Entgelt-Nav.html,BA Entgelt/Entgeltatlas overview (opened),2026-12-12,200
+Berlin,1,https://statistik.arbeitsagentur.de/DE/Navigation/Statistiken/Interaktive-Statistiken/Entgelte-Berufe/Entgelte-nach-Berufen-im-Vergleich-Nav.html,BA Entgelte nach Berufen comparison,2026-12-12,200
+Berlin,1,https://web.arbeitsagentur.de/entgeltatlas/beruf/7856,Entgeltatlas Fachinformatiker page snippet,2026-12-12,200
+Berlin,1,https://www.aerzteblatt.de/archiv/onlineumfrage-wer-wie-viel-gehalt-bekommt-b000d407-19a1-44ea-8a5d-a464898b3848,StepStone doctors/engineers/lawyers means,2026-12-12,200
+Berlin,1,https://formatera.com/germany/life/whats-a-good-berlin-software-engineer-salary-2019/,Berlin software salary 2018/2019 modes,2026-12-12,200
+Berlin,1,https://www.wsi.de/de/verguetungstabellen-2019-19654.htm,WSI tariff tables 2019 index,2026-12-12,200
+Berlin,1,https://testhelden.com/blogs/polizei/polizei-gehalt-und-verdienst,Berlin police pay Jan 2020 comparison,2026-12-12,200
+Berlin,1,https://get2germany.com/en/blog/physiotherapist-salary-germany,Berlin physiotherapist 3848,2026-12-12,200
+Berlin,1,https://germantechjobs.de/en/salaries/all/Berlin/all,Berlin software median annual 60000 current,2026-12-12,200
+Berlin,1,https://www.kununu.com/de/gehalt/stadt/berlin/14918,Kununu Berlin software mean,2026-12-12,200
+Berlin,1,https://finanz-handbuch.de/en/personal-finance/salary/by-profession/musicians.html,Destatis Apr 2025 group medians musician 5703 actor/dance 4495 film/TV 4400,2026-12-12,200
+Berlin,1,https://joblet.ai/salary/de,Entgeltatlas-derived annual by KldB group (annual/12 proxies),2026-12-12,200
+Berlin,1,https://wuu.de/berufe/,Entgeltatlas medians Volkswirt 6764 Hauswirtschafter 2706 etc.,2026-12-12,200
+Berlin,1,https://www.quereinsteigen.de/statistik/berufe-mit-zukunft/,Entgeltatlas 2025 care occupations,2026-12-12,200
+Berlin,1,https://ratgeber.blauarbeit.de/dienstleister/gehaelter-im-handwerk,Entgeltatlas 2025 trades incl. tiler 3631,2026-12-12,200
+Berlin,1,https://careerbahn.com/en/guides/civil-engineer-salary-in-germany,civil 6038 mech 7084 electrical 7238 Entgeltatlas 2025,2026-12-12,200
+Berlin,1,https://getmind.io/blog/junior-web-developer-salary,"software age medians <25: 4157, 55+: 7280",2026-12-12,200
+Berlin,1,https://30-sek-bewerbung.de/ratgeber/berufskraftfahrer-gehalt,truck driver Entgeltatlas quartiles,2026-12-12,200
+Berlin,1,https://30-sek-bewerbung.de/ratgeber/staplerfahrer-gehalt,forklift median 3155 quartiles,2026-12-12,200
+Berlin,1,https://www.oeffentlichen-dienst.de/gehaltsrechner/gehaltsvergleich.html,"Berlin overall median 2025 4459, examples",2026-12-12,200
+Berlin,1,https://jobs.springermedizin.de/pflege-karriere/gehalt/pflegefachkraft-gehalt,nurse median comparison,2026-12-12,200
+Berlin,1,https://www.bonzumo.com/en/resources/average-income-in-hospitality-germany/,"bartender 2600, waiter 2652 Entgeltatlas 2025",2026-12-12,200
+Berlin,1,https://www.sumup.com/de-de/gruenden/finanzierung/welche-handwerker-verdienen-am-meisten/,BA 2020 trades medians context,2026-12-12,200
+Berlin,1,https://www.ransica.com/average-salary-in-germany-by-job,official medians overview 2025,2026-12-12,200
+Berlin,1,https://www.ransica.com/highest-paying-jobs-without-a-degree-germany,Destatis means Apr 2025,2026-12-12,200
+Berlin,1,https://deintalents.com/blogs/salary-expectations-germany-by-industry/,Entgeltatlas examples,2026-12-12,200
+Berlin,1,https://www.lohnspiegel.de/gehaltsinfos/index,Lohnspiegel occupation index (checked),2026-12-12,200
+Berlin,1,https://hr-insider.de/was-verdient-ein-hausarzt/,GP employed range / practice profit context,2026-12-12,200
+Berlin,1,https://placeivo.com/guides/doctor-salary-germany/,Entgeltatlas 2025 doctors by specialty GP 7450,2026-12-12,200
+Berlin,1,https://www.thieme-connect.com/products/ejournals/abstract/10.1055/a-2075-7696,Mikrozensus 2017 GP net income context,2026-12-12,200
+Berlin,1,https://www.upgrad.com/study-abroad/articles/doctors-salary-in-germany/,"doctor salary ranges (checked, not used)",2026-12-12,200
+Berlin,1,https://wageindicator.org/de-de/arbeiten-in-deutschland/jobs-und-gehalt/ubersetzer-dolmetscher-und-andere-linguisten/,translator range context,2026-12-12,200
+Berlin,1,https://gehaltsvergleiche.com/ratgeber/was-verdient-ein-call-center-agent-wirklich-einblicke-fakten/,call centre range context,2026-12-12,200
+Berlin,1,https://www.kununu.com/de/wittcall2/gehalt/call-center-agent-573,call centre mean annual 27600,2026-12-12,200
+Berlin,1,https://www.kununu.com/de/transcom-halle1/gehalt/call-center-agent-573,call centre mean comparison,2026-12-12,200
+Berlin,1,https://cvscored.com/salaries-in-germany,official salary figures overview,2026-12-12,200
+Berlin,1,https://www.ahab-akademie.de/ratgeber/haeufige-fragen-zur-fitnesstrainer-ausbildung/wie-viel-verdient-man-als-fitnesstrainer/,fitness trainer median 2812 quartiles,2026-12-12,200
+Berlin,1,https://www.online-trainer-lizenz.de/blog/fitnesstrainer-gehalt/,fitness trainer source comparison,2026-12-12,200
+Berlin,1,https://www.agitano.com/berufe/innenarchitekt,interior designer Berlin median 4170 gehalt.de 2026,2026-12-12,200
+Berlin,1,https://de.indeed.com/karriere-guide/gehalt/wie-viel-verdient-ein-innenarchitekt,interior designer Indeed mean (checked),2026-12-12,200
+Berlin,1,https://www.profiling-institut.de/ausbildungsberufe/agrar-natur/,"green occupations context, no medians used",2026-12-12,200
+Berlin,1,https://www.profiling-institut.de/berufsbilder/,129 occupation profiles Entgeltatlas annual medians index,2026-12-12,200
+Berlin,1,https://www.jobvector.com/salary/agrarwissenschaftler/,agronomist Berlin mean annual 56035,2026-12-12,200
+Berlin,1,https://germanysimple.com/en/posts/average-salaries-in-germany-in-2026-median-occupations-states-and-cities/,BA/Destatis benchmarks,2026-12-12,200
+Berlin,1,https://www.stepstone.de/gehalt/Paketzusteller-in.html,courier median annual 32900,2026-12-12,200
+Berlin,1,https://www.gehalt.de/branche/schifffahrt,shipping pay ranges context,2026-12-12,200
+Berlin,1,https://de.indeed.com/karriere-guide/gehalt/wie-viel-verdient-ein-kapitaen,"captain mean 6450, ship mechanic 3798",2026-12-12,200
+Berlin,1,https://de.indeed.com/karriere-guide/gehalt/was-verdient-ein-sonderpaedagoge,special needs teacher context,2026-12-12,200
+Berlin,1,https://www.steuerklassen.com/gehalt/sonderpaedagoge/,special needs mean context (checked),2026-12-12,200
+Berlin,1,https://karrierebibel.de/durchschnittsgehalt/,salary benchmarks overview,2026-12-12,200
+Berlin,1,https://www.ad-hoc-news.de/wirtschaft/gehaltstransparenz-nur-16-prozent-der-arbeitgeber-nennen-loehne-in-anzeigen/70655608,StepStone report 2026 context,2026-12-12,200
+Berlin,1,https://stellenangebote-de.jobs-bear.com/360-graafmachine-jobs-in-DE,hourly rates Bauhelfer 18.25 Produktionshelfer 15.67 (2026 ads),2026-12-12,200
+Berlin,1,https://stellenangebote-de.jobs-bear.com/Alleen-in-het-weekend-jobs-in-DE,hourly rates service jobs context,2026-12-12,200
+Berlin,1,https://karriere-gruen.de/gehalt-verdienst/gehalt-verdienst-industriemechaniker-gehalt/,Industriemechaniker median 4573 quartiles,2026-12-12,200
+Berlin,1,https://www.paygradecareers.com/countries/germany/,Entgeltatlas-derived annual medians IT (checked),2026-12-12,200
+Berlin,1,https://it-rex.de/it-gehalt-deutschland-2026/,"IT salary ranges 2026 (checked, not used)",2026-12-12,200
+Berlin,1,https://dataflirt.com/scraper/gehalt/,gehalt.de software median example (checked),2026-12-12,200
+Berlin,1,https://monely.app/blog/de/finanzen-fur-gesundheitsfachkrafte/,healthcare net ranges context,2026-12-12,200
+Berlin,1,https://de.indeed.com/karriere-guide/karriereplanung/karriere-in-der-pflege,care occupations Indeed means (checked),2026-12-12,200
+Berlin,1,https://kieler-allgemeine.de/panorama/was-verdient-ein-busfahrer/,"bus driver older figures (checked, not used)",2026-12-12,200
+Berlin,1,https://alleantworten.de/was-verdient-ein-bartender,bartender/barista older means (checked),2026-12-12,200
+Berlin,1,https://life-in-germany.de/restaurantfachmann-karrierechancen-und-gehalt/,waiter Berlin annual example (checked),2026-12-12,200
+Berlin,1,https://www.destatis.de/DE/Themen/Arbeit/Verdienste/Verdienste-Branche-Berufe/Publikationen/Downloads/verdienststrukturerhebung-heft-1-2162001189004.pdf?__blob=publicationFile&v=5,"Destatis VSE 2018 Heft 1 PDF - open failed 429, not retried",2026-12-12,429
+London,1,https://www.ons.gov.uk/visualisations/dvc696/occupationpay/data.csv,"ASHE 2019 median annual FT pay by 4-digit SOC, UK",2026-12-12,200
+London,1,https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/bulletins/annualsurveyofhoursandearnings/2019,"ASHE 2019 bulletin: UK FT median 585/wk, London 736/wk, 39.1h",2026-12-12,200
+London,1,https://nhspayscale.co.uk/nhs-pay-scales-2019-20/,NHS Agenda for Change England 2019/20 bands 5-7,2026-12-12,200
+London,1,https://schoolsweek.co.uk/pay-scales-teachers-leaders-england-wales-september-2019/,DfE teacher pay Sep 2019 Inner/Outer London scales,2026-12-12,200
+London,1,https://questions-statements.parliament.uk/written-questions/detail/2025-06-25/HL8881/,Police pay scales from 1 Sep 2019 constable/inspector London,2026-12-12,200
+London,1,https://digital.nhs.uk/data-and-information/publications/statistical/gp-earnings-and-expenses-estimates/2018-19/main-findings,GP earnings England 2018/19 medians combined/contractor/salaried,2026-12-12,200
+London,1,https://digital.nhs.uk/data-and-information/publications/statistical/dental-earnings-and-expenses-estimates/2019-20/england,Dental earnings England 2019/20 mean taxable income 68600,2026-12-12,200
+London,1,https://questions-statements.parliament.uk/written-statements/detail/2019-07-22/HCWS1770,Armed Forces pay 2019/20 other ranks basic 20000,2026-12-12,200
+London,1,https://www.newlawjournal.co.uk/content/salary-rise-to-attract-more-judges,Circuit judge salary 140289 from Apr 2019,2026-12-12,200
+London,1,https://www.techmonitor.ai/leadership/workforce/it-salary-guide-2019,Morgan McKinley IT Salary Guide 2019 role averages/ranges,2026-12-12,200
+London,1,https://motortransport.co.uk/hgv-drivers-earn-most-in-london-but-east-midlands-offers-the-best-living-standards/8979.article,London HGV average 31110 ONS 2018,2026-12-12,200
+London,1,https://fedratecalc.com/uk/inflation-rate-history/,ONS CPI annual rates: 2019 1.8%,2026-12-12,200
+London,1,https://www.fenews.co.uk/skills/which-jobs-and-regions-are-offering-the-best-salary-in-2019/,Robert Walters 2019 London averages accounting/law/finance/IT,2026-12-12,200
+London,1,https://www.tradesmansaver.co.uk/tradesman-insights/tradesman-earn-more-than-uni-grads/,FMB 2018 trades average earnings UK,2026-12-12,200
+London,1,https://marcommnews.com/new-research-reveals-that-58-of-creative-jobs-are-paid-under-the-uk-average-salary/?utm_source=rss&utm_medium=rss&utm_campaign=new-research-reveals-that-58-of-creative-jobs-are-paid-under-the-uk-average-salary,Liberty Games creative average salaries UK 2019,2026-12-12,200
+London,1,https://www.thegrocer.co.uk/news/aldi-increases-basic-hourly-store-wages/575780.article,"Aldi store assistant 10.55/h inside M25, 10.89 after 3y, Feb 2019",2026-12-12,200
+London,1,https://www.retailgazette.co.uk/blog/2019/01/aldi-remains-uks-best-paying-grocer-increasing-workers-pay/,open failed rate limit,2026-12-12,429
+London,1,https://data.london.gov.uk/download/2wm5z/7ab1c906-8333-4cd5-8d87-187946e86945/LFB%20gender%20pay%20gap%20reporting%20at%20March%202019.pdf,LFB gender pay gap Mar 2019 open failed rate limit,2026-12-12,429
+New York,1,https://www.bls.gov/oes/2019/may/oes291215.htm,general_practitioner: Family Medicine Physicians NY metro mean p75>=208000,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes291248.htm,surgeon: Surgeons Except Ophthalmologists NY metro mean median>=208000,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes291221.htm,pediatrician: Pediatricians General NY metro mean p75>=208000,2026-12-12,200
+New York,1,https://www.BLS.gov/oes/2019/may/oes291021.htm,dentist: Dentists General NY metro mean p75>=208000,2026-12-12,200
+New York,1,https://fraser.stlouisfed.org/files/docs/releases/regNE/regNE_20200709.pdf,nurse: Registered nurses NY metro mean BLS release,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes292040.htm,paramedic: EMTs and Paramedics NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes291051.htm,pharmacist: Pharmacists,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes291123.htm,physiotherapist: Physical Therapists NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes193039.htm,psychologist: Psychologists All Other NY metro mean narrow,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2018/May/oes291131.htm,veterinarian: Veterinarians NY metro mean YEAR2018,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes291161.htm,midwife: Nurse Midwives,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes292010.htm,medical_lab_technician: Clinical Lab Technologists/Technicians NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes292034.htm,radiographer: Radiologic Technologists NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes291041.htm,optometrist: Optometrists NY metro mean,2026-12-12,200
+New York,1,https://www.BLS.gov/regions/northeast/news-release/2020/therapistsoccupationalemploymentandwages_newyork_20200615.htm,speech_therapist: Speech-language pathologists NY metro mean BLS release,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes252021.htm,primary_school_teacher: Elementary School Teachers NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes252031.htm,secondary_school_teacher: Secondary School Teachers NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes251199.htm,university_lecturer: Postsecondary Teachers All Other proxy residual,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes252012.htm,kindergarten_educator: Kindergarten Teachers NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes252052.htm,special_needs_teacher: Special Ed Teachers Kindergarten/Elementary NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes252032.htm,vocational_teacher: Career Technical Ed Teachers Secondary NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes254022.htm,librarian: Librarians NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes151256.htm,software_developer: Software Developers and QA Analysts/Testers NY metro mean; qa_tester: Software Dev+QA combined NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes151257.htm,web_developer: Web Developers/Digital Interface Designers NY metro mean; ux_ui_designer: Web/Digital Interface Designers combined NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes151244.htm,devops_sysadmin: Network/Computer Systems Administrators NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes151232.htm,it_support_specialist: Computer User Support NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes151241.htm,network_engineer: Computer Network Architects,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes151212.htm,cybersecurity_specialist: Information Security Analysts NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes113021.htm,it_product_manager: Computer and Information Systems Managers proxy product manager,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes151245.htm,database_administrator: Database Admin/Architects NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes172141.htm,mechanical_engineer: Mechanical Engineers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2018/May/oes172071.htm,electrical_engineer: YEAR2018 Electrical Engineers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes172051.htm,civil_engineer: Civil Engineers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes172041.htm,chemical_engineer: Chemical Engineers,2026-12-12,200
+New York,1,https://blsmon1.bls.gov/oes/2019/may/oes171011.htm,architect: Architects Except Landscape and Naval,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes172112.htm,industrial_engineer: Industrial Engineers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes172081.htm,environmental_engineer: Environmental Engineers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes172072.htm,electronics_engineer: Electronics Engineers Except Computer,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes193051.htm,urban_planner: Urban and Regional Planners,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes173011.htm,cad_technician: Architectural and Civil Drafters,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes472061.htm,construction_labourer: Construction Laborers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes472021.htm,bricklayer: Brickmasons and Blockmasons,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes472111.htm,electrician: Electricians,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes472152.htm,plumber: Plumbers Pipefitters Steamfitters,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes514121.htm,welder: Welders Cutters Solderers Brazers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes472141.htm,painter_decorator: Painters Construction and Maintenance,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes472044.htm,floor_tiler: Tile and Stone Setters,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes471011.htm,construction_foreman: First-Line Supervisors Construction NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes472073.htm,excavator_operator: Operating Engineers Construction Equipment Operators,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes499021.htm,hvac_technician: HVAC Mechanics and Installers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes533058.htm,taxi_driver: Passenger Vehicle Drivers incl taxi NY metro mean broad,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes533032.htm,truck_driver: Heavy and Tractor-Trailer Truck Drivers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes533052.htm,bus_driver: Bus Drivers Transit and Intercity,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes533033.htm,courier: Light Truck Drivers proxy delivery,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes537062.htm,freight_loader: Laborers and Freight Stock Material Movers Hand,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes532011.htm,airline_pilot: Airline Pilots Copilots Flight Engineers p75 capped,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes532031.htm,flight_attendant: Flight Attendants,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes534011.htm,train_driver: Locomotive Engineers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes535011.htm,seafarer: Sailors and Marine Oilers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes535021.htm,ship_officer: Captains Mates and Pilots of Water Vessels,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes532021.htm,air_traffic_controller: STATEWIDE Air Traffic Controllers NY state mean metro value not in snippet page open failed 429,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes534031.htm,train_conductor: Railroad Conductors and Yardmasters,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes537051.htm,forklift_operator: Industrial Truck and Tractor Operators,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes493023.htm,auto_mechanic: Automotive Service Technicians and Mechanics,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes435032.htm,transport_dispatcher: Dispatchers Except Police Fire and Ambulance proxy transport dispatcher,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes412031.htm,retail_salesperson: Retail Salespersons,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes411011.htm,store_manager: First-Line Supervisors of Retail Sales Workers proxy store manager,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes353031.htm,waiter: Waiters and Waitresses,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes352014.htm,cook_chef: Cooks Restaurant,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes353011.htm,bartender: Bartenders,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes395012.htm,hairdresser: Hairdressers Hairstylists Cosmetologists combined,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes395094.htm,cosmetologist: Skincare Specialists proxy cosmetologist,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes372011.htm,cleaner: Janitors and Cleaners Except Maids,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes372012.htm,domestic_cleaner: Maids and Housekeeping Cleaners,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes339032.htm,security_guard: Security Guards,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes434081.htm,hotel_receptionist: Hotel Desk Clerks NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes119081.htm,hotel_manager: Lodging Managers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes353023.htm,fast_food_worker: Fast Food and Counter Workers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes513021.htm,butcher: Butchers and Meat Cutters,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes516052.htm,tailor_seamstress: STATEWIDE Tailors Dressmakers Custom Sewers NY metro wage suppressed (8) NY state mean used,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes516041.htm,shoemaker_repairer: Shoe and Leather Workers and Repairers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes271023.htm,florist: Floral Designers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes419022.htm,real_estate_agent: Real Estate Sales Agents,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes413021.htm,insurance_agent: Insurance Sales Agents,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes434051.htm,call_centre_operator: Customer Service Representatives proxy call centre; customer_service_rep: Customer Service Representatives,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes333051.htm,police_officer: Police and Sheriff Patrol Officers NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes332011.htm,firefighter: Firefighters,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes231023.htm,judge: Judges Magistrate Judges and Magistrates NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes132011.htm,accountant: Accountants and Auditors combined; auditor: Accountants and Auditors combined,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes132098.htm,financial_analyst: Financial Investment Analysts combined,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes131071.htm,hr_specialist: HR Specialists NY metro mean,2026-12-12,200
+New York,1,http://stats.bls.gov/oes/2019/may/oes131161.htm,marketing_specialist: Market Research Analysts/Marketing Specialists NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes273031.htm,smm_specialist: Public Relations Specialists proxy SMM,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes273023.htm,journalist: News Analysts Reporters Journalists,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes273091.htm,translator: Interpreters and Translators,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes211021.htm,social_worker: Child Family School Social Workers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes434061.htm,civil_servant: Eligibility Interviewers Government Programs proxy NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes435052.htm,postal_worker: Postal Service Mail Carriers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes132081.htm,customs_tax_inspector: Tax Examiners and Collectors and Revenue Agents proxy customs tax inspector,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes272042.htm,musician: Musicians and Singers HOURLY44.84x2080 FTE annual not published,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes271024.htm,graphic_designer: Graphic Designers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes271022.htm,fashion_designer: Fashion Designers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes271025.htm,interior_designer: Interior Designers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes272022.htm,sports_coach: Coaches and Scouts annual only hourly not published,2026-12-12,200
+New York,1,https://www.BLS.gov/oes/2019/may/oes272021.htm,professional_athlete: Athletes and Sports Competitors NY metro mean annual only hourly not published metro employment 560 top paying metro skewed by pro leagues,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes399031.htm,fitness_instructor: Exercise Trainers Group Fitness Instructors,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes272012.htm,film_director: Producers and Directors combined proxy film director,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes212011.htm,clergy: Clergy,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes119013.htm,farmer: Farmers Ranchers Agricultural Managers only tiny metro employment 80 proxy,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes511011.htm,manufacturing_supervisor: First-Line Supervisors of Production and Operating Workers page opened fully,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes512090.htm,production_worker: Miscellaneous Assemblers and Fabricators proxy production worker,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes519061.htm,quality_inspector: Inspectors Testers Sorters NY metro mean,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes537065.htm,warehouse_worker: Stockers and Order Fillers proxy warehouse worker,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes373011.htm,gardener: Landscaping and Groundskeeping Workers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes513092.htm,food_processing_operator: Food Batchmakers proxy food processing operator,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes516031.htm,sewing_machine_operator: Sewing Machine Operators,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes515112.htm,printing_operator: Printing Press Operators,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes111021.htm,small_company_director: General and Operations Managers proxy director,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes111011.htm,top_manager: Chief Executives p75 capped,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/May/oes436014.htm,office_administrator: Secretaries and Administrative Assistants Except Legal Medical Executive,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes399011.htm,nanny_childcare: Childcare Workers,2026-12-12,200
+New York,1,https://www.bls.gov/oes/2019/may/oes_35620.htm,"NY metro OES May 2019 main page; direct open failed with 429, no data taken from it (values taken from occupation profile pages instead)",2026-12-12,429
+New York,1,https://www.bls.gov/oes/2019/May/oes532021.htm,"Air Traffic Controllers profile; direct open failed with 429, NY state mean taken from search snippet of this page",2026-12-12,429
+Tokyo,1,https://www.e-stat.go.jp/stat-search/files?page=1&layout=dataset&data=1&metadata=1&cycle=0&toukei=00450091&tstat=000001011429&tclass1=000001138086&tclass2=000001138089&tclass3=000001138097&tclass4val=0&sort=year_month%20asc&query=%E5%8C%BB%E5%8B%AB,e-Stat MHLW 2019 prefecture occupation tables list,2026-12-12,200
+Tokyo,1,https://doda.jp/guide/heikin/gyousyu/2019/index.html,doda industry mean annual 2019,2026-12-12,200
+Tokyo,1,https://tenshoku.mynavi.jp/knowhow/income/ranking/2019/01/index2/,Mynavi 51-100,2026-12-12,200
+Tokyo,1,https://tenshoku.mynavi.jp/knowhow/income/ranking/2019/01/index4/,Mynavi 151-200,2026-12-12,200
+Tokyo,1,https://tenshoku.mynavi.jp/knowhow/income/ranking/2019/01/index5/,Mynavi 201-250,2026-12-12,200
+Tokyo,1,https://tenshoku.mynavi.jp/knowhow/income/ranking/2019/01/index6/,Mynavi 251-300,2026-12-12,200
+Tokyo,1,https://mamaworks.jp/column/?p=7722,129 occupations snippet (doctor etc) via search,2026-12-12,200
+Tokyo,1,https://jsite.mhlw.go.jp/tokyo-hellowork/content/contents/000617175.pdf,Hello Work Tokyo Jan2020 snippet,2026-12-12,200
+Tokyo,1,https://andcareer.co.jp/doctor-nenshu/,MHLW2019 doctor Tokyo/age/ranking top20,2026-12-12,200
+Tokyo,1,https://www.nenshuu.net/shoku/cnt/shoku.php?shoku_id=8,doctor 2019,2026-12-12,200
+Tokyo,1,https://www.nenshuu.net/shoku/cnt/shoku.php?shoku_id=9,dentist 2019,2026-12-12,200
+Tokyo,1,https://www.nenshuu.net/shoku/cnt/shoku.php?shoku_id=11,pharmacist 2019,2026-12-12,200
+Tokyo,1,https://www.nenshuu.net/shoku/cnt/shoku.php?shoku_id=12,nurse 2019,2026-12-12,200
+Tokyo,1,https://www.nenshuu.net/shoku/cnt/shoku.php?shoku_id=6,systems engineer 2019,2026-12-12,200
+Tokyo,1,https://jta.or.jp/wp-content/themes/jta_theme/pdf/chingin2019_bassui.pdf,truck wages 2019,2026-12-12,200
+Tokyo,1,https://andcareer.co.jp/shouboushi-nenshu/,firefighter/local govt 2018,2026-12-12,200
+Tokyo,1,https://www.saiyou.metro.tokyo.lg.jp/ninyoukyuuyoka/kyuuyokankei/saisin_kyuuryouhyou,"Tokyo salary tables (current, searched for 2019)",2026-12-12,200
+Tokyo,1,https://career-be.jp/salary/shokugyou/shoboshi,firefighter Tokyo starting snippet,2026-12-12,200
+Tokyo,1,https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429&tclass1=000001138086&tclass2=000001138089&tclass3=000001138093&layout=datalist&cycle=0&year=20190&month=0,e-Stat MHLW 2019 occupation,2026-12-12,200
+Tokyo,1,https://dev-gg1.jassa.or.jp/admin/info/upload_image/191216_jhr-tensyoku2019.pdf,JHR wage market 2019 release,2026-12-12,200
+Lisbon,1,http://aofa.pt/wp-content/uploads/2020/02/2019_OUT_Remuneracoes-1.pdf,"DGAEP Oct 2019 mean base/ganho by public career (medico 2756.1, docente 2071.4, PSP agentes 1336.2, enfermeiro 1430.8, magistrado 4930.3 etc.)",2026-12-12,200
+Lisbon,1,https://www.spgl.pt/Media/Default/Info/27000/100/10/7/Tabelas%20salariais.pdf,"Teacher pay tables, index 100=909.36, 1o escalao 1518.63, contract indices",2026-12-12,200
+Lisbon,1,https://debates.parlamento.pt/catalogo/r3/dar/s2a/14/02/061/2021-01-20/45,"DGAEP SRAP 2020 teacher escaloes 7o 2480.88, 10o 3374.72",2026-12-12,200
+Lisbon,1,https://diariodarepublica.pt/dr/detalhe/contrato/53-2019-119010363,SNS assistente 1a posicao base 2746.24 (MGF contract 2019),2026-12-12,200
+Lisbon,1,https://www.dgsi.pt:443/jtrg.nsf/86c25a698e4e7cb7802579ec004d3832/803293fdaae624bc80258c30003acfce?OpenDocument,"SNS assistente graduado 4107.03, assistente base 3398.92 (court decision)",2026-12-12,200
+Lisbon,1,https://www.pcp.pt/harmonizacao-dos-salarios-dos-enfermeiros-no-hospital-de-braga,Nurse entry base EPE 1201 EUR 2019,2026-12-12,200
+Lisbon,1,https://www.pordata.pt/portugal/remuneracoes+minimas+mensais+das+carreiras+especiais+das+administracoes+publicas-495,"Pordata minimum pay special careers 2019 (medicos 2746.2, enfermeiros 1201.5, PSP/GNR 789.5, bombeiros sapadores 949.6)",2026-12-12,200
+Lisbon,1,http://www.dgaep.gov.pt/upload/catalogo/SR_AP_2020.pdf,DGAEP SRAP 2020 TRU levels and tecnico superior/assistente tecnico positions,2026-12-12,200
+Lisbon,1,https://www.pordata.pt/portugal/ganho+medio+mensal+dos+trabalhadores+por+conta+de+outrem+total+e+por+nivel+de+qualificacao-890,Pordata ganho medio all sectors by qualification 2019 (total 1209.9),2026-12-12,200
+Lisbon,1,https://www.pordata.pt/portugal/ganho+medio+mensal+dos+trabalhadores+por+conta+de+outrem+da+construcao+total+e+por+nivel+de+qualificacao-540,"Pordata ganho construcao by qualification 2019 (qualificados 912.4, alt. qual. 1268.8)",2026-12-12,200
+Lisbon,1,https://www.pordata.pt/portugal/ganho+medio+mensal+dos+trabalhadores+por+conta+de+outrem+dos+transportes+e+armazenagem+total+e+por+nivel+de+qualificacao-541,"Pordata ganho transportes/armazenagem by qualification 2019 (qualificados 1158.4, semi 1044.7)",2026-12-12,200
+Lisbon,1,https://www.pordata.pt/portugal/ganho+medio+mensal+dos+trabalhadores+por+conta+de+outrem+das+industrias+transformadoras+total+e+por+nivel+de+qualificacao-543,"Pordata ganho industrias transformadoras by qualification 2019 (qualificados 998.6, alt. qual. 1480.5)",2026-12-12,200
+Lisbon,1,https://www.pordata.pt/portugal/ganho+medio+mensal+dos+trabalhadores+por+conta+de+outrem+da+eletricidade++gas+e+agua+total+e+por+nivel+de+qualificacao-539,Pordata ganho eletricidade/gas/agua by qualification 2019 (total 2904.2),2026-12-12,200
+Lisbon,1,https://www.pordata.pt/en/portugal/average+monthly+earnings+of+employees+in+accommodation+and+food+service+activities+total+and+by+level+of+qualification-545,"Pordata ganho alojamento/restauracao by qualification 2019 (total 851.3, qualificados 804.5)",2026-12-12,200
+Lisbon,1,https://www.pordata.pt/en/portugal/average+monthly+basic+remuneration+of+employees+in+accommodation+and+food+service+activities+total+and+by+level+of+qualification-446,Pordata base remuneration alojamento/restauracao 2019 (total 764.1),2026-12-12,200
+Lisbon,1,https://www.pordata.pt/en/portugal/average+monthly+earnings+of+employees+in+agriculture+and+fishing+total+and+by+level+of+qualification-3410,"Pordata ganho agricultura/pesca by qualification 2019 (total 945.6, qualificados 1071.8)",2026-12-12,200
+Lisbon,1,https://www.pordata.pt/en/portugal/average+monthly+basic+remuneration+of+employees+in+human+health+and+social+work+total+and+by+qualification+level-450,Pordata base saude/acao social by qualification 2019 (total 923.6),2026-12-12,200
+Lisbon,1,https://www.pordata.pt/en/portugal/average+monthly+earnings+of+employees+in+human+health+and+social+work+total+and+by+level+of+qualification-548,Pordata ganho saude/acao social by qualification 2019 (quadros medios 1477.3),2026-12-12,200
+Lisbon,1,https://www.pordata.pt/portugal/ganho+medio+mensal+dos+trabalhadores+do+sexo+masculino+por+conta+de+outrem+total+e+por+nivel+de+qualificacao-376,Pordata ganho men all sectors by qualification 2019 (total 1312.4),2026-12-12,200
+Lisbon,1,https://www.pordata.pt/en/portugal/average+monthly+basic+remuneration+of+employees+total+and+by+sector+of+economic+activity-363,"Pordata mean base by sector 2019 (extrativas 1083.2, educacao 1219.8, financeiras 1632.3)",2026-12-12,200
+Lisbon,1,https://www.pordata.pt/en/portugal/average+monthly+earnings+of+females+employees+total+and+by+occupation-3810,"Pordata ganho women by occupation CPP 2020 (servicos pessoais/vendas 840.9, TIC 1953.2)",2026-12-12,200
+Lisbon,1,https://www.dgcp.mtsss.gov.pt/documents/10182/30963/ispc_072019sint.pdf/d344ebf6-1276-4168-be95-1ffa5a9c6484,"GEP construction professions Jul 2019 taxa by occupation (pedreiro 827.9, eletricista 938.7, motorista pesados 931.1, eng. civil 1897.4)",2026-12-12,200
+Lisbon,1,https://www.dgcp.mtsss.gov.pt/documents/10182/30963/ispc_042019sint.pdf/33aa7544-eec2-4672-abf2-a7050bb1ae0d,GEP construction professions Apr 2019 (total 960.9),2026-12-12,200
+Lisbon,1,https://www.dgcp.mtsss.gov.pt/documents/10182/10928/qp2019sint.pdf/5c8ed080-9d57-49e4-8b0a-9de037bd1838,"GEP Quadros de Pessoal 2019 sintese (base media 1005.09, ganho medio 1209.94)",2026-12-12,200
+Lisbon,1,https://www.dgcp.mtsss.gov.pt:443/documents/10182/30285/igdt_2019pub.pdf/c2a855c3-5d01-4e58-bb80-fe32132c13a1,"GEP Inquerito aos Ganhos e Duracao do Trabalho Apr 2019 PDF located, table not extracted",2026-12-12,200
+Lisbon,1,https://ahresp.com/app/uploads/2019/09/BTE-21_08.06.2019.pdf,"CCT AHRESP/FESAHT restauracao pay table 2019 BTE 21/2019 (grupo XII 1052/1010, VIII 691/655)",2026-12-12,200
+Lisbon,1,https://prd.wageindicator.org/pt-pt/trabalho-em-portugal/acordo-coletivo-de-trabalho/6354-g-1-contrato-coletivo-entre-a-associacao-da-hotelaria-restauracao-e-similares-de-portugal-ahresp-e-a-fesaht-federacao-dos-sindicatos-da-agricultura-alimentacao-bebidas-hotelaria-e-turismo-de-portugal-restauracao-e-bebidas-alteracao-salarial-e-outras-texto-consolidado,CCT AHRESP/FESAHT restauracao table 2018 for comparison,2026-12-12,200
+Lisbon,1,https://files.diariodarepublica.pt/bases_especiais/regtrab/2019/04/08/122035499.pdf,"CCT comercio GROQUIFAR/SITESE 2019 BTE 13/2019 (grupo 8: 667, grupo 9: 649, caixeiro-ajudante 607/603)",2026-12-12,200
+Lisbon,1,https://www.sindetelco.pt/wp-content/uploads/2019/07/comunicado-23-segurança.pdf,CCT seguranca privada 2019 vigilante base 729.11 from Jul 2019,2026-12-12,200
+Lisbon,1,https://fiequimetal.pt:443/images/Contratacao/CCT-Norquifar2019-rev-salarial.pdf,"CCT NORQUIFAR 2019 limpeza/servente 610, distribuidor 637",2026-12-12,200
+Lisbon,1,http://www.metalportugal.pt/files/CCT%20bte%2020_2019.pdf,CCT metalomecanica AIMMAP/SINDEL 2019 minima by grau (grau 0: 1154 ... grau 11: 605),2026-12-12,200
+Lisbon,1,https://www.metalportugal.pt/files/bte23_2019%20sima.pdf,CCT metalomecanica SIMA BTE 23/2019 duplicate table,2026-12-12,200
+Lisbon,1,http://fectrans.pt/images/informacao/comunicados/TransporteUrbano/20190529_-_CarrisTur_04_2019.pdf,Carris Lisboa driver grid 2019 escaloes 723.08-901.94,2026-12-12,200
+Lisbon,1,http://www.fectrans.pt/images/informacao/comunicados/20190211_CARRIS_03_2019.pdf,"Carris 2019 agreement +20 EUR, trianuidades up to 279 EUR",2026-12-12,200
+Lisbon,1,https://www.sbn.pt/wp-content/uploads/2018/06/13-ACT-BCP_Alt.-Salarial-e-outras_15-10-2019.pdf,"ACT Millennium BCP pay table 2018 (nivel 10: 1352.94, nivel 20: 5281.29)",2026-12-12,200
+Lisbon,1,https://ind.millenniumbcp.pt/pt/Institucional/investidores/Documents/comunicados/2019/20190913_Acordo-com-sindicatos_PT.pdf,"BCP 2019 rises +0.75% niveis 1-6, +0.50% niveis 7-20",2026-12-12,200
+Lisbon,1,https://sinergia.pt/download/bjYxWm1IUEZYcmlLTlhVZlBCU2lOVFNRMWxIRmNQSlFmeUdUUTB2amoyNURRRStsdERYVkUxSHhpaDd4cEJETEthOXF1ODRTZzJ4Z2FXb0xrdlpvRHU0K2l0ZFFZQi9oOWZPT0pYanlaR3VockJzYlRsUmt0b2hsOHFWMVhEK20=,"EDP ACT table 2019 gradations, meal subsidy 11.53/day, shift up to 440.84",2026-12-12,200
+Lisbon,1,https://simula.pt/artigos/quanto-ganha-jornalista/,CCT imprensa 2023 journalist minima by seniority (10-12y: 1095),2026-12-12,200
+Lisbon,1,https://simula.pt/artigos/quanto-ganha-dentista/,"Dentist pay overview: SNS tecnico superior scale, QP2024 health group base 1763.77",2026-12-12,200
+Lisbon,1,https://simula.pt/artigos/quanto-ganha-soldador/,Welder CCT graus 7-9 specialized 5-7,2026-12-12,200
+Lisbon,1,https://www.eurodicas.com.br/salarios-em-portugal-por-profissao/,Hays Guia do Mercado Laboral 2022 Lisbon annual means by role/experience (developer 30/39.5/50k etc.),2026-12-12,200
+Lisbon,1,https://www.eurodicas.com.br/profissoes-em-alta-em-portugal/,Hays 2019 salary ranges by area (TI 18500-59000 etc.),2026-12-12,200
+Lisbon,1,https://expressoemprego.pt/noticias/industria-farmaceutica-paga-os-salarios-%3Fmais-alto/4431,"Hays 2019 top roles (diretor financeiro 68500, diretor juridico 57500)",2026-12-12,200
+Lisbon,1,https://www.doutorfinancas.pt/carreira-e-rendimentos/emprego/que-profissoes-recebem-melhores-e-piores-salarios-em-inicio-de-carreira/?type=emp,"Hays 2023 first-5-years Lisbon/Porto (designer moda 17500, cloud DevOps 70000)",2026-12-12,200
+Lisbon,1,https://www.michaelpage.pt/sites/michaelpage.pt/files/hospitality_leisure_2020.pdf,Michael Page Hospitality & Leisure 2020 Lisbon ranges (diretor hotel 40-85k),2026-12-12,200
+Lisbon,1,https://www.michaelpage.pt/sites/michaelpage.pt/files/logistica_2020.pdf,Michael Page Logistics & Supply Chain 2020 (CS representative 18.2-22.4k),2026-12-12,200
+Lisbon,1,https://www.michaelpage.pt/sites/michaelpage.pt/files/tax_legal_2020.pdf,Michael Page Tax & Legal 2020 Lisbon lawyer ranges by seniority/firm size,2026-12-12,200
+Lisbon,1,https://www.michaelpage.pt/sites/michaelpage.pt/files/Estudos-de-Remunera%C3%A7%C3%A3o-ssc.pdf,"Michael Page Shared Service Center ranges (clerks 9.8-21k, specialists 21-28k)",2026-12-12,200
+Lisbon,1,https://www.michaelpage.pt/sites/michaelpage.pt/files/Estudos-de-Remunera%C3%A7%C3%A3-Engeenering.pdf,"Michael Page Engineering & Manufacturing Lisbon ranges (eng. processos 26-42k, chefe obra 31-45k)",2026-12-12,200
+Lisbon,1,https://www.eurodicas.com.br/areas-mais-valorizadas-no-mercado-de-ti-em-portugal/,"Euro Dicas IT mean ranges 2021 (DBA 32-42k, suporte 12-14k, DevOps 21-35k)",2026-12-12,200
+Lisbon,1,https://careerexplorerguide.com/average-salary-in-portugal/,"CareerExplorer Portugal mean salaries 2022 (graphic designer 21100, DBA 32000)",2026-12-12,200
+Lisbon,1,https://salaripedia.com/en/salaries/portugal,"Salaripedia Portugal occupation list, modelled medians 2022 from Eurostat SES (full list read)",2026-12-12,200
+Lisbon,1,https://salaripedia.com/en/salary/dentist/portugal,Salaripedia dentist median 34500/yr 2022 p10 25570 p90 43860,2026-12-12,200
+Lisbon,1,https://salaripedia.com/en/salary/beautician/portugal,Salaripedia beautician 11550/yr 2022,2026-12-12,200
+Lisbon,1,https://salaripedia.com/en/salary/security-guard/portugal,Salaripedia security guard 14370/yr 2022,2026-12-12,200
+Lisbon,1,https://salaripedia.com/en/salary/sport-coach/portugal,Salaripedia sport coach 16670/yr 2022 p10 13730 p90 22290,2026-12-12,200
+Lisbon,1,https://salaripedia.com/en/salary/ships-deck-crews-and-related-workers/portugal,Salaripedia ships deck crews 15390/yr 2022,2026-12-12,200
+Lisbon,1,https://salaripedia.com/en/salary/deep-sea-fisherman/portugal,Salaripedia deep-sea fisherman 10840/yr,2026-12-12,200
+Lisbon,1,https://portugal.gov.pt/gc21/comunicacao/noticias/salario-minimo-fixado-em-600-euros,National minimum wage 2019: 600 EUR/month x14 (DL 117/2018),2026-12-12,200
+Lisbon,1,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=399362075&DESTAQUESmodo=2,INE 2019 mean gross per worker 1276 EUR/month annual/12,2026-12-12,200
+Lisbon,1,http://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=606765498&DESTAQUESmodo=2&xlang=en,"INE STATSLAB remuneration by professional group 2019-2021, Excel not extracted",2026-12-12,200
+Lisbon,1,https://smi.ine.pt/Indicador/Detalhes/14569,"INE indicator 0010385 ganho medio by location/profession metadata, data not extracted",2026-12-12,200
+Lisbon,1,https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/Folhetos_informativos/Documents/SFP_Taxas_2019_16ago2019.pdf,IRS 2019 brackets 14.5-48% (Portal das Financas),2026-12-12,200
+Lisbon,1,https://pt.indeed.com/career/operador-de-loja/salaries/Lisboa?campaignid=serp-more&fromjk=57efba588e5e9349&from=serp-more,"Indeed operador de loja Lisboa 972 EUR/month current, 4 salaries",2026-12-12,200
+Lisbon,1,https://pt.indeed.com/career/t%C3%A9cnico/salaries/Lisboa?campaignid=serp-more&fromjk=ebe08ebe10008158&from=serp-more,"Indeed tecnico Lisboa 1383 EUR/month current, 176 salaries",2026-12-12,200
+Lisbon,1,https://pt.indeed.com/career/cozinheiro-ii/salaries,Indeed cozinheiro II Portugal 13508 EUR/year current,2026-12-12,200
+Lisbon,1,https://pt.indeed.com/career/vigia-%2F-vigilante/salaries,Indeed vigilante Lisboa 1374 EUR/month current incl. allowances,2026-12-12,200
+Lisbon,1,https://www.eurodicas.com.br/trabalhar-em-restaurantes-em-portugal/,"Euro Dicas/Indeed Jun 2022 Lisbon cozinheiro 917, atendente de mesa 755 EUR/month",2026-12-12,200
+Lisbon,1,https://www.modanamochila.com/podcast/trabalhar-com-moda-em-portugal,"Quadros de Pessoal 2024 vendedores ganho 1261 base 1012, costureiras ganho 1118",2026-12-12,200
+Lisbon,1,https://www.acreditoeu.com/2026/11/salarios-portugal-por-profissao.html,"Quadros de Pessoal 2024 ganho/base by group (TIC 2779/2407, motoristas 1423/1023)",2026-12-12,200
+Lisbon,1,https://www.paylab.com/pt/salarios/transporte-acarreo-y-logistica/taxista?lang=es,"Paylab taxista Portugal 80% range 1362-2858 EUR/month, <20 respondents",2026-12-12,200
+Lisbon,1,https://sensorautomotriz.com/preguntas-frecuentes/cuanto-gana-un-conductor-en-portugal,SalaryExpert via sensorautomotriz taxista mean 16319 EUR/year; camionero ~1100,2026-12-12,200
+Lisbon,1,https://centrodeemprego.pt/profissoes/profissao-motorista/,"Centro de Emprego motorista ranges: taxi/platform 600-1500, international 1200-1800",2026-12-12,200
+Lisbon,1,https://parkingday.org/how-much-does-a-taxi-driver-earn-in-portugal/,Parkingday 2025 taxi driver 800-1200 EUR/month after costs,2026-12-12,200
+Lisbon,1,https://www.clubmitsubishiasx.com/faq/cuanto-gana-un-taxista-en-portugal,"Glassdoor via clubmitsubishiasx motorista Lisboa mean 1030, 16 salaries",2026-12-12,200
+Lisbon,1,https://pilotinq.com/answers/tap-air-portugal-pilot-salary,"TAP pilot total pay Dec 2020: FO 10y 150k, captain A320 10y 185k; 2018 agreement +5/+5/+3%",2026-12-12,200
+Lisbon,1,https://jurisprudencia.pt/acordao/226132/imprimir/,TAP cabin crew CAB Inicio base 608 EUR/month 2018 (court decision),2026-12-12,200
+Lisbon,1,https://mundodosavioes.com.br/controlador-de-voo-em-portugal-salarios-e-requisitos-em-2026/,NAV ATC 2026 guide: initial 40-60k EUR/year,2026-12-12,200
+Lisbon,1,https://www.madeira.gov.pt//Portals/22/Documentos/AE%20-%20PORTO%20SANTO%20LINE.pdf,"Porto Santo Line AE 2026 maritime bases (comandante 2857.22, imediato 2598.69)",2026-12-12,200
+Lisbon,1,https://wageindicator.org/pt-pt/trabalho-em-portugal/acordo-coletivo-de-trabalho/acordo-coletivo-entre-a-infraestruturas-de-portugal-sa-e-outras-e-o-sindicato-nacional-dos-trabalhadores-do-sector-ferrovi-rio-e-outros---revis-o-global-2019/,"Infraestruturas de Portugal / railway CCT revision 2019, values not extracted",2026-12-12,200
+Lisbon,1,https://epage.pub/doc/cctv-antram-fectrans-bte-45-3548z9dq9k,"ANTRAM/FECTRANS CCTV mercadorias BTE 45/2019, table not extracted",2026-12-12,200
+Lisbon,1,https://wageindicator.org/pt-pt/trabalho-em-portugal/acordo-coletivo-de-trabalho/6741-2019-gz35-contrato-coletivo-entre-a-associacao-nacional-de-transportes-de-passageiros-antrop-e-o-snm-sindicato-nacional-dos-motoristas-revisao-global/,"ANTROP passenger transport CCT 2019 agente unico subsidy change, table not extracted",2026-12-12,200
+Lisbon,1,https://www.randstad.pt/candidatos/carreiras/assistente-social/,Randstad assistente social mean 1110 EUR/month current,2026-12-12,200
+Lisbon,1,https://www.randstad.pt/candidatos/carreiras/fisioterapeuta/,Randstad/Indeed fisioterapeuta mean 1071 EUR/month current,2026-12-12,200
+Lisbon,1,https://www.eurodicas.com.br/como-ser-dentista-em-portugal/,"Dentist earnings overview, recibos verdes ~1200/month example, Jobted 1590-4500",2026-12-12,200
+Lisbon,1,https://onlyjobs.pt/jobs/farmaceutico-mf-farmacia-em-benfica,Farmaceutico Lisboa ad base ~1400 EUR/month 2026,2026-12-12,200
+Lisbon,1,https://radaremprego.pt/en/job/109754,Farmaceutico median 1475 EUR/month from 28 vacancies,2026-12-12,200
+Lisbon,1,https://onlyjobs.pt/jobs/psicologia-lisboa,"Psicologo Lisboa ads 2026: 1150 + meal, clinical 1500-1800",2026-12-12,200
+Lisbon,1,https://diariodarepublica.pt/dr/detalhe/contrato-extrato/85-2026-1197996137,Municipal tecnico superior entry 1499.15 EUR/month 2026,2026-12-12,200
+Lisbon,1,https://pt.talent.com/salary?job=veterin%C3%A1rio,"talent.com veterinario median 19890 EUR/year, 39 salaries",2026-12-12,200
+Lisbon,1,https://www.randstad.pt/empregos/medico-veterinario-mfx_lisboa_PTS-2026-186802/,"Medico veterinario Lisboa ads 2026 base 1500-2000, senior 2600-3100",2026-12-12,200
+Lisbon,1,https://www.salaryexpert.com/salary/job/hairdresser/portugal,SalaryExpert hairdresser Portugal 16383 EUR/year 2026,2026-12-12,200
+Lisbon,1,https://www.paylab.com/pt/salarios/servicios/peluquero?lang=es,"Paylab peluquero 923-1947 EUR/month, <20 respondents",2026-12-12,200
+Lisbon,1,https://scielo.pt/pdf/mot/v17n1/2182-2972-mot-17-01-0042.pdf,"VidaProFit fitness professionals 631.98-842.63 EUR/month, Nov 2019-Mar 2020, n=445",2026-12-12,200
+Lisbon,1,https://jobsinportugal.pt/sports-jobs/,INE via jobsinportugal sports sector means ~1030-1090 EUR/month 2026,2026-12-12,200
+Lisbon,1,https://euroremotetalent.com/countries/hire-developers-in-portugal,"Quadros de Pessoal informacao/comunicacao ganho 2019 total 1915.66, quadros superiores 2447.55",2026-12-12,200
+Lisbon,1,https://itdsportugal.com/noticias/programador-em-portugal/,"Landing.jobs/Damia tech mean 53700 EUR/year 2026, +74% since 2019",2026-12-12,200
+Lisbon,1,https://www.paymetriclabs.com/pt/insights/software-engineer-salary-portugal-2026,PayMetric Labs software engineer Lisbon median 48000 EUR/year 2026 model,2026-12-12,200
+Lisbon,1,https://www.superprof.pt/explicadora-com-experiencia-ciclo-apoio-estudo-lisboa.html,Superprof Lisbon explicador listings 9-20 EUR/h current,2026-12-12,200
+Lisbon,1,https://www.domestyca.pt/trabalhe-connosco/lisboa,"Domestyca Lisboa domestic worker 8-12 EUR/h, live-in 900-1300 EUR/month current",2026-12-12,200
+Lisbon,1,https://www.engelvoelkers.com/pt/pt/resources/quanto-ganha-um-consultor-imobiliario,"Engel & Volkers real estate consultant earnings: first years 15-25k, >5y 50k+ EUR/year",2026-12-12,200
+Lisbon,1,https://www.buscojobs.pt/operations-customer-expert-em-lisboa-ID-28233452,Teleperformance Lisbon ad: base 1055 EUR/month without accommodation current,2026-12-12,200
+Lisbon,1,https://jobsinportugal.pt/teleperformance-jobs/,"Teleperformance Lisbon estimated base ranges by language 2026, 14 payments/yr",2026-12-12,200
+Lisbon,1,https://www.expat.com/fr/forum/europe/portugal/lisbonne/377578-des-infos-sur-teleperformance-portugal.html,"Teleperformance Lisbon worker forum reports 2018-19 base ~750, gross ~1000 with bonuses",2026-12-12,200
+Lisbon,1,http://www.dgsi.pt/jtrp.nsf/56a6e7121657f91e80257cda00381fdf/7899e2267915a02280258a4e003b68dc?OpenDocument,Editor redator nivel 3C base 2000 EUR/month 2015-2018 individual case,2026-12-12,200
+Dubai,1,http://ae.indeed.com/career/actor/salaries/Dubai,Indeed Dubai salaries: actor mid gross 4762 AED/mo (2026),2026-12-12,200
+Dubai,1,http://ae.indeed.com/career/editor/salaries/Dubai,Indeed Dubai salaries: editor mid gross 5439 AED/mo (2026),2026-12-12,200
+Dubai,1,http://ae.indeed.com/career/electronics-engineer/salaries,Indeed Dubai salaries: electronics_engineer mid gross 3673 AED/mo (2026),2026-12-12,200
+Dubai,1,http://ae.indeed.com/career/excavator-operator/salaries/Dubai,Indeed Dubai salaries: excavator_operator mid gross 2882 AED/mo (2026),2026-12-12,200
+Dubai,1,http://ae.indeed.com/career/fitness-instructor/salaries/Dubai,Indeed Dubai salaries: fitness_instructor mid gross 3914 AED/mo (2026),2026-12-12,200
+Dubai,1,http://ae.indeed.com/career/land-surveyor/salaries/Dubai?campaignid=serp-more&from=serp-more&fromjk=ffe77c3cfd600e2f,Indeed Dubai salaries: surveyor mid gross 4563 AED/mo (2026),2026-12-12,200
+Dubai,1,http://ae.indeed.com/career/pharmacist/salaries/Dubai?campaignid=serp-more&from=serp-more&fromjk=b41e21438daef701,Indeed Dubai salaries: pharmacist mid gross 4441 AED/mo (2026),2026-12-12,200
+Dubai,1,http://ae.indeed.com/career/truck-driver/salaries/Dubai?campaignid=serp-more&from=serp-more&fromjk=7fe99a972a7b1b06,Indeed Dubai salaries: truck_driver junior gross 1678 AED/mo (2026),2026-12-12,200
+Dubai,1,http://ae.indeed.com/career/web-developer/salaries/Dubai?campaignid=serp-more&fromjk=4a3bf1d3c2062ddb&from=serp-more,Indeed Dubai salaries: web_developer mid gross 4020 AED/mo (2026),2026-12-12,200
+Dubai,1,https://247arabijobz.com/dubai-customs-jobs/,247ArabiJobz Dubai Customs guide: customs_tax_inspector mid gross 15000 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/architect/salaries/Dubai?campaignid=serp-more&fromjk=3a32806b9da63d4b&from=serp-more,Indeed Dubai salaries: architect mid gross 6220 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/automotive-mechanic/salaries/Dubai?campaignid=serp-more&fromjk=34f44a6785fce76a&from=serp-more,Indeed Dubai salaries: auto_mechanic mid gross 3267 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/baker/salaries/Dubai?campaignid=serp-more&fromjk=114440f609f94bc0&from=serp-more,Indeed Dubai salaries: baker mid gross 3260 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/barista/salaries/Dubai?campaignid=serp-more&fromjk=fc4a71f0844e36f3&from=serp-more,Indeed Dubai salaries: barista mid gross 2901 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/bartender/salaries/Dubai?campaignid=serp-more&fromjk=d2669eb5677697bf&from=serp-more,Indeed Dubai salaries: bartender mid gross 3368 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/beautician/salaries/Dubai,Indeed Dubai salaries: cosmetologist mid gross 2736 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/bus-driver/salaries/Dubai,Indeed Dubai salaries: bus_driver mid gross 2553 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/butcher/salaries/Dubai?campaignid=serp-more&fromjk=91cdbf17afc82a79&from=serp-more,Indeed Dubai salaries: butcher mid gross 2516 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/call-center-representative/salaries/Dubai?campaignid=serp-more&fromjk=b8a014a7aa35e146&from=serp-more,Indeed Dubai salaries: call_centre_operator mid gross 3822 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/carpenter/salaries/Dubai?campaignid=serp-more&fromjk=13974c959b383571&from=serp-more,Indeed Dubai salaries: carpenter mid gross 1712 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/cashier/salaries/Dubai?campaignid=serp-more&fromjk=747475f06bb4b99d&from=serp-more,Indeed Dubai salaries: cashier mid gross 2311 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/chef/salaries/Dubai?campaignid=serp-more&fromjk=15204e4dd00a56b2&from=serp-more,Indeed Dubai salaries: cook_chef mid gross 2999 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/chemical-engineer/salaries/Dubai,Indeed Dubai salaries: chemical_engineer mid gross 6681 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/courier-driver/salaries/Dubai,Indeed Dubai salaries: courier mid gross 3397 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/crane-operator/salaries/Dubai?campaignid=serp-more&fromjk=c3a0f9961d312c3e&from=serp-more,Indeed Dubai salaries: crane_operator mid gross 2965 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/crew-member/salaries/Dubai?campaignid=serp-more&fromjk=4639f066e9edfe46&from=serp-more,Indeed Dubai salaries: fast_food_worker mid gross 2610 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/customer-service-representative/salaries/Dubai?campaignid=serp-more&fromjk=f9f87424621f6965&from=serp-more,Indeed Dubai salaries: customer_service_rep mid gross 3282 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/dancer/salaries/Dubai,Indeed Dubai salaries: dancer mid gross 6400 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/dentist/salaries/Dubai?campaignid=serp-more&fromjk=8523daf576293cb5&from=serp-more,Indeed Dubai salaries: dentist mid gross 11062 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/electrical-engineer/salaries/Dubai?campaignid=serp-more&fromjk=4e7b0628b6905a7e&from=serp-more,Indeed Dubai salaries: electrical_engineer mid gross 5316 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/electrician/salaries/Dubai,Indeed Dubai salaries: electrician mid gross 2316 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/engineering-technician/salaries/Dubai?campaignid=serp-more&fromjk=cf84f73acc92e29d&from=serp-more,Indeed Dubai salaries: engineering_technician mid gross 3718 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/environmental-engineer/salaries/Dubai,Indeed Dubai salaries: environmental_engineer mid gross 5085 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/farm-worker/salaries,Indeed Dubai salaries: farmer mid gross 2036 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/florist/salaries/Dubai?campaignid=serp-more&fromjk=5647b5653934c49e&from=serp-more,Indeed Dubai salaries: florist mid gross 3230 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/football-coach/salaries/Dubai,Indeed Dubai salaries: sports_coach mid gross 6105 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/foreman/salaries/Dubai?campaignid=serp-more&fromjk=90944617adb171b3&from=serp-more,Indeed Dubai salaries: construction_foreman mid gross 3370 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/forklift-operator/salaries/Dubai?campaignid=serp-more&fromjk=61bc82d49dfe87e3&from=serp-more,Indeed Dubai salaries: forklift_operator mid gross 1974 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/front-desk-agent/salaries/Dubai?campaignid=serp-more&fromjk=f5664f982a38a3e4&from=serp-more,Indeed Dubai salaries: hotel_receptionist mid gross 3355 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/gardener/salaries/Dubai,Indeed Dubai salaries: gardener mid gross 2074 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/general-practitioner/salaries/Dubai,Indeed Dubai salaries: general_practitioner junior gross 3996 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/hair-stylist/salaries/Dubai?campaignid=serp-more&fromjk=a676bc2d936a79fa&from=serp-more,Indeed Dubai salaries: hairdresser mid gross 4300 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/hvac-technician/salaries/Dubai?campaignid=serp-more&fromjk=0504878e3019e8d8&from=serp-more,Indeed Dubai salaries: hvac_technician mid gross 2627 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/industrial-engineer/salaries/Dubai,Indeed Dubai salaries: industrial_engineer mid gross 5780 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/influencer/salaries,Indeed Dubai salaries: blogger_creator mid gross 5144 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/journalist/salaries/Dubai,Indeed Dubai salaries: journalist mid gross 9945 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/kindergarten-teacher/salaries/Dubai,Indeed Dubai salaries: kindergarten_educator mid gross 5146 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/laboratory-technician/salaries/Dubai?campaignid=serp-more&fromjk=41798a7c1f9e799f&from=serp-more,Indeed Dubai salaries: medical_lab_technician mid gross 3918 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/librarian/salaries/Dubai,Indeed Dubai salaries: librarian mid gross 4351 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/machine-operator/salaries/Dubai?campaignid=serp-more&fromjk=c12d6c094d1030b1&from=serp-more,Indeed Dubai salaries: machine_operator mid gross 1551 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/mason/salaries/Dubai?campaignid=serp-more&fromjk=5f2a5d06c08ce2e7&from=serp-more,Indeed Dubai salaries: bricklayer mid gross 2052 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/mechanical-engineer/salaries/Dubai?campaignid=serp-more&fromjk=a30ced89d5b429c8&from=serp-more,Indeed Dubai salaries: mechanical_engineer mid gross 5470 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/midwife/salaries/Dubai,Indeed Dubai salaries: midwife mid gross 5696 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/miner/salaries/Dubai,Indeed Dubai salaries: miner mid gross 4506 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/musician/salaries/Dubai,Indeed Dubai salaries: musician mid gross 4970 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/nurse/salaries/Dubai?campaignid=serp-more&fromjk=77b9f0a4a1b918fb&from=serp-more,Indeed Dubai salaries: nurse mid gross 5117 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/optometrist/salaries/Dubai?campaignid=serp-more&fromjk=a6d8f5a4b9132d03&from=serp-more,Indeed Dubai salaries: optometrist mid gross 4547 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/painter/salaries/Dubai?campaignid=serp-more&fromjk=bfb3dfe13bc37b6c&from=serp-more,Indeed Dubai salaries: painter_decorator mid gross 2232 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/paramedic/salaries/Dubai,Indeed Dubai salaries: paramedic mid gross 8501 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/pediatrician/salaries/Dubai,Indeed Dubai salaries: pediatrician mid gross 52386 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/photographer/salaries/Dubai,Indeed Dubai salaries: photographer mid gross 3706 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/physiotherapist/salaries/Dubai?campaignid=serp-more&fromjk=37262bb641491f03&from=serp-more,Indeed Dubai salaries: physiotherapist mid gross 4459 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/plasterer/salaries,Indeed Dubai salaries: plasterer mid gross 2102 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/plumber/salaries/Dubai?campaignid=serp-more&fromjk=27ce48c90ebea486&from=serp-more,Indeed Dubai salaries: plumber mid gross 2141 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/print-operator/salaries/Dubai,Indeed Dubai salaries: printing_operator mid gross 2797 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/process-operator/salaries,Indeed Dubai salaries: chemical_plant_operator mid gross 4491 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/production-worker/salaries/Dubai,Indeed Dubai salaries: production_worker mid gross 2055 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/psychologist/salaries/Dubai?campaignid=serp-more&fromjk=b37b51bd732d8e21&from=serp-more,Indeed Dubai salaries: psychologist mid gross 22579 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/quality-assurance-analyst/salaries/Dubai,Indeed Dubai salaries: qa_tester mid gross 5378 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/school-teacher/salaries/Dubai?campaignid=serp-more&fromjk=205ed957b1151c63&from=serp-more,Indeed Dubai salaries: primary_school_teacher junior gross 4208 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/security-guard/salaries/Dubai?campaignid=serp-more&fromjk=c9e41520042c47b8&from=serp-more,Indeed Dubai salaries: security_guard mid gross 1356 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/server/salaries/Dubai,Indeed Dubai salaries: waiter mid gross 2405 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/social-worker/salaries,Indeed Dubai salaries: social_worker mid gross 6520 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/special-education-teacher/salaries/Dubai?campaignid=serp-more&fromjk=5c9fab892c3e8019&from=serp-more,Indeed Dubai salaries: special_needs_teacher mid gross 5954 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/speech-therapist/salaries/Dubai,Indeed Dubai salaries: speech_therapist mid gross 7613 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/surgeon/salaries/Dubai,Indeed Dubai salaries: surgeon mid gross 73780 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/tailor/salaries/Dubai?campaignid=serp-more&fromjk=d4b39218a1268488&from=serp-more,Indeed Dubai salaries: tailor_seamstress mid gross 2658 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/taxi-driver/salaries/Dubai,Indeed Dubai salaries: taxi_driver junior gross 2493 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/teller/salaries/Dubai,Indeed Dubai salaries: bank_clerk mid gross 3091 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/translator/salaries/Dubai,Indeed Dubai salaries: translator mid gross 5310 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/tutor/salaries/Dubai?campaignid=serp-more&fromjk=1ad8676416afffd1&from=serp-more,Indeed Dubai salaries: private_tutor mid gross 4582 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/veterinarian/salaries/Dubai?campaignid=serp-more&fromjk=119203a4f21a87f0&from=serp-more,Indeed Dubai salaries: veterinarian mid gross 9710 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/warehouse-worker/salaries/Dubai?campaignid=serp-more&fromjk=36200788e2a64901&from=serp-more,Indeed Dubai salaries: warehouse_worker mid gross 2663 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/welder%2Ffitter/salaries/Dubai,Indeed Dubai salaries: fitter_locksmith mid gross 2797 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.indeed.com/career/welder/salaries/Dubai,Indeed Dubai salaries: welder mid gross 2429 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.jooble.org/salary/game-developer/Dubai,Jooble Dubai salaries: game_developer mid gross 16048 AED/mo (2026),2026-12-12,200
+Dubai,1,https://ae.talentin.com/job-55209618033?source=1,Talentin Notary Public UAE ads: notary mid gross 8333 AED/mo (2026),2026-12-12,200
+Dubai,1,https://asanify.com/blog/hiring-in-uae/hire-urban-planning-specialist-in-uae/,Asanify UAE hiring guide: urban_planner mid gross 24000 AED/mo (2025),2026-12-12,200
+Dubai,1,https://brokercircle.io/blog/real-estate-agent-salary-dubai,BrokerCircle Dubai (Indeed data): real_estate_agent mid gross 3484 AED/mo (2026),2026-12-12,200
+Dubai,1,https://dubaifaqs.com/salaries-dubai.php,DubaiFAQs Salaries in Dubai 2018-2019: construction_labourer mid gross 1000 AED/mo (2019),2026-12-12,200
+Dubai,1,https://dynamiclogics.ae/seaman-jobs-in-uae/,Dynamic Logics Seaman Jobs UAE: seafarer mid gross 3500 AED/mo (2026),2026-12-12,200
+Dubai,1,https://fred.stlouisfed.org/data/FPCPITOTLZGARE,UAE CPI annual inflation (World Bank via FRED) for deflation to 2019,2026-12-12,200
+Dubai,1,https://gulfcareers.net/dubai-metro-jobs/,GulfCareers Dubai Metro Jobs 2026: train_driver mid gross 8500 AED/mo (2026),2026-12-12,200
+Dubai,1,https://gulfnews.com/business/highest-and-lowest-paying-jobs-in-uae-this-year-1.2213886,Hays UAE via Gulf News 2018: it_support_specialist mid gross 7500 AED/mo (2018),2026-12-12,200
+Dubai,1,https://gulfsalaryhub.com/uae/mason-salary/,Gulf Salary Hub: floor_tiler mid gross 2400 AED/mo (2026),2026-12-12,200
+Dubai,1,https://gulfweeks.com/uae-army-salary/,Gulfweeks UAE Army Salary: soldier mid gross 15100 AED/mo (2026),2026-12-12,200
+Dubai,1,https://healthbridge.ae/resources/blog/healthcare-salary-guide-uae-2026/,HealthBridge healthcare salary guide 2026 cross-check GP/specialist/nurse total package,2026-12-12,200
+Dubai,1,https://healthbridge.ae/resources/blog/radiographer-salary-dubai-uae-2026/,HealthBridge UAE salary guide: radiographer mid gross 8750 AED/mo (2026),2026-12-12,200
+Dubai,1,https://info.evsbuzz.com/dubai-fireman-job/,EVSBuzz Dubai jobs guide: firefighter mid gross 6000 AED/mo (2025),2026-12-12,200
+Dubai,1,https://jobs.cobrahoster.com/shoe-manufacturing-factory-jobs-in-uae,CobraHoster UAE jobs guide: shoemaker_repairer mid gross 1900 AED/mo (2026),2026-12-12,200
+Dubai,1,https://jobs.evsbuzz.com/dubai-police-jobs/,EVSBuzz Dubai jobs guide: police_officer mid gross 12500 AED/mo (2026),2026-12-12,200
+Dubai,1,https://jobs.suntiros.com/emirates-post-recruitment-2026-postman-sorting-staff/,Suntiros Emirates Post guide: postal_worker mid gross 3250 AED/mo (2026),2026-12-12,200
+Dubai,1,https://jobs.wishker.com/garment-factory-jobs-in-uae/,Wishker UAE garment jobs guide: sewing_machine_operator mid gross 1600 AED/mo (2026),2026-12-12,200
+Dubai,1,https://jobsinpaper.com/Job/job-listings-agricultural-engineer--5034,JobsInPaper Dubai ad: agronomist mid gross 4250 AED/mo (2026),2026-12-12,200
+Dubai,1,https://maidcorner.com/cost-of-nanny-in-dubai/,MaidCorner Dubai: nanny_childcare mid gross 3000 AED/mo (2026),2026-12-12,200
+Dubai,1,https://maidfinder.ae/2026/,MaidFinder UAE: domestic_cleaner mid gross 2592 AED/mo (2026),2026-12-12,200
+Dubai,1,https://menajobs.me/industry/media-and-creative/uae,MenaJobs UAE salary: film_director mid gross 17500 AED/mo (2026),2026-12-12,200
+Dubai,1,https://menajobs.me/salary/hotel-manager/uae,MenaJobs UAE salary: hotel_manager mid gross 19500 AED/mo (2026),2026-12-12,200
+Dubai,1,https://nepalijob.com/job/74483/garden-worker-and-forester-worker-jobs-in-uae-in-uae,NepaliJob UAE listing: forester mid gross 1600 AED/mo (2026),2026-12-12,200
+Dubai,1,https://newjobs.ae/en/Job/cattle-farm-worker-dubai-madinat-latifa,NewJobs.ae Dubai ad: livestock_worker mid gross 1650 AED/mo (2026),2026-12-12,200
+Dubai,1,https://newjobs.ae/en/Job/food-factory-workers-al-quoz-dubai,NewJobs.ae Dubai ad: food_processing_operator mid gross 2150 AED/mo (2026),2026-12-12,200
+Dubai,1,https://salaripedia.com/en/salary/economist/united-arab-emirates,Salaripedia economist UAE ILOSTAT 2009 median 12560/mo context,2026-12-12,200
+Dubai,1,https://salaripedia.com/en/salary/judge,Salaripedia Judge salary UAE: judge mid gross 14658 AED/mo (2026),2026-12-12,200
+Dubai,1,https://salarysouq.com/average-salary-uae/,"SalarySouq UAE averages cross-check: surgeon/GP/lawyer, cleaner/security/electrician lows",2026-12-12,200
+Dubai,1,https://tajhrservices.com/salary-guide/uae,Taj HR UAE salary guide medians/quartiles trades cross-check,2026-12-12,200
+Dubai,1,https://uaesalary.com/economist,"UAE Salary economist Dubai average 30600/mo 2026 (SEO, cross-check only)",2026-12-12,200
+Dubai,1,https://ud.smartcatalogiq.com/en/2024-2025/faculty-handbook-2024-25/faculty-compensation-and-benefits/,University of Dubai Faculty Handbook 2024-25: university_lecturer mid gross 22500 AED/mo (2024),2026-12-12,200
+Dubai,1,https://visaboards.com/emirates-cabin-crew-salary-in-uae,VisaBoards Emirates cabin crew salary: flight_attendant mid gross 10600 AED/mo (2019),2026-12-12,200
+Dubai,1,https://whatson.ae/2019/01/new-uae-salary-guide-reveals-what-you-should-be-earning/,WhatsOn summary of Michael Page UAE salary guide Jan 2019,2026-12-12,200
+Dubai,1,https://www.albawaba.com/business/pr/baytcom-reveals-salary-expectations-more-half-uae-professionals-expect-receive-raise,"Bayt MENA Salary Survey 2019 context: 61% UAE basic+benefits, allowances structure",2026-12-12,200
+Dubai,1,https://www.arabianbusiness.com/gcc/uae-national-service-recruits-be-paid-at-least-816-month-576404,UAE national service recruit minimum 3000 AED/mo decree 2014,2026-12-12,200
+Dubai,1,https://www.cooperfitch.ae/uploadfolder/Accounting_&_Finance_UAE_Salary_Guide_2019_-_Cooper_Fitch.pdf,Cooper Fitch Accounting & Finance UAE 2019 cross-check accountant/finance bands,2026-12-12,200
+Dubai,1,https://www.cooperfitch.ae/uploadfolder/Strategy_UAE_Salary_Guide_2019_-_Cooper_Fitch.pdf,Cooper Fitch Strategy UAE Salary Guide 2019: economist mid gross 21500 AED/mo (2019),2026-12-12,200
+Dubai,1,https://www.cooperfitch.ae/uploadfolder/Technology_UAE_Salary_Guide_2019_-_Cooper_Fitch.pdf,Cooper Fitch Technology UAE Salary Guide 2019: network_engineer mid gross 14790 AED/mo (2019),2026-12-12,200
+Dubai,1,https://www.dubaimetrorails.com/guide/dubai-metro-jobs-careers-rta,Dubai Metro Rails RTA Careers Guide: train_conductor mid gross 7000 AED/mo (2026),2026-12-12,200
+Dubai,1,https://www.edarabia.com/jobs/new/part-time/in/dubai/,Edarabia Dubai part-time jobs: pensioner_part_time mid gross 3500 AED/mo (2026),2026-12-12,200
+Dubai,1,https://www.emirates247.com/sports/uae-football-salary-cap-emirati-professional-players-limited-to-dh25-million-a-year-under-new-rules/7461,Emirates 24/7: professional_athlete mid gross 30000 AED/mo (2026),2026-12-12,200
+Dubai,1,https://www.gulftalent.com/uae/jobs/technical-lab-analytics-vocational-teacher-414001,GulfTalent job ad: vocational_teacher mid gross 13694 AED/mo (2024),2026-12-12,200
+Dubai,1,https://www.jobsatdubai.com/teaching-jobs-in-dubai-with-salaries-uae/,JobsAtDubai teaching guide: secondary_school_teacher junior gross 11000 AED/mo (2026),2026-12-12,200
+Dubai,1,https://www.khaleejtimes.com/uae/new-uae-draft-law-bans-unauthorised-religious-activities,Khaleej Times: clergy mid gross 6300 AED/mo (2017),2026-12-12,200
+Dubai,1,https://www.linkedin.com/pulse/warehouse-jobs-dubai-visa-sponsorship-job-offers-today-iskee,LinkedIn warehouse jobs guide: freight_loader mid gross 2250 AED/mo (2025),2026-12-12,200
+Dubai,1,https://www.mahadmanpowers.co.in/hire/uae/dubai/glazier/,Mahad Manpower Dubai: glazier mid gross 1725 AED/mo (2026),2026-12-12,200
+Dubai,1,https://www.mahadmanpowers.co.in/hire/uae/dubai/insulation-installer/,Mahad Manpower Dubai: insulation_worker mid gross 1667 AED/mo (2026),2026-12-12,200
+Dubai,1,https://www.mahadmanpowers.co.in/hire/uae/dubai/roofer/,Mahad Manpower Dubai: roofer mid gross 1667 AED/mo (2026),2026-12-12,200
+Dubai,1,https://www.michaelpage.ae/sites/michaelpage.ae/files/9340-me_middle_east_salary_survey_2019_july_web.v1_0.pdf,Michael Page Middle East Salary Survey 2019: software_developer junior gross 18000 AED/mo (2019),2026-12-12,200
+Dubai,1,https://www.paygradecareers.com/salaries/air-traffic-controller/united-arab-emirates/,Paygrade Careers UAE: air_traffic_controller mid gross 35000 AED/mo (2026),2026-12-12,200
+Dubai,1,https://www.paylab.com/ae/salaryinfo/medicine-social-care,Paylab UAE medicine ranges cross-check doctor/dentist/pharmacist,2026-12-12,200
+Dubai,1,https://www.paylab.com/ae/salaryinfo/mining-metallurgy?fwd_lang=0,Paylab UAE salary survey: mining_engineer mid gross 23820 AED/mo (2026),2026-12-12,200
+Dubai,1,https://www.paylab.com/ae/salaryinfo/security-protection,"Paylab UAE security: police officer 11550-21458, firefighter 10591-19708 (80% range)",2026-12-12,200
+Dubai,1,https://www.payscale.com/research/AE/Job=Power_Plant_Operator/Salary,PayScale UAE: power_plant_operator mid gross 9500 AED/mo (2026),2026-12-12,200
+Dubai,1,https://www.pprune.org/archive/index.php/t-609635.html,PPRuNe Emirates pay forum 2018: airline_pilot mid gross 44450 AED/mo (2018),2026-12-12,200
+Dubai,1,https://www.prosyllabus.com/hub/nurse-salary-dubai,ProSyllabus (Dubai Government grade table): civil_servant mid gross 10750 AED/mo (2020),2026-12-12,200
+Dubai,1,https://www.scribd.com/document/513605763/salary-survey-2019-middle-east-and-africa,Robert Walters Salary Survey 2019 MEA cross-check IT/data bands UAE,2026-12-12,200
+Dubai,1,https://www.suraasa.com/blog/teacher-salary-dubai-2026,Suraasa teacher salary Dubai 2026 cross-check by curriculum,2026-12-12,200
+Dubai,1,https://www.thenationalnews.com/uae/fishermen-upset-at-having-to-eat-out-every-night-1.650105,The National: fisher mid gross 1000 AED/mo (2021),2026-12-12,200
+Kyiv,2,https://www.ukrstat.gov.ua/druk/publicat/kat_u/2021/zb/12/zb_zp_pg_2020.pdf,Derzhstat zb_zp_pg_2020: Table 7 mean monthly wage by DK 003 professional group Oct 2020; Kyiv mean 15497 median 10322; methodology formal employees,2026-12-12,200
+Kyiv,2,https://blog.olx.ua/21585/najpopulyarnisha-robitnicha-profesiya-2019-prodavec/,OLX H2 2019: Kyiv sphere medians and Ukraine occupation medians (bricklayer 29400 welder 17000 painter 20000 tiler 25000 plasterer 22500 driver 17200 seamstress 16000 nanny 16200),2026-12-12,200
+Kyiv,2,https://dou.ua/lenta/articles/salary-report-tech-nontech-dec-2019/,DOU Dec 2019 other specialists: Kyiv Support USD 1000 net; Kyiv Marketing 1-3y USD 1000; Product Manager 1-3y USD 2000; DS/BA 1-3y USD 1500,2026-12-12,200
+Kyiv,2,https://dou.ua/lenta/articles/salary-report-qa-dec-2019/,DOU Dec 2019 QA: QA Engineer median USD 1500 net; Kyiv Manual QA USD 1500; Senior QA Kyiv USD 2800,2026-12-12,200
+Kyiv,2,https://dou.ua/lenta/articles/salary-report-devs-dec-2019/,DOU Dec 2019 developers: Kyiv Junior USD 840 net; Kyiv Senior USD 4000 net; 10187 respondents,2026-12-12,200
+Kyiv,2,https://buhgalter.com.ua/articles/trudovi-vidnosini/okladi-v-byudzhetniy-sferi-z-1-sichnya-2019-roku/,"ETS 2019 tariff grid: grade 11 = 3784, grade 13 = 4361, grade 14 = 4649; subsistence minimum 1921",2026-12-12,200
+Kyiv,2,https://www.gorod.cn.ua/news/gorod-i-region/100454-oleg-ljashko-rjatuvalnikam-zhitlo-i-minimalna-zarplatnja-15-tisjach.html,DSNS rescuer minimum pay 9000 UAH in 2019,2026-12-12,200
+Kyiv,2,https://uzhgorod.in/en/who-will-have-higher-salaries-in-the-new-year/,Contract servicemen over 10000 UAH in 2019; minimum wage 4173,2026-12-12,200
+Kyiv,2,https://life.pravda.com.ua/columns/2019/10/11/238517/,Teacher mean salary Aug 2019 = 7349; tariff bases cat II 4480 I 4797 highest 5113,2026-12-12,200
+Kyiv,2,https://dna325.com/blog/non-technical-it-specialist-salary-report-q1-2019/,DNA325 Q1 2019 non-tech medians; internal inconsistencies found in audit,2026-12-12,200
+Kyiv,2,https://indigohire.com/blog/why-is-it-a-good-idea-to-start-an-it-business-in-ukraine,Indigo early 2019 junior Java USD 700 senior Java USD 3577 (superseded by DOU Dec 2019 Kyiv),2026-12-12,200
+Kyiv,2,https://indigohire.com/blog/overview-of-the-salary-for-c-level-in-the-ukrainian-it-market,"Indigo IT C-level 2019: mean USD 5419 age 31-40 (context for top_manager, not used as generic value)",2026-12-12,200
+Kyiv,2,https://www.unian.net/society/zarplaty-uchiteley-zarplaty-pedagogam-v-2021-godu-budut-povysheny-v-dva-etapa-mon-novosti-ukrainy-amp-11186162.html,Young teacher tariff base Jan 2019 = 3496 at 18 h/week; cat I 4361 highest 4649,2026-12-12,200
+Kyiv,2,https://blog.olx.ua/27683/itogi-rynka-truda-kogo-iskali-i-skolko-platili-v-2021-godu/,OLX 2021 loader mean 11250; seller 10000 driver 19612 cook 12490 guard 10000 seamstress 13750 cleaner 6050,2026-12-12,200
+Kyiv,2,https://www.dsnews.ua/ukr/economics/smelyanskiy-utverzhdaet-chto-nekotorye-pochtalony-zarabatyvayut-do-1-tysyachi-dollarov-v-mesyac-05072021-430144,Ukrposhta postman official rate Jul 2021 = 6000 excl bonuses,2026-12-12,200
+Kyiv,2,https://www.slideshare.net/slideshow/sunvery-salary-guide2019/167147120,Sunvery Salary Guide 2019 OCR tables; block assignment uncertainty for DevOps USD 2500,2026-12-12,200
+Kyiv,2,https://en.ain.ua/2024/05/10/ukrainian-software-developers-salaries-2019/,Game-dev employee mean 2018 = USD 1375,2026-12-12,200
+Kyiv,2,https://docs.dtkt.ua/doc/1214.534.23?page=8,Law on Judiciary: local court judge base from 1 Jan 2019 = 25 subsistence minima = 48025,2026-12-12,200
+Kyiv,2,https://vesti-ua.net/news/society/132252-ukrainskiy-styd-obnarodovany-zarplaty-otechestvennyh-vrachey.html,Re-open attempt of v1 doctor source failed HTTP 429; not retried per instruction; replaced by ETS/Derzhstat,2026-12-12,429
+Kyiv,2,https://ru.osvita.ua/school/65955/print/,Re-open attempt of v1 teacher source failed HTTP 429; not retried; corroborated via Pravda 7349,2026-12-12,429
+Kyiv,2,https://gazeta.ua/articles/economics/_komu-proponuyut-najbilshe-roboti-pyatirka-zatrebuvanih-fahivciv/902894,Re-open attempt of v1 Work.ua source failed HTTP 429; not retried; values kept with lowered confidence,2026-12-12,429
+Kyiv,2,https://www.slovoidilo.ua/promise/37444.html,Re-open attempt of v1 police source failed HTTP 429; not retried; corroborated by search snippet inspector from 10700,2026-12-12,429
+Warsaw,2,https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/,GUS labour market topic page; located wage structure publications,2026-12-12,200
+Warsaw,2,https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/struktura-wynagrodzen-wedlug-zawodow-za-pazdzierniku-2024-r-,4,12.html,GUS Oct 2024 wage structure page; archive links to earlier editions
+Warsaw,2,https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/struktura-wynagrodzen-wedlug-zawodow-w-pazdzierniku-2018-roku,4,9.html,GUS publication page: Struktura wynagrodzen wedlug zawodow w pazdzierniku 2018 r. (published 26.02.2020)
+Warsaw,2,https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultaktualnosci/5474/4/9/1/struktura_wynagrodzen_wedlug_zawodow_w_pazdzierniku_2018.pdf,GUS Oct 2018 full PDF; Table 13 deciles (5th = median) by 3-digit KZiS/ISCO groups read in full - main v2 source,2026-12-12,200
+Warsaw,2,https://managerplus.pl/place-w-polsce-2019-2026-kto-zyskal-placa-minimalna-11755,Sedlak & Sedlak Raport placowy jesien/zima 2019 medians of base pay by position (retelling),2026-12-12,200
+Warsaw,2,https://image.email.hays.com/lib/fe4515707564057c751477/m/7/387d3288-c7a0-4719-a68c-bf010e27ff6c.pdf,"Hays Salary Guide 2019 Business Service Centres PDF; min/optimum/max by role, recruitment data 2018",2026-12-12,200
+Warsaw,2,https://wp-insights.s3.eu-central-1.amazonaws.com/wp-content/uploads/2020/01/11115550/Raport-No-Fluff-Jobs-Rynek-pracy-IT-2019-1.pdf,"No Fluff Jobs IT labour market 2019 report; 9253 offers, median offered salaries by level/technology, UoP gross",2026-12-12,200
+Warsaw,2,https://wartowiedziec.pl/polityka-zdrowotna/62074-przychody-zawodow-medycznych-w-2019-r?tmpl=component&format=pdf,"PIE medical professions incomes 2019 (audit re-open): doctors 16.7k, dentists 11.4k, diagnosticians 6.0k, nurses 5.9k, midwives 5.7k, physiotherapists 3.6k PLN median total income",2026-12-12,200
+Warsaw,2,https://xyz.pl/poland-unpacked/polish-hospitals-bid-for-doctors-here-is-how-the-system-drives-up-pay-rates-1313/,"XYZ on PIE 2019: doctors median 16882, p75 26661 confirmed verbatim (audit)",2026-12-12,200
+Warsaw,2,https://www.careersinpoland.com/article/work/salaries-2020-in-poland,Hays Poland Salary Guide 2020 finance/HR/IT optimum values (audit re-open; all v1 values matched),2026-12-12,200
+Warsaw,2,https://www.careersinpoland.com/article/work/2020-hays-salary-guide-for-poland-salaries-in-sales-marketing-procurement-and-logistics,Hays 2020 sales/logistics optimum values incl. Sales Director 32000 (audit re-open),2026-12-12,200
+Warsaw,2,https://nszzfsg.pl/wp-content/uploads/2018/10/KW_1328872_DB.pdf,MSWiA letter 26.10.2018: police/firefighter/soldier average pay 2019 in two steps (audit; annualisation correction),2026-12-12,200
+Warsaw,2,https://kb.pl/inne/zarobki/ile-zarabia-lekarz-poznaj-zarobki-lekarzy-roznych-specjalizacji/,Pharmacist 6134.85 = GUS Oct 2020 mean confirmed (audit),2026-12-12,200
+Warsaw,2,https://pl.indeed.com/porady-zawodowe/zarobki-wynagrodzenie/ile-zarabia-psycholog,"OZZ Psychologow 2019: mean 3091 country, 3290 Warsaw/Mazowieckie (audit correction)",2026-12-12,200
+Warsaw,2,https://www.ainfos.ca/20/apr/ainfos00801.html,OZZ IP: 5590 total gross only in regional environmental directorates RDOs 2019 (audit; scope correction),2026-12-12,200
+Warsaw,2,https://www.zycieinspiruje.pl/ile-zarabia-gornik/,Miner mean 7200 end-2019 confirmed (audit),2026-12-12,200
+Warsaw,2,https://airwork.nl/antwoord/wat-verdient-een-piloot-bij-lot-polish-airlines,"LOT base rates from 01.06.2018: captain B787 18600, B737/Embraer 16800, FO 11000-15000 (audit note correction)",2026-12-12,200
+Warsaw,2,https://verseoads.com/ile-zarabia-specjalista-ds-marketingu/,"Wynagrodzenia.pl marketing specialist median 4800, p25 3190, p75 5880, published 2020-07-23 (audit)",2026-12-12,200
+Warsaw,2,https://zory.test.znp.edu.pl/files/2022/04/MINIMALNE-WYNAGRODZENIE-ZASADNICZE-NAUCZYCIELI-OD-1-STYCZNIA-2019.pdf,"Teacher minimum base grid from 01.01.2019: stazysta 2538, kontraktowy 2611, mianowany 2965, dyplomowany 3483 (audit; junior/senior upgraded to found)",2026-12-12,200
+Berlin,2,https://www.birdiematch.de/files/ueber-stepstone/wp-content/uploads/2019/02/stepstone_gehaltsreport_2019_web.pdf,"StepStone Gehaltsreport 2019 full PDF (data Oct 2017-Oct 2018, mean annual incl bonuses): software/IT-infra experience bands, engineers, technical trades, fields, managers by subordinates; second half (Marketing detail onward) not read - repeat open returned 429",2026-12-12,200
+Berlin,2,https://www.gehalt.de/news/top-und-flop-gehalter-2019,"Gehalt.de Top-/Flop-Berufe 06.08.2019: median annual Facharzt 80537, Umweltingenieur 46011, Architekt 41497, Grafiker 34194, Webdesigner 36885, Redakteur 43054, PR 47991, Friseur 23002, Kellner 23873, Rezeptionist 25692, Call Center 26638, Koch 27240, Physiotherapeut 28861, Kuechenhelfer 22033, Steuerberater/WP 76682",2026-12-12,200
+Berlin,2,https://cdn.personalmarkt.de/cms/top-und-flop-berufe-2019-PM.pdf,PDF version of Gehalt.de Top-/Flop-Berufe 2019 press release (same values),2026-12-12,200
+Berlin,2,https://www.gehalt.de/cms/Pressemitteilung_Berufe-im-Handwerk.pdf,"Gehalt.de Gehaelter im Handwerk 05.03.2019: median annual mit Ausbildung Elektroniker 36043, Maurer 34844, Dachdecker 33695, Tischler 30270, KFZ-Mechatroniker 29836, Baecker 24629, Fleischer 27016, Kosmetiker 22045",2026-12-12,200
+Berlin,2,https://www.gehalt.de/cms/ausbildungsberufe_2019_pm.pdf,"Gehalt.de Ausbildungsberufe 21.05.2019: median annual first 3y after Ausbildung Berufskraftfahrer 27114, Verkaeufer Einzelhandel 23611, Bankkaufmann 38084, Chemikant 34840, System-/Netzwerkadministrator 32872",2026-12-12,200
+Berlin,2,https://www.gehalt.de/news/trendberufe-2020,"Gehalt.de Trendberufe 07.01.2020 (data 09.12.2019): median annual Data Scientist 58600, Softwareentwickler Backend 61587, Krankenpfleger 37907, Altenpfleger 32410",2026-12-12,200
+Berlin,2,https://www.gehalt.de/cms/trendberufe-2020.pdf,PDF version of Gehalt.de Trendberufe 2020 (same values),2026-12-12,200
+Berlin,2,https://www.gehalt.de/news/versteckte-helden-in-der-corona-krise-und-was-sie-verdienen,"Gehalt.de Corona-Helden 23.04.2020: median annual + quartiles Netzwerkadministrator 43229, Sozialarbeiter 39739, Hebamme 38643, MTLA 35094, Logistiker 33078, Lagerist 30270, Produktionshelfer 28229, Strassenbauer 38413",2026-12-12,200
+Berlin,2,https://www.gehalt.de/news/frauen-in-systemrelevanten-berufen-ueberrepraesentiert-und-unterbezahlt,"Gehalt.de systemrelevante Berufe 27.04.2020: median annual + quartiles Apotheker 47613, Online-Redakteur 43590, Erzieher 36325, Krankenpfleger 38554, Altenpfleger 32932",2026-12-12,200
+Berlin,2,https://www.gehalt.de/cms/pressemitteilung-so-veraendert-corona-die-gehaelter-2020.pdf,"Gehalt.de Corona-Prognose 29.06.2020: current median annual Kassierer 27318, Marketing-Manager 44082, Softwareentwickler 55935",2026-12-12,200
+Berlin,2,https://www.besoldung.org/tabellen/tvoed-b/2019-04/,"TVoeD-B VKA tables from 01.04.2019: Pflege P8 Stufe4 3302.97, SuE S8a Stufe4 3417.76, S3 Stufe4 2951.30, general E9b Stufe4 3824.85",2026-12-12,200
+Berlin,2,https://www.besoldung.org/tabellen/tvoed-bund/2019-04/,TVoeD Bund tables from 01.04.2019 (cross-check of tariff levels),2026-12-12,200
+Berlin,2,https://www.destatis.de/DE/Presse/Pressemitteilungen/2020/03/PD20_N015_623.html,"Destatis press release 27.03.2020, Vierteljaehrliche Verdiensterhebung 2019: mean monthly full-time by branch/Leistungsgruppe - hospitals Fachkraefte 3502, food retail 2186, road freight 2554, regional passenger transport 3006, energy supply 4025, food manufacturing 2865, gardening/building services 2756",2026-12-12,200
+Berlin,2,https://www.destatis.de/DE/Themen/Arbeit/Verdienste/Verdienste-Branche-Berufe/Publikationen/Downloads/verdienststrukturerhebung-heft-1-2162001189004.pdf?__blob=publicationFile&v=5,"Destatis Verdienststrukturerhebung 2018 Fachserie 16 Heft 1 PDF: occupations only as ISCO-08 1-digit main groups - too coarse, not used for values",2026-12-12,200
+Berlin,2,https://www.bauindustrie.de/fileadmin/bauindustrie.de/Themen/Tarif_Sozialpolitik/2020-01-09_U__bersicht-ML.pdf,"Branchenmindestloehne overview 09.01.2020: Bau Berlin ML1 12.20, Maler ML2 West+Berlin 13.30, Gebaeudereinigung West+Berlin LG1 10.56 EUR/h (2019 rates)",2026-12-12,200
+Berlin,2,https://www.bauinnung-regensburg.de/wp-content/uploads/2023/06/Anlage-Mindestloehne-Bauhaupt-und-Bauneben-Stand-Januar-2019.pdf,Mindestloehne Bauhaupt-/Baunebengewerbe Stand Januar 2019 (cross-check Bau/Maler/Dachdecker minima),2026-12-12,200
+Berlin,2,https://www.hlbs.de/fileadmin/user_upload/UEbersicht_Branchenmindestloehne_20200201_BMAS.pdf,"BMAS Uebersicht Branchenmindestloehne 01.02.2020 (cross-check sector minima incl Pflege 11.05, Elektrohandwerk 11.40)",2026-12-12,200
+Berlin,2,https://www.bpa-arbeitgeberverband.de/uploads/media/Entgelte2020.pdf,"bpa Arbeitgeberverband Entgelte table 2015-2020: BA Entgeltatlas Altenpfleger median Berlin 2019 = 3024 (2018: 2866, 2020: 3253) - deflation evidence, no separate elderly-carer occupation in list",2026-12-12,200
+Berlin,2,https://www.bpa-arbeitgeberverband.de/uploads/media/250721MIEntgelte_01.pdf,bpa Entgelte press material (Altenpflege Berlin 2019->2025 growth vs CPI),2026-12-12,200
+Berlin,2,http://dip21.bundestag.de/dip21/btd/19/130/1913028.pdf,"Bundestag Drucksache 19/13028: BA Entgeltatlas medians 2018 by Berufsgruppe (813 health/nursing 3392, 821 Altenpflege 2645, all occupations 3304; 2019 all 3401)",2026-12-12,200
+Berlin,2,https://www.lohnhelden.net/gehalt-tarif/gehaelter-nach-beruf,"AUDIT: Lohnhelden Entgeltatlas 2025 table (99 occupations) reopened in full; ~35 v1 values verified exact (pharmacist 5404, architect 4950, software 6301, lawyer 7922 etc), proxy mappings identified",2026-12-12,200
+Berlin,2,https://cvbooster.ai/de/gehalt,"AUDIT: CVBooster Destatis Verdiensterhebung Apr 2025 index (227 occupations) reopened; v1 values verified exact (surgeon 9881, pilot 10102, ATC 12904, Kinderarzt 8423, Buchhalter 4333, Sozialarbeiter 4615, Grafikdesigner 4000)",2026-12-12,200
+Berlin,2,https://www.buchreport.de/news/blaues-auge-fuer-autoren/,"KSK/WIPO 2019 self-employed artist mean annual incomes: Schriftsteller 18900, darstellende Kuenstler 14400, Musiker 12300",2026-12-12,200
+Berlin,2,https://alleantworten.de/wie-viel-verdient-ein-spieleentwickler,"Spieleentwickler/Game-Designer median annual 48145-48252 quoted from Gehalt.de (page updated 2021, data year unclear) - used as estimate only",2026-12-12,200
+Berlin,2,https://alleantworten.de/wie-viel-kostet-eine-stunde-deutschunterricht,"Private Nachhilfe hourly fees 2019: 10-20 EUR/h private, up to 40 EUR/h Fachkraefte - tutor estimate method",2026-12-12,200
+Berlin,2,https://www.wsi.de/de/verguetungstabellen-2019-19654.htm,WSI Verguetungstabellen 2019 index page (42 sectors); sector PDF links not extractable from fetched text - no values taken,2026-12-12,200
+Berlin,2,https://www.dbb-frauen.de/artikel/kommunaler-nahverkehr-berlin-abschluss-erreicht.html,"TV-N Berlin 2019 settlement: tables +8% min 350 EUR, Fahrdienst +413.75 EUR; no absolute 2019 EG values - not used",2026-12-12,200
+Berlin,2,https://www.stepstone.de/ueber-stepstone/wp-content/uploads/2018/08/StepStone_Gehaltsreport-f%C3%BCr-Absolventen-18.19_Webversion.pdf,"StepStone Gehaltsreport fuer Absolventen 2019 (data Jan 2018-Aug 2019): Berlin mean annual 41670, overall 44836 - context only",2026-12-12,200
+Berlin,2,https://www.vdi.de/fileadmin/pages/vdi_de/redakteure/mitgliedschaft/dateien/Gehaelter-fuer-Ingenieure_2018.pdf,VDI/Hays Ingenieureinkommen 2018: Fach-/Projektingenieur Berufseinsteiger median annual 48000 - context/cross-check only,2026-12-12,200
+London,2,https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/regionbyoccupation4digitsoc2010ashetable15,ONS ASHE Table 15 region x 4-digit SOC dataset page; 2019 revised edition located,2026-12-12,200
+London,2,https://www.ons.gov.uk/file?uri=/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/regionbyoccupation4digitsoc2010ashetable15/2019revised/table152019revised.zip,Downloaded Table 15 2019 revised zip (61MB); Table 15.7a annual gross FT/PT London+UK medians/means by SOC,2026-12-12,200
+London,2,https://www.ons.gov.uk/releases/employeeearningsintheuk2019,ASHE 2019 release page checked,2026-12-12,200
+London,2,https://www.techmonitor.ai/leadership/workforce/it-salary-guide-2019,AUDIT Morgan McKinley IT Salary Guide 2019: all 9 v1 values confirmed exact,2026-12-12,200
+London,2,https://www.fenews.co.uk/skills/which-jobs-and-regions-are-offering-the-best-salary-in-2019/,AUDIT Robert Walters 2019: London sector averages confirmed; 3 rows downgraded to estimate,2026-12-12,200
+London,2,https://www.tradesmansaver.co.uk/tradesman-insights/tradesman-earn-more-than-uni-grads/,AUDIT FMB 2018 trades: all 8 v1 values confirmed exact,2026-12-12,200
+London,2,https://marcommnews.com/new-research-reveals-that-58-of-creative-jobs-are-paid-under-the-uk-average-salary/?utm_source=rss&utm_medium=rss&utm_campaign=new-research-reveals-that-58-of-creative-jobs-are-paid-under-the-uk-average-salary,AUDIT Liberty Games 2019 creative: values confirmed; 3 proxy rows downgraded; floral designer 26643 added,2026-12-12,200
+London,2,https://schoolsweek.co.uk/pay-scales-teachers-leaders-england-wales-september-2019/,AUDIT DfE teacher pay Sep 2019 Inner/Outer London scales confirmed,2026-12-12,200
+London,2,https://motortransport.co.uk/hgv-drivers-earn-most-in-london-but-east-midlands-offers-the-best-living-standards/8979.article,AUDIT London HGV average 31110 (ONS 2018) confirmed,2026-12-12,200
+London,2,https://digital.nhs.uk/data-and-information/publications/statistical/gp-earnings-and-expenses-estimates/2018-19/main-findings,"AUDIT GP England 2018/19: combined median 90500, contractor median 111200, salaried median 56400 confirmed",2026-12-12,200
+London,2,https://www.newlawjournal.co.uk/content/salary-rise-to-attract-more-judges,AUDIT circuit judge 140289 from Oct 2019 confirmed,2026-12-12,200
+London,2,https://www.building.co.uk/focus/consultants-salary-survey-2019-full-tables/5097860.article,Hays Consultants Salary Survey 2019 London tables: architect/QS/structural/interior designer,2026-12-12,200
+London,2,https://www.cibsejournal.com/archive/PDFs/CIBSE-Supplement-2019-02.pdf,"Hays Building Services 2019 London: CAD technician 41500, sustainability consultant 55000, project manager 49000",2026-12-12,200
+London,2,https://www.michaelpage.co.uk/sites/michaelpage.co.uk/files/logistics_salary_guide_-_michael_page.pdf,"Michael Page Logistics 2019 London & SE: transport planner 31000, warehouse supervisor 28000",2026-12-12,200
+London,2,https://www.nannytax.co.uk/wp-content/uploads/2021/01/Nannytax-Salary-Index-1920.pdf,Nannytax 2019/20: London live-out nanny avg gross 34717/yr,2026-12-12,200
+London,2,https://data.london.gov.uk/download/2wm5z/7ab1c906-8333-4cd5-8d87-187946e86945/LFB%20gender%20pay%20gap%20reporting%20at%20March%202019.pdf,LFB gender pay gap Mar 2019: firefighter median hourly 16.79; not used as row (annualisation would be estimate),2026-12-12,200
+London,2,https://library.college.police.uk/docs/homeoffice/PRRB_2019.pdf,PRRB 2019: constable top point 40128 from Sep 2019 + London Weighting 2505,2026-12-12,200
+London,2,https://questions-statements.parliament.uk/written-questions/detail/2020-03-02/23634,NHS HCAS inner London 20% / outer 15% of basic confirmed,2026-12-12,200
+London,2,https://www.skillsearch.com/news/item/games-and-interactive-salary-satisfaction-survey,Skillsearch 2019: London games sector average 51000,2026-12-12,200
+London,2,https://cogsagency.com/salary-survey/the-2019-digital-salary-benchmark-london/,Cogs London 2019: product manager range 45000-70000,2026-12-12,200
+London,2,http://assets.kpmg.com/content/dam/kpmgsites/uk/pdf/2019/10/living-wage-research-for-kpmg-2019.pdf,London Living Wage 2019 context 10.55/h; not used as row,2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes253097.htm,"private_tutor: SOC 25-3097 hybrid NY metro mean $61,250, nat p25/p75 (search snippet of BLS profile)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes152041.htm,"data_analyst proxy: Statisticians NY metro mean $107,150, nat p25 $68,480 p75 $118,790 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes171022.htm,"surveyor: NY metro mean $84,970, nat p25 $47,750 p75 $84,120 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes499094.htm,"fitter_locksmith: NY metro mean $52,860 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes472031.htm,"carpenter: NY metro mean $71,040 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes472181.htm,"roofer: NY metro mean $74,180 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes472121.htm,"glazier: NY metro mean $68,820 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes412011.htm,"cashier: NY metro mean $27,550 (page opened)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes353023.htm,"barista proxy: Fast Food/Counter NY metro mean $26,970 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes513011.htm,"baker: NY metro mean $33,930 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes193011.htm,"economist: NY metro mean $149,360 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes272011.htm,"actor: NY metro hourly mean $43.29, annual not published (snippet)",2026-12-12,200
+New York,2,https://blsmon1.bls.gov/oes/2019/may/oes274021.htm,"photographer: NY metro mean $63,850 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes272031.htm,"dancer: NY metro hourly mean $28.27, annual not published (snippet)",2026-12-12,200
+New York,2,https://stats.bls.gov/oes/2019/may/oes191013.htm,"agronomist proxy: Soil/Plant Scientists NY metro mean $86,570 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes191032.htm,"forester: NY metro mean $67,230 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes433071.htm,"bank_clerk: Tellers NY metro mean $34,480 (snippet)",2026-12-12,200
+New York,2,https://factanker.com/occupation/23-1011/metro/35620-new-york-newark-jersey-city-ny-nj,"lawyer: NY metro median $155,020 mean $174,720 p25 $97,850 May 2019 (page opened)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2018/may/oes273041.htm,"editor: NY metro mean $84,180 May 2018 (snippet); 2019 profile not retrieved",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2018/may/oes173027.htm,"engineering_technician: NY metro mean $61,480 May 2018 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes472161.htm,"plasterer: NY metro suppressed (8), Boston metro mean $69,530 (snippet; direct open hit 429)",2026-12-12,429
+New York,2,https://www.bls.gov/oes/2019/may/oes537021.htm,"crane_operator: NY metro suppressed (8), Buffalo metro mean $79,130 (snippet)",2026-12-12,200
+New York,2,https://Www.Bls.Gov/oes/2022/may/oes472131.htm,"insulation_worker: NY metro mean $69,340 May 2022 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2020/may/oes518091.htm,"chemical_plant_operator: NY metro mean $74,120 May 2020 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2018/may/oes518013.htm,"power_plant_operator: NY metro mean $88,580 May 2018 (snippet)",2026-12-12,200
+New York,2,https://www.usawage.com/ny/lathe_and_turning_machine_tool_setters_operators_and_tenders_metal_and_plastic-salary-in-new_york.php,"machine_operator: NY state median $38,760 in 2019 (snippet)",2026-12-12,200
+New York,2,https://wagedex.com/jobs/continuous-mining-machine-operators,"miner: US median $55,280 in 2019 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes172151.htm,"mining_engineer: US median $91,160, p25 $68,240, p75 $120,890 May 2019 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/ooh/farming-fishing-and-forestry/fishers-and-related-fishing-workers.htm?view_full,"fisher: US median $28,530 May 2017, latest BLS update (snippet)",2026-12-12,200
+New York,2,https://payscaleindex.com/occupation/45-2093/,"livestock_worker: NY state median $40,750 May 2024 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes273043.htm,"blogger_creator proxy: Writers/Authors NY metro mean $92,780 (snippet)",2026-12-12,200
+New York,2,https://dhigroupinc.com/investor/investor-news/news-details/2020/The-Dice-2020-Tech-Salary-Report-Satisfied-technologists-primed-to-innovate-if-employers-shift-to-more-holistic-offerings/default.aspx,"game_developer proxy: Dice NYC tech average $102,359 in 2019 (snippet)",2026-12-12,200
+New York,2,https://www.federalpay.org/military/2019,"soldier: E-5 over 6y basic pay $3,001.50/mo 2019 (snippet)",2026-12-12,200
+New York,2,https://milmultiplier.com/bah/ny219.html,"soldier: BAH NYC E-5 with dependents $3,366/mo 2019 (snippet)",2026-12-12,200
+New York,2,https://www.bizinsure.com/blog/what-is-a-notary-publics-salary-and-tips-on-how-to-earn-more/,"notary: Indeed 2018 NY state average $53,972 (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes291215.htm,"general_practitioner senior estimate base: metro mean $198,780, nat median $205,590, p75 capped (v1 source rechecked)",2026-12-12,200
+New York,2,https://blsmon1.bls.gov/oes/2019/may/oes532021.htm,"audit air_traffic_controller: NY state mean $131,200 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes516052.htm,"audit tailor_seamstress: NY state mean $38,960, metro suppressed, confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes272042.htm,audit musician: NY metro hourly mean $44.84 confirmed (snippet),2026-12-12,200
+New York,2,https://www.bls.gov/oes/2018/May/oes291131.htm,"audit veterinarian: 2018 value confirmed, 2019 profile not retrieved (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2018/May/oes172071.htm,"audit electrical_engineer: 2018 value confirmed, 2019 profile not retrieved (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes333051.htm,"audit police_officer: metro mean $83,040 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes332011.htm,"audit firefighter: metro mean $81,470 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes132011.htm,"audit accountant: metro mean $102,090 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes353031.htm,"audit waiter: metro mean $35,970 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes472152.htm,"audit plumber: metro mean $75,410 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes533032.htm,"audit truck_driver: metro mean $54,500 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes339032.htm,"audit security_guard: metro mean $36,560 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes372011.htm,"audit cleaner: metro mean $37,140 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes273023.htm,"audit journalist: metro mean $89,670 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes472111.htm,"audit electrician: metro mean $82,640 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes172051.htm,"audit civil_engineer: metro mean $106,430 confirmed (snippet)",2026-12-12,200
+New York,2,https://blsmon1.bls.gov/oes/2019/may/oes171011.htm,"audit architect: metro mean $105,670 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes252021.htm,"audit primary_school_teacher: metro mean $83,990 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes291051.htm,"audit pharmacist: metro mean $121,900 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes151256.htm,"audit software_developer: hybrid SOC metro mean $122,230 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.BLS.gov/oes/2019/may/oes291021.htm,"audit dentist: metro mean $170,640 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes291141.htm,"audit nurse: Registered Nurses metro mean $93,280 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes352014.htm,"audit cook_chef: Cooks Restaurant metro mean $33,680 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes252031.htm,"audit secondary_school_teacher: metro mean $90,050 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes395012.htm,"audit hairdresser: metro mean $36,130 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes291248.htm,"audit surgeon: Surgeons Except Ophthalmologists metro mean $239,950 confirmed (snippet)",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/may/oes_35620.htm,"NY metro May 2019 area page opened; extractor strips tables, no values taken",2026-12-12,200
+New York,2,https://www.bls.gov/oes/2019/May/oes_ny.htm,"NY state May 2019 area page opened; extractor strips tables, no values taken",2026-12-12,200
+Tokyo,2,https://tenshoku.mynavi.jp/knowhow/income/ranking/2019/01/,"Mynavi model annual ranking 2019 ranks 1-50 (real estate sales 948, security consultant 592 etc)",2026-12-12,200
+Tokyo,2,https://tenshoku.mynavi.jp/knowhow/income/ranking/2019/01/index2/,Mynavi ranks 51-100 audit of v1 found conf<0.6,2026-12-12,200
+Tokyo,2,https://tenshoku.mynavi.jp/knowhow/income/ranking/2019/01/index3/,"Mynavi ranks 101-150 (bank clerical 525, landscaping mgmt 518 etc)",2026-12-12,200
+Tokyo,2,https://tenshoku.mynavi.jp/knowhow/income/ranking/2019/01/index4/,Mynavi ranks 151-200 audit,2026-12-12,200
+Tokyo,2,https://tenshoku.mynavi.jp/knowhow/income/ranking/2019/01/index5/,Mynavi ranks 201-250 audit,2026-12-12,200
+Tokyo,2,https://tenshoku.mynavi.jp/knowhow/income/ranking/2019/01/index6/,Mynavi ranks 251-300 audit,2026-12-12,200
+Tokyo,2,https://andcareer.co.jp/doctor-nenshu/,"MHLW 2019 doctor annual/age/Tokyo, 129-occupation ranking top, specialty means 2012",2026-12-12,200
+Tokyo,2,https://www.nenshuu.net/shoku/cnt/shoku.php?shoku_id=8,doctor 2019 Tokyo combined 1111.0 man,2026-12-12,200
+Tokyo,2,https://www.nenshuu.net/shoku/cnt/shoku.php?shoku_id=9,"dentist 2019 country 570.1, Tokyo 424.9 skewed young sample - country kept",2026-12-12,200
+Tokyo,2,https://www.nenshuu.net/shoku/cnt/shoku.php?shoku_id=11,pharmacist 2019 Tokyo 553.6 man,2026-12-12,200
+Tokyo,2,https://www.nenshuu.net/shoku/cnt/shoku.php?shoku_id=12,nurse 2019 Tokyo 509.8 man,2026-12-12,200
+Tokyo,2,https://www.nenshuu.net/shoku/cnt/shoku.php?shoku_id=6,systems engineer 2019 Tokyo 557.5 man,2026-12-12,200
+Tokyo,2,https://archi-book.com/news/detail/120,MHLW 2019 full 129-occupation annual ranking (monthly x12 + bonus),2026-12-12,200
+Tokyo,2,https://doda.jp:443/guide/heikin/syokusyu/2019/,"doda occupation mean annual 2019, 167 occupations (data 536, HR 507, accounting 499, marketing 479, research 515, finance 543, mgmt planning 619, general affairs 473)",2026-12-12,200
+Tokyo,2,https://jsite.mhlw.go.jp/tokyo-hellowork/content/contents/000570978.pdf,Hello Work Tokyo offered wages by occupation Nov 2019 full-time upper/lower means excl bonus,2026-12-12,200
+Tokyo,2,https://www.nenshuu.net/special_public/chi_koumu/cnt_pre.php?prefecture=%E6%9D%B1%E4%BA%AC%E9%83%BD,"Tokyo metropolitan govt annual pay 2020: general 733.6264, education 725.1075, police 771.452 man (2019 row not shown)",2026-12-12,200
+Tokyo,2,https://ja.wikipedia.org/wiki/%E8%A3%81%E5%88%A4%E5%AE%98%E3%81%AE%E5%A0%B1%E9%85%AC%E7%AD%89%E3%81%AB%E9%96%A2%E3%81%99%E3%82%8B%E6%B3%95%E5%BE%8B,judge remuneration scale 2019: judge grade5 706000/mo,2026-12-12,200
+Tokyo,2,https://jta.or.jp/wp-content/themes/jta_theme/pdf/chingin2019_bassui.pdf,"truck wages 2019 audit: male drivers 395200 incl bonus/12, Kanto 405900, cargo handlers 353600",2026-12-12,200
+Tokyo,2,https://www.koho.metro.tokyo.lg.jp/2019/11/09_01.html,"Tokyo staff pay Nov 2019 - open failed 429, values only from search snippet, not used in v2",2026-12-12,429
+Lisbon,2,http://aofa.pt/wp-content/uploads/2020/02/2019_OUT_Remuneracoes-1.pdf,"DGAEP Oct 2019: Quadro 4 base + Quadro 5 ganho by career; audit of 24 rows, ganho normalization",2026-12-12,200
+Lisbon,2,https://www.dgcp.mtsss.gov.pt/documents/10182/30963/ispc_072019sint.pdf/d344ebf6-1276-4168-be95-1ffa5a9c6484,"GEP construcao Jul 2019 taxa table; audit of 14 rows, all values exact",2026-12-12,200
+Lisbon,2,https://www.michaelpage.pt/sites/michaelpage.pt/files/Estudos-de-Remunera%C3%A7%C3%A3o-IT.pdf,MP IT Lisbon ranges: DevOps/DBA/network/security/support/project manager,2026-12-12,200
+Lisbon,2,https://www.michaelpage.pt/sites/michaelpage.pt/files/Estudos-de-Remunera%C3%A7%C3%A3o-Marketing.pdf,MP Marketing Lisbon ranges: digital marketing specialist,2026-12-12,200
+Lisbon,2,https://www.michaelpage.pt/sites/michaelpage.pt/files/Estudos-de-Remunera%C3%A7%C3%A3o-Banking.pdf,MP Banking Lisbon ranges (states 'para o ano 2019'): contabilista/auditor interno/analista credito,2026-12-12,200
+Lisbon,2,https://www.michaelpage.pt/sites/michaelpage.pt/files/Estudos-de-Remunera%C3%A7%C3%A3o-HR.pdf,MP HR Lisbon ranges: HR technician / tecnico RH generalista,2026-12-12,200
+Lisbon,2,https://www.michaelpage.pt/sites/michaelpage.pt/files/Estudos-de-Remunera%C3%A7%C3%A3-Engeenering.pdf,MP Engineering Lisbon ranges (correct URL): processos/produto/SHMA/lab QC,2026-12-12,200
+Lisbon,2,https://www.michaelpage.pt/sites/michaelpage.pt/files/Estudos-de-Remunera%C3%A7%C3%A3o-Engeenering.pdf,v1 URL with typo - audit finding,2026-12-12,404
+Lisbon,2,https://www.michaelpage.pt/sites/michaelpage.pt/files/estudos-de-remuneracao-2018-secretarial.pdf,"MP Secretarial 2018 Lisbon: customer service specialist, assistente administrativa, recepcionista",2026-12-12,200
+Lisbon,2,https://www.michaelpage.pt/sites/michaelpage.pt/files/hospitality_leisure_2020.pdf,MP Hospitality 2020 audit: diretor de hotel Lisboa 40-85k,2026-12-12,200
+Lisbon,2,https://www.michaelpage.pt/sites/michaelpage.pt/files/tax_legal_2020.pdf,MP Tax & Legal 2020 audit: advogado associado ranges Lisboa,2026-12-12,200
+Lisbon,2,https://www.michaelpage.pt/sites/michaelpage.pt/files/logistica_2020.pdf,"MP Logistics 2020 (v1 customer service source, superseded by Secretarial 2018)",2026-12-12,200
+Lisbon,2,https://www.eurodicas.com.br/os-profissionais-mais-procurados-em-portugal/,"Hays Guia 2020 via Euro Dicas: front-end 31-47k, BI analyst 30-35k, automacao 28-42k, supervisor producao 22-32k",2026-12-12,200
+Lisbon,2,https://www.eurodicas.com.br/salarios-em-portugal-por-profissao/,"Hays Guia 2022 via Euro Dicas audit: chefe seccao, operador trafego, customer service Lisboa",2026-12-12,200
+Lisbon,2,https://www.eurodicas.com.br/trabalhar-em-restaurantes-em-portugal/,Indeed Jun 2022 Lisboa waiter 755 / cook 917 audit,2026-12-12,200
+Lisbon,2,https://www.eurodicas.com.br/profissoes-em-alta-em-portugal/,Hays 2019 area ranges only (no role-level data),2026-12-12,200
+Lisbon,2,https://salaripedia.com/en/salaries/portugal,"Salaripedia Portugal modelled list audit (28 v1 estimates, mostly replaced)",2026-12-12,200
+Lisbon,2,https://www.pordata.pt/portugal/ganho+medio+mensal+dos+trabalhadores+por+conta+de+outrem+total+e+por+profissoes-3808,"Pordata ganho by CPP profession groups 2020-2024 (no 2019, no paired base)",2026-12-12,200
+Lisbon,2,https://www.pordata.pt/portugal/ganho+medio+mensal+dos+trabalhadores+por+conta+de+outrem+do+comercio+por+grosso+e+a+retalho+total+e+por+nivel+de+qualificacao-544,"Pordata comercio ganho by qualification 2019: Qual 969.7, Enc 1614.6, QM 1877.7",2026-12-12,200
+Lisbon,2,https://www.pordata.pt/portugal/remuneracao+base+media+mensal+dos+trabalhadores+por+conta+de+outrem+do+comercio+por+grosso+e+a+retalho+total+e+por+nivel+de+qualificacao-445,"Pordata comercio base by qualification 2019: Qual 797.6, Enc 1329.4 (search snippet)",2026-12-12,200
+Lisbon,2,https://www.pordata.pt/portugal/remuneracao+base+media+mensal+dos+trabalhadores+por+conta+de+outrem+das+industrias+transformadoras+total+e+por+nivel+de+qualificacao-442,Pordata transformadoras base 2019 by qualification (for ganho+base/6),2026-12-12,200
+Lisbon,2,https://www.pordata.pt/en/portugal/average+monthly+basic+remuneration+of+employees+in+construction+total+and+by+qualification+level-444,Pordata construcao base 2019 by qualification,2026-12-12,200
+Lisbon,2,https://www.pordata.pt/portugal/remuneracao+base+media+mensal+dos+trabalhadores+por+conta+de+outrem+dos+transportes+e+armazenagem+total+e+por+nivel+de+qualificacao-447,Pordata transportes base 2019 by qualification,2026-12-12,200
+Lisbon,2,https://www.pordata.pt/portugal/remuneracao+base+media+mensal+dos+trabalhadores+por+conta+de+outrem+do+alojamento+e+restauracao+total+e+por+nivel+de+qualificacao-446,Pordata alojamento/restauracao base 2019 by qualification,2026-12-12,200
+Lisbon,2,https://www.pordata.pt/portugal/remuneracao+base+media+mensal+dos+trabalhadores+por+conta+de+outrem+da+agricultura++pesca+e+floresta+total+e+por+nivel+de+qualificacao-440,Pordata agricultura/pesca base 2019 by qualification,2026-12-12,200
+Lisbon,2,https://www.pordata.pt/portugal/remuneracao+base+media+mensal+dos+trabalhadores+por+conta+de+outrem+da+saude+humana+e+apoio+social+total+e+por+nivel+de+qualificacao-450,Pordata saude/apoio social base 2019 by qualification,2026-12-12,200
+Lisbon,2,https://www.pordata.pt/portugal/remuneracao+base+media+mensal+dos+trabalhadores+por+conta+de+outrem+total+e+por+setor+de+atividade+economica-363,"Pordata base by sector 2019: extrativas 1083.2, financeiras 1632.3, eletricidade 2086.9",2026-12-12,200
+Lisbon,2,https://www.pordata.pt/portugal/ganho+medio+mensal+dos+trabalhadores+por+conta+de+outrem+da+eletricidade++gas+e+agua+total+e+por+nivel+de+qualificacao-539,Pordata eletricidade ganho 2019 by qualification (search snippet),2026-12-12,200
+Lisbon,2,https://www.dgcp.mtsss.gov.pt/documents/10182/10928/seriesqp_2009_2019.pdf/899c9b08-393b-4782-bb6a-e0434c6861df,GEP Series Cronologicas QP 2009-2019: Lisboa distrito base 1230.1 ganho 1487.8; no profession tables,2026-12-12,200
+Lisbon,2,https://www.dgcp.mtsss.gov.pt:443/documents/10182/30285/igdt_2019pub.pdf/c2a855c3-5d01-4e58-bb80-fe32132c13a1,"GEP Inquerito aos Ganhos Abr 2019: ganho medio 1188.06, coarse groups only",2026-12-12,200
+Lisbon,2,https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=606765498&DESTAQUESmodo=2,INE STATSLAB DMR distributions by profession group/region (Excel not extracted),2026-12-12,200
+Lisbon,2,https://www.ministeriopublico.pt/pareceres-pgr/2153,"Parecer PGR 21/2017: TEPH entry base 738.05, transferred staff 692.71",2026-12-12,200
+Lisbon,2,https://diariodarepublica.pt/dr/detalhe/aviso/6979-2021-161663953,Aviso 6979/2021: TEPH 1a posicao nivel 6 = 750.26 (2021),2026-12-12,200
+Lisbon,2,https://sintarq.pt/docs/20191109-Manifesto_MTA.pdf,"MTA manifesto Nov 2019 / ACE 2018: private salaried architects base 729/mo, 11751/yr",2026-12-12,200
+Lisbon,2,https://files.diariodarepublica.pt/bases_especiais/regtrab/2019/09/16/124629622.pdf,CTT AE 2019 BTE 34/2019: grau II reference positions 654.30-1067.85,2026-12-12,200
+Lisbon,2,https://portugal.gov.pt/gc22/comunicacao/comunicados/cp-tem-novo-acordo-de-empresa-20-anos-depois,CP new AE 2020 announcement: maquinistas AE not revised since 2003,2026-12-12,200
+Lisbon,2,https://wageindicator.org/pt-pt/trabalho-em-portugal/acordo-coletivo-de-trabalho/acordo-coletivo-entre-a-infraestruturas-de-portugal-sa-e-outras-e-o-sindicato-nacional-dos-trabalhadores-do-sector-ferrovi-rio-e-outros---revis-o-global-2019/,ACT Infraestruturas de Portugal 2019 full text (no maquinista category - infrastructure only),2026-12-12,200
+Lisbon,2,https://simula.pt/artigos/quanto-ganha-jornalista/,"CCT imprensa 2023 table via Simula: 10-12y base 1095, editoria 2052",2026-12-12,200
+Lisbon,2,https://files.diariodarepublica.pt/bases_especiais/regtrab/2019/04/08/122035499.pdf,"CCT GROQUIFAR/SITESE BTE 13/2019 audit: grupo 8=667, 9=649, 10=607",2026-12-12,200
+Lisbon,2,https://fiequimetal.pt:443/images/Contratacao/CCT-Norquifar2019-rev-salarial.pdf,"CCT NORQUIFAR BTE 18/2019 audit: limpeza XI=610, tradutor IV=1000, desenhador-projectista V=920",2026-12-12,200
+Lisbon,2,https://www.sindetelco.pt/wp-content/uploads/2019/07/comunicado-23-segurança.pdf,CCT seguranca privada audit: vigilante base Jul 2019 = 729.11,2026-12-12,200
+Lisbon,2,http://fectrans.pt/images/informacao/comunicados/TransporteUrbano/20190529_-_CarrisTur_04_2019.pdf,"Carris driver grid audit: 723.08-901.94, median escalao 795.28",2026-12-12,200
+Lisbon,2,https://www.sbn.pt/wp-content/uploads/2018/06/13-ACT-BCP_Alt.-Salarial-e-outras_15-10-2019.pdf,ACT Millennium BCP audit: nivel 10 base 2018 = 1352.94,2026-12-12,200
+Lisbon,2,https://diariodarepublica.pt/dr/detalhe/contrato/53-2019-119010363,DR contrato 53/2019 audit: SNS assistente MGF 1a posicao base 2746.24,2026-12-12,200
+Lisbon,2,https://www.spgl.pt/Media/Default/Info/27000/100/10/7/Tabelas%20salariais.pdf,"SPGL teacher tables - fetch failed, values cross-checked vs DGAEP, confidence lowered",2026-12-12,fetch_failed
+Lisbon,2,https://scielo.pt/pdf/mot/v17n1/2182-2972-mot-17-01-0042.pdf,"VidaProFit audit: modal fitness salary band 631.98-842.63, data Nov 2019-Mar 2020",2026-12-12,200
+Lisbon,2,https://expressoemprego.pt/noticias/industria-farmaceutica-paga-os-salarios-%3Fmais-alto/4431,"Hays 2019 via Expresso audit: diretor financeiro mean 68500, diretor juridico 57500",2026-12-12,200
+Lisbon,2,https://www.doutorfinancas.pt/carreira-e-rendimentos/emprego/que-profissoes-recebem-melhores-e-piores-salarios-em-inicio-de-carreira/?type=emp,Hays 2023 via Doutor Financas audit: designer de moda 17500/yr,2026-12-12,200
+Lisbon,2,https://portugal.gov.pt/gc21/comunicacao/noticias/salario-minimo-fixado-em-600-euros,Minimum wage 2019 = 600 EUR x14 (audit anchor),2026-12-12,200
+Lisbon,2,https://www.omv.pt/publicacoes/noticias/4-vetsurvey-da-fve-quais-os-dados-sobre-a-medicina-veterinaria-em-portugal,"FVE VetSurvey 2026 PT: vet median gross annual 21600, n=261 (cross-check)",2026-12-12,200
+Lisbon,2,https://brighterfuture.pt/professions/veterinario-geral/transicoes,"Veterinario salario medio 1832/mo current (cross-check, not used)",2026-12-12,200
+Dubai,2,https://www.michaelpage.ae/sites/michaelpage.ae/files/9340-me_middle_east_salary_survey_2019_july_web.v1_0.pdf,Michael Page Middle East Salary Survey 2019 full PDF re-opened: finance/banking/digital/tech/property-construction/oil-gas/engineering-manufacturing/healthcare/HR/legal/retail/sales-marketing/secretarial; AED/mo thousands basic+housing+transport; audit of all v1 Michael Page rows + web_developer/qa/game/surveyor/eng-technician replacements,2026-12-12,200
+Dubai,2,https://www.cooperfitch.ae/uploadfolder/Manufacturing_&_Supply_Chain_UAE_Salary_Guide_2019_-_Cooper_Fitch.pdf,Cooper Fitch Manufacturing & Supply Chain UAE 2019: mechanical 9-12k electrical 9-13k civil/design 8-15k process/manufacturing eng 11-14k HSE eng 12-16k production supervisor 8-15k quality eng 12-15k warehouse supervisor 8-12k; AED/mo basic+allowances excl bonus,2026-12-12,200
+Dubai,2,https://www.cooperfitch.ae/uploadfolder/Digital_UAE_Salary_Guide_2019_-_Cooper_Fitch.pdf,Cooper Fitch Digital UAE 2019: graphic designer 16-19k UX/UI 19-23k digital marketing exec 14-18k; basic+allowances,2026-12-12,200
+Dubai,2,https://www.cooperfitch.ae/uploadfolder/Sales_&_Marketing_UAE_Salary_Guide_2019_-_Cooper_Fitch.pdf,Cooper Fitch Sales & Marketing UAE 2019: retail store manager 12-15k sales assistant 5-8k marketing exec 10-15k; basic+allowances,2026-12-12,200
+Dubai,2,https://www.cooperfitch.ae/uploadfolder/Accounting_&_Finance_UAE_Salary_Guide_2019_-_Cooper_Fitch.pdf,Cooper Fitch Accounting & Finance UAE 2019: financial accountant SME 10-15k AP/AR 4-8k; basic+allowances,2026-12-12,200
+Dubai,2,https://www.cooperfitch.ae/uploadfolder/Advisory_UAE_Salary_Guide_2019_-_Cooper_Fitch.pdf,Cooper Fitch Advisory UAE 2019 audit cross-check audit associate 8-11k senior associate 12-16k,2026-12-12,200
+Dubai,2,https://www.cooperfitch.ae/uploadfolder/Banking_&_Financial_Services_UAE_Salary_Guide_2019_-_Cooper_Fitch.pdf,Cooper Fitch Banking UAE 2019 cross-check financial accountant 19-26k (banking segment),2026-12-12,200
+Dubai,2,https://www.cooperfitch.ae/uploadfolder/Human_Resources_UAE_Salary_Guide_2019_-_Cooper_Fitch.pdf,Cooper Fitch HR UAE 2019 cross-check HR generalist 13-18k HR manager 22-32k,2026-12-12,200
+Dubai,2,https://www.cooperfitch.ae/uploadfolder/Technology_UAE_Salary_Guide_2019_-_Cooper_Fitch.pdf,Cooper Fitch Technology UAE 2019 audit network engineer 13260-16320 (v1 midpoint downgraded to estimate),2026-12-12,200
+Dubai,2,https://www.cooperfitch.ae/uploadfolder/Strategy_UAE_Salary_Guide_2019_-_Cooper_Fitch.pdf,Cooper Fitch Strategy UAE 2019 audit analyst 18-25k economist proxy,2026-12-12,200
+Dubai,2,https://lovin.co/dubai/en/feature/dubai-salaries-amount-needed-for-iphonex/,guide2dubai average monthly salaries by job title 2019 table via Lovin Dubai 11 Jul 2019: dentist 39123 nurse 13852 pharmacist 18418 elementary teacher 11185 secondary teacher 13303 architect 15009 journalist 16886 photographer 11485 police 12706 hotel manager 24447 CAD drafter 12558 chef 13605; waiter 10067 cashier 9932 teller 11713 rejected as implausible expat sample,2026-12-12,200
+Dubai,2,https://dubaifaqs.com/salaries-dubai.php,DubaiFAQs salaries table columns to 2019: cleaner 800-1800 construction worker 500-1500 (2019) taxi 1000-5000 waiter 1000-4000 (2017-18) cashier supermarket 1000-3500 bus school 1500-2500 nursery teacher 1000-10000 maid/nanny 700-3000 (2015-16) CEO small 15-40k; ranges may/may not include housing/transport,2026-12-12,200
+Dubai,2,https://gulfnews.com/business/markets/at-uae-hotels-pay-scales-have-risen-by-up-to-50-since-2019---there-could-be-more-1.98284328,Gulf News 2023 retrospective on 2019 UAE hotel pay: wait staff/front desk Dh1500-2200 in 2019 commis chef Dh1700 head chef Dh14000 restaurant manager avg Dh13000,2026-12-12,200
+Dubai,2,https://whatson.ae/2019/05/here-are-the-most-in-demand-jobs-in-the-uae-in-2019/,Robert Half UAE 2019 via WhatsOn: financial analysts Dh15-30k/mo HR manager 20-30k office manager 20-25k paralegals 19.5-28k,2026-12-12,200
+Dubai,2,https://gulfnews.com/business/revealed-uae-jobs-skills-in-demand-in-2019-1.2295609,Robert Half 2019 cross-check developers USD52300-125100/yr network engineers 62200-104600 systems admin 46600-78500,2026-12-12,200
+Dubai,2,https://www.arabianbusiness.com/jobs/420480-revealed-the-most-sought-after-jobs-in-the-uae,Robert Half UAE 2019 top-10 roles cross-check,2026-12-12,200
+Dubai,2,https://ae.indeed.com/career/general-practitioner/salaries/Dubai,AUDIT Indeed Dubai GP re-opened: avg base AED8953/mo 532 salaries range 4117-19466 updated 7 Dec 2026,2026-12-12,200
+Dubai,2,https://ae.indeed.com/career/nurse/salaries/Dubai,AUDIT Indeed Dubai nurse avg base AED5114/mo 318 salaries range 2924-8944 (basic vs guide total 13852),2026-12-12,200
+Dubai,2,https://ae.indeed.com/career/electrician/salaries/Dubai,AUDIT Indeed Dubai electrician avg base AED2174/mo 837 salaries range 840-5628,2026-12-12,200
+Dubai,2,https://ae.indeed.com/career/social-worker/salaries,AUDIT Indeed social worker UAE avg AED7460 n=7 range 2958-18810 Dubai 15803 unreliable; v1 6520 not confirmed,2026-12-12,200
+Dubai,2,https://ae.indeed.com/career/plasterer/salaries,AUDIT Indeed plasterer UAE avg AED2043 n=25 range 1476-2829 not Dubai-specific,2026-12-12,200
+Dubai,2,https://fred.stlouisfed.org/data/FPCPITOTLZGARE,UAE CPI World Bank/FRED audit: 2016 +1.62 2017 +1.97 2018 +3.07 2019 -1.93 2020 -2.08 2021 +0.18; deflation factors verified,2026-12-12,200
+Dubai,2,https://www.thenationalnews.com/business/money/what-the-real-outlook-for-your-salary-is-this-year-1.832876,Hays GCC Salary & Employment Report 2019 summary: no profession salary table in open summary (professionals Dh12-70k band only) - not usable for rows,2026-12-12,200
+Dubai,2,https://www.albawaba.com/business/pr/baytcom-reveals-salary-expectations-more-half-uae-professionals-expect-receive-raise,Bayt MENA Salary Survey 2019 context re-checked: expectations/allowances structure no profession table found,2026-12-12,200

@@ -1,0 +1,145 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.4 2390de5a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-10T15:25:33Z",
+    "timestamp_areas_base": "2026-12-10T12:45:29Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "count",
+  "id": 0,
+  "tags": {
+    "nodes": "19",
+    "ways": "3",
+    "relations": "1",
+    "areas": "0",
+    "total": "23"
+  }
+},
+{
+  "type": "count",
+  "id": 0,
+  "tags": {
+    "nodes": "55",
+    "ways": "20",
+    "relations": "4",
+    "areas": "0",
+    "total": "79"
+  }
+},
+{
+  "type": "count",
+  "id": 0,
+  "tags": {
+    "nodes": "6",
+    "ways": "10",
+    "relations": "8",
+    "areas": "0",
+    "total": "24"
+  }
+},
+{
+  "type": "count",
+  "id": 0,
+  "tags": {
+    "nodes": "57",
+    "ways": "1",
+    "relations": "0",
+    "areas": "0",
+    "total": "58"
+  }
+},
+{
+  "type": "count",
+  "id": 0,
+  "tags": {
+    "nodes": "172",
+    "ways": "3",
+    "relations": "0",
+    "areas": "0",
+    "total": "175"
+  }
+},
+{
+  "type": "count",
+  "id": 0,
+  "tags": {
+    "nodes": "76",
+    "ways": "2",
+    "relations": "0",
+    "areas": "0",
+    "total": "78"
+  }
+},
+{
+  "type": "count",
+  "id": 0,
+  "tags": {
+    "nodes": "189",
+    "ways": "14",
+    "relations": "0",
+    "areas": "0",
+    "total": "203"
+  }
+},
+{
+  "type": "count",
+  "id": 0,
+  "tags": {
+    "nodes": "78",
+    "ways": "12",
+    "relations": "0",
+    "areas": "0",
+    "total": "90"
+  }
+},
+{
+  "type": "count",
+  "id": 0,
+  "tags": {
+    "nodes": "89",
+    "ways": "22",
+    "relations": "0",
+    "areas": "0",
+    "total": "111"
+  }
+},
+{
+  "type": "count",
+  "id": 0,
+  "tags": {
+    "nodes": "7",
+    "ways": "38",
+    "relations": "9",
+    "areas": "0",
+    "total": "54"
+  }
+},
+{
+  "type": "count",
+  "id": 0,
+  "tags": {
+    "nodes": "11",
+    "ways": "59",
+    "relations": "13",
+    "areas": "0",
+    "total": "83"
+  }
+},
+{
+  "type": "count",
+  "id": 0,
+  "tags": {
+    "nodes": "2",
+    "ways": "2",
+    "relations": "0",
+    "areas": "0",
+    "total": "4"
+  }
+}
+
+  ]
+}

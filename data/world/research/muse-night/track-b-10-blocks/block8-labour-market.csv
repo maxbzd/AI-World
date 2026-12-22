@@ -1,0 +1,134 @@
+city,category,item,value,unit,year,source_url,confidence,comment
+Ukraine,unemployment,unemployment rate,8.19,%,2019,https://argos-finance.fr/en/macro/economie/chomage?pays=FR,DE,GB,IT,ES,NL,US,CN,GR,KG,RO,UA,RU,PL,0.95,World Bank modelled ILO estimate SL.UEM.TOTL.ZS; country-level not Kyiv
+Poland,unemployment,unemployment rate,3.27,%,2019,https://argos-finance.fr/en/macro/economie/chomage?pays=FR,DE,GB,IT,ES,NL,US,CN,GR,KG,RO,UA,RU,PL,0.95,World Bank modelled ILO estimate; country-level not Warsaw
+Germany,unemployment,unemployment rate,3.16,%,2019,https://argos-finance.fr/en/macro/economie/chomage?pays=FR,DE,GB,IT,ES,NL,US,CN,GR,KG,RO,UA,RU,PL,0.95,World Bank modelled ILO estimate; country-level not Berlin
+United Kingdom,unemployment,unemployment rate,3.66,%,2019,https://argos-finance.fr/en/macro/economie/chomage?pays=FR,DE,GB,IT,ES,NL,US,CN,GR,KG,RO,UA,RU,PL,0.95,World Bank modelled ILO estimate; country-level not London
+United States,unemployment,unemployment rate,3.67,%,2019,https://argos-finance.fr/en/macro/economie/chomage?pays=FR,DE,GB,IT,ES,NL,US,CN,GR,KG,RO,UA,RU,PL,0.95,World Bank modelled ILO estimate; country-level not New York
+Japan,unemployment,unemployment rate,2.35,%,2019,https://invokely.ai/rankings/unemployment-rate/countries?period=2019,0.9,World Bank modelled ILO estimate via Invokely; country-level not Tokyo
+Portugal,unemployment,unemployment rate,6.42,%,2019,https://invokely.ai/rankings/unemployment-rate/countries?period=2019,0.9,World Bank modelled ILO estimate via Invokely; country-level not Lisbon
+United Arab Emirates,unemployment,unemployment rate,2.33,%,2019,https://invokely.ai/rankings/unemployment-rate/countries?period=2019,0.9,World Bank modelled ILO estimate via Invokely; country-level not Dubai
+Kyiv,unemployment,unemployment rate,не найдено,—,2019,—,0.0,Searched: city unemployment Kyiv 2019 not found in opened pages
+Warsaw,unemployment,unemployment rate,не найдено,—,2019,—,0.0,Searched: city unemployment Warsaw 2019 not found
+Berlin,unemployment,unemployment rate,не найдено,—,2019,—,0.0,Searched: city unemployment Berlin 2019 not found
+London,unemployment,unemployment rate,не найдено,—,2019,—,0.0,Searched: city unemployment London 2019 not found
+New York,unemployment,unemployment rate,не найдено,—,2019,—,0.0,Searched: city unemployment New York 2019 not found
+Tokyo,unemployment,unemployment rate,не найдено,—,2019,—,0.0,Searched: city unemployment Tokyo 2019 not found
+Lisbon,unemployment,unemployment rate,не найдено,—,2019,—,0.0,Searched: city unemployment Lisbon 2019 not found
+Dubai,unemployment,unemployment rate,не найдено,—,2019,—,0.0,Searched: city unemployment Dubai 2019 not found
+United Kingdom,vacancies,vacancies per unemployed,0.63,vacancies per unemployed person,2019,https://social-mobility.data.gov.uk/drivers_of_social_mobility/work_opportunities_for_young_people/job_vacancy_rate/1.0,0.9,ONS Vacancy Survey + LFS; Oct-Dec; original unit kept no conversion to per 1000
+Ukraine,vacancies,vacancies per 1000 unemployed,не найдено,—,2019,—,0.0,Searched: vacancies per unemployed Ukraine 2019 not found
+Poland,vacancies,vacancies per 1000 unemployed,не найдено,—,2019,—,0.0,Searched: Eurostat vacancy rate by country not opened/verified
+Germany,vacancies,vacancies per 1000 unemployed,не найдено,—,2019,—,0.0,Searched: Eurostat vacancy rate by country not opened/verified
+United States,vacancies,vacancies per 1000 unemployed,не найдено,—,2019,—,0.0,Searched: vacancies per unemployed US 2019 not found in opened pages
+Japan,vacancies,vacancies per 1000 unemployed,не найдено,—,2019,—,0.0,Searched: vacancies per unemployed Japan 2019 not found
+Portugal,vacancies,vacancies per 1000 unemployed,не найдено,—,2019,—,0.0,Searched: Eurostat vacancy rate by country not opened/verified
+United Arab Emirates,vacancies,vacancies per 1000 unemployed,не найдено,—,2019,—,0.0,Searched: vacancies per unemployed UAE 2019 not found
+United States,job_search,median duration of unemployment (incomplete spells),9.1,weeks,2019,https://www.bls.gov/spotlight/2024/unemployment-duration-in-the-pandemic-a-look-at-jobseeker-demographics/,0.95,BLS annual average; median not mean
+United States,job_search,median completed spell unemployed to employed,5.6,weeks,2019,https://www.bls.gov/spotlight/2024/unemployment-duration-in-the-pandemic-a-look-at-jobseeker-demographics/,0.9,BLS; completed spells only; differs from 9.1 incomplete-spell median
+Ukraine,job_search,average job search duration,не найдено,—,2019,—,0.0,Searched: not found in opened pages
+Poland,job_search,average job search duration,не найдено,—,2019,—,0.0,Searched: not found in opened pages
+Germany,job_search,average job search duration,не найдено,—,2019,—,0.0,Searched: not found in opened pages
+United Kingdom,job_search,average job search duration,не найдено,—,2019,—,0.0,Searched: not found in opened pages
+Japan,job_search,average job search duration,не найдено,—,2019,—,0.0,Searched: not found in opened pages
+Portugal,job_search,average job search duration,не найдено,—,2019,—,0.0,Searched: not found in opened pages
+United Arab Emirates,job_search,average job search duration,не найдено,—,2019,—,0.0,Searched: not found in opened pages
+United Kingdom,employment_by_industry,services share of employment,80.83,%,2019,https://www.indexmundi.com/facts/indicators/SL.SRV.EMPL.ZS/rankings,0.85,ILO modelled estimate; ILOSTAT retrieved Sep 2019 vintage
+United States,employment_by_industry,services share of employment,78.74,%,2019,https://www.indexmundi.com/facts/indicators/SL.SRV.EMPL.ZS/rankings,0.85,ILO modelled estimate Sep 2019 vintage
+Japan,employment_by_industry,services share of employment,72.40,%,2019,https://www.indexmundi.com/facts/indicators/SL.SRV.EMPL.ZS/rankings,0.85,ILO modelled estimate Sep 2019 vintage
+Germany,employment_by_industry,services share of employment,71.61,%,2019,https://www.indexmundi.com/facts/indicators/SL.SRV.EMPL.ZS/rankings,0.85,ILO modelled estimate Sep 2019 vintage
+Portugal,employment_by_industry,services share of employment,69.83,%,2019,https://www.indexmundi.com/facts/indicators/SL.SRV.EMPL.ZS/rankings,0.85,ILO modelled estimate Sep 2019 vintage
+United Arab Emirates,employment_by_industry,services share of employment,64.39,%,2019,https://www.indexmundi.com/facts/indicators/SL.SRV.EMPL.ZS/rankings,0.85,ILO modelled estimate Sep 2019 vintage
+Ukraine,employment_by_industry,services share of employment,61.22,%,2019,https://www.indexmundi.com/facts/indicators/SL.SRV.EMPL.ZS/rankings,0.85,ILO modelled estimate Sep 2019 vintage
+Poland,employment_by_industry,services share of employment,58.71,%,2019,https://www.indexmundi.com/facts/indicators/SL.SRV.EMPL.ZS/rankings,0.85,ILO modelled estimate Sep 2019 vintage
+Germany,employment_by_industry,services share of employment (revised WB vintage),71.66,%,2019,https://argos-finance.fr/en/macro/industrie/emploi-services?pays=AT,BE,BG,CZ,DE,PL,FR,IT,ES,SE,FI,NL,0.9,Current WB/Argos series; differs by 0.05pp from Sep-2019 vintage above
+Poland,employment_by_industry,services share of employment (revised WB vintage),58.71,%,2019,https://argos-finance.fr/en/macro/industrie/emploi-services?pays=AT,BE,BG,CZ,DE,PL,FR,IT,ES,SE,FI,NL,0.9,Current WB/Argos series; identical to Sep-2019 vintage
+United Arab Emirates,employment_by_industry,industry share of employment,34.22,%,2019,https://www.indexmundi.com/facts/indicators/SL.IND.EMPL.ZS/rankings,0.85,ILO modelled estimate Sep 2019 vintage
+Poland,employment_by_industry,industry share of employment,32.13,%,2019,https://www.indexmundi.com/facts/indicators/SL.IND.EMPL.ZS/rankings,0.85,ILO modelled estimate Sep 2019 vintage
+Germany,employment_by_industry,industry share of employment,27.18,%,2019,https://www.indexmundi.com/facts/indicators/SL.IND.EMPL.ZS/rankings,0.85,ILO modelled estimate Sep 2019 vintage
+Ukraine,employment_by_industry,industry share of employment,24.96,%,2019,https://www.indexmundi.com/facts/indicators/SL.IND.EMPL.ZS/rankings,0.85,ILO modelled estimate Sep 2019 vintage
+Portugal,employment_by_industry,industry share of employment,24.68,%,2019,https://www.indexmundi.com/facts/indicators/SL.IND.EMPL.ZS/rankings,0.85,ILO modelled estimate Sep 2019 vintage
+Japan,employment_by_industry,industry share of employment,24.22,%,2019,https://www.indexmundi.com/facts/indicators/SL.IND.EMPL.ZS/rankings,0.85,ILO modelled estimate Sep 2019 vintage
+United States,employment_by_industry,industry share of employment,19.91,%,2019,https://www.indexmundi.com/facts/indicators/SL.IND.EMPL.ZS/rankings,0.85,ILO modelled estimate Sep 2019 vintage
+United Kingdom,employment_by_industry,industry share of employment,18.12,%,2019,https://www.indexmundi.com/facts/indicators/SL.IND.EMPL.ZS/rankings,0.85,ILO modelled estimate Sep 2019 vintage
+United Kingdom,employment_by_industry,agriculture share of employment (residual),1.05,%,2019,https://www.indexmundi.com/facts/indicators/SL.SRV.EMPL.ZS/rankings,0.6,Residual 100 minus services 80.83 minus industry 18.12; not directly published; ILO notes categories should sum to 100
+United States,employment_by_industry,agriculture share of employment (residual),1.35,%,2019,https://www.indexmundi.com/facts/indicators/SL.SRV.EMPL.ZS/rankings,0.6,Residual 100 minus 78.74 minus 19.91; not directly published
+Japan,employment_by_industry,agriculture share of employment (residual),3.38,%,2019,https://www.indexmundi.com/facts/indicators/SL.SRV.EMPL.ZS/rankings,0.6,Residual 100 minus 72.40 minus 24.22; not directly published
+Germany,employment_by_industry,agriculture share of employment (residual),1.21,%,2019,https://www.indexmundi.com/facts/indicators/SL.SRV.EMPL.ZS/rankings,0.6,Residual 100 minus 71.61 minus 27.18; not directly published
+Portugal,employment_by_industry,agriculture share of employment (residual),5.49,%,2019,https://www.indexmundi.com/facts/indicators/SL.SRV.EMPL.ZS/rankings,0.6,Residual 100 minus 69.83 minus 24.68; not directly published
+United Arab Emirates,employment_by_industry,agriculture share of employment (residual),1.39,%,2019,https://www.indexmundi.com/facts/indicators/SL.SRV.EMPL.ZS/rankings,0.6,Residual 100 minus 64.39 minus 34.22; not directly published
+Ukraine,employment_by_industry,agriculture share of employment (residual),13.82,%,2019,https://www.indexmundi.com/facts/indicators/SL.SRV.EMPL.ZS/rankings,0.6,Residual 100 minus 61.22 minus 24.96; not directly published
+Poland,employment_by_industry,agriculture share of employment (residual),9.16,%,2019,https://www.indexmundi.com/facts/indicators/SL.SRV.EMPL.ZS/rankings,0.6,Residual 100 minus 58.71 minus 32.13; not directly published
+Poland,self_employed,self-employed share of employment (ILO Sep-2019 vintage),20.01,%,2019,https://www.indexmundi.com/facts/indicators/SL.EMP.SELF.ZS/rankings,0.8,ILO modelled estimate retrieved Sep 2019; CONTRADICTS revised WB row below
+Portugal,self_employed,self-employed share of employment (ILO Sep-2019 vintage),16.86,%,2019,https://www.indexmundi.com/facts/indicators/SL.EMP.SELF.ZS/rankings,0.8,ILO modelled estimate retrieved Sep 2019; CONTRADICTS revised WB row below
+United Kingdom,self_employed,self-employed share of employment (ILO Sep-2019 vintage),15.57,%,2019,https://www.indexmundi.com/facts/indicators/SL.EMP.SELF.ZS/rankings,0.8,ILO modelled estimate retrieved Sep 2019; CONTRADICTS revised WB row below
+Ukraine,self_employed,self-employed share of employment (ILO Sep-2019 vintage),14.94,%,2019,https://www.indexmundi.com/facts/indicators/SL.EMP.SELF.ZS/rankings,0.8,ILO modelled estimate retrieved Sep 2019; revised WB series not verified in opened page
+Japan,self_employed,self-employed share of employment (ILO Sep-2019 vintage),10.05,%,2019,https://www.indexmundi.com/facts/indicators/SL.EMP.SELF.ZS/rankings,0.8,ILO modelled estimate retrieved Sep 2019; revised WB series not verified in opened page
+Germany,self_employed,self-employed share of employment (ILO Sep-2019 vintage),9.61,%,2019,https://www.indexmundi.com/facts/indicators/SL.EMP.SELF.ZS/rankings,0.8,ILO modelled estimate retrieved Sep 2019; CONTRADICTS revised WB row below
+United States,self_employed,self-employed share of employment (ILO Sep-2019 vintage),6.09,%,2019,https://www.indexmundi.com/facts/indicators/SL.EMP.SELF.ZS/rankings,0.8,ILO modelled estimate retrieved Sep 2019; CONTRADICTS revised WB row below
+United Arab Emirates,self_employed,self-employed share of employment (ILO Sep-2019 vintage),4.94,%,2019,https://www.indexmundi.com/facts/indicators/SL.EMP.SELF.ZS/rankings,0.8,ILO modelled estimate retrieved Sep 2019; revised WB series not verified in opened page
+Poland,self_employed,self-employed share of employment (revised WB vintage),23.84,%,2019,https://argos-finance.fr/en/macro/social/travail-independant?pays=LT,LU,MX,NL,NZ,NO,PL,PT,SK,SI,SE,CH,TR,GB,0.85,Current WB SL.EMP.SELF.ZS via Argos; 3.83pp above Sep-2019 vintage — use one vintage consistently in sim
+Portugal,self_employed,self-employed share of employment (revised WB vintage),15.75,%,2019,https://argos-finance.fr/en/macro/social/travail-independant?pays=LT,LU,MX,NL,NZ,NO,PL,PT,SK,SI,SE,CH,TR,GB,0.85,Current WB via Argos; 1.11pp below Sep-2019 vintage
+United Kingdom,self_employed,self-employed share of employment (revised WB vintage),15.01,%,2019,https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,GR,KG,PL,XK,EE,0.85,Current WB via Argos; 0.56pp below Sep-2019 vintage
+Germany,self_employed,self-employed share of employment (revised WB vintage),9.58,%,2019,https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,GR,KG,PL,XK,EE,0.85,Current WB via Argos; 0.03pp below Sep-2019 vintage
+United States,self_employed,self-employed share of employment (revised WB vintage),6.54,%,2019,https://argos-finance.fr/en/macro/social/travail-independant?pays=FR,DE,GB,IT,ES,NL,US,CN,GR,KG,PL,XK,EE,0.85,Current WB via Argos; 0.45pp above Sep-2019 vintage
+United Kingdom,tenure,average tenure with one employer,8,years,2019,https://www.statista.com/chart/20571/average-time-spend-with-one-employer-in-selected-oecd-countries/,0.8,OECD via Statista chart text; other countries in chart image not extracted from page text
+Ukraine,tenure,average tenure at one job,не найдено,—,2019,—,0.0,Searched: not found in opened pages
+Poland,tenure,average tenure at one job,не найдено,—,2019,—,0.0,Searched: Statista chart image values not extracted from text; do not guess
+Germany,tenure,average tenure at one job,не найдено,—,2019,—,0.0,Searched: Statista chart image values not extracted from text; do not guess
+United States,tenure,average tenure at one job,не найдено,—,2019,—,0.0,Searched: Statista notes Japan and US not included in chart
+Japan,tenure,average tenure at one job,не найдено,—,2019,—,0.0,Searched: Statista notes Japan and US not included in chart
+Portugal,tenure,average tenure at one job,не найдено,—,2019,—,0.0,Searched: not found in opened pages
+United Arab Emirates,tenure,average tenure at one job,не найдено,—,2019,—,0.0,Searched: not found in opened pages
+Ukraine,turnover,staff turnover by industry,не найдено,—,2019,—,0.0,Searched: CIPD/UK Money snippets only; no opened verified page
+Poland,turnover,staff turnover by industry,не найдено,—,2019,—,0.0,Searched: not found
+Germany,turnover,staff turnover by industry,не найдено,—,2019,—,0.0,Searched: not found
+United Kingdom,turnover,staff turnover by industry,не найдено,—,2019,—,0.0,Searched: CIPD factsheet/UK Money snippets only; no opened verified page
+United States,turnover,staff turnover by industry,не найдено,—,2019,—,0.0,Searched: not found
+Japan,turnover,staff turnover by industry,не найдено,—,2019,—,0.0,Searched: not found
+Portugal,turnover,staff turnover by industry,не найдено,—,2019,—,0.0,Searched: not found
+United Arab Emirates,turnover,staff turnover by industry,не найдено,—,2019,—,0.0,Searched: not found
+Germany,working_week,average annual hours actually worked per worker,1401,hours per year,2015,http://en.wikipedia.org/wiki/Work_time,0.7,OECD table in Wikipedia; table has no 2019 column — nearest columns 2015 and 2020
+Japan,working_week,average annual hours actually worked per worker,1719,hours per year,2015,http://en.wikipedia.org/wiki/Work_time,0.7,OECD table; no 2019 column
+Poland,working_week,average annual hours actually worked per worker,1862,hours per year,2015,http://en.wikipedia.org/wiki/Work_time,0.7,OECD table; no 2019 column
+Portugal,working_week,average annual hours actually worked per worker,1732,hours per year,2015,http://en.wikipedia.org/wiki/Work_time,0.7,OECD table; no 2019 column
+United Kingdom,working_week,average annual hours actually worked per worker,1525,hours per year,2015,http://en.wikipedia.org/wiki/Work_time,0.7,OECD table; no 2019 column
+United States,working_week,average annual hours actually worked per worker,1783,hours per year,2015,http://en.wikipedia.org/wiki/Work_time,0.7,OECD table; no 2019 column
+OECD,working_week,average annual hours actually worked per worker,1764,hours per year,2015,http://en.wikipedia.org/wiki/Work_time,0.7,OECD average in same table; no 2019 column
+OECD,working_week,median usual weekly hours full-time employees,40.5,hours per week,2019,https://www.oecd.org/en/publications/oecd-employment-outlook-2021_5a700c4b-en/full-report/working-time-and-its-regulation-in-oecd-countries-how-much-do-we-work-and-how_bfff25bb.html,0.85,OECD median; range 37h Denmark to 48h Mexico/Colombia; not per-country
+Ukraine,working_week,average annual hours actually worked per worker,не найдено,—,2019,—,0.0,Ukraine and UAE not in OECD hours table; not found
+United Arab Emirates,working_week,average annual hours actually worked per worker,не найдено,—,2019,—,0.0,UAE not in OECD hours table; not found
+United Kingdom,vacation,statutory minimum paid annual leave,28,working days per year,2026,https://leaveatlas.com/leave-entitlements,0.75,Current page; bank holidays may count within 28; law Working Time Regulations 1998 predates 2019
+Portugal,vacation,statutory minimum paid annual leave,22,working days per year,2026,https://leaveatlas.com/leave-entitlements,0.75,Current page; Codigo do Trabalho
+Germany,vacation,statutory minimum paid annual leave,20,working days per year,2026,https://leaveatlas.com/leave-entitlements,0.75,Current page; 24 Werktage on 6-day week = 20 on 5-day week; market norm 25-30
+Poland,vacation,statutory minimum paid annual leave,20,working days per year,2026,https://leaveatlas.com/leave-entitlements,0.75,Current page; rises to 26 after 10 years qualifying service
+Poland,vacation,statutory minimum paid annual leave after 10 years service,26,working days per year,2026,https://www.remofirst.com/post/paid-leave-laws-by-country,0.75,RemoFirst guide; same rule in LeaveAtlas comment
+Japan,vacation,statutory minimum paid annual leave,10,working days per year,2026,https://leaveatlas.com/leave-entitlements,0.75,Current page; after 6 months; rises to 20 with service
+United States,vacation,statutory minimum paid annual leave,0,working days per year,2026,https://leaveatlas.com/leave-entitlements,0.85,Current page; no federal statute
+Ukraine,vacation,statutory minimum paid annual leave,24,calendar days per year,2026,https://www.remofirst.com/post/paid-leave-laws-by-country,0.7,RemoFirst guide; calendar not working days; martial-law restrictions noted on page
+United Arab Emirates,vacation,statutory minimum paid annual leave,22,working days per year,2026,https://leaveatlas.com/leave-entitlements,0.6,LeaveAtlas converts 30 calendar days to 22 working days; see next row for original unit
+United Arab Emirates,vacation,statutory minimum paid annual leave,30,calendar days per year,2021,https://www.dubai.ae/living/jobs-employment/leaves,0.85,Official Dubai portal; Federal Decree-Law 33/2021 Art 29; post-2019 law — 2019 UAE law differed
+Germany,sick_leave,employer-paid sick pay,100,%,2026,https://leaveatlas.com/sick-leave,0.75,Current page; 6 weeks per illness then Krankengeld 70% up to 78 weeks in 3 years
+Germany,sick_leave,state sickness benefit after employer period,70,%,2026,https://leaveatlas.com/sick-leave,0.75,Current page; Krankengeld 70% gross max 90% net; limit 78 weeks in 3 years
+Poland,sick_leave,employer-paid sick pay,80,%,2026,https://leaveatlas.com/sick-leave,0.75,Current page; first 33 days a year (14 if aged 50+); then ZUS 80% up to 182 days
+Portugal,sick_leave,social security sickness benefit,55,%,2026,https://leaveatlas.com/sick-leave,0.75,Current page; 3 waiting days; 55% to day 30 then 60/70/75%; limit 1095 days; employer pays nothing by law
+United Kingdom,sick_leave,statutory sick pay duration limit,28,weeks,2026,https://leaveatlas.com/sick-leave,0.7,Current page; SSP amount not stated on opened page — do not use 2026 rate from search snippets
+United Arab Emirates,sick_leave,sick leave limit,90,days per year,2021,https://www.dubai.ae/living/jobs-employment/leaves,0.85,Official Dubai portal; 15 days full pay + 30 days half pay + 45 days unpaid; after probation; Law 33/2021
+Japan,sick_leave,statutory paid sick leave,не найдено,—,2019,—,0.0,Searched only in snippets (no statutory paid sick leave; insurance 2/3 from day 4) — not opened/verified
+Ukraine,sick_leave,sick leave pay and limit,не найдено,—,2019,—,0.0,Searched only in snippets (first 5 days employer; 50-100% by record) — not opened/verified
+United States,sick_leave,statutory paid sick leave federal,не найдено,—,2019,—,0.0,Searched only in snippets (no federal mandate) — not opened/verified
+Germany,hiring_rules,employer notice at 5 years service,2,months,2026,https://employsome.com/blog/notice-period/,0.7,2026 guide not 2019; scales to 7 months at 20+ years BGB Sec 622
+United Kingdom,hiring_rules,employer notice at 5 years service,5,weeks,2026,https://employsome.com/blog/notice-period/,0.7,2026 guide; 1 week per year capped at 12 weeks after 12 years
+Poland,hiring_rules,employer notice at 5 years service,3,months,2026,https://employsome.com/blog/notice-period/,0.7,2026 guide; after 3+ years Labour Code
+Portugal,hiring_rules,employer notice at 5 years service,60,days,2026,https://employsome.com/blog/notice-period/,0.7,2026 guide; scales 15 to 75 days by tenure
+Japan,hiring_rules,employer notice at 5 years service,30,days,2026,https://employsome.com/blog/notice-period/,0.7,2026 guide; or 30 days pay in lieu
+United Arab Emirates,hiring_rules,employer notice at 5 years service,30,days,2026,https://employsome.com/blog/notice-period/,0.7,2026 guide; Federal Decree-Law 33/2021; contractual range 30-90 days per other guides
+United States,hiring_rules,employer notice at 5 years service,0,days,2026,https://employsome.com/blog/notice-period/,0.8,2026 guide; at-will; WARN 60 days for mass layoffs only
+Ukraine,hiring_rules,employer notice period,не найдено,—,2019,—,0.0,Searched only in snippets (employee 2 weeks) — not opened/verified
+Germany,firing_rules,severance pay general right,0,months per year of service,2026,https://certyneo.com/en/tools/severance-pay-calculator/severance-pay-by-country,0.7,Checked 23 Nov 2026 not 2019; no general Abfindung; if offered on economic grounds 0.5 months per year Sec 1a KSchG
+United Kingdom,firing_rules,statutory redundancy pay,0.5 to 1.5,weeks pay per year of service,2026,https://certyneo.com/en/tools/severance-pay-calculator/severance-pay-by-country,0.7,Checked Nov 2026; after 2 years; 0.5 under 22 / 1.0 age 22-40 / 1.5 age 41+; max 20 years; weekly cap changed since 2019
+Poland,firing_rules,severance pay on collective redundancy,1 to 3,months pay,2026,https://certyneo.com/en/tools/severance-pay-calculator/severance-pay-by-country,0.7,Checked Nov 2026; firms 20+ employees; 1m under 2y / 2m 2-8y / 3m beyond; cap 15x minimum wage
+Portugal,firing_rules,severance pay,14,days base pay per year of service,2026,https://certyneo.com/en/tools/severance-pay-calculator/severance-pay-by-country,0.7,Checked Nov 2026; salary capped at 20x minimum wage; total capped at 12 months
+Japan,firing_rules,severance pay statutory,0,months,2026,https://certyneo.com/en/tools/severance-pay-calculator/severance-pay-by-country,0.75,Checked Nov 2026; no statutory severance; without 30 days notice employer owes 30 days average wages
+United Arab Emirates,firing_rules,end-of-service gratuity,21 to 30,days basic pay per year of service,2026,https://certyneo.com/en/tools/severance-pay-calculator/severance-pay-by-country,0.7,Checked Nov 2026; after 1 year; 21 days first 5 years then 30 days; cap 2 years pay; Law 33/2021
+United States,firing_rules,severance pay federal statutory,0,months,2026,https://certyneo.com/en/tools/severance-pay-calculator/severance-pay-by-country,0.8,Checked Nov 2026; none at federal level; contract/policy only
+Ukraine,firing_rules,severance pay on redundancy,1,average monthly salary,2026,https://certyneo.com/en/tools/severance-pay-calculator/severance-pay-by-country,0.7,Checked Nov 2026; at least 1 average monthly salary; Labour Code Art 44

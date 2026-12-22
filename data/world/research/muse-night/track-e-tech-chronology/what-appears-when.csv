@@ -1,0 +1,41 @@
+item,country,year_appeared,penetration_2025,source_url
+bev_share_new_sales,GB,2018,23.4% новых продаж BEV,https://www.webuyanycar.com/about-us/press-centre/ev-statistics/
+bev_share_new_sales,DE,2019,19.1% новых продаж BEV,https://www.radialinsights.com/thought-leadership/evs-took-38-of-germany-s-new-cars-in-november-but-drove-only-4-6-of-its-car-kilometers
+bev_phev_share_new_sales,US,2018,10% новых продаж BEV+PHEV,https://scraping-agency.com/stats/vehicles/electric-car-sales-share/united-states/
+bev_share_new_passenger_market,UA,2018,28.3% рынка новых легковых авто (BEV),https://open4business.com.ua/en/electric-vehicle-fleet-in-ukraine-more-than-doubled-in-2025/
+bev_share_new_sales,PT,2023,22.5% новых продаж BEV (альт. источник: 23.2%),https://www.best-selling-cars.com/europe/2025-full-year-europe-bev-electric-car-sales-per-european-country/
+bev_phev_share_new_sales,JP,2018,3% новых продаж BEV+PHEV,https://geofactbook.com/countries/japan/share-of-new-cars-sold-that-are-electric
+5g,AE,2019,99.5% населённых территорий покрыто 5G,https://germanpedia.com/eu-fastest-internet-speed/
+5g,PL,2020,нет данных за 2025 (91.0% населения покрыто в 2024),https://grupapolsatplus.pl/en/archive/plus-launches-first-and-only-commercial-5g-network-poland
+5g,JP,2020,"38.4% времени на 5G (Docomo, Q3 2025)",https://www.ookla.com/articles/japan-5g-q3-2025
+5g,UA,2024,нет данных (коммерческий запуск в данных не зафиксирован; тесты с 2024),https://app.researchpool.com/index.php/company/kyiv-bmg5331n1011-kyivstar-group-ltd-TDPu0TCNK8/press/kyivstar-group-ltd-kyiv-kyivstar-launches-5g-pilot-program-in-lviv-2n6T0emZ8H
+starlink,GB,2021,нет данных за 2025 (87 000 подключений в 2024),https://en.wikipedia.org/wiki/List_of_Countries_with_Starlink_availability
+starlink,UA,2022,нет данных за 2025 (23 000 терминалов работало в ноябре 2022),https://ts2.tech/en/starlink-global-availability-and-impact-report/
+chatgpt,GLOBAL,2022,400 млн WAU,https://techcrunch.com/2025/03/06/chatgpt-doubled-its-weekly-active-users-in-under-6-months-thanks-to-new-releases/
+chatgpt,UA,2023,нет данных (доля пользователей в UA в данных нет),https://english.nv.ua/life/chatgpt-now-officially-available-in-ukraine-says-information-technology-minister-fedorov-50305145.html
+github_copilot,GLOBAL,2022,нет данных за 2025 (40% кода в файлах с Copilot в 2022),https://www.theregister.com/software/2022/06/21/github-copilot-launches-with-10/month-subscription-fee/701788
+midjourney,GLOBAL,2022,нет данных (пользователи по годам в данных нет),https://kenerateai.com/blogs/history-of-ai-image-generators
+stable_diffusion,GLOBAL,2022,нет данных (пользователи по годам в данных нет),https://kenerateai.com/blogs/history-of-ai-image-generators
+ai_in_enterprises,DE,2021,25.97% предприятий (10+ сотрудников) используют ИИ,https://createandgrow.com/research/ai-adoption-enterprises-europe/
+telemedicine_video_consultation,DE,2019,нет данных за 2025 (27% населения 16+ пользовались в 2024),https://secpaid.com/blog/launching-telemedicine-platform-germany/
+waymo_robotaxi,US,2018,250 000 платных поездок в неделю (альт. источник: 200 000),https://marketstory.com/data/robotaxi-tracker
+robotaxi_pilot,AE,2025,"нет данных (пилот WeRide/Uber и разрешение Baidu Apollo Go в Дубае, 2025)",https://www.khaleejtimes.com/uae/transport/dubai-self-driving-robotaxis-autonomous-vehicle-data-safety
+escooter_sharing,DE,2019,нет данных за 2025 (80 млн поездок в 2023),https://www.berlin.de/en/getting-around/electric-scooter-sharing/
+escooter_sharing,PL,2021,нет данных за 2025 (парк 72 000+ самокатов в 2022; закон 2021),https://mdpi-res.com/d_attachment/energies/energies-16-00554/article_deploy/energies-16-00554.pdf
+blik,PL,2024,нет данных за 2025 (17–18.5 млн активных пользователей в 2024),https://www.clubitc.eu/2025/02/24/over-2-4-bn-blik-transactions-in-2024-and-7-bn-in-10-years/
+monobank,UA,2018,10 млн клиентов,https://en.wikipedia.org/wiki/Monobank_(Ukraine)
+paypay,JP,2023,70 млн зарегистрированных пользователей,https://japonity.com/tech/japan-fintech-revolution-cashless/
+mb_way,PT,2024,нет данных за 2025 (6 млн пользователей в 2024),https://xsolla.com/blog/xsolla-expands-payment-coverage-in-portugal-with-mb-way
+apple_vision_pro_vr,DE,2024,нет данных (доля пользователей VR в DE в данных нет),https://www.fastcompany.com/91154522/apple-vision-pro-sales-supply-chain-idc-asia-europe-price-cost?partner=rss&utm_source=rss&utm_medium=feed&utm_campaign=rss+fastcompany&utm_content=rss
+ebike,DE,2023,нет данных за 2025 (53% продаж велосипедов в 2023),https://ebikes-international.com/german-market-report-for-2023-shows-ebikes-at-53-surpass-bicycle-sales-at-47/
+tiktok,US,2021,37% взрослых используют TikTok,https://www.pewresearch.org/chart/which-social-media-platforms-are-most-popular-2/
+tiktok,UA,2024,"30% (опрос, доля пользователей)",https://adsly.pro/guides/telegram-users-in-ukraine-2026/
+telegram_news,UA,2022,72% городских жителей 18–65 получают новости из Telegram,https://adsly.pro/guides/telegram-users-in-ukraine-2026/
+doordash_food_delivery,US,2018,нет данных за 2025 (42 млн пользователей в 2024),https://www.demandsage.com/doordash-statistics/
+remote_work,DE,2019,нет данных за 2025 (24% занятых работали из дома в 2024),https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/09/PD25_N051_13.html
+remote_work,GB,2019,"нет данных за 2025 в выбранном ряду (12% работающих взрослых из дома в 2019, пик 49% в 2020)",https://backup.ons.gov.uk/wp-content/uploads/sites/3/2023/02/Characteristics-of-homeworkers-Great-Britain-September-2022-to-January-2023.pdf
+heat_pumps,DE,2022,299 000 проданных тепловых насосов за 2025,https://www.strategicrevenueinsights.com/blogs/are-heat-pump-sales-recovering-in-2026
+heat_pumps,GB,2023,нет данных за 2025 (3% рынка отопления в 2023),https://www.carbonbrief.org/guest-post-heat-pumps-gained-european-market-share-in-2023-despite-falling-sales
+rooftop_solar_households,UA,2018,70 000 домохозяйств с СЭС по «зелёному» тарифу,https://www.iea.org/reports/policy-options-to-accelerate-distributed-solar-pv-in-ukraine/distributed-solar-pv-in-ukraine
+rooftop_solar_shams_dubai,AE,2024,"8 430 подключённых зданий, 725 МВт",https://solarquarter.com/2025/06/25/shams-dubai-rooftop-solar-initiative-connects-over-725-mw-to-grid-across-8430-buildings/
+crypto_ownership,US,2021,10% взрослых использовали или держали крипту,https://walnutinvest.com/stats/crypto-ownership-statistics

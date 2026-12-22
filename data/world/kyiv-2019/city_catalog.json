@@ -1,0 +1,1157 @@
+{
+  "berlin": {
+    "districts": {
+      "charlottenburg_wilmersdorf": 343592,
+      "friedrichshain_kreuzberg": 290386,
+      "lichtenberg": 294201,
+      "marzahn_hellersdorf": 269967,
+      "mitte": 385748,
+      "neukoelln": 329917,
+      "pankow": 409335,
+      "reinickendorf": 266408,
+      "spandau": 245197,
+      "steglitz_zehlendorf": 310071,
+      "tempelhof_schoeneberg": 350984,
+      "treptow_koepenick": 273689
+    },
+    "prices": {
+      "cigarettes_pack": {
+        "confidence": 0.55,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#144"
+        ],
+        "uah": 193.9
+      },
+      "cinema_ticket": {
+        "confidence": 0.85,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#164"
+        ],
+        "uah": 266.83
+      },
+      "dentist_filling": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#169"
+        ],
+        "uah": 1972.84
+      },
+      "groceries_week": {
+        "confidence": 0.55,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#131",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#11",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#123",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#3",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#126",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#6",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#124",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#4",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#122",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#2",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#129",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#9",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#125",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#5",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#130",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#10"
+        ],
+        "uah": 717.3
+      },
+      "gym_membership_month": {
+        "confidence": 0.7,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#165"
+        ],
+        "uah": 1232.55
+      },
+      "internet_home_month": {
+        "confidence": 0.55,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#159"
+        ],
+        "uah": 1011.45
+      },
+      "laptop": {
+        "confidence": 0.55,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#174"
+        ],
+        "uah": 17364.0
+      },
+      "mobile_plan_month": {
+        "confidence": 0.7,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#160"
+        ],
+        "uah": 1445.55
+      },
+      "smartphone": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#173"
+        ],
+        "uah": 6279.69
+      },
+      "transit_pass_month": {
+        "confidence": 0.9,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#154"
+        ],
+        "uah": 2344.14
+      }
+    },
+    "wages": {
+      "cleaner": {
+        "confidence": 0.6,
+        "scope": "city",
+        "sources": [
+          "research/muse-round3/wages-v3/wages_v3_all.csv#21"
+        ],
+        "uah": 61099.58
+      },
+      "taxi_driver": {
+        "confidence": 0.55,
+        "scope": "city",
+        "sources": [
+          "research/muse-round3/wages-v3/wages_v3_all.csv#138"
+        ],
+        "uah": 45510.18
+      }
+    }
+  },
+  "dubai": {
+    "districts": {},
+    "prices": {
+      "cigarettes_pack": {
+        "confidence": 0.6,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#444"
+        ],
+        "uah": 154.88
+      },
+      "cinema_ticket": {
+        "confidence": 0.7,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#464"
+        ],
+        "uah": 316.8
+      },
+      "coffee_cafe": {
+        "confidence": 0.5,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#449"
+        ],
+        "uah": 154.88
+      },
+      "dentist_filling": {
+        "confidence": 0.55,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#469"
+        ],
+        "uah": 3972.88
+      },
+      "gym_membership_month": {
+        "confidence": 0.55,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#465"
+        ],
+        "uah": 2516.17
+      },
+      "internet_home_month": {
+        "confidence": 0.7,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#459"
+        ],
+        "uah": 2104.96
+      },
+      "laptop": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#474"
+        ],
+        "uah": 20958.08
+      },
+      "mobile_plan_month": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#460"
+        ],
+        "uah": 931.96
+      },
+      "smartphone": {
+        "confidence": 0.6,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#473"
+        ],
+        "uah": 6188.16
+      },
+      "transit_pass_month": {
+        "confidence": 0.7,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#454"
+        ],
+        "uah": 1619.2
+      }
+    },
+    "wages": {
+      "accountant": {
+        "confidence": 0.6,
+        "scope": "city",
+        "sources": [
+          "research/muse-round3/wages-v3/wages_v3_all.csv#147",
+          "research/muse-round3/wages-v3/wages_v3_all.csv#149"
+        ],
+        "uah": 51437.76
+      },
+      "cashier": {
+        "confidence": 0.5,
+        "scope": "city",
+        "sources": [
+          "research/muse-round3/wages-v3/wages_v3_all.csv#156",
+          "research/muse-round3/wages-v3/wages_v3_all.csv#157",
+          "research/muse-round3/wages-v3/wages_v3_all.csv#158"
+        ],
+        "uah": 15537.28
+      },
+      "cleaner": {
+        "confidence": 0.5,
+        "scope": "city",
+        "sources": [
+          "research/muse-round3/wages-v3/wages_v3_all.csv#162",
+          "research/muse-round3/wages-v3/wages_v3_all.csv#163",
+          "research/muse-round3/wages-v3/wages_v3_all.csv#164"
+        ],
+        "uah": 14220.8
+      },
+      "software_developer": {
+        "confidence": 0.5,
+        "scope": "city",
+        "sources": [
+          "research/muse-round3/wages-v3/wages_v3_all.csv#277",
+          "research/muse-round3/wages-v3/wages_v3_all.csv#278",
+          "research/muse-round3/wages-v3/wages_v3_all.csv#279"
+        ],
+        "uah": 47724.16
+      },
+      "taxi_driver": {
+        "confidence": 0.5,
+        "scope": "city",
+        "sources": [
+          "research/muse-round3/wages-v3/wages_v3_all.csv#288",
+          "research/muse-round3/wages-v3/wages_v3_all.csv#289",
+          "research/muse-round3/wages-v3/wages_v3_all.csv#290"
+        ],
+        "uah": 23415.04
+      },
+      "waiter": {
+        "confidence": 0.5,
+        "scope": "city",
+        "sources": [
+          "research/muse-round3/wages-v3/wages_v3_all.csv#303",
+          "research/muse-round3/wages-v3/wages_v3_all.csv#304",
+          "research/muse-round3/wages-v3/wages_v3_all.csv#305",
+          "research/muse-round3/wages-v3/wages_v3_all.csv#306"
+        ],
+        "uah": 17603.52
+      }
+    }
+  },
+  "lisbon": {
+    "districts": {},
+    "prices": {
+      "fast_food_meal": {
+        "confidence": 0.8,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#391"
+        ],
+        "uah": 143.25
+      },
+      "internet_home_month": {
+        "confidence": 0.7,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#399"
+        ],
+        "uah": 865.31
+      },
+      "mobile_plan_month": {
+        "confidence": 0.5,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#400"
+        ],
+        "uah": 341.49
+      },
+      "smartphone": {
+        "confidence": 0.55,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#413"
+        ],
+        "uah": 10129.0
+      },
+      "transit_pass_month": {
+        "confidence": 0.9,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#394"
+        ],
+        "uah": 868.2
+      }
+    },
+    "wages": {
+      "nurse": {
+        "confidence": 0.7,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#1149"
+        ],
+        "uah": 57204.83
+      },
+      "police_officer": {
+        "confidence": 0.7,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#1262"
+        ],
+        "uah": 61361.48
+      },
+      "software_developer": {
+        "confidence": 0.75,
+        "scope": "city",
+        "sources": [
+          "research/muse-round3/wages-v3/wages_v3_all.csv#952"
+        ],
+        "uah": 91161.0
+      },
+      "university_lecturer": {
+        "confidence": 0.7,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#1166"
+        ],
+        "uah": 123958.12
+      }
+    }
+  },
+  "london": {
+    "districts": {},
+    "prices": {
+      "cigarettes_pack": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#204"
+        ],
+        "uah": 357.39
+      },
+      "cinema_ticket": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#224"
+        ],
+        "uah": 234.96
+      },
+      "coffee_cafe": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#209"
+        ],
+        "uah": 95.7
+      },
+      "dentist_filling": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#229"
+        ],
+        "uah": 2049.3
+      },
+      "fast_food_meal": {
+        "confidence": 0.6,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#211"
+        ],
+        "uah": 154.77
+      },
+      "groceries_week": {
+        "confidence": 0.6,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#191",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#11",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#183",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#3",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#186",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#6",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#184",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#4",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#182",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#2",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#189",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#9",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#190",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#10"
+        ],
+        "uah": 897.43
+      },
+      "gym_membership_month": {
+        "confidence": 0.55,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#225"
+        ],
+        "uah": 1237.5
+      },
+      "internet_home_month": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#219"
+        ],
+        "uah": 956.67
+      },
+      "laptop": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#234"
+        ],
+        "uah": 23067.0
+      },
+      "mobile_plan_month": {
+        "confidence": 0.7,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#220"
+        ],
+        "uah": 858.0
+      },
+      "smartphone": {
+        "confidence": 0.75,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#233"
+        ],
+        "uah": 13167.0
+      },
+      "transit_pass_month": {
+        "confidence": 0.8,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#214"
+        ],
+        "uah": 4448.4
+      }
+    },
+    "wages": {
+      "accountant": {
+        "confidence": 0.8,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#701"
+        ],
+        "uah": 125562.36
+      },
+      "bank_clerk": {
+        "confidence": 0.8,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#692"
+        ],
+        "uah": 75163.11
+      },
+      "cashier": {
+        "confidence": 0.8,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#671"
+        ],
+        "uah": 49634.64
+      },
+      "civil_servant": {
+        "confidence": 0.8,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#712"
+        ],
+        "uah": 86872.5
+      },
+      "cleaner": {
+        "confidence": 0.8,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#679"
+        ],
+        "uah": 53666.25
+      },
+      "courier": {
+        "confidence": 0.65,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#656"
+        ],
+        "uah": 88462.11
+      },
+      "journalist": {
+        "confidence": 0.8,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#708"
+        ],
+        "uah": 108784.5
+      },
+      "lawyer": {
+        "confidence": 0.8,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#698"
+        ],
+        "uah": 200499.75
+      },
+      "nurse": {
+        "confidence": 0.65,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#582",
+          "research/muse-round2/wages/wages_all_v2.csv#750"
+        ],
+        "uah": 107474.07
+      },
+      "pharmacist": {
+        "confidence": 0.8,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#584"
+        ],
+        "uah": 121530.75
+      },
+      "police_officer": {
+        "confidence": 0.7,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#695",
+          "research/muse-round2/wages/wages_all_v2.csv#751"
+        ],
+        "uah": 118533.2
+      },
+      "security_guard": {
+        "confidence": 0.8,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#681"
+        ],
+        "uah": 78133.11
+      },
+      "software_developer": {
+        "confidence": 0.8,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#606"
+        ],
+        "uah": 140610.36
+      },
+      "taxi_driver": {
+        "confidence": 0.65,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#650"
+        ],
+        "uah": 84133.5
+      },
+      "university_lecturer": {
+        "confidence": 0.8,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#599"
+        ],
+        "uah": 145453.11
+      },
+      "waiter": {
+        "confidence": 0.8,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#673"
+        ],
+        "uah": 50490.0
+      }
+    }
+  },
+  "new_york": {
+    "districts": {},
+    "prices": {
+      "cigarettes_pack": {
+        "confidence": 0.85,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#264"
+        ],
+        "uah": 336.05
+      },
+      "cinema_ticket": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#284"
+        ],
+        "uah": 236.79
+      },
+      "coffee_cafe": {
+        "confidence": 0.6,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#269"
+        ],
+        "uah": 109.86
+      },
+      "fast_food_meal": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#271"
+        ],
+        "uah": 188.45
+      },
+      "groceries_week": {
+        "confidence": 0.6,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#243",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#3",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#246",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#6",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#244",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#4",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#242",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#2",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#249",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#9",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#245",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#5",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#250",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#10"
+        ],
+        "uah": 951.25
+      },
+      "gym_membership_month": {
+        "confidence": 0.6,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#285"
+        ],
+        "uah": 1809.5
+      },
+      "internet_home_month": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#279"
+        ],
+        "uah": 1033.74
+      },
+      "laptop": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#294"
+        ],
+        "uah": 28409.15
+      },
+      "mobile_plan_month": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#280"
+        ],
+        "uah": 1809.5
+      },
+      "smartphone": {
+        "confidence": 0.7,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#293"
+        ],
+        "uah": 10314.15
+      },
+      "transit_pass_month": {
+        "confidence": 0.9,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#274"
+        ],
+        "uah": 3282.95
+      }
+    },
+    "wages": {
+      "accountant": {
+        "confidence": 0.65,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#920"
+        ],
+        "uah": 219918.88
+      },
+      "bank_clerk": {
+        "confidence": 0.75,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#911"
+        ],
+        "uah": 74275.58
+      },
+      "cashier": {
+        "confidence": 0.75,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#890"
+        ],
+        "uah": 59347.21
+      },
+      "civil_servant": {
+        "confidence": 0.65,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#931"
+        ],
+        "uah": 113826.08
+      },
+      "cleaner": {
+        "confidence": 0.75,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#898"
+        ],
+        "uah": 80005.75
+      },
+      "courier": {
+        "confidence": 0.65,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#875"
+        ],
+        "uah": 88880.83
+      },
+      "dentist": {
+        "confidence": 0.75,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#800"
+        ],
+        "uah": 367587.0
+      },
+      "journalist": {
+        "confidence": 0.75,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#927"
+        ],
+        "uah": 193164.12
+      },
+      "lawyer": {
+        "confidence": 0.65,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#917"
+        ],
+        "uah": 333938.83
+      },
+      "nurse": {
+        "confidence": 0.75,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#801"
+        ],
+        "uah": 200940.58
+      },
+      "pharmacist": {
+        "confidence": 0.75,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#803"
+        ],
+        "uah": 262592.83
+      },
+      "police_officer": {
+        "confidence": 0.75,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#914"
+        ],
+        "uah": 178882.0
+      },
+      "security_guard": {
+        "confidence": 0.75,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#900"
+        ],
+        "uah": 78756.42
+      },
+      "software_developer": {
+        "confidence": 0.75,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#825"
+        ],
+        "uah": 263303.71
+      },
+      "taxi_driver": {
+        "confidence": 0.65,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#869"
+        ],
+        "uah": 90561.08
+      },
+      "university_lecturer": {
+        "confidence": 0.65,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#818"
+        ],
+        "uah": 235342.79
+      },
+      "waiter": {
+        "confidence": 0.75,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#892"
+        ],
+        "uah": 77485.38
+      }
+    }
+  },
+  "tokyo": {
+    "districts": {},
+    "prices": {
+      "cigarettes_pack": {
+        "confidence": 0.7,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#324"
+        ],
+        "uah": 115.04
+      },
+      "cinema_ticket": {
+        "confidence": 0.85,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#344"
+        ],
+        "uah": 450.68
+      },
+      "coffee_cafe": {
+        "confidence": 0.6,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#329"
+        ],
+        "uah": 97.25
+      },
+      "fast_food_meal": {
+        "confidence": 0.85,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#331"
+        ],
+        "uah": 130.46
+      },
+      "groceries_week": {
+        "confidence": 0.6,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#311",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#11",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#303",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#3",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#306",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#6",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#304",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#4",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#302",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#2",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#309",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#9",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#305",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#5",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#310",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#10"
+        ],
+        "uah": 1999.03
+      },
+      "gym_membership_month": {
+        "confidence": 0.6,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#345"
+        ],
+        "uah": 2484.91
+      },
+      "internet_home_month": {
+        "confidence": 0.55,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#339"
+        ],
+        "uah": 1127.17
+      },
+      "laptop": {
+        "confidence": 0.75,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#354"
+        ],
+        "uah": 28416.56
+      },
+      "mobile_plan_month": {
+        "confidence": 0.7,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#340"
+        ],
+        "uah": 1019.49
+      },
+      "smartphone": {
+        "confidence": 0.75,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#353"
+        ],
+        "uah": 17742.56
+      },
+      "transit_pass_month": {
+        "confidence": 0.85,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#334"
+        ],
+        "uah": 1850.16
+      }
+    },
+    "wages": {
+      "cashier": {
+        "confidence": 0.7,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#1064"
+        ],
+        "uah": 49357.29
+      },
+      "cleaner": {
+        "confidence": 0.7,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#1072"
+        ],
+        "uah": 51571.31
+      },
+      "dentist": {
+        "confidence": 0.8,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#974"
+        ],
+        "uah": 112689.69
+      },
+      "journalist": {
+        "confidence": 0.7,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#1101"
+        ],
+        "uah": 156552.0
+      },
+      "lawyer": {
+        "confidence": 0.7,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#1091"
+        ],
+        "uah": 143901.41
+      },
+      "nurse": {
+        "confidence": 0.8,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#975"
+        ],
+        "uah": 100770.39
+      },
+      "pharmacist": {
+        "confidence": 0.75,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#977"
+        ],
+        "uah": 109428.19
+      },
+      "security_guard": {
+        "confidence": 0.7,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#1074"
+        ],
+        "uah": 64558.01
+      },
+      "software_developer": {
+        "confidence": 0.55,
+        "scope": "region",
+        "sources": [
+          "research/muse-round3/wages-v3/wages_v3_all.csv#1105"
+        ],
+        "uah": 78316.09
+      },
+      "taxi_driver": {
+        "confidence": 0.7,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#1042"
+        ],
+        "uah": 70685.6
+      },
+      "university_lecturer": {
+        "confidence": 0.7,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#992"
+        ],
+        "uah": 141924.59
+      },
+      "waiter": {
+        "confidence": 0.7,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#1066"
+        ],
+        "uah": 60545.3
+      }
+    }
+  },
+  "warsaw": {
+    "districts": {
+      "bemowo": 125119,
+      "bialoleka": 129106,
+      "bielany": 131592,
+      "mokotow": 218265,
+      "ochota": 82484,
+      "other": 188850,
+      "praga_polnoc": 63481,
+      "praga_poludnie": 180789,
+      "srodmiescie": 113713,
+      "targowek": 124992,
+      "ursus": 61312,
+      "ursynow": 151304,
+      "wawer": 78244,
+      "wola": 141407
+    },
+    "prices": {
+      "cigarettes_pack": {
+        "confidence": 0.7,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#84"
+        ],
+        "uah": 95.23
+      },
+      "cinema_ticket": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#104"
+        ],
+        "uah": 195.17
+      },
+      "groceries_week": {
+        "confidence": 0.6,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#71",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#11",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#63",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#3",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#66",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#6",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#64",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#4",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#62",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#2",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#69",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#9",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#65",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#5",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#70",
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#10"
+        ],
+        "uah": 677.13
+      },
+      "gym_membership_month": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#105"
+        ],
+        "uah": 666.27
+      },
+      "internet_home_month": {
+        "confidence": 0.6,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#99"
+        ],
+        "uah": 336.43
+      },
+      "laptop": {
+        "confidence": 0.6,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#114"
+        ],
+        "uah": 15483.91
+      },
+      "mobile_plan_month": {
+        "confidence": 0.7,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#100"
+        ],
+        "uah": 336.5
+      },
+      "smartphone": {
+        "confidence": 0.7,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#113"
+        ],
+        "uah": 7396.27
+      },
+      "transit_pass_month": {
+        "confidence": 0.65,
+        "sources": [
+          "research/muse-round3/unified/blockA_unified_basket_2019.csv#94"
+        ],
+        "uah": 740.3
+      }
+    },
+    "wages": {
+      "cashier": {
+        "confidence": 0.6,
+        "scope": "city",
+        "sources": [
+          "research/muse-round3/wages-v3/wages_v3_all.csv#1133"
+        ],
+        "uah": 23462.66
+      },
+      "dentist": {
+        "confidence": 0.65,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#182",
+          "research/muse-round2/wages/wages_all_v2.csv#183"
+        ],
+        "uah": 54489.61
+      },
+      "nurse": {
+        "confidence": 0.65,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#184",
+          "research/muse-round2/wages/wages_all_v2.csv#185"
+        ],
+        "uah": 37748.2
+      },
+      "pharmacist": {
+        "confidence": 0.65,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#188"
+        ],
+        "uah": 38548.7
+      },
+      "software_developer": {
+        "confidence": 0.6,
+        "scope": "city",
+        "sources": [
+          "research/muse-round3/wages-v3/wages_v3_all.csv#1226",
+          "research/muse-round3/wages-v3/wages_v3_all.csv#1227",
+          "research/muse-round3/wages-v3/wages_v3_all.csv#1228"
+        ],
+        "uah": 88149.34
+      },
+      "taxi_driver": {
+        "confidence": 0.5,
+        "scope": "region",
+        "sources": [
+          "research/muse-round3/wages-v3/wages_v3_all.csv#1242",
+          "research/muse-round3/wages-v3/wages_v3_all.csv#1243"
+        ],
+        "uah": 34388.65
+      },
+      "university_lecturer": {
+        "confidence": 0.65,
+        "scope": "proxy",
+        "sources": [
+          "research/muse-round2/wages/wages_all_v2.csv#210"
+        ],
+        "uah": 38697.5
+      }
+    }
+  }
+}

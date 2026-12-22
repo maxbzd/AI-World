@@ -1,0 +1,138 @@
+# Berlin, Germany. Monetary values are nominal EUR. Reference year 2019 unless noted.
+# Commented fields have no verified value. Section confidence includes any proxies.
+
+[city]
+# Geography: IBB Wohnungsmarktbericht 2020, p. 10 and fig. 03, census-based year-end count.
+# 2019 city area: official land-use report, table 10, Berlin total 89112 ha.
+# Language: German is the official court language (GVG §184).
+# Sources: https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/ibb_wohnungsmarktbericht_2020.pdf | https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/BBHeft_derivate_00022848/SB_A05-03-00_2019j01_BE.pdf | https://www.gesetze-im-internet.de/gvg/__184.html
+id = "berlin"
+name = "Berlin"
+country = "DE"
+currency = "EUR"
+languages = ["de"]
+timezone = "Europe/Berlin"
+population_city = 3669491
+# Eurostat 2019 Berlin functional urban area DE001F, DE1001V, population on 1 January.
+# Source: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_lpop1?indic_ur=DE1001V&cities=DE001F&time=2019
+population_metro = 5303846
+area_km2 = 891.12
+
+[fx]
+# Average of the inverses of the ECB's daily USD-per-EUR reference observations in 2019.
+per_usd = 0.893409
+per_eur = 1.0
+source_url = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip"
+source_name = "ECB daily historical reference exchange rates"
+
+[inflation]
+# Berlin all-items CPI, Amt für Statistik Berlin-Brandenburg workbook sheet 6, annual-change column.
+y2019 = 1.3
+y2020 = 0.7
+y2021 = 2.8
+y2022 = 7.1
+y2023 = 6.2
+source_url = "https://download.statistik-berlin-brandenburg.de/1de2b09bc496bcc3/a37bdc3ee836/SB_M01-02-00_2026m11_BE.xlsx"
+
+[labor]
+# Berlin workplaces, BA table 16.1, row Berlin, insured core full-time employees on 31 December 2019.
+median_gross_monthly = 3383.33
+# Berlin, full-time B–S industry and services excluding special payments, Destatis Fachserie 16 Reihe 2.3, table 4.2.4.
+mean_gross_monthly = 4047.0
+# Federal statutory hourly floor EUR 9.19 × 40 paid hours × 52 weeks ÷ 12 months, illustrative contract.
+minimum_wage_monthly = 1592.93
+# Berlin registered unemployed as share of civilian labour force. IBB 2020 report, p. 10, 2019 column.
+unemployment_rate_pct = 7.8
+# National average usual hours, full-time employees aged 20–64, Eurostat LFS.
+weekly_hours_full_time = 41.0
+# BUrlG §3: 24 working days on a six-day basis, equivalent to 20 days on a five-day basis.
+paid_leave_days_min = 20
+# SGB VI §235: standard pension age is cohort-specific, equal for both sexes. 1954 cohort: 65 years 8 months.
+retirement_age_m = 65.6667
+retirement_age_f = 65.6667
+# median_net_monthly: no Berlin employee median of net monthly earnings verified.
+source_url = "https://statistik.arbeitsagentur.de/Statistikdaten/Detail/201912/iiia6/beschaeftigung-entgelt-entgelt/entgelt-d-0-201912-xlsm.xlsm?__blob=publicationFile&v=1 | https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/DEHeft_derivate_00054714/2160230197004.pdf | https://www.bmas.de/DE/Arbeit/Arbeitsrecht/Mindestlohn/Einfuehrung-und-Anpassungen-Mindestlohn/einfuehrung-und-anpassung-mindestlohn.html | https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/ibb_wohnungsmarktbericht_2020.pdf | https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/lfsa_ewhun2?geo=DE&time=2019&sex=T&age=Y20-64&wstatus=EMP&worktime=FT&nace_r2=TOTAL&unit=HR | https://www.gesetze-im-internet.de/burlg/__3.html | https://www.gesetze-im-internet.de/sgb_6/__235.html"
+confidence = 0.4
+
+[tax]
+# 2019 single filer, EStG §32a: thresholds are for taxable annual income after eligible deductions.
+# The two progression zones use growing marginal rates (14 to about 24, then about 24 to 42).
+# The array uses their entry rates, as the game schema cannot express the polynomial formula.
+income_brackets = [[9168, 0], [14254, 14], [55960, 24], [265326, 42], [0, 45]]
+# Both sides, below contribution ceilings: 9.3 pension + 1.25 unemployment + 7.3 health +
+# 0.45 half of the 2019 average health supplement + 1.525 long-term care for an employee with children.
+social_employee_pct = 19.825
+social_employer_pct = 19.825
+vat_standard_pct = 19.0
+property_tax_note = "Berlin's 2019 annual Grundsteuer B used an 810 percent municipal multiplier on the assessed basic tax amount."
+# Berlin rate on an ordinary apartment sale. Statutory increase took effect on 1 January 2014.
+transfer_tax_buy_pct = 6.0
+source_url = "https://www.lohn-info.de/einkommensteuertarif_2019.html | https://www.lohn-info.de/sozialversicherungsbeitraege2019.html | https://www.gesetze-im-internet.de/ustg_1980/__12.html | https://www.berlin.de/grundsteuer/ | https://de.wikipedia.org/wiki/Grunderwerbsteuer_(Deutschland)"
+confidence = 0.4
+
+[housing]
+# Berlin 2018 microcensus supplemental housing survey, IBB 2019 report, p. 86, section 6.3.
+owner_occupied_share_pct = 17.0
+# ECB MIR Germany, new house-purchase loans, arithmetic mean of twelve 2019 monthly aggregate rates.
+mortgage_rate_pct = 1.5225
+# Numbeo September 2019 Berlin 20-year fixed-rate benchmark. Actual amortization terms vary.
+mortgage_term_years = 20
+# Full purchase-price financing exists for approved borrowers (Interhyp full-financing example).
+# This is a 100% purchase-price benchmark, without financed fees. Lenders assess each case individually.
+mortgage_max_ltv_pct = 100.0
+mortgage_min_downpayment_pct = 0.0
+# Broker-assisted purchase benchmark: 6% Berlin transfer tax + 7.14% buyer-paid broker fee
+# (Bundestag 19/15827, pp. 1 and 10, December 2019) + 2% notary and registry allowance (Finanztip).
+buy_transaction_costs_pct = 15.14
+# BGB §551 maximum, measured in months of basic rent excluding separately itemized operating charges.
+rent_deposit_months = 3.0
+# WoVermRG §2: no tenant commission for an agent engaged by the landlord.
+rent_agent_fee_months = 0.0
+# Berlin 2018 rental-size proxies, IBB 2019 pp. 79–80: mean of single-person renter households,
+# which lived in two rooms on average, and mean of two-person renter households, respectively.
+typical_flat_1br_m2 = 55.2
+typical_flat_2br_m2 = 73.8
+rent_regulation_note = "Berlin's 2019 rent brake normally capped initial rent on covered leases at 10 percent above the local comparable rent, subject to statutory exceptions."
+# foreigners_may_buy: no sufficiently specific historical legal reference verified here.
+source_url = "https://data-api.ecb.europa.eu/service/data/MIR/M.DE.B.A2C.AM.R.A.2250.EUR.N?startPeriod=2019-01&endPeriod=2019-12&format=csvdata | https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin | https://www.interhyp.de/baufinanzierung/ohne-eigenkapital/ | https://www.gesetze-im-internet.de/kredwg/__48u.html | https://de.wikipedia.org/wiki/Grunderwerbsteuer_(Deutschland) | https://www.finanztip.de/baufinanzierung/nebenkosten-hauskauf/ | https://dserver.bundestag.de/btd/19/158/1915827.pdf | https://www.gesetze-im-internet.de/bgb/__551.html | https://www.gesetze-im-internet.de/wovermrg/__2.html | https://www.gesetze-im-internet.de/bgb/__556d.html | https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/ibb_wohnungsmarktbericht_2019.pdf"
+confidence = 0.4
+
+[transport]
+# ADAC 2019 national annual mean for 95-octane Super E10, EUR per litre.
+fuel_price_per_litre_95 = 1.405
+# Berlin September 2019 archived Numbeo, regular pass and one-way ticket, normal taxi tariff.
+public_transport_monthly_pass = 81.0
+public_transport_single_ticket = 2.8
+taxi_start = 3.9
+taxi_per_km = 2.0
+# Eurostat City Statistics TT1057I, Berlin 2019, 288.45 registered cars per 1,000 rounded to integer.
+car_ownership_per_1000 = 288
+# driving_licence_cost_total: no reliable 2019 Berlin all-in Class B cost verified.
+annual_vehicle_tax_note = "For a 2019 first-registered passenger car, the annual engine-capacity charge plus the charge on certified CO2 above the applicable allowance determines the tax."
+mandatory_insurance_note = "Motor third-party liability cover is compulsory under PflVG §1, and a typical 2019 Berlin premium for a mid-size car was unavailable."
+source_url = "https://www.adac.de/verkehr/tanken-kraftstoff-antrieb/deutschland/kraftstoffpreisentwicklung/ | https://arquivo.pt/noFrame/replay/20190907091950id_/https://www.numbeo.com/cost-of-living/in/Berlin | https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_ctran?cities=DE001C&time=2019 | https://www.zoll.de/DE/Privatpersonen/Kraftfahrzeugsteuer/Steuerhoehe/steuerhoehe_node.html | https://www.gesetze-im-internet.de/pflvg/__1.html"
+confidence = 0.4
+
+[health]
+system_note = "Most employees enter compulsory statutory health insurance through payroll contributions, with private insurance available to eligible residents."
+# Private GOÄ simple consultation and focused examination items 1 and 5 at the standard
+# 2.3 multiplier: two charges of EUR 10.72 each (80 points × EUR 0.0582873 × 2.3, rounded per item).
+gp_visit_private = 21.44
+public_coverage_note = "Statutory insurance covers medically necessary treatment, with statutory copayments for certain medicines and services."
+source_url = "https://www.gesetze-im-internet.de/sgb_5/__5.html | https://www.gesetze-im-internet.de/sgb_5/__27.html | https://www.gesetze-im-internet.de/sgb_5/__61.html | https://www.gesetze-im-internet.de/go__1982/anlage.html | https://www.gesetze-im-internet.de/go__1982/__5.html"
+
+[education]
+# Standard first degrees at most public institutions have no tuition. Semester contributions are separate.
+university_year_public_citizen = 0.0
+university_year_public_foreigner = 0.0
+# Publicly funded Kita, monthly meal contribution. Care fees were abolished in August 2018.
+kindergarten_month_public = 23.0
+source_url = "https://www.daad.de/en/studying-in-germany/living-in-germany/finances/ | https://www.berlin.de/sen/jugend/familie-und-kinder/kindertagesbetreuung/kostenbeteiligung/"
+
+[culture]
+# languages_learn_difficulty_note: depends on the learner's first language and was not scored.
+# Selected large single-country origins in the 2019 Berlin population register, table 9, pp. 16–17.
+# Turkish, Polish, Russian and Syrian origin, including residents who held German nationality.
+# Source: https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/BBHeft_derivate_00021579/SB_A01-05-00_2019h02_BE.pdf
+typical_foreign_communities = ["turkish", "polish", "russian", "syrian"]
+# religion_note: no reliable 2019 Berlin composition matching the requested definition verified here.

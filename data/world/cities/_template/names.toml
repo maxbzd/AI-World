@@ -1,0 +1,6 @@
+# Name pools of the LOCAL population of the city (latin or native script as locals write them). 60 female, 60 male, 80 surnames,
+# ordered by real frequency (most common first), year of birth cohort 1960-2000. Add a second block for the largest immigrant group.
+female = []
+male = []
+surname = []
+# optional: [minority_<group>] with female/male/surname arrays for the biggest immigrant community

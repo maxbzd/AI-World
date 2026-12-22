@@ -1,0 +1,8 @@
+warsaw europe/poland/mazowieckie 20.81,52.09,21.29,52.39
+newyork north-america/us/new-york -74.28,40.48,-73.68,40.93
+berlin europe/germany/berlin 13.06,52.32,13.78,52.70
+london europe/united-kingdom/england/greater-london -0.53,51.26,0.34,51.70
+prague europe/czech-republic 14.20,49.93,14.73,50.20
+tbilisi europe/georgia 44.56,41.54,45.05,41.89
+istanbul europe/turkey 27.90,40.77,30,41.61
+lviv europe/ukraine/ukraine 23.85,49.75,24.16,49.92

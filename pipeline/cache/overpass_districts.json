@@ -1,0 +1,18 @@
+{
+ "citywide": {
+  "barber": 679,
+  "cafe": 2137,
+  "cinema": 49,
+  "clinic": 648,
+  "dentist": 633,
+  "gym": 202,
+  "hospital": 155,
+  "kindergarten": 681,
+  "pharmacy": 1641,
+  "restaurant": 1054,
+  "school": 576,
+  "supermarket": 793
+ },
+ "districts": {},
+ "source": "OSM Overpass (текущие данные)"
+}

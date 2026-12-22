@@ -1,0 +1,728 @@
+country_or_city,indicator,sex,age_from,age_to,value,unit,year,source_url,confidence,comment
+Warsaw,gp_visit_private,all,,,100,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,specialist_visit_private,all,,,120,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,cardiologist_visit_private,all,,,140,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,gynecologist_visit_private,all,,,140,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,endocrinologist_visit_private,all,,,120,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,orthopedist_visit_private,all,,,160,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,psychotherapy_consultation,all,,,130,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,psychiatrist_visit_private,all,,,130,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,ultrasound_abdomen,all,,,130,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,ultrasound_thyroid,all,,,130,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,echocardiography,all,,,140,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,ecg_with_report,all,,,38,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,lab_complete_blood_count,all,,,23.37,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,lab_glucose,all,,,18.45,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,lab_lipid_panel,all,,,46.74,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,lab_creatinine,all,,,18.45,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,lab_alt,all,,,22.14,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,lab_tsh,all,,,41.82,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,lab_hba1c,all,,,62.73,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,lab_vitamin_d_25oh,all,,,105.78,PLN,2019,https://emeis.pl/wp-content/uploads/2019/04/Zalacznik_2-pdf.io_.pdf,1.0,ORPEA Polska Przychodnia Lekarska ul. Kijowska 11 Warszawa official price list 2019
+Warsaw,gp_visit_private,all,,,280,PLN,2026,https://www.damian.pl/cennik/,0.5,Centrum Medyczne Damiana Warszawa current price list viewed 2026; not 2019
+Warsaw,cardiologist_visit_private,all,,,360,PLN,2026,https://www.damian.pl/cennik/,0.5,Centrum Medyczne Damiana Warszawa current price list viewed 2026; not 2019
+Warsaw,endocrinologist_visit_private,all,,,375,PLN,2026,https://www.damian.pl/cennik/,0.5,Centrum Medyczne Damiana Warszawa current price list viewed 2026; not 2019
+Warsaw,surgeon_visit_private,all,,,345,PLN,2026,https://www.damian.pl/cennik/,0.5,Centrum Medyczne Damiana Warszawa current price list viewed 2026; not 2019
+Warsaw,gynecologist_visit_private,all,,,345,PLN,2026,https://www.damian.pl/cennik/,0.5,Centrum Medyczne Damiana Warszawa current price list viewed 2026; not 2019
+Warsaw,gp_visit_public,all,,,0,PLN,2026,https://medicalcenter.waw.pl/cennik-uslug-medycznych/,0.5,NZOZ Medical Center Warszawa Ursynow current price list viewed 2026; not 2019; NFZ family doctor visit with POZ declaration free
+Warsaw,gp_visit_private,all,,,200,PLN,2026,https://medicalcenter.waw.pl/cennik-uslug-medycznych/,0.5,NZOZ Medical Center Warszawa Ursynow current price list viewed 2026; not 2019
+Warsaw,specialist_visit_private,all,,,280,PLN,2026,https://medicalcenter.waw.pl/cennik-uslug-medycznych/,0.5,NZOZ Medical Center Warszawa Ursynow current price list viewed 2026; not 2019
+Warsaw,psychotherapy_session,all,,,210,PLN,2026,https://medicalcenter.waw.pl/cennik-uslug-medycznych/,0.5,NZOZ Medical Center Warszawa Ursynow current price list viewed 2026; not 2019
+Warsaw,ultrasound_abdomen,all,,,250,PLN,2026,https://medicalcenter.waw.pl/cennik-uslug-medycznych/,0.5,NZOZ Medical Center Warszawa Ursynow current price list viewed 2026; not 2019
+Warsaw,ambulance_transport_one_way,all,,,280,PLN,2026,https://medicalcenter.waw.pl/cennik-uslug-medycznych/,0.5,NZOZ Medical Center Warszawa Ursynow current price list viewed 2026; not 2019; ambulance with paramedic one way within Warsaw
+Warsaw,dentist_checkup,all,,,100,PLN,2026,https://adent.com.pl/cennik/,0.5,Adent Warszawa Mokotow dental price list viewed 2026; year not stated on page; with treatment plan
+Warsaw,dentist_cleaning,all,,,380,PLN,2026,https://adent.com.pl/cennik/,0.5,Adent Warszawa Mokotow dental price list viewed 2026; year not stated on page; range 380-400 scaling sandblasting fluoridation; lower bound
+Warsaw,dentist_filling,all,,,380,PLN,2026,https://adent.com.pl/cennik/,0.5,Adent Warszawa Mokotow dental price list viewed 2026; year not stated on page; composite 1 surface
+Warsaw,dentist_root_canal_treatment,all,,,1000,PLN,2026,https://adent.com.pl/cennik/,0.5,Adent Warszawa Mokotow dental price list viewed 2026; year not stated on page; 1 canal
+Warsaw,dentist_crown,all,,,1850,PLN,2026,https://adent.com.pl/cennik/,0.5,Adent Warszawa Mokotow dental price list viewed 2026; year not stated on page; ceramic EMAX range 1850-2200; lower bound
+Warsaw,dental_implant,all,,,3300,PLN,2026,https://adent.com.pl/cennik/,0.5,Adent Warszawa Mokotow dental price list viewed 2026; year not stated on page; one implant
+Warsaw,tooth_extraction,all,,,350,PLN,2026,https://adent.com.pl/cennik/,0.5,Adent Warszawa Mokotow dental price list viewed 2026; year not stated on page; simple
+Poland,mri_brain,all,,,600,PLN,2026,https://obrazowa.diag.pl/uslugi/cennik-uslug/,0.5,Diagnostyka Obrazowa network incl. Warsaw; approximate from-prices viewed 2026; without contrast; from-price
+Poland,mri_joint,all,,,700,PLN,2026,https://obrazowa.diag.pl/uslugi/cennik-uslug/,0.5,Diagnostyka Obrazowa network incl. Warsaw; approximate from-prices viewed 2026; without contrast; from-price
+Poland,ct_head,all,,,300,PLN,2026,https://obrazowa.diag.pl/uslugi/cennik-uslug/,0.5,Diagnostyka Obrazowa network incl. Warsaw; approximate from-prices viewed 2026; without contrast; from-price
+Poland,ct_abdomen,all,,,400,PLN,2026,https://obrazowa.diag.pl/uslugi/cennik-uslug/,0.5,Diagnostyka Obrazowa network incl. Warsaw; approximate from-prices viewed 2026; without contrast; from-price
+Warsaw,knee_replacement_cost,all,,,20000,PLN,2025,https://getmed.pl/artykul/ile-kosztuja-operacje-prywatnie-ceny-zabiegow-lekarskich,0.2,Getmed overview of private surgery Warsaw published 2025-06-10; aggregator; range 20000-30000; lower bound
+Warsaw,cataract_surgery_cost,all,,,2700,PLN,2025,https://getmed.pl/artykul/ile-kosztuja-operacje-prywatnie-ceny-zabiegow-lekarskich,0.2,Getmed overview of private surgery Warsaw published 2025-06-10; aggregator; one eye range 2700-6000; lower bound
+Warsaw,caesarean_section_cost,all,,,14000,PLN,2025,https://getmed.pl/artykul/ile-kosztuja-operacje-prywatnie-ceny-zabiegow-lekarskich,0.2,Getmed overview of private surgery Warsaw published 2025-06-10; aggregator; private range 14000-18000; lower bound
+Warsaw,hernia_repair_cost,all,,,4550,PLN,2025,https://getmed.pl/artykul/ile-kosztuja-operacje-prywatnie-ceny-zabiegow-lekarskich,0.2,Getmed overview of private surgery Warsaw published 2025-06-10; aggregator; unilateral inguinal classic from-price
+Warsaw,appendectomy_cost,all,,,5500,PLN,2025,https://getmed.pl/artykul/ile-kosztuja-operacje-prywatnie-ceny-zabiegow-lekarskich,0.2,Getmed overview of private surgery Warsaw published 2025-06-10; aggregator; classic approx
+Warsaw,hip_replacement_cost,all,,,16000,PLN,2025,https://getmed.pl/artykul/ile-kosztuja-operacje-prywatnie-ceny-zabiegow-lekarskich,0.2,Getmed overview of private surgery Warsaw published 2025-06-10; aggregator; range 16000-20000; lower bound
+Poland,waiting_time_operation_cataract_public,all,,,3,years,2025,https://getmed.pl/artykul/ile-kosztuja-operacje-prywatnie-ceny-zabiegow-lekarskich,0.2,Getmed overview of private surgery Warsaw published 2025-06-10; aggregator; NFZ cataract wait average 3-4 years; lower bound; patient pays 0
+Warsaw,rehabilitation_session_60min,all,,,250,PLN,2026,https://ckr.pl/warszawa-ken/cennik/,0.5,CKR KEN Warszawa Ursynow rehabilitation price list viewed 2026; individual physiotherapy 60 min
+Warsaw,rehabilitation_consultation,all,,,160,PLN,2026,https://ckr.pl/warszawa-ken/cennik/,0.5,CKR KEN Warszawa Ursynow rehabilitation price list viewed 2026; physiotherapist consultation
+Warsaw,nursing_home_month,all,,,7110,PLN,2026,https://www.domyopiekiseniora.pl/raport-cen-2026,0.2,Raport cen domow opieki 2026; Warsaw private average 2-person room; aggregator of offers Apr 2026
+Warsaw,nursing_home_public_dps_month,all,,,8560,PLN,2026,https://www.domyopiekiseniora.pl/raport-cen-2026,0.2,DPS Warsaw maintenance cost range 8560-13325 per 2026 city order; lower bound; full cost not resident payment
+Poland,drug_metformin_pack,all,,,5.7,PLN,2026,https://e-recepta.net/leki/metformax,0.3,Metformax 500 mg 30 tablets full price; snippet
+Poland,drug_amlodipine_pack,all,,,9.82,PLN,2026,https://gdzie-lek.pl/lek/amlopin-5-mg-5-mg-tabletki-17655,0.3,Amlopin 5 mg 30 tablets official retail price; patient copay 3.30 at 30%; snippet
+Poland,drug_atorvastatin_pack,all,,,19.055,PLN,2026,https://proofprice.com/prices/pl/medicines/atorvastatin,0.3,median max retail price reimbursed packs mixed doses; Ministry data 2026-12-09; snippet
+Poland,drug_omeprazole_pack,all,,,20.97,PLN,2026,https://gdzie-lek.pl/lek/polprazol-20-mg-kapsulki-dojelitowe-twarde-8159,0.3,Polprazol 20 mg 28 capsules retail; copay 14.75 at 50%; snippet
+Poland,drug_paracetamol_pack,all,,,13.79,PLN,2026,https://aptekacodzienna.pl/typ/przeziebienie.html,0.3,Apap 500 mg 24 tablets; snippet
+Poland,drug_ibuprofen_pack,all,,,33.39,PLN,2026,https://aptekacodzienna.pl/typ/przeziebienie.html,0.3,Ibuprom 200 mg 50 tablets; snippet
+Poland,drug_amoxicillin_pack,all,,,6.88,PLN,2026,https://www.farm-jed.pl/ospamox-tabl-500mg-x-16.pdf,0.3,Ospamox 500 mg 16 tablets Farm-Jed Warszawa file 2026-03-09; snippet
+Poland,drug_losartan_pack,all,,,13.83,PLN,2026,https://www.ereceptaonline24.pl/leki/lorista,0.3,Lorista 50 mg 28 tablets retail; copay 6.31 at 30%; snippet
+Poland,drug_bisoprolol_pack,all,,,21.99,PLN,2026,https://aptekapomocna24.pl/search.php?&counter=29,0.3,Bisocard 5 mg 30 tablets; snippet
+Poland,drug_levothyroxine_pack,all,,,8.85,PLN,2026,https://gdzie-lek.pl/lek/euthyrox-n-75-75-mcg-tabletki-12230,0.3,Euthyrox N 75 mcg 50 tablets retail; copay 5.72; snippet
+Poland,drug_salbutamol_pack,all,,,39.99,PLN,2026,https://www.doz.pl/p/ventolin-100-mcg--dawkeaerozol-wziewny-200-dawek-11329,0.3,Ventolin 100 mcg/dose inhaler 200 doses; snippet
+Poland,drug_diclofenac_pack,all,,,20.06,PLN,2026,https://www.swiatleku.pl/majamil-pph-50-mg-30-tabletek-dojelitowych.pdf,0.3,Majamil PPH 50 mg 30 tablets file 2026-04-17; snippet
+Poland,drug_azithromycin_pack,all,,,24.55,PLN,2026,https://gdzie-lek.pl/lek/sumamed-500-mg-tabletki-powlekane-24597,0.3,Sumamed 500 mg 3 tablets retail; copay 17.04 at 50%; snippet
+Poland,drug_pantoprazole_pack,all,,,16.67,PLN,2026,https://gdzie-lek.pl/lek/controloc-40-40-mg-tabletki-dojelitowe-1566,0.3,Controloc 40 mg 28 tablets retail; copay 10.45 at 50%; snippet
+Poland,drug_enalapril_pack,all,,,7.16,PLN,2026,https://www.doz.pl/apteka/p115-Enarenal_tabletki_10_mg_30_szt,0.3,Enarenal 10 mg 30 tablets; snippet
+Poland,drug_acetylsalicylic_acid_pack,all,,,22.79,PLN,2026,https://aptekacodzienna.pl/typ/przeziebienie.html,0.3,Aspirin Pro 500 mg 20 tablets; snippet
+Poland,drug_insulin_glargine_pack,all,,,196.41,PLN,2026,https://gdzie-lek.pl/lek/lantus-100-j-m-ml-roztwor-do-wstrzykiwan-we-wkladzie-50640,0.3,Lantus 100 units/ml 5 cartridges 3 ml retail; copay 87.90 at 30%; snippet
+Poland,drug_sertraline_pack,all,,,14.32,PLN,2026,https://gdzie-lek.pl/lek/asentra-50-mg-tabletki-powlekane-11057,0.3,Asentra 50 mg 28 tablets retail; copay 4.37 at 30%; snippet
+Poland,drug_cetirizine_pack,all,,,22.69,PLN,2026,https://pharmaprofit11.wersjademo.pl/zyrtec-10mg-20-tabl.pdf,0.3,Zyrtec 10 mg 20 tablets pharmacy file 2026-11-18; snippet
+Poland,drug_vitamin_d3_pack,all,,,28.39,PLN,2026,https://aptekaagip.pl/vigantoletten-1000-25-g-90-tabletek-0054263,0.3,Vigantoletten 1000 IU 90 tablets; snippet
+Poland,out_of_pocket_share,all,,,20.44,percent,2019,https://www.indexmundi.com/facts/poland/indicator/SH.XPD.OOPC.CH.ZS,0.7,WHO Global Health Expenditure via IndexMundi; opened page; newer WHO revision gives 20.09
+Poland,health_expenditure_per_capita,all,,,1014,USD,2019,https://longseries.com/en/d/health-spend-per-capita/,0.3,current health expenditure per capita current US$ WHO/World Bank; not converted to PLN; snippet
+Poland,health_expenditure_gdp_share,all,,,6.4,percent,2019,https://countrydata.com/poland/health.html,0.3,WHO; snippet
+Poland,mandatory_health_insurance_rate,all,,,9,percent,2019,https://pl.wikipedia.org/wiki/Ubezpieczenie_zdrowotne_w_Polsce,0.3,employee health contribution 9% of assessment base NFZ; snippet
+Poland,waiting_time_specialist_endocrinologist,all,,,24.2,months,2019,https://www.facebook.com/permalink.php?story_fbid=pfbid02pQGQAeJkoVykaPMTjgqfgL3CXhUsYuXeyW3v7GyWyuNVnLgqozEBW81nwBhrtiwwl&id=100093253816327,0.2,WHC Barometr Dec 2018/Jan 2019 via secondary post; snippet
+Poland,diabetes_treatment_cost_year,all,,,,PLN,2019,,0.2,not found: no reliable per-patient annual cost in PLN located
+Poland,hypertension_treatment_cost_year,all,,,,PLN,2019,,0.2,not found: no reliable per-patient annual cost in PLN located
+Poland,oncology_treatment_cost_year,all,,,,PLN,2019,,0.2,not found: no reliable per-patient annual cost in PLN located
+Kyiv,gp_visit_private,all,,,980,UAH,2026,https://hh.com.ua/tsini/,0.5,Healthy&Happy Kyiv price list copy dated 2026-11-11; not 2019
+Kyiv,cardiologist_visit_private,all,,,1100,UAH,2026,https://hh.com.ua/tsini/,0.5,Healthy&Happy Kyiv price list copy dated 2026-11-11; not 2019
+Kyiv,endocrinologist_visit_private,all,,,1100,UAH,2026,https://hh.com.ua/tsini/,0.5,Healthy&Happy Kyiv price list copy dated 2026-11-11; not 2019
+Kyiv,surgeon_visit_private,all,,,1270,UAH,2026,https://hh.com.ua/tsini/,0.5,Healthy&Happy Kyiv price list copy dated 2026-11-11; not 2019
+Kyiv,psychotherapy_session,all,,,1800,UAH,2026,https://hh.com.ua/tsini/,0.5,Healthy&Happy Kyiv price list copy dated 2026-11-11; not 2019
+Kyiv,ecg_with_report,all,,,480,UAH,2026,https://hh.com.ua/tsini/,0.5,Healthy&Happy Kyiv price list copy dated 2026-11-11; not 2019
+Kyiv,gastroscopy,all,,,1840,UAH,2026,https://hh.com.ua/tsini/,0.5,Healthy&Happy Kyiv price list copy dated 2026-11-11; not 2019
+Kyiv,gp_visit_private,all,,,700,UAH,2026,https://www.klinikacelitel.com.ua/index-3.html,0.3,Klinika Celitel Kyiv therapist; snippet
+Kyiv,gp_visit_private,all,,,1000,UAH,2026,https://www.pryvitna.ua/services/,0.3,Pryvitna Klinika Kyiv therapist; snippet
+Kyiv,gp_visit_private,all,,,1740,UAH,2026,https://oberig.ua/diagnostics/terapevt-54,0.3,Oberig Kyiv therapist; snippet
+Kyiv,dentist_cleaning,all,,,1699,UAH,2026,https://www.lumident.kiev.ua/en/price,0.5,Lumi-Dent Kyiv prices stated valid 2026; professional cleaning
+Kyiv,dentist_filling,all,,,1280,UAH,2026,https://www.lumident.kiev.ua/en/price,0.5,Lumi-Dent Kyiv prices stated valid 2026; light-cured filling range 1280-2830; lower bound
+Kyiv,dentist_root_canal_treatment,all,,,4785,UAH,2026,https://www.lumident.kiev.ua/en/price,0.5,Lumi-Dent Kyiv prices stated valid 2026; root canal turnkey from-price
+Kyiv,dentist_crown,all,,,7650,UAH,2026,https://www.lumident.kiev.ua/en/price,0.5,Lumi-Dent Kyiv prices stated valid 2026; zirconia crown Budget
+Kyiv,dental_implant,all,,,4970,UAH,2026,https://www.lumident.kiev.ua/en/price,0.5,Lumi-Dent Kyiv prices stated valid 2026; MegaGen ST surgical stage promo
+Kyiv,tooth_extraction,all,,,850,UAH,2026,https://www.lumident.kiev.ua/en/price,0.5,Lumi-Dent Kyiv prices stated valid 2026; range 850-1775; lower bound
+Kyiv,ct_dental_both_jaws,all,,,750,UAH,2026,https://www.lumident.kiev.ua/en/price,0.5,Lumi-Dent Kyiv prices stated valid 2026; CBCT both jaws
+Kyiv,mri_brain,all,,,2818,UAH,2026,https://adonis.com.ua/uk/diagnostika/,0.5,ADONIS Kyiv diagnostics copy dated 2026-09-01
+Kyiv,mri_knee,all,,,2839,UAH,2026,https://adonis.com.ua/uk/diagnostika/,0.5,ADONIS Kyiv diagnostics copy dated 2026-09-01
+Kyiv,ct_sinuses,all,,,1490,UAH,2026,https://adonis.com.ua/uk/diagnostika/,0.5,ADONIS Kyiv diagnostics copy dated 2026-09-01
+Kyiv,ultrasound_abdomen,all,,,1050,UAH,2026,https://adonis.com.ua/uk/diagnostika/,0.5,ADONIS Kyiv diagnostics copy dated 2026-09-01
+Kyiv,ultrasound_thyroid,all,,,870,UAH,2026,https://adonis.com.ua/uk/diagnostika/,0.5,ADONIS Kyiv diagnostics copy dated 2026-09-01
+Kyiv,echocardiography,all,,,1500,UAH,2026,https://adonis.com.ua/uk/diagnostika/,0.5,ADONIS Kyiv diagnostics copy dated 2026-09-01
+Kyiv,appendectomy_cost,all,,,22000,UAH,2026,https://omegamc.ua/ua/surgery/khirurgiya.html,0.5,Omega-Kyiv abdominal surgery copy dated 2026-04-09; classic
+Kyiv,appendectomy_laparoscopic_cost,all,,,29000,UAH,2026,https://omegamc.ua/ua/surgery/khirurgiya.html,0.5,Omega-Kyiv abdominal surgery copy dated 2026-04-09; laparoscopic
+Kyiv,hernia_repair_cost,all,,,25000,UAH,2026,https://omegamc.ua/ua/surgery/khirurgiya.html,0.5,Omega-Kyiv abdominal surgery copy dated 2026-04-09; inguinal/femoral hernioplasty excl. mesh cost
+Kyiv,cholecystectomy_laparoscopic_cost,all,,,33000,UAH,2026,https://omegamc.ua/ua/surgery/khirurgiya.html,0.5,Omega-Kyiv abdominal surgery copy dated 2026-04-09; chronic
+Kyiv,surgeon_visit_private,all,,,1100,UAH,2026,https://omegamc.ua/ua/surgery/khirurgiya.html,0.5,Omega-Kyiv abdominal surgery copy dated 2026-04-09; consultation
+Ukraine,lab_complete_blood_count,all,,,290,UAH,2026,https://dniprolab.com/uk/services?city_id=13,0.5,Dniprolab in-branch prices viewed 2026; city_id not confirmed as Kyiv so country level
+Ukraine,lab_liver_panel,all,,,1150,UAH,2026,https://dniprolab.com/uk/services?city_id=13,0.5,Dniprolab in-branch prices viewed 2026; city_id not confirmed as Kyiv so country level
+Ukraine,lab_lipid_panel,all,,,750,UAH,2026,https://dniprolab.com/uk/services?city_id=13,0.5,Dniprolab in-branch prices viewed 2026; city_id not confirmed as Kyiv so country level
+Ukraine,lab_kidney_panel,all,,,560,UAH,2026,https://dniprolab.com/uk/services?city_id=13,0.5,Dniprolab in-branch prices viewed 2026; city_id not confirmed as Kyiv so country level
+Ukraine,lab_vitamin_d_25oh,all,,,650,UAH,2026,https://dniprolab.com/uk/services?city_id=13,0.5,Dniprolab in-branch prices viewed 2026; city_id not confirmed as Kyiv so country level
+Ukraine,lab_tsh,all,,,330,UAH,2026,https://dniprolab.com/uk/services?city_id=13,0.5,Dniprolab in-branch prices viewed 2026; city_id not confirmed as Kyiv so country level
+Kyiv,ambulance_call_private,all,,,6600,UAH,2026,https://impuls24.com.ua/uk/napryamy/shvydka-medychna-dopomoga/,0.5,IMPULS 24/7 Kyiv private ambulance call 1.5 hours; viewed 2026
+Kyiv,ambulance_transport_hour,all,,,6000,UAH,2026,https://impuls24.com.ua/uk/napryamy/shvydka-medychna-dopomoga/,0.5,IMPULS medical transport Kyiv 1 hour; viewed 2026
+Kyiv,hospital_day_private,all,,,10200,UAH,2026,https://medikom.ua/stacionar-kiev-obolon/palaty-kiev/,0.5,MEDIKOM Obolon Kyiv single surgical ward with meals 1 day; viewed 2026
+Kyiv,hospital_day_icu_private,all,,,14600,UAH,2026,https://medikom.ua/stacionar-kiev-obolon/palaty-kiev/,0.5,MEDIKOM intensive care ward 1 day; viewed 2026
+Kyiv,rehabilitation_session,all,,,850,UAH,2026,https://modusclinic.com.ua/shcho-likuyemo/reabilitatsiia/,0.5,Modus Clinic Kyiv single physical therapy session; viewed 2026
+Kyiv,rehabilitation_course_15_sessions,all,,,9750,UAH,2026,https://modusclinic.com.ua/shcho-likuyemo/reabilitatsiia/,0.5,Modus Clinic course 15 sessions 650 per session
+Kyiv,rehabilitation_consultation,all,,,1000,UAH,2026,https://modusclinic.com.ua/shcho-likuyemo/reabilitatsiia/,0.5,Modus Clinic physical therapist consultation regular price; promo 499
+Kyiv,cataract_surgery_cost,all,,,12900,UAH,2026,https://visium.ua/ua/uslugi/lecheniye_katarakty/,0.5,Vizium Kyiv phacoemulsification monofocal IOL US Optics excl. 1000 preop prep; viewed 2026
+Kyiv,cataract_surgery_cost,all,,,19500,UAH,2026,https://visium.ua/ua/uslugi/lecheniye_katarakty/,0.5,Vizium Kyiv phacoemulsification IOL LLASY60 excl. preop prep
+Kyiv,knee_replacement_cost,all,,,160000,UAH,2026,https://travmy.net.ua/endoprotezuvannya-kolinnogo-sugloba-cina/,0.5,Dr Yukhymchuk Kyiv knee arthroplasty turnkey from-price 2026 incl implant surgery stay
+Kyiv,caesarean_section_cost,all,,,128000,UAH,2026,https://izum.ua/skilky-koshtuyut-rody-v-ukrayini-2026-povnyj-gid-po-vytratah/,0.2,ISIDA Kyiv caesarean per Izum 2026 overview; snippet
+Kyiv,caesarean_section_cost,all,,,138000,UAH,2026,https://izum.ua/skilky-koshtuyut-rody-v-ukrayini-2026-povnyj-gid-po-vytratah/,0.2,Leleka Kyiv caesarean per Izum 2026 overview; snippet
+Kyiv,nursing_home_month,all,,,11000,UAH,2026,https://hospiszatyshok.com.ua/nashi-mista/kiyiv,0.3,Zatyshok Kyiv standard mobile residents; snippet
+Kyiv,nursing_home_month,all,,,12000,UAH,2026,https://ridni.net/pansionat-kyiv-livyi-bereh.html,0.3,Ridni Sertsia Kyiv Osokorky from-price; snippet
+Kyiv,nursing_home_month,all,,,15000,UAH,2026,http://dobrosvit.com.ua/chas-zhyttia-kyiv-29430,0.3,Chas Zhyttia Bortnychi Kyiv from-price; snippet
+Ukraine,drug_metformin_pack,all,,,60.0,UAH,2026,https://apteka911.ua/ua/shop/metformin-teva-tabl-v-o-1000mg-30-p309505,0.3,Metformin-Teva 1000 mg No30 from-price; snippet
+Ukraine,drug_amlodipine_pack,all,,,28.27,UAH,2026,https://apteka.net.ua/drugs/amlodypin-teva-tabletky-5-mh-no30?radius=5&id=326487&page=13&load_more=1,0.3,Amlodipine-Teva 5 mg No30; snippet
+Ukraine,drug_atorvastatin_pack,all,,,261.4,UAH,2026,https://www.add.ua/ua/rivne/medicamenti/l/marka_atorvastatin/,0.3,Atorvastatin-Teva 20 mg No30 category page; snippet
+Ukraine,drug_omeprazole_pack,all,,,135.02,UAH,2026,https://apteka.net.ua/drugs/omeprazol-teva-kapsuly-20-mh-no30?id=320823&load_more=1&page=2,0.3,Omeprazole-Teva 20 mg No30 capsules; snippet
+Ukraine,drug_paracetamol_pack,all,,,33.0,UAH,2026,https://www.add.ua/ua/vinnicja/medicamenti/obezbolivayushhie/l/marka_paracetamol-bisoprolol-gaviskon-geksoral-ksarelto-rozart-vial-ibuprofen-200/,0.3,Paracetamol 500 mg No10 updated 2026-01-14; snippet
+Ukraine,drug_ibuprofen_pack,all,,,98.7,UAH,2026,https://www.add.ua/ua/vinnicja/medicamenti/obezbolivayushhie/l/marka_paracetamol-bisoprolol-gaviskon-geksoral-ksarelto-rozart-vial-ibuprofen-200/,0.3,Ibuprofen 200 mg No50 updated 2026-01-14; snippet
+Ukraine,drug_amoxicillin_pack,all,,,113.0,UAH,2026,https://apteka911.ua/ua/shop/amoksil-tabl-500mg-20-p1132,0.3,Amoksil 500 mg No20 from-price; snippet
+Ukraine,drug_losartan_pack,all,,,63.0,UAH,2026,https://apteka911.ua/ua/shop/lozartan-teva-tabl-v-o-50mg-30-p63070,0.3,Losartan-Teva 50 mg No30; snippet
+Ukraine,drug_bisoprolol_pack,all,,,14.3,UAH,2026,https://podorozhnyk.ua/ru/bisoprolol-zdorov-ya-tabl-p-o-5mg-30/,0.3,Bisoprolol-Zdorovya 5 mg No30 from-price; snippet
+Ukraine,drug_levothyroxine_pack,all,,,77.2,UAH,2026,https://apteka.net.ua/ru/drugs/sintoriks-tabl-75-mkg-blister-no50?id=559055&radius=5&page=5&load_more=1,0.3,Syntoryx 75 mcg No50 from-price; snippet
+Ukraine,drug_salbutamol_pack,all,,,95.64,UAH,2026,https://compendium.com.ua/dec/273539/,0.3,Salbutamol-Inteli inhaler 100 mcg/dose 200 doses from-price; snippet
+Ukraine,drug_diclofenac_pack,all,,,67.8,UAH,2026,https://www.add.ua/ua/zelenodolsk/medicamenti/l/marka_diklofenak/,0.3,Diclofenac 50 mg No30 updated 2026-01-16; snippet
+Ukraine,drug_azithromycin_pack,all,,,135.9,UAH,2026,https://www.add.ua/harkiv/medicamenti/l/marka_azitromicin/,0.3,Azithromycin 500 mg No3 category page; snippet
+Ukraine,drug_pantoprazole_pack,all,,,234.0,UAH,2026,https://apteka911.ua/ua/shop/zolopent-tabl-v-o-40mg-30-p5701,0.3,Zolopent pantoprazole 40 mg No30 from-price; snippet
+Ukraine,drug_enalapril_pack,all,,,85.1,UAH,2026,https://apteka.net.ua/drugs/enalapryl-tabletky-10-mh-no90,0.3,Enalapril 10 mg No90 from-price; snippet
+Ukraine,drug_acetylsalicylic_acid_pack,all,,,49.03,UAH,2026,https://apteka.net.ua/drugs/ask-teva-tabletky-100-mh-no30,0.3,ASK-Teva 100 mg No30; snippet
+Ukraine,drug_insulin_glargine_pack,all,,,569.6,UAH,2026,https://anc.ua/item/tozheo-solostar-rozchin-dlya-inektsiy-300-odml-kartridzh-15-ml-vmontovaniy-v-shprits-ruchku-bez-golki-1-1044148/guide,0.3,Toujeo SoloStar glargine 300 units/ml pen 1.5 ml No1 from-price; snippet
+Ukraine,drug_sertraline_pack,all,,,111.0,UAH,2026,https://apteka911.ua/ua/shop/sertraloft-50-tabl-v-o-50mg-30-p2938,0.3,Sertraloft 50 mg No30; snippet
+Ukraine,drug_cetirizine_pack,all,,,48.0,UAH,2026,https://apteka911.ua/drugs/tsetirizin-d3594,0.3,Cetirizine-Teva 10 mg No20 from-price; snippet
+Ukraine,drug_vitamin_d3_pack,all,,,640,UAH,2026,https://apteka.net.ua/brand/solgar/f/roslini,0.3,Solgar vitamin D3 1000 IU No100 capsules category page; snippet
+Ukraine,out_of_pocket_share,all,,,51.12,percent,2019,https://www.indexmundi.com/facts/ukraine/indicator/SH.XPD.OOPC.CH.ZS,0.7,WHO Global Health Expenditure via IndexMundi; opened page
+Ukraine,health_expenditure_per_capita,all,,,243,USD,2019,https://enclai.net/country/ukr/health-spending-per-person,0.3,current health expenditure per capita current US$ WHO/World Bank; not converted to UAH; snippet
+Ukraine,health_expenditure_gdp_share,all,,,7.1,percent,2019,https://countrydata.com/ukraine/health.html,0.3,WHO; snippet
+Ukraine,mandatory_health_insurance_rate,all,,,0,percent,2026,https://mindua.org/dif/platna-medytsyna-v-ukraini-shcho-naspravdi-chekaie-patsiientiv-vzhe-zaraz.html,0.3,no mandatory state health insurance adopted; tax-funded Program of Medical Guarantees via NHSU; snippet
+Ukraine,gp_visit_public,all,,,0,UAH,2026,https://mindua.org/dif/platna-medytsyna-v-ukraini-shcho-naspravdi-chekaie-patsiientiv-vzhe-zaraz.html,0.3,primary care free for patient under Program of Medical Guarantees; snippet
+Ukraine,diabetes_medication_cost_month,all,,,1500,UAH,2026,https://suspilne.media/kropyvnytskiy/1451701-cukor-be-po-vsomu-organizmu-endokrinolog-z-kropivnickogo-pro-diabet/,0.2,average monthly medication support per endocrinologist quoted by Suspilne; snippet
+Ukraine,hypertension_treatment_cost_year,all,,,,UAH,2019,,0.2,not found: no reliable figure located
+Ukraine,oncology_treatment_cost_year,all,,,,UAH,2019,,0.2,not found: no reliable figure located
+Ukraine,waiting_time_specialist,all,,,,days,2019,,0.2,not found: no reliable figure located
+United Kingdom,gp_visit_public_cost,all,,,39.19,GBP,2019,https://www.thelancet.com/cms/10.1016/S2468-2667(22)00030-5/attachment/c285a9e8-fdb5-475e-8c81-026d1f7f8dc8/mmc1.pdf,0.3,PSSRU/NCC 2018/19 GP surgery 9.22 min; snippet
+United Kingdom,gp_phone_consultation_public_cost,all,,,15.52,GBP,2019,https://www.thelancet.com/cms/10.1016/S2468-2667(22)00030-5/attachment/c285a9e8-fdb5-475e-8c81-026d1f7f8dc8/mmc1.pdf,0.3,PSSRU 2018/19; snippet
+United Kingdom,gp_home_visit_public_cost,all,,,78.92,GBP,2019,https://www.thelancet.com/cms/10.1016/S2468-2667(22)00030-5/attachment/c285a9e8-fdb5-475e-8c81-026d1f7f8dc8/mmc1.pdf,0.3,PSSRU 2018/19; snippet
+United Kingdom,practice_nurse_visit_public_cost,all,,,12.43,GBP,2019,https://www.thelancet.com/cms/10.1016/S2468-2667(22)00030-5/attachment/c285a9e8-fdb5-475e-8c81-026d1f7f8dc8/mmc1.pdf,0.3,PSSRU 2018/19; snippet
+United Kingdom,specialist_outpatient_appointment_public_cost,all,,,126.85,GBP,2019,https://www.thelancet.com/cms/10.1016/S2468-2667(22)00030-5/attachment/c285a9e8-fdb5-475e-8c81-026d1f7f8dc8/mmc1.pdf,0.3,NCC 2018/19 outpatient appointment; snippet
+United Kingdom,hospital_icu_day_public_cost,all,,,3532.09,GBP,2019,https://www.thelancet.com/cms/10.1016/S2468-2667(22)00030-5/attachment/c285a9e8-fdb5-475e-8c81-026d1f7f8dc8/mmc1.pdf,0.3,PSSRU/NCC 2018/19 ICU per day; snippet
+United Kingdom,hospital_icu_day_reference_cost,all,,,834,GBP,2019,https://boneandjoint.org.uk/Article/10.1302/0301-620X.104B11.BJJ-2022-0386.R1/supplementaryInformation?filename=BJJ-2022-0386.R1%20supplementary%20material.pdf&journal=BJJ,0.3,NHS Reference Costs 2018/19 ICU per day; different methodology; snippet
+United Kingdom,rehabilitation_ward_day_public_cost,all,,,443,GBP,2019,https://boneandjoint.org.uk/Article/10.1302/0301-620X.104B11.BJJ-2022-0386.R1/supplementaryInformation?filename=BJJ-2022-0386.R1%20supplementary%20material.pdf&journal=BJJ,0.3,NHS Reference Costs 2018/19 rehab ward per day; snippet
+United Kingdom,emergency_department_visit_public_cost,all,,,168,GBP,2019,https://boneandjoint.org.uk/Article/10.1302/0301-620X.104B11.BJJ-2022-0386.R1/supplementaryInformation?filename=BJJ-2022-0386.R1%20supplementary%20material.pdf&journal=BJJ,0.3,NHS Reference Costs 2018/19 ED visit; snippet
+United Kingdom,blood_test_pathology_public_cost,all,,,2.79,GBP,2019,https://boneandjoint.org.uk/Article/10.1302/0301-620X.104B11.BJJ-2022-0386.R1/supplementaryInformation?filename=BJJ-2022-0386.R1%20supplementary%20material.pdf&journal=BJJ,0.3,NHS Reference Costs 2018/19 pathology per test; snippet
+United Kingdom,radiology_test_public_cost,all,,,30.59,GBP,2019,https://boneandjoint.org.uk/Article/10.1302/0301-620X.104B11.BJJ-2022-0386.R1/supplementaryInformation?filename=BJJ-2022-0386.R1%20supplementary%20material.pdf&journal=BJJ,0.3,NHS Reference Costs 2018/19 radiology per test; snippet
+United Kingdom,ambulance_hear_and_treat_cost,all,,,47,GBP,2019,https://www.england.nhs.uk/wp-content/uploads/2021/06/National-Cost-Collection-2019-20-Report-FINAL.pdf,0.3,NCC FY2018/19 unit cost; snippet
+United Kingdom,ambulance_see_and_treat_cost,all,,,209,GBP,2019,https://www.england.nhs.uk/wp-content/uploads/2021/06/National-Cost-Collection-2019-20-Report-FINAL.pdf,0.3,NCC FY2018/19 unit cost; snippet
+United Kingdom,ambulance_see_treat_convey_cost,all,,,257,GBP,2019,https://www.england.nhs.uk/wp-content/uploads/2021/06/National-Cost-Collection-2019-20-Report-FINAL.pdf,0.3,NCC FY2018/19 unit cost; snippet
+United Kingdom,dental_nhs_band1_charge,all,,,22.7,GBP,2019,https://hansard.parliament.uk/commons/2019-03-11/debates/19031149000011/DentalCharges,0.7,England 2019-20 exam xray scale and polish; opened page
+United Kingdom,dental_nhs_band2_charge,all,,,62.1,GBP,2019,https://hansard.parliament.uk/commons/2019-03-11/debates/19031149000011/DentalCharges,0.7,England 2019-20 incl fillings root canal extractions; opened page
+United Kingdom,dental_nhs_band3_charge,all,,,269.3,GBP,2019,https://hansard.parliament.uk/commons/2019-03-11/debates/19031149000011/DentalCharges,0.7,England 2019-20 incl crowns dentures bridges; opened page
+United Kingdom,dental_nhs_urgent_charge,all,,,22.7,GBP,2019,https://hansard.parliament.uk/commons/2019-03-11/debates/19031149000011/DentalCharges,0.7,England 2019-20 urgent; opened page
+United Kingdom,nhs_prescription_charge_per_item,all,,,9,GBP,2019,https://www.gov.uk/government/speeches/nhs-prescription-charges-from-april-2019,0.7,England from 1 Apr 2019; opened page
+United Kingdom,nhs_prescription_prepayment_3_months,all,,,29.1,GBP,2019,https://www.gov.uk/government/speeches/nhs-prescription-charges-from-april-2019,0.7,PPC 3 months 2019; opened page
+United Kingdom,nhs_prescription_prepayment_12_months,all,,,104,GBP,2019,https://www.gov.uk/government/speeches/nhs-prescription-charges-from-april-2019,0.7,PPC 12 months 2019; opened page
+United Kingdom,mandatory_health_insurance_patient_premium,all,,,0,GBP,2019,https://www.gov.uk/government/speeches/nhs-prescription-charges-from-april-2019,0.5,NHS care free at point of use; tax funded; only prescription/dental charges
+United Kingdom,knee_replacement_nhs_unit_cost,all,,,6315,GBP,2018,https://questions-statements.parliament.uk/written-questions/detail/2019-01-22/211286,0.3,Reference Costs 2017-18 mean; snippet
+United Kingdom,hip_replacement_nhs_unit_cost,all,,,7313,GBP,2018,https://questions-statements.parliament.uk/written-questions/detail/2019-01-22/211286,0.3,Reference Costs 2017-18 mean; snippet
+United Kingdom,cataract_surgery_nhs_unit_cost,all,,,803,GBP,2018,https://questions-statements.parliament.uk/written-questions/detail/2019-01-22/211286,0.3,Reference Costs 2017-18 mean; snippet
+United Kingdom,hernia_surgery_nhs_unit_cost,all,,,2500,GBP,2018,https://questions-statements.parliament.uk/written-questions/detail/2019-01-22/211286,0.3,Reference Costs 2017-18 mean; snippet
+United Kingdom,appendicectomy_nhs_unit_cost,all,,,2222.53,GBP,2016,https://www.researchgate.net,0.2,Laparoscopic mean per patient Ninewells Dundee 2014-2016; snippet; url domain only in notes
+United Kingdom,caesarean_elective_nhs_unit_cost,all,,,3923.25,GBP,2019,https://openaccess.sgul.ac.uk/id/eprint/114531/30/uog26022-sup-0003-appendixs3.pdf,0.3,Inflated to 2018/19; snippet
+United Kingdom,caesarean_emergency_nhs_unit_cost,all,,,3508.93,GBP,2019,https://doaj.org/article/520e3c831d7347a59671f6fb56b9f360,0.3,Mean across studies inflated 2018/19 prices; snippet
+United Kingdom,health_expenditure_per_capita,all,,,3371,GBP,2019,https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthcaresystem/bulletins/ukhealthaccounts/2019,0.3,ONS UK Health Accounts 2019 total 225.2bn; snippet
+United Kingdom,health_expenditure_gdp_share,all,,,10.2,percent,2019,https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthcaresystem/bulletins/ukhealthaccounts/2019,0.3,ONS 2019; snippet
+United Kingdom,out_of_pocket_share_health_expenditure,all,,,16,percent,2019,https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthcaresystem/bulletins/ukhealthaccounts/2019,0.3,ONS 2019 OOP 35.7bn; snippet
+United Kingdom,government_share_health_expenditure,all,,,79,percent,2019,https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthcaresystem/bulletins/ukhealthaccounts/2019,0.3,ONS 2019; snippet
+London,health_expenditure_per_capita,all,,,2773,GBP,2019,https://eurohealthobservatory.who.int/monitors/health-systems-monitor/countries-hspm/section-detail/hspm-united-kingdom-2022/financing/health-expenditure/,0.3,London 2018/19 per capita; snippet
+United Kingdom,waiting_time_specialist_median,all,,,8.3,weeks,2019,http://england.nhs.uk/statistics/wp-content/uploads/sites/2/2020/03/Jan20-RTT-SPN-publication-version.pdf,0.3,NHS RTT incomplete pathways Dec 2019 median; snippet
+United Kingdom,waiting_time_specialist_92nd_percentile,all,,,24.9,weeks,2019,http://england.nhs.uk/statistics/wp-content/uploads/sites/2/2020/03/Jan20-RTT-SPN-publication-version.pdf,0.3,NHS RTT Dec 2019; snippet
+United Kingdom,waiting_within_18_weeks_share,all,,,83.7,percent,2019,http://england.nhs.uk/statistics/wp-content/uploads/sites/2/2020/03/Jan20-RTT-SPN-publication-version.pdf,0.3,NHS RTT Dec 2019; snippet
+United Kingdom,care_home_residential_weekly_fee,all,,,651,GBP,2019,https://www.which.co.uk/news/2021/03/care-home-prices-continue-to-rise/,0.5,LaingBuisson year ending Mar 2019; opened page
+United Kingdom,care_home_nursing_weekly_fee,all,,,893,GBP,2019,https://www.which.co.uk/news/2021/03/care-home-prices-continue-to-rise/,0.5,LaingBuisson year ending Mar 2019; opened page
+United Kingdom,care_home_residential_weekly_fee,all,,,672,GBP,2020,https://www.which.co.uk/news/2021/03/care-home-prices-continue-to-rise/,0.5,LaingBuisson 2019-20; opened page
+United Kingdom,care_home_nursing_weekly_fee,all,,,937,GBP,2020,https://www.which.co.uk/news/2021/03/care-home-prices-continue-to-rise/,0.5,LaingBuisson 2019-20; opened page
+London,care_home_residential_weekly_fee,all,,,744,GBP,2019,https://www.caresourcer.com/caresupport/financing-care/care-home-costs-fees-england/,0.3,LaingBuisson London 2018/19 table; snippet
+London,care_home_nursing_weekly_fee,all,,,902,GBP,2019,https://www.caresourcer.com/caresupport/financing-care/care-home-costs-fees-england/,0.3,LaingBuisson London 2018/19 table; snippet
+United Kingdom,diabetes_type2_treatment_annual_cost,all,,,827.33,GBP,2021,https://questions-statements.parliament.uk/written-questions/detail/2024-04-29/HL4164,0.3,Frontier Economics cost per case per year 2021; snippet
+United Kingdom,hypertension_treatment_annual_cost,all,,,453.91,GBP,2021,https://questions-statements.parliament.uk/written-questions/detail/2024-04-29/HL4164,0.3,Frontier Economics 2021; snippet
+United Kingdom,cancer_breast_first_treatment_cost,all,,,9450,GBP,2018,https://www.cancerresearchuk.org/health-professional/our-reports-and-publications/costs-of-first-cancer-treatment-by-stage-at-diagnosis,0.3,England diagnosed 2016-2018; snippet
+United Kingdom,cancer_colon_first_treatment_cost,all,,,7437,GBP,2018,https://www.cancerresearchuk.org/health-professional/our-reports-and-publications/costs-of-first-cancer-treatment-by-stage-at-diagnosis,0.3,England 2016-2018; snippet
+United Kingdom,cancer_lung_first_treatment_cost,all,,,4054,GBP,2018,https://www.cancerresearchuk.org/health-professional/our-reports-and-publications/costs-of-first-cancer-treatment-by-stage-at-diagnosis,0.3,England 2016-2018; snippet
+United Kingdom,cancer_prostate_first_treatment_cost,all,,,3166,GBP,2018,https://www.cancerresearchuk.org/health-professional/our-reports-and-publications/costs-of-first-cancer-treatment-by-stage-at-diagnosis,0.3,England 2016-2018; snippet
+United Kingdom,psychotherapy_cbt_session_public_cost,all,,,54.5,GBP,2019,https://link.springer.com/article/10.1007/s40258-021-00693-x/tables/2,0.3,PSSRU 2018-19 CBT therapist; snippet
+United Kingdom,clinical_psychologist_session_public_cost,all,,,64.68,GBP,2019,https://link.springer.com/article/10.1007/s40258-021-00693-x/tables/2,0.3,PSSRU 2018-19; snippet
+London,gp_visit_private,all,,,75,GBP,2026,https://www.thelondonclinic.co.uk/specialities/private-gp,0.2,The London Clinic from; current price page; snippet
+London,gp_home_visit_private,all,,,295,GBP,2026,https://www.thelondonclinic.co.uk/specialities/private-gp,0.2,The London Clinic home from; snippet
+London,gp_visit_private,all,,,75,GBP,2026,https://doctap.co.uk/doctor-for-visitors-london,0.2,DocTap clinic 15 min weekday from; snippet
+London,gp_visit_private,all,,,89,GBP,2026,https://gpandme.co.uk/prices/,0.2,GP and Me; snippet
+London,dental_exam_private,all,,,102,GBP,2026,https://www.londent.co.uk/fees/,0.2,Londent new patient exam incl 2 x-rays; opened page current prices
+London,dental_cleaning_private,all,,,118,GBP,2026,https://www.londent.co.uk/fees/,0.2,Londent hygienist clean 30 min; opened page
+London,dental_filling_private,all,,,185,GBP,2026,https://www.londent.co.uk/fees/,0.2,Londent composite filling range 185-375 lower bound; opened page
+London,dental_root_canal_private,all,,,680,GBP,2026,https://www.londent.co.uk/fees/,0.2,Londent range 680-875 lower bound; opened page
+London,dental_crown_private,all,,,990,GBP,2026,https://www.londent.co.uk/fees/,0.2,Londent porcelain/zirconia crown; opened page
+London,dental_implant_private,all,,,3500,GBP,2026,https://www.londent.co.uk/fees/,0.2,Londent single implant; opened page
+London,dental_extraction_private,all,,,260,GBP,2026,https://www.londent.co.uk/fees/,0.2,Londent simple extraction; opened page
+London,dental_filling_private,all,,,200,GBP,2026,https://thelondondentalcentre.co.uk/fees,0.2,London Dental Centre composite from; snippet
+London,dental_crown_private,all,,,750,GBP,2026,https://thelondondentalcentre.co.uk/fees,0.2,London Dental Centre porcelain crown 750-850 lower; snippet
+London,dental_implant_private,all,,,1800,GBP,2026,https://thelondondentalcentre.co.uk/fees,0.2,London Dental Centre implant from; snippet
+London,dental_filling_private,all,,,160,GBP,2026,https://www.whitesdental.co.uk/fees/,0.2,Whites Dental white fillings from; snippet
+London,dental_crown_private,all,,,800,GBP,2026,https://www.whitesdental.co.uk/fees/,0.2,Whites Dental porcelain crown from; snippet
+London,dental_implant_private,all,,,2800,GBP,2026,https://www.whitesdental.co.uk/fees/,0.2,Whites Dental implant from; snippet
+London,blood_panel_private,all,,,350,GBP,2026,https://www.thewellnesslondon.com/tests,0.2,The Wellness London blood panel/FBC; snippet
+London,ultrasound_private,all,,,445,GBP,2026,https://www.thewellnesslondon.com/tests,0.2,The Wellness London ultrasound; snippet
+London,ct_scan_private,all,,,750,GBP,2026,https://www.thewellnesslondon.com/tests,0.2,The Wellness London calcium CT; snippet
+London,mri_full_body_private,all,,,2500,GBP,2026,https://www.thewellnesslondon.com/tests,0.2,The Wellness London full-body MRI from; snippet
+London,psychotherapy_session_private,all,,,120,GBP,2026,https://www.harleystreetpsychology.co.uk/typical-session/,0.2,Harley Street Psychology individual from per hour; snippet
+London,hospital_day_private_room,all,,,,GBP,2019,,0.2,not found: no verifiable London private room day rate with full URL
+United Kingdom,drug_metformin_pack,all,,,0.63,GBP,2026,https://bnf.nice.org.uk/drugs/metformin-hydrochloride/medicinal-forms/?ref=switch,0.3,BNF current 500mg 28 tabs NHS indicative; snippet
+United Kingdom,drug_amlodipine_pack,all,,,0.85,GBP,2019,https://www.nhsbsa.nhs.uk/sites/default/files/2019-11/Drug Tariff Part VIIIA December 2019.pdf,0.3,Drug Tariff Dec 2019 5mg 28 tabs 85p; snippet
+United Kingdom,drug_atorvastatin_pack,all,,,3.38,GBP,2023,https://www.chemistanddruggist.co.uk/CD137200/Frustrating-DH-imposed-atorvastatin-20mg-and-80mg-concessions-says-CPE/,0.3,Jul 2023 price concession 20mg 28; snippet
+United Kingdom,drug_omeprazole_pack,all,,,0.83,GBP,2026,https://drugtariff.uk/drugs/omeprazole/20mg-gastro-resistant-capsules,0.2,Dec 2026 tariff aggregator 20mg 28; snippet
+United Kingdom,drug_paracetamol_pack,all,,,0.64,GBP,2026,https://bnf.nice.org.uk/drugs/paracetamol/medicinal-forms/,0.3,BNF current 500mg 32 tabs tariff; snippet
+United Kingdom,drug_ibuprofen_pack,all,,,2.77,GBP,2026,https://www.eclipsesolutions.org/cornwall/DrugsByLetter.aspx?code=I,0.3,Tariff list 400mg pack of 84; snippet
+United Kingdom,drug_amoxicillin_pack,all,,,1.06,GBP,2026,https://bnf.nice.org.uk/drugs/Amoxicillin/medicinal-forms/,0.3,BNF current 250mg 21 caps tariff; snippet
+United Kingdom,drug_losartan_pack,all,,,0.82,GBP,2019,https://cors.tools/proxy?url=https%3A%2F%2Fopendata.nhsbsa.net%2Fdataset%2F8173f918-1aab-482c-84fc-bd72baa35d12%2Fresource%2F4ee73c65-d116-4769-bd7d-a7392a8a839a%2Fdownload%2Ffoi_04063_part_1.csv,0.3,NHSBSA Jan 2019 generic pack price 82p 50mg 28; snippet
+United Kingdom,drug_bisoprolol_pack,all,,,1.48,GBP,2026,https://bnf.nice.org.uk/drugs/bisoprolol-fumarate/medicinal-forms/,0.3,BNF current 2.5mg 28 NHS indicative; snippet
+United Kingdom,drug_levothyroxine_pack,all,,,0.78,GBP,2026,https://bnf.nice.org.uk/drugs/Levothyroxine-sodium/medicinal-forms/,0.3,BNF current 25mcg 28 tariff price; snippet
+United Kingdom,drug_salbutamol_pack,all,,,1.46,GBP,2026,https://bnf.nice.org.uk/drugs/salbutamol/medicinal-forms/?ref=switch,0.3,BNF current Salamol 100mcg 200 dose inhaler; snippet
+United Kingdom,drug_diclofenac_pack,all,,,3.27,GBP,2026,https://bnf.nice.org.uk/drugs/Diclofenac-sodium/medicinal-forms/,0.3,BNF current 50mg GR 28 tariff; snippet
+United Kingdom,drug_azithromycin_pack,all,,,0.87,GBP,2026,https://bnf.nice.org.uk/drugs/azithromycin/medicinal-forms/,0.3,BNF current 250mg 4 tabs tariff; snippet
+United Kingdom,drug_pantoprazole_pack,all,,,,GBP,2019,,0.2,not found: no tariff price retrieved; omeprazole is PPI analog above
+United Kingdom,drug_enalapril_pack,all,,,0.9,GBP,2026,https://www.eclipsesolutions.org/cornwall/DrugsByLetter.aspx?code=L,0.3,Analog lisinopril 10mg pack of 28 tariff; enalapril price not retrieved; snippet
+United Kingdom,drug_acetylsalicylic_acid_pack,all,,,0.86,GBP,2019,https://www.nhsbsa.nhs.uk/sites/default/files/2019-11/Drug Tariff Part VIIIA December 2019.pdf,0.3,Drug Tariff Dec 2019 aspirin 75mg dispersible 28 86p; snippet
+United Kingdom,drug_insulin_glargine_pack,all,,,35.28,GBP,2026,https://www.eclipsesolutions.org/cornwall/DrugsByLetter.aspx?code=I,0.3,Abasaglar 100units/ml 3ml cartridges pack of 5 tariff; snippet
+United Kingdom,drug_sertraline_pack,all,,,0.88,GBP,2026,https://bnfc.nice.org.uk/drugs/sertraline/medicinal-forms/,0.3,BNF current 50mg 28 tariff; snippet
+United Kingdom,drug_cetirizine_pack,all,,,3.82,GBP,2026,https://bnf.nice.org.uk/drugs/levocetirizine-hydrochloride/medicinal-forms/,0.3,Analog levocetirizine 5mg 30 tariff; cetirizine price not retrieved; snippet
+United Kingdom,drug_vitamin_d3_pack,all,,,4.45,GBP,2026,https://www.eclipsesolutions.org/cornwall/DrugsByLetter.aspx?code=I,0.3,Colecalciferol InVita D3 25000units/ml pack of 3 tariff; snippet
+Germany,mandatory_health_insurance_gkv_rate,all,,,14.6,percent,2019,https://www.bundestag.de/webarchiv/textarchiv/2018/kw51-gesetzesaenderungen-585394,0.3,Allgemeiner Beitragssatz 2019 parity employer/employee; snippet
+Germany,mandatory_health_insurance_gkv_additional_rate,all,,,1.0,percent,2019,https://www.bundesgesundheitsministerium.de/presse/pressemitteilungen/2020/1-quartal/finanzergebnisse-gkv-2019,0.3,Average Zusatzbeitrag actually charged 2019; snippet
+Germany,mandatory_health_insurance_income_ceiling_monthly,all,,,4537.5,EUR,2019,https://www.bundestag.de/webarchiv/textarchiv/2018/kw51-gesetzesaenderungen-585394,0.3,Beitragsbemessungsgrenze 2019 per month; snippet
+Germany,health_expenditure_per_capita,all,,,4944,EUR,2019,https://www.destatis.de/EN/Press/2021/04/PE21_167_236.html,0.7,Destatis 2019 total 410.8bn; opened page
+Germany,health_expenditure_gdp_share,all,,,11.9,percent,2019,https://www.destatis.de/EN/Press/2021/04/PE21_167_236.html,0.7,Destatis 2019; opened page
+Germany,out_of_pocket_share_health_expenditure,all,,,12.82,percent,2019,https://www.indexmundi.com/facts/germany/indicator/SH.XPD.OOPC.CH.ZS,0.3,World Bank/WHO OOP share 2019; snippet
+Germany,drug_copayment_min,all,,,5,EUR,2019,https://www.gesetze-im-internet.de/sgb_5/__61.html,0.3,Zuzahlung 10 percent min 5 max 10 per pack; snippet
+Germany,drug_copayment_max,all,,,10,EUR,2019,https://www.gesetze-im-internet.de/sgb_5/__61.html,0.3,Zuzahlung max per pack; snippet
+Germany,hospital_day_copayment,all,,,10,EUR,2019,https://www.gesetze-im-internet.de/sgb_5/__61.html,0.3,Krankenhaus 10 per day max 28 days/year; snippet
+Germany,gp_visit_public_patient_cost,all,,,0,EUR,2019,https://www.gesetze-im-internet.de/sgb_5/__61.html,0.3,GKV patient pays 0 at point of use; Praxisgebuehr abolished 2013
+Germany,specialist_visit_public_patient_cost,all,,,0,EUR,2019,https://www.gesetze-im-internet.de/sgb_5/__61.html,0.3,GKV patient 0 at point of use
+Germany,waiting_time_specialist_max,all,,,4,weeks,2019,https://de.wikipedia.org/wiki/Terminservicestelle,0.3,Terminservicestelle max wait 4 weeks TSVG 2019; snippet
+Germany,waiting_time_appointment_offer,all,,,1,weeks,2019,https://de.wikipedia.org/wiki/Terminservicestelle,0.3,Appointment must be offered within 1 week; snippet
+Germany,waiting_time_psychotherapy_start,all,,,142,days,2019,https://therapy-in-english.com,0.2,BPtK average days to therapy start early 2019; snippet domain only
+Berlin,ambulance_rtw_fee,all,,,299.11,EUR,2019,https://www.umwelt-online.de/regelwerk/cgi-bin/suchausgabe.cgi?pfad=/anlasi/sicher/bln/fwbengebo.htm&such=Umwelt,0.3,Fw BenGebO Berlin rev 29.01.2019 Rettungswagen per person; snippet
+Berlin,ambulance_emergency_physician_vehicle_fee,all,,,232.59,EUR,2019,https://www.umwelt-online.de/regelwerk/cgi-bin/suchausgabe.cgi?pfad=/anlasi/sicher/bln/fwbengebo.htm&such=Umwelt,0.3,Notarzteinsatzfahrzeug Berlin 2019; snippet
+Germany,gp_consultation_private_goae,all,,,10.72,EUR,2019,https://www.verivox.de/krankenversicherung/themen/goae/,0.3,GOAe 1 Beratung x2.3; rates unchanged since 1996; snippet
+Germany,gp_extended_consultation_private_goae,all,,,20.1,EUR,2019,https://www.verivox.de/krankenversicherung/themen/goae/,0.3,GOAe 3 eingehende Beratung x2.3; snippet
+Germany,physical_exam_private_goae,all,,,21.46,EUR,2019,https://www.verivox.de/krankenversicherung/themen/goae/,0.3,GOAe 7 vollstaendige Untersuchung x2.3; snippet
+Germany,ultrasound_organ_private_goae,all,,,26.81,EUR,2019,https://www.verivox.de/krankenversicherung/themen/goae/,0.3,GOAe 410 Ultraschall eines Organs x2.3; snippet
+Germany,mri_head_private_goae,all,,,461,EUR,2019,https://www.krankenkasseninfo.de/ratgeber/62355/von-blutbild-bis-zahnvorsorge-was-kostet-eigentlich.html,0.3,GOAe MRT Kopf x1.8; snippet
+Germany,blood_count_lab_private,all,,,6,EUR,2019,https://www.krankenkasseninfo.de/ratgeber/62355/von-blutbild-bis-zahnvorsorge-was-kostet-eigentlich.html,0.3,Kleines Blutbild lab approx 4-6 upper; snippet
+Germany,psychotherapy_session_private_goae,all,,,100.55,EUR,2019,https://coveredabroad.com,0.2,GOAe 870 Verhaltenstherapie 50min x2.3; snippet domain only
+Germany,psychotherapy_session_public_patient_cost,all,,,0,EUR,2019,https://www.gesetze-im-internet.de/sgb_5/__61.html,0.3,GKV Kassensitz session 0 for patient
+Germany,rehabilitation_day_copayment,all,,,10,EUR,2019,https://www.gesetze-im-internet.de/sgb_5/__61.html,0.3,Stationary rehab Zuzahlung per day
+Germany,rehabilitation_day_private,all,,,225,EUR,2026,https://dasrehaportal.de,0.2,Rehaklinik Schloss Hamborn price list from Jun 2026 per day; snippet domain only
+Berlin,care_home_monthly_own_share,all,,,1850,EUR,2019,https://ippw2023.org,0.2,Berlin Eigenanteil 2019 approx per month; snippet domain only
+Germany,care_insurance_nursing_home_benefit_pg3,all,,,1262,EUR,2019,https://www.bundesgesundheitsministerium.de,0.2,Pflegekasse stationaer PG3 per month since 2017; snippet domain only
+Germany,diabetes_treatment_annual_incremental_cost,all,,,2391,EUR,2010,https://pubmed.ncbi.nlm.nih.gov/24918530/,0.3,CoDiM 2010 incremental medical costs per patient year; snippet
+Germany,hypertension_treatment_annual_cost,all,,,,EUR,2019,,0.2,not found: no German annual hypertension cost retrieved
+Germany,cancer_colorectal_first_year_cost_men,all,,,16375,EUR,2016,https://ouci.dntb.gov.ua,0.2,Claims 2012-2016 first year men range 16375-16450 lower; snippet domain only
+Germany,cataract_surgery_private,all,,,1300,EUR,2026,https://www.augenarzt-waldshut.de/kosten-grauer-star-operation.html,0.2,Self-payer per eye incl monofocal lens approx; snippet
+Germany,appendicectomy_drg_cost,all,,,9068.56,EUR,2026,https://www.rkk-apolda.de/fileadmin/user_upload/AVB_2026_mit_Hausordnung.pdf,0.2,DRG G07A example with complications hypothetical base rate 4561.65; snippet
+Germany,knee_replacement_private,all,,,12000,EUR,2026,https://www.arthro-prax.de/behandlung/knieoperation,0.2,Knie-TEP self-payer range 12000-18000 lower; snippet
+Germany,hernia_surgery_private,all,,,6830,EUR,2026,https://treatjourney.com/de/behandlungen/,0.2,Aggregator Germany price Leistenbruch-OP; snippet
+Germany,caesarean_section_cost,all,,,,EUR,2019,,0.2,not found: no verifiable EUR DRG/private caesarean price retrieved
+Germany,hospital_day_private,all,,,500,EUR,2026,https://wellmap.co/blog/budget-medical-treatment-germany,0.2,Hospital stay range 500-1200 per day lower; aggregator snippet
+Germany,ct_scan_private,all,,,500,EUR,2026,https://alen-med.com,0.2,Aggregator CT approx; snippet domain only
+Germany,mri_scan_private,all,,,800,EUR,2026,https://alen-med.com,0.2,Aggregator MRI approx; snippet domain only
+Germany,ultrasound_private,all,,,130,EUR,2026,https://alen-med.com,0.2,Aggregator ultrasound 130-150 lower; snippet domain only
+Germany,blood_test_private,all,,,30,EUR,2026,https://expats.de,0.2,Self-payer Blutuntersuchung 30-80 lower; snippet domain only
+Germany,gp_visit_private_selfpayer,all,,,25,EUR,2026,https://expats.de,0.2,Hausarztbesuch 25-50 lower; snippet domain only
+Germany,dental_checkup_public_patient_cost,all,,,0,EUR,2019,https://www.gesetze-im-internet.de/sgb_5/__61.html,0.3,GKV check-up 2x/year 0
+Germany,dental_filling_public_patient_cost,all,,,0,EUR,2019,https://www.gesetze-im-internet.de/sgb_5/__61.html,0.3,GKV standard filling 0
+Berlin,dental_cleaning_private_pzr,all,,,110,EUR,2025,https://redentklinik.de,0.2,Berlin PZR 110-150 lower 2025; snippet domain only
+Berlin,dental_filling_private,all,,,100,EUR,2025,https://redentklinik.de,0.2,Berlin Kompositfuellung 100-160 lower; snippet domain only
+Berlin,dental_crown_private,all,,,750,EUR,2025,https://redentklinik.de,0.2,Berlin Vollkeramikkrone 750-900 lower; snippet domain only
+Berlin,dental_implant_private,all,,,1800,EUR,2025,https://redentklinik.de,0.2,Berlin implant incl Aufbau 1800-2200 lower; snippet domain only
+Berlin,dental_implant_private,all,,,2400,EUR,2026,https://longevity.haus,0.2,AllDent Berlin implant incl ceramic crown aggregator; snippet domain only
+Germany,dental_root_canal_private_copay,all,,,100,EUR,2026,https://dentolo.de,0.2,Wurzelbehandlung 1 canal 100-250 lower; snippet domain only
+Berlin,drug_metformin_pack,all,,,14.6,EUR,2026,"https://www.bavaria-apotheke-berlin.de/search/DON%20DANDREA%20DEUTSCHLAND%20AG/p4/filter/Price,Manufacturer,IsRecipeProduct/-=-10-00,Hexal-AG,true",0.2,Bavaria-Apotheke Berlin Metformin Hexal 500mg 100 St; snippet
+Berlin,drug_amlodipine_pack,all,,,15.1,EUR,2026,"https://www.bavaria-apotheke-berlin.de/search/DON%20DANDREA%20DEUTSCHLAND%20AG/p4/filter/Price,Manufacturer,IsRecipeProduct/-=-10-00,Hexal-AG,true",0.2,Bavaria-Apotheke Berlin Amlodipin Hexal 5mg 100 St; snippet
+Berlin,drug_pantoprazole_pack,all,,,26.14,EUR,2026,"https://www.bavaria-apotheke-berlin.de/search/DON%20DANDREA%20DEUTSCHLAND%20AG/p4/filter/Price,Manufacturer,IsRecipeProduct/-=-10-00,Hexal-AG,true",0.2,Bavaria-Apotheke Berlin Pantoprazol Hexal 40mg 100 St; snippet
+Berlin,drug_paracetamol_pack,all,,,4.39,EUR,2026,"https://www.bavaria-apotheke-berlin.de/search/DON%20DANDREA%20DEUTSCHLAND%20AG/p4/filter/Price,Manufacturer,IsRecipeProduct/-=-10-00,Hexal-AG,true",0.2,Bavaria-Apotheke Berlin Paracetamol-ratiopharm 500mg 20 St; snippet
+Germany,drug_atorvastatin_pack,all,,,16.24,EUR,2026,https://www.docmorris.de,0.2,DocMorris Atorvastatin Basics 20mg 100 St; snippet domain only
+Germany,drug_omeprazole_pack,all,,,8.72,EUR,2026,https://www.docmorris.de,0.2,DocMorris Omeprazol Zentiva 20mg 14 St UVP; snippet domain only
+Germany,drug_ibuprofen_pack,all,,,1.19,EUR,2026,https://medikamente-per-klick.de,0.2,Ibuprofen Aristo akut 400mg 20 St; snippet domain only
+Germany,drug_diclofenac_pack,all,,,21.97,EUR,2026,https://medikamente-per-klick.de,0.2,Voltaren Schmerzgel forte diclofenac 180g gel; snippet domain only
+Germany,drug_amoxicillin_pack,all,,,13.89,EUR,2026,https://apo-versand.de,0.2,Amoxicillin AbZ 1000mg 10 St; snippet domain only
+Germany,drug_losartan_pack,all,,,21.37,EUR,2026,https://www.docmorris.de/losartan-al-50-mg-filmtabletten/05140639,0.2,DocMorris Losartan AL 50mg 98 St; snippet
+Germany,drug_bisoprolol_pack,all,,,14.57,EUR,2026,https://www.docmorris.de/marken/bisoprolol,0.2,DocMorris Bisoprolol AbZ 5mg 100 St; snippet
+Germany,drug_levothyroxine_pack,all,,,16.23,EUR,2026,https://www.medizinfuchs.de/preisvergleich/levothyroxin-abdi-125-mikrogramm-tabletten-98-stk.-abdi-farma-gmbh-pzn-18203347.html?id=pdscs,0.2,Levothyroxin 125mcg 100 St from; aggregator snippet
+Germany,drug_salbutamol_pack,all,,,17.28,EUR,2026,https://www.zavamed.com/de/salbutamol-ratiopharm.html,0.2,Salbutamol-ratiopharm N Dosieraerosol 100mcg 1 inhaler; snippet
+Germany,drug_azithromycin_pack,all,,,14.53,EUR,2026,https://www.shop-apotheke.com/arzneimittel/7116993/azithromycin-500-1-a-pharma-500-mg.htm,0.2,Azithromycin 500 1A Pharma 3 St AVP; snippet
+Germany,drug_enalapril_pack,all,,,16.21,EUR,2026,https://www.shop-apotheke.com/arzneimittel/638228/enalapril-ratiopharm-10-mg.htm,0.2,Enalapril-ratiopharm 10mg 100 St AVP; snippet
+Germany,drug_acetylsalicylic_acid_pack,all,,,1.69,EUR,2026,https://www.docmorris.de/ass-100-1a-pharma-tah/06312077,0.2,DocMorris ASS 100 1A Pharma 100 St; snippet
+Germany,drug_insulin_glargine_pack,all,,,79.68,EUR,2026,https://www.pharmaphant.de/rezeptpflichtig/lantus-100-e-ml-injektionsloesung-i-e-patrone/05387771.html,0.2,Lantus 100E/ml cartridges 5x3ml AVP; snippet
+Germany,drug_sertraline_pack,all,,,25.72,EUR,2026,https://www.medizinfuchs.de/preisvergleich/sertralin-abz-50mg-filmtabletten-100-stk.-abz-pharma-gmbh-pzn-12842.html,0.2,Sertralin AbZ 50mg 100 St from; aggregator snippet
+Germany,drug_cetirizine_pack,all,,,5.43,EUR,2026,https://shop.apotal.de/cetirizin-vividrin-10-mg-filmtabletten-13168959,0.2,Cetirizin Vividrin 10mg 100 St; snippet
+Germany,drug_vitamin_d3_pack,all,,,13.79,EUR,2026,https://www.docmorris.de/ass-100-1a-pharma-tah/06312077,0.2,DocMorris Vigantol Vitamin D3 1000IE 200 St; snippet
+New York,gp_visit_new_patient_99202,all,0,120,90.68,USD,2019,https://feebase.co/fee-schedules/medicare/2019?code=50400&locality=queens-13292-04,0.9,Medicare PFS Queens NYC office rate RVU19D eff 2019-10-01; CPT 99202; not cash price
+New York,gp_visit_new_patient_99203,all,0,120,128.98,USD,2019,https://feebase.co/fee-schedules/medicare/2019?code=50400&locality=queens-13292-04,0.9,Medicare PFS Queens NYC office rate RVU19D eff 2019-10-01; CPT 99203; not cash price
+New York,specialist_visit_new_patient_99204,all,0,120,194.24,USD,2019,https://feebase.co/fee-schedules/medicare/2019?code=50400&locality=queens-13292-04,0.9,Medicare PFS Queens NYC office rate RVU19D eff 2019-10-01; CPT 99204; not cash price
+New York,specialist_visit_new_patient_99205,all,0,120,243.75,USD,2019,https://feebase.co/fee-schedules/medicare/2019?code=50400&locality=queens-13292-04,0.9,Medicare PFS Queens NYC office rate RVU19D eff 2019-10-01; CPT 99205; not cash price
+New York,gp_visit_established_99212,all,0,120,53.69,USD,2019,https://feebase.co/fee-schedules/medicare/2019?code=50400&locality=queens-13292-04,0.9,Medicare PFS Queens NYC office rate RVU19D eff 2019-10-01; CPT 99212; not cash price
+New York,gp_visit_established_99213,all,0,120,87.54,USD,2019,https://feebase.co/fee-schedules/medicare/2019?code=50400&locality=queens-13292-04,0.9,Medicare PFS Queens NYC office rate RVU19D eff 2019-10-01; CPT 99213; not cash price
+New York,specialist_visit_established_99214,all,0,120,127.65,USD,2019,https://feebase.co/fee-schedules/medicare/2019?code=50400&locality=queens-13292-04,0.9,Medicare PFS Queens NYC office rate RVU19D eff 2019-10-01; CPT 99214; not cash price
+New York,specialist_visit_established_99215,all,0,120,171.04,USD,2019,https://feebase.co/fee-schedules/medicare/2019?code=50400&locality=queens-13292-04,0.9,Medicare PFS Queens NYC office rate RVU19D eff 2019-10-01; CPT 99215; not cash price
+New York,psychiatric_diagnostic_eval_90791,all,0,120,155.88,USD,2019,https://feebase.co/fee-schedules/medicare/2019?code=50400&locality=queens-13292-04,0.9,Medicare PFS Queens NYC office rate RVU19D eff 2019-10-01; CPT 90791; not cash price
+New York,psychotherapy_30min_90832,all,0,120,75.83,USD,2019,https://feebase.co/fee-schedules/medicare/2019?code=50400&locality=queens-13292-04,0.9,Medicare PFS Queens NYC office rate RVU19D eff 2019-10-01; CPT 90832; not cash price
+New York,psychotherapy_45min_90834,all,0,120,101.07,USD,2019,https://feebase.co/fee-schedules/medicare/2019?code=50400&locality=queens-13292-04,0.9,Medicare PFS Queens NYC office rate RVU19D eff 2019-10-01; CPT 90834; not cash price
+New York,psychotherapy_60min_90837,all,0,120,151.99,USD,2019,https://feebase.co/fee-schedules/medicare/2019?code=50400&locality=queens-13292-04,0.9,Medicare PFS Queens NYC office rate RVU19D eff 2019-10-01; CPT 90837; not cash price
+New York,rehab_therapeutic_exercise_97110,all,0,120,35.89,USD,2019,https://feebase.co/fee-schedules/medicare/2019?code=50400&locality=queens-13292-04,0.9,Medicare PFS Queens NYC office rate RVU19D eff 2019-10-01; CPT 97110 PT; not cash price
+New York,rehab_neuromuscular_97112,all,0,120,40.81,USD,2019,https://feebase.co/fee-schedules/medicare/2019?code=50400&locality=queens-13292-04,0.9,Medicare PFS Queens NYC office rate RVU19D eff 2019-10-01; CPT 97112; not cash price
+New York,rehab_manual_therapy_97140,all,0,120,32.2,USD,2019,https://feebase.co/fee-schedules/medicare/2019?code=50400&locality=queens-13292-04,0.9,Medicare PFS Queens NYC office rate RVU19D eff 2019-10-01; CPT 97140; not cash price
+New York,rehab_therapeutic_activities_97530,all,0,120,47.19,USD,2019,https://feebase.co/fee-schedules/medicare/2019?code=50400&locality=queens-13292-04,0.9,Medicare PFS Queens NYC office rate RVU19D eff 2019-10-01; CPT 97530; not cash price
+New York,rehab_self_care_97535,all,0,120,40.21,USD,2019,https://feebase.co/fee-schedules/medicare/2019?code=50400&locality=queens-13292-04,0.9,Medicare PFS Queens NYC office rate RVU19D eff 2019-10-01; CPT 97535; not cash price
+United States,dental_periodic_exam_0120,all,0,120,60,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 0120
+United States,dental_emergency_exam_0140,all,0,120,84,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 0140
+United States,dental_comprehensive_exam_0150,all,0,120,92,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 0150
+United States,dental_cleaning_adult_prophy_1110,all,0,120,106,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 1110
+United States,dental_cleaning_child_1120,all,0,120,76,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 1120
+United States,dental_filling_amalgam_1surf,all,0,120,159,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 2140
+United States,dental_filling_amalgam_2surf,all,0,120,204,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 2140 2surf
+United States,dental_filling_composite_1surf,all,0,120,201,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 2391
+United States,dental_filling_composite_2surf,all,0,120,285,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 2391 2surf
+United States,dental_filling_composite_3surf,all,0,120,355,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 2391 3surf
+United States,dental_crown_ceramic_2740,all,0,120,1310,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 2740
+United States,dental_crown_pfm_high_noble_2750,all,0,120,1315,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 2750
+United States,dental_root_canal_1canal,all,0,120,877,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 3310
+United States,dental_root_canal_2canal,all,0,120,1012,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 3310 2canal
+United States,dental_root_canal_3canal,all,0,120,1217,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 3310 3canal
+United States,dental_implant_surgical_placement_6010,all,0,120,2247,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 6010 placement only
+United States,dental_implant_mini_6013,all,0,120,1530,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 6013
+United States,dental_implant_crown_ceramic_6065,all,0,120,1645,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 6065
+United States,dental_extraction_simple_7140,all,0,120,213,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 7140
+United States,dental_extraction_surgical_7210,all,0,120,356,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 7210
+United States,dental_cone_beam_ct_0367,all,0,120,273,USD,2019,https://advancedpracticemanagement.com/wp-content/uploads/2019/11/2019-FEE-SURVEY-FINAL.pdf,0.5,Advanced Practice Mgmt Fall 2019 fee survey metro mean (not NYC); 0367
+New York,dental_implant_complete_typical,all,0,120,4500,USD,2019,https://sheepsheadbayoralsurgery.com/affordable-dental-implants/,0.3,Sheepshead Bay Brooklyn clinic page c.2019 snippet; typical restored implant; range 3000-6000
+New York,dental_implant_complete_low,all,0,120,3000,USD,2019,https://sheepsheadbayoralsurgery.com/affordable-dental-implants/,0.3,Sheepshead Bay Brooklyn snippet; range low
+New York,dental_implant_complete_high,all,0,120,6000,USD,2019,https://sheepsheadbayoralsurgery.com/affordable-dental-implants/,0.3,Sheepshead Bay Brooklyn snippet; range high
+United States,insurance_premium_single_annual,all,0,120,7188,USD,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.7,KFF 2019 Employer Health Benefits Survey; employer sponsored avg
+United States,insurance_premium_family_annual,all,0,120,20576,USD,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.7,KFF 2019 Employer Health Benefits Survey; employer sponsored avg
+United States,insurance_worker_contribution_single_annual,all,0,120,1242,USD,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.7,KFF 2019 Employer Health Benefits Survey; worker share
+United States,insurance_worker_contribution_family_annual,all,0,120,6015,USD,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.7,KFF 2019 Employer Health Benefits Survey; worker share
+United States,insurance_worker_share_single,all,0,120,18,percent,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.7,KFF 2019 Employer Health Benefits Survey; worker share of premium
+United States,insurance_worker_share_family,all,0,120,30,percent,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.7,KFF 2019 Employer Health Benefits Survey; worker share of premium
+United States,insurance_deductible_single_avg,all,0,120,1655,USD,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.7,KFF 2019 Employer Health Benefits Survey; avg deductible
+United States,insurance_deductible_small_firms,all,0,120,2271,USD,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.7,KFF 2019 Employer Health Benefits Survey; small firms
+United States,insurance_deductible_large_firms,all,0,120,1412,USD,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.7,KFF 2019 Employer Health Benefits Survey; large firms
+United States,copay_primary_care_visit,all,0,120,25,USD,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.7,KFF 2019 Employer Health Benefits Survey; avg copay
+United States,copay_specialist_visit,all,0,120,40,USD,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.7,KFF 2019 Employer Health Benefits Survey; avg copay
+United States,coinsurance_primary_care,all,0,120,18,percent,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.7,KFF 2019 Employer Health Benefits Survey; avg
+United States,coinsurance_specialist,all,0,120,19,percent,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.7,KFF 2019 Employer Health Benefits Survey; avg
+United States,coinsurance_hospital_admission,all,0,120,20,percent,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.7,KFF 2019 Employer Health Benefits Survey; avg
+United States,copay_hospital_admission,all,0,120,326,USD,2019,https://www.kff.org/health-costs/2019-employer-health-benefits-survey/,0.7,KFF 2019 Employer Health Benefits Survey; avg copayment
+United States,drug_metformin_pack,all,0,120,4,USD,2019,https://i5.walmartimages.com/dfw/4ff9c6c9-1a4c/k2-_f9b4b995-c89b-4ee4-9965-b8bcc77eb08d.v1.pdf,0.7,Walmart Rx Program eff 2019-11-04; 500/850/1000mg 60 tabs 30day
+United States,drug_metformin_pack_90day,all,0,120,10,USD,2019,https://i5.walmartimages.com/dfw/4ff9c6c9-1a4c/k2-_f9b4b995-c89b-4ee4-9965-b8bcc77eb08d.v1.pdf,0.7,Walmart Rx Program eff 2019-11-04; 180 tabs 90day
+United States,drug_atorvastatin_pack,all,0,120,15,USD,2019,https://i5.walmartimages.com/dfw/4ff9c6c9-1a4c/k2-_f9b4b995-c89b-4ee4-9965-b8bcc77eb08d.v1.pdf,0.7,Walmart Rx Program eff 2019-11-04; 10/20/40mg 30 tabs
+United States,drug_amlodipine_pack,all,0,120,9,USD,2019,https://i5.walmartimages.com/dfw/4ff9c6c9-1a4c/k2-_f9b4b995-c89b-4ee4-9965-b8bcc77eb08d.v1.pdf,0.7,Walmart Rx Program eff 2019-11-04; 2.5/5/10mg 30 tabs
+United States,drug_bisoprolol_pack,all,0,120,9,USD,2019,https://i5.walmartimages.com/dfw/4ff9c6c9-1a4c/k2-_f9b4b995-c89b-4ee4-9965-b8bcc77eb08d.v1.pdf,0.7,Walmart Rx Program eff 2019-11-04; 5mg 30 tabs
+United States,drug_enalapril_pack,all,0,120,9,USD,2019,https://i5.walmartimages.com/dfw/4ff9c6c9-1a4c/k2-_f9b4b995-c89b-4ee4-9965-b8bcc77eb08d.v1.pdf,0.7,Walmart Rx Program eff 2019-11-04; 2.5/10/20mg 30 tabs
+United States,drug_losartan_pack,all,0,120,9,USD,2019,https://i5.walmartimages.com/dfw/4ff9c6c9-1a4c/k2-_f9b4b995-c89b-4ee4-9965-b8bcc77eb08d.v1.pdf,0.7,Walmart Rx Program eff 2019-11-04; 25/50/100mg 30 tabs
+United States,drug_sertraline_pack,all,0,120,9,USD,2019,https://i5.walmartimages.com/dfw/4ff9c6c9-1a4c/k2-_f9b4b995-c89b-4ee4-9965-b8bcc77eb08d.v1.pdf,0.7,Walmart Rx Program eff 2019-11-04; 25/100mg 30 tabs
+United States,drug_omeprazole_pack,all,0,120,15,USD,2019,https://i5.walmartimages.com/dfw/4ff9c6c9-1a4c/k2-_f9b4b995-c89b-4ee4-9965-b8bcc77eb08d.v1.pdf,0.7,Walmart Rx Program eff 2019-11-04; 20mg cap 30 caps
+United States,drug_levothyroxine_pack,all,0,120,4,USD,2019,https://i5.walmartimages.com/dfw/4ff9c6c9-1a4c/k2-_f9b4b995-c89b-4ee4-9965-b8bcc77eb08d.v1.pdf,0.7,Walmart Rx Program eff 2019-11-04; 25-200mcg 30 tabs
+United States,drug_amoxicillin_pack,all,0,120,4,USD,2019,https://www.scribd.com/document/447718506/undefined,0.3,Sams Club Plus list prices valid 2019-12-05 snippet; 500mg cap 30
+United States,drug_azithromycin_pack,all,0,120,4,USD,2019,https://www.scribd.com/document/447718506/undefined,0.3,Sams Club Plus 2019-12-05 snippet; 250mg tab 6pk
+United States,drug_cetirizine_pack,all,0,120,26.98,USD,2020,https://manuals.plus/m/377cf05a22bb9a2e87c5d72ef604d1b51b8c5baf0b3f5e236c0a9dc02b63ca0c,0.3,Walmart/UHC Health Wellness catalog 2020 snippet; Equate 10mg 90ct 2pk
+United States,drug_ibuprofen_pack,all,0,120,14.97,USD,2020,https://manuals.plus/m/377cf05a22bb9a2e87c5d72ef604d1b51b8c5baf0b3f5e236c0a9dc02b63ca0c,0.3,Walmart/UHC Health Wellness catalog 2020 snippet; Advil 200mg 200ct
+United States,drug_aspirin_pack,all,0,120,13.62,USD,2020,https://manuals.plus/m/377cf05a22bb9a2e87c5d72ef604d1b51b8c5baf0b3f5e236c0a9dc02b63ca0c,0.3,Walmart/UHC Health Wellness catalog 2020 snippet; Bayer low dose 81mg 300ct
+United States,drug_paracetamol_pack,all,0,120,9.96,USD,2020,https://manuals.plus/m/377cf05a22bb9a2e87c5d72ef604d1b51b8c5baf0b3f5e236c0a9dc02b63ca0c,0.3,Walmart/UHC Health Wellness catalog 2020 snippet; Equate acetaminophen ER 650mg 225ct
+United States,drug_salbutamol_albuterol_inhaler,all,0,120,28.99,USD,2020,https://www.goodrx.com/corporate/business/march-2020-price-drops,0.3,GoodRx Mar 2020 price drops snippet; albuterol 1 inhaler 18g 90mcg
+United States,drug_amoxicillin_pack_goodrx,all,0,120,7.76,USD,2020,https://www.goodrx.com/corporate/business/march-2020-price-drops,0.3,GoodRx Mar 2020 snippet; 500mg 21 caps
+United States,drug_azithromycin_pack_goodrx,all,0,120,12.1,USD,2020,https://www.goodrx.com/corporate/business/march-2020-price-drops,0.3,GoodRx Mar 2020 snippet; 500mg 2 tabs
+United States,drug_pantoprazole_pack,all,0,120,21.89,USD,2022,https://www.prominahealth.com/med-prices/,0.3,Promina Health 2022 snippet GoodRx column; 40mg 30 tabs
+United States,drug_diclofenac_gel_pack,all,0,120,6.96,USD,2026,https://www.DRUGS.com/price-guide/diclofenac-topical,0.2,Drugs.com snippet current; diclofenac topical 1% gel 100g from-price; not 2019
+United States,drug_insulin_glargine_pack,all,0,120,102.05,USD,2026,https://www.drugs.com/price-guide/lantus-solostar,0.2,Drugs.com snippet current; Lantus SoloStar 15ml 5x3ml from-price; not 2019
+United States,drug_vitamin_d3_pack,all,0,120,5.94,USD,2026,https://www.business.walmart.com/ip/Spring-Valley-Vitamin-D3-Softgels-5000-IU-100-Count/13269741?athcpid=13269741&athpgid=AthenaItempage&athcgid=null&athznid=ci&athieid=v0&athstid=CS020&athguid=PDID9SoCWDJWjVS-w2Ply36Jh_Wz7icIXS6M&athancid=null&athena=true&athbdg=L1600,0.2,Walmart snippet current; Spring Valley D3 5000IU 100ct; not 2019
+United States,cancer_treatment_annual_mean_65plus,all,65,120,5681,USD,2019,https://meps.ahrq.gov/data_files/publications/st545/stat545.shtml,0.7,MEPS Statistical Brief 545 2019 age 65+; mean per person with expenses
+United States,heart_disease_treatment_annual_mean_65plus,all,65,120,5397,USD,2019,https://meps.ahrq.gov/data_files/publications/st545/stat545.shtml,0.7,MEPS Statistical Brief 545 2019 age 65+; mean
+United States,diabetes_treatment_annual_mean_65plus,all,65,120,4766,USD,2019,https://meps.ahrq.gov/data_files/publications/st545/stat545.shtml,0.7,MEPS Statistical Brief 545 2019 age 65+; mean
+United States,hypertension_treatment_annual_mean_65plus,all,65,120,885,USD,2019,https://meps.ahrq.gov/data_files/publications/st545/stat545.shtml,0.7,MEPS Statistical Brief 545 2019 age 65+; mean
+United States,hyperlipidemia_treatment_annual_mean_65plus,all,65,120,622,USD,2019,https://meps.ahrq.gov/data_files/publications/st545/stat545.shtml,0.7,MEPS Statistical Brief 545 2019 age 65+; mean
+United States,diabetes_treatment_annual_median_65plus,all,65,120,1390,USD,2019,https://meps.ahrq.gov/data_files/publications/st545/stat545.shtml,0.7,MEPS Statistical Brief 545 2019 age 65+; median
+United States,hypertension_treatment_annual_median_65plus,all,65,120,207,USD,2019,https://meps.ahrq.gov/data_files/publications/st545/stat545.shtml,0.7,MEPS Statistical Brief 545 2019 age 65+; median
+New York,nursing_home_private_room_monthly,all,0,120,12349.17,USD,2019,https://www.leadingageny.org/topics/data/datapoints-archive/datapoint-cost-of-long-term-care-2019/,0.5,Genworth 2019 via LeadingAge NY; NY State median annual 148190 /12 derived; state not city
+United States,nursing_home_private_room_monthly,all,0,120,8516.67,USD,2019,https://www.leadingageny.org/topics/data/datapoints-archive/datapoint-cost-of-long-term-care-2019/,0.7,Genworth 2019; national median annual 102200 /12 derived
+New York,home_health_aide_monthly,all,0,120,4957,USD,2019,https://www.leadingageny.org/topics/data/datapoints-archive/datapoint-cost-of-long-term-care-2019/,0.5,Genworth 2019; NY State median monthly
+United States,home_health_aide_monthly,all,0,120,4385,USD,2019,https://www.leadingageny.org/topics/data/datapoints-archive/datapoint-cost-of-long-term-care-2019/,0.7,Genworth 2019; national median monthly
+United States,health_expenditure_per_capita_annual,all,0,120,11072,USD,2019,https://en.kkc.or.jp/wp/wp-content/uploads/2021/03/5-8.pdf,0.7,OECD via Keizai Koho Center; 2019 estimate
+United States,out_of_pocket_share_health_expenditure,all,0,120,11.31,percent,2019,https://www.indexmundi.com/facts/indicators/SH.XPD.OOPC.CH.ZS/rankings,0.5,WHO data via IndexMundi; OOP % current health expenditure
+United States,lab_complete_blood_count_85025,all,0,120,7.77,USD,2019,https://laboratoryeconomics.com/wp-content/uploads/2023/08/1912-Laboratory-Economics.pdf,0.3,Laboratory Economics Dec 2019 snippet; CMS CLFS Medicare rate 85025 CBC; not cash price
+United States,lab_comprehensive_metabolic_panel_80053,all,0,120,10.56,USD,2019,https://laboratoryeconomics.com/wp-content/uploads/2023/08/1912-Laboratory-Economics.pdf,0.3,Laboratory Economics Dec 2019 snippet; CMS CLFS Medicare rate 80053 CMP biochemistry; not cash price
+United States,lab_basic_metabolic_panel_80048,all,0,120,8.46,USD,2019,https://laboratoryeconomics.com/wp-content/uploads/2023/08/1912-Laboratory-Economics.pdf,0.3,Laboratory Economics Dec 2019 snippet; CMS CLFS Medicare rate 80048; not cash price
+United States,lab_lipid_panel_80061,all,0,120,13.39,USD,2019,https://laboratoryeconomics.com/wp-content/uploads/2023/08/1912-Laboratory-Economics.pdf,0.3,Laboratory Economics Dec 2019 snippet; CMS CLFS Medicare rate 80061; not cash price
+United States,lab_tsh_84443,all,0,120,16.8,USD,2019,https://laboratoryeconomics.com/wp-content/uploads/2023/08/1912-Laboratory-Economics.pdf,0.3,Laboratory Economics Dec 2019 snippet; CMS CLFS Medicare rate 84443; not cash price
+United States,lab_vitamin_d_test_82306,all,0,120,29.6,USD,2019,https://laboratoryeconomics.com/wp-content/uploads/2023/08/1912-Laboratory-Economics.pdf,0.3,Laboratory Economics Dec 2019 snippet; CMS CLFS Medicare rate 82306; not cash price
+United States,lab_psa_84153,all,0,120,18.39,USD,2019,https://laboratoryeconomics.com/wp-content/uploads/2023/08/1912-Laboratory-Economics.pdf,0.3,Laboratory Economics Dec 2019 snippet; CMS CLFS Medicare rate 84153; not cash price
+United States,lab_ferritin_82728,all,0,120,13.63,USD,2019,https://laboratoryeconomics.com/wp-content/uploads/2023/08/1912-Laboratory-Economics.pdf,0.3,Laboratory Economics Dec 2019 snippet; CMS CLFS Medicare rate 82728; not cash price
+United States,ambulance_als_emergency_charge,all,0,120,1277,USD,2020,https://s3.amazonaws.com/media2.fairhealth.org/whitepaper/asset/Ground%20Ambulance%20Services%20in%20the%20United%20States%20-%20A%20FAIR%20Health%20White%20Paper.pdf,0.3,FAIR Health white paper Feb 2022 snippet; 2020 value; ALS avg charge
+United States,ambulance_als_emergency_allowed,all,0,120,758,USD,2020,https://s3.amazonaws.com/media2.fairhealth.org/whitepaper/asset/Ground%20Ambulance%20Services%20in%20the%20United%20States%20-%20A%20FAIR%20Health%20White%20Paper.pdf,0.3,FAIR Health white paper Feb 2022 snippet; 2020 value; ALS avg allowed
+United States,ambulance_bls_charge,all,0,120,940,USD,2020,https://s3.amazonaws.com/media2.fairhealth.org/whitepaper/asset/Ground%20Ambulance%20Services%20in%20the%20United%20States%20-%20A%20FAIR%20Health%20White%20Paper.pdf,0.3,FAIR Health white paper Feb 2022 snippet; 2020 value; BLS avg charge
+United States,ambulance_bls_allowed,all,0,120,522,USD,2020,https://s3.amazonaws.com/media2.fairhealth.org/whitepaper/asset/Ground%20Ambulance%20Services%20in%20the%20United%20States%20-%20A%20FAIR%20Health%20White%20Paper.pdf,0.3,FAIR Health white paper Feb 2022 snippet; 2020 value; BLS avg allowed
+New York,knee_hip_replacement_admission_avg,all,0,120,56739,USD,2018,https://www.healthsystemtracker.org/spending/how-costly-are-common-health-services-in-the-united-states/,0.3,Peterson-KFF snippet; NYC area full knee or hip replacement avg allowed large employer plans 2018
+United States,knee_hip_replacement_admission_avg,all,0,120,35263,USD,2018,https://www.healthsystemtracker.org/spending/how-costly-are-common-health-services-in-the-united-states/,0.3,Peterson-KFF snippet; national avg 2018
+United States,hospital_admission_avg,all,0,120,24680,USD,2018,https://www.healthsystemtracker.org/spending/how-costly-are-common-health-services-in-the-united-states/,0.3,Peterson-KFF snippet; inpatient admission large employer 2018
+United States,hospital_admission_maternity_newborn_avg,all,0,120,14952,USD,2018,https://www.healthsystemtracker.org/spending/how-costly-are-common-health-services-in-the-united-states/,0.3,Peterson-KFF snippet; maternity/newborn 2018
+United States,hospital_admission_surgical_avg,all,0,120,47345,USD,2018,https://www.healthsystemtracker.org/spending/how-costly-are-common-health-services-in-the-united-states/,0.3,Peterson-KFF snippet; surgical admission 2018
+United States,appendectomy_inpatient_stay_cost_derived,all,0,17,12521.01,USD,2018,https://www.ncbi.nlm.nih.gov/books/NBK574416/table/sb281.tab6/?report=objectonly,0.3,HCUP SB281 2018 snippet; males 0-17 aggregate 298M USD /23800 stays derived
+United States,cesarean_section_inpatient_stay_cost_derived,all,18,44,7464.62,USD,2018,https://www.ncbi.nlm.nih.gov/books/NBK574416/table/sb281.tab6/?report=objectonly,0.3,HCUP SB281 2018 snippet; females 18-44 aggregate 8491M /1137500 stays derived
+United States,knee_arthroplasty_inpatient_stay_cost_derived,all,45,64,16767.43,USD,2018,https://www.ncbi.nlm.nih.gov/books/NBK574416/table/sb281.tab6/?report=objectonly,0.3,HCUP SB281 2018 snippet; females 45-64 aggregate 2718M /162100 stays derived
+United States,inguinal_hernia_repair_median_negotiated,all,0,120,4653,USD,2022,https://pmc.ncbi.nlm.nih.gov/articles/PMC9926315/,0.3,PMC snippet; median commercial negotiated hospital network 2021-2022 data; not 2019
+United States,cataract_removal_median_negotiated,all,0,120,3466,USD,2022,https://pmc.ncbi.nlm.nih.gov/articles/PMC9926315/,0.3,PMC snippet; median commercial negotiated hospital network 2021-2022; not 2019
+United States,inguinal_hernia_repair_cash_median,all,0,120,5163,USD,2021,https://pmc.ncbi.nlm.nih.gov/articles/PMC8693213/,0.3,PMC snippet; hospital cash median CPT 49505 as of 2021-07-01
+United States,mri_brain_without_contrast_medicare_freestanding,all,0,120,195.4,USD,2026,https://radiologypractices.com/cost-estimator/?exam=ct-chest,0.2,RadiologyPractices snippet; Oct 2026 CMS PFS freestanding benchmark 70551; not 2019
+United States,mri_brain_with_without_contrast_medicare_freestanding,all,0,120,316.97,USD,2026,https://radiologypractices.com/cost-estimator/?exam=ct-chest,0.2,RadiologyPractices snippet; Oct 2026 CMS PFS freestanding benchmark 70553; not 2019
+United States,ct_abdomen_pelvis_contrast_medicare_freestanding,all,0,120,300.27,USD,2026,https://radiologypractices.com/cost-estimator/?exam=ct-chest,0.2,RadiologyPractices snippet; Oct 2026 CMS PFS freestanding benchmark 74177; not 2019
+United States,ultrasound_abdomen_complete_medicare_freestanding,all,0,120,114.23,USD,2026,https://radiologypractices.com/cost-estimator/?exam=ct-chest,0.2,RadiologyPractices snippet; Oct 2026 CMS PFS freestanding benchmark 76700; not 2019
+United States,ultrasound_pelvis_complete_medicare_freestanding,all,0,120,105.21,USD,2026,https://radiologypractices.com/cost-estimator/?exam=ct-chest,0.2,RadiologyPractices snippet; Oct 2026 CMS PFS freestanding benchmark 76856; not 2019
+Japan,gp_visit_initial_a000,all,0,120,2820,JPY,2018,https://ja.wikisource.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Gminky/%E8%A8%BA%E7%99%82%E5%A0%B1%E9%85%AC%E3%81%AE%E7%AE%97%E5%AE%9A%E6%96%B9%E6%B3%95,0.5,MHLW fee schedule text via Wikisource; A000 282 points x10 JPY; NHI scheduled price patient copay typically 30pct; revision year approx 2018
+Japan,gp_visit_revisit_a001,all,0,120,720,JPY,2018,https://ja.wikisource.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Gminky/%E8%A8%BA%E7%99%82%E5%A0%B1%E9%85%AC%E3%81%AE%E7%AE%97%E5%AE%9A%E6%96%B9%E6%B3%95,0.5,MHLW fee schedule text via Wikisource; A001 72 points x10 JPY; NHI scheduled price patient copay typically 30pct; revision year approx 2018
+Japan,hospital_outpatient_visit_a002,all,0,120,730,JPY,2018,https://ja.wikisource.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Gminky/%E8%A8%BA%E7%99%82%E5%A0%B1%E9%85%AC%E3%81%AE%E7%AE%97%E5%AE%9A%E6%96%B9%E6%B3%95,0.5,MHLW fee schedule text via Wikisource; A002 large hospital 73 points x10 JPY; NHI scheduled price patient copay typically 30pct; revision year approx 2018
+Japan,online_visit_monthly_a003,all,0,120,700,JPY,2018,https://ja.wikisource.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Gminky/%E8%A8%BA%E7%99%82%E5%A0%B1%E9%85%AC%E3%81%AE%E7%AE%97%E5%AE%9A%E6%96%B9%E6%B3%95,0.5,MHLW fee schedule text via Wikisource; A003 70 points x10 JPY; NHI scheduled price patient copay typically 30pct; revision year approx 2018
+Japan,hospital_day_acute_general_tier1,all,0,120,15910,JPY,2018,https://ja.wikisource.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Gminky/%E8%A8%BA%E7%99%82%E5%A0%B1%E9%85%AC%E3%81%AE%E7%AE%97%E5%AE%9A%E6%96%B9%E6%B3%95,0.5,A100 acute general basic fee 1591 points/day x10; NHI scheduled
+Japan,hospital_day_acute_general_tier2,all,0,120,15610,JPY,2018,https://ja.wikisource.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Gminky/%E8%A8%BA%E7%99%82%E5%A0%B1%E9%85%AC%E3%81%AE%E7%AE%97%E5%AE%9A%E6%96%B9%E6%B3%95,0.5,A100 acute general basic fee 1561 points/day x10; NHI scheduled
+Japan,hospital_day_acute_general_tier3,all,0,120,14910,JPY,2018,https://ja.wikisource.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Gminky/%E8%A8%BA%E7%99%82%E5%A0%B1%E9%85%AC%E3%81%AE%E7%AE%97%E5%AE%9A%E6%96%B9%E6%B3%95,0.5,A100 acute general basic fee 1491 points/day x10; NHI scheduled
+Japan,hospital_day_acute_general_tier4,all,0,120,13870,JPY,2018,https://ja.wikisource.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Gminky/%E8%A8%BA%E7%99%82%E5%A0%B1%E9%85%AC%E3%81%AE%E7%AE%97%E5%AE%9A%E6%96%B9%E6%B3%95,0.5,A100 acute general basic fee 1387 points/day x10; NHI scheduled
+Japan,hospital_day_acute_general_tier5,all,0,120,13770,JPY,2018,https://ja.wikisource.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Gminky/%E8%A8%BA%E7%99%82%E5%A0%B1%E9%85%AC%E3%81%AE%E7%AE%97%E5%AE%9A%E6%96%B9%E6%B3%95,0.5,A100 acute general basic fee 1377 points/day x10; NHI scheduled
+Japan,hospital_day_acute_general_tier6,all,0,120,13570,JPY,2018,https://ja.wikisource.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Gminky/%E8%A8%BA%E7%99%82%E5%A0%B1%E9%85%AC%E3%81%AE%E7%AE%97%E5%AE%9A%E6%96%B9%E6%B3%95,0.5,A100 acute general basic fee 1357 points/day x10; NHI scheduled
+Japan,hospital_day_acute_general_tier7,all,0,120,13320,JPY,2018,https://ja.wikisource.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Gminky/%E8%A8%BA%E7%99%82%E5%A0%B1%E9%85%AC%E3%81%AE%E7%AE%97%E5%AE%9A%E6%96%B9%E6%B3%95,0.5,A100 acute general basic fee 1332 points/day x10; NHI scheduled
+Japan,hospital_day_regional_general_tier1,all,0,120,11260,JPY,2018,https://ja.wikisource.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Gminky/%E8%A8%BA%E7%99%82%E5%A0%B1%E9%85%AC%E3%81%AE%E7%AE%97%E5%AE%9A%E6%96%B9%E6%B3%95,0.5,Regional general basic fee 1126 points/day x10
+Japan,hospital_day_regional_general_tier2,all,0,120,11210,JPY,2018,https://ja.wikisource.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Gminky/%E8%A8%BA%E7%99%82%E5%A0%B1%E9%85%AC%E3%81%AE%E7%AE%97%E5%AE%9A%E6%96%B9%E6%B3%95,0.5,Regional general basic fee 1121 points/day x10
+Japan,hospital_day_regional_general_tier3,all,0,120,9600,JPY,2018,https://ja.wikisource.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Gminky/%E8%A8%BA%E7%99%82%E5%A0%B1%E9%85%AC%E3%81%AE%E7%AE%97%E5%AE%9A%E6%96%B9%E6%B3%95,0.5,Regional general basic fee 960 points/day x10
+Japan,hospital_day_addon_first14days,all,0,120,4500,JPY,2018,https://ja.wikisource.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Gminky/%E8%A8%BA%E7%99%82%E5%A0%B1%E9%85%AC%E3%81%AE%E7%AE%97%E5%AE%9A%E6%96%B9%E6%B3%95,0.5,Add-on 450 points/day x10 first 14 days
+Japan,hospital_day_addon_days15_30,all,0,120,1920,JPY,2018,https://ja.wikisource.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Gminky/%E8%A8%BA%E7%99%82%E5%A0%B1%E9%85%AC%E3%81%AE%E7%AE%97%E5%AE%9A%E6%96%B9%E6%B3%95,0.5,Add-on 192 points/day x10 days 15-30
+Japan,ct_64slice_plus,all,0,120,10000,JPY,2016,https://ftp.orca.med.or.jp/pub/data/qualified/pre-release/201604-kaitei-gazo-20160323.pdf,0.3,ORCA/JMA 2016 revision snippet; CT 64+ slice 1000 points x10; imaging fee only
+Japan,ct_16_64slice,all,0,120,9000,JPY,2016,https://ftp.orca.med.or.jp/pub/data/qualified/pre-release/201604-kaitei-gazo-20160323.pdf,0.3,ORCA/JMA 2016 revision snippet; CT 16-64 900 points x10; imaging fee only
+Japan,mri_3t_plus,all,0,120,16000,JPY,2016,https://ftp.orca.med.or.jp/pub/data/qualified/pre-release/201604-kaitei-gazo-20160323.pdf,0.3,ORCA/JMA 2016 revision snippet; MRI 3T+ 1600 points x10; imaging fee only
+Japan,mri_1p5_3t,all,0,120,13300,JPY,2016,https://ftp.orca.med.or.jp/pub/data/qualified/pre-release/201604-kaitei-gazo-20160323.pdf,0.3,ORCA/JMA 2016 revision snippet; MRI 1.5-3T 1330 points x10; imaging fee only
+Japan,mri_other,all,0,120,9000,JPY,2016,https://ftp.orca.med.or.jp/pub/data/qualified/pre-release/201604-kaitei-gazo-20160323.pdf,0.3,ORCA/JMA 2016 revision snippet; MRI other 900 points x10; imaging fee only
+Japan,lab_complete_blood_count_d005,all,0,120,210,JPY,2026,https://todokede-search.re-lief-inc.com/shinryouka/naika,0.2,Fee schedule summary snippet Reiwa8 2026 revision; D005 peripheral blood general 21 points x10; not 2019
+Japan,lab_hba1c_d005,all,0,120,490,JPY,2026,https://todokede-search.re-lief-inc.com/shinryouka/naika,0.2,Fee schedule summary snippet Reiwa8 2026 revision; HbA1c 49 points x10; not 2019
+Japan,lab_biochemistry_panel_5_7items,all,0,120,930,JPY,2026,https://todokede-search.re-lief-inc.com/shinryouka/naika,0.2,Fee schedule summary snippet Reiwa8 2026 revision; D007 5-7 items 93 points x10; not 2019
+Japan,lab_biochemistry_panel_8_9items,all,0,120,990,JPY,2026,https://todokede-search.re-lief-inc.com/shinryouka/naika,0.2,Fee schedule summary snippet Reiwa8 2026 revision; D007 8-9 items 99 points x10; not 2019
+Japan,lab_biochemistry_panel_10plus_items,all,0,120,1030,JPY,2026,https://todokede-search.re-lief-inc.com/shinryouka/naika,0.2,Fee schedule summary snippet Reiwa8 2026 revision; D007 10+ items 103 points x10; not 2019
+Japan,ultrasound_abdomen_chest_d215,all,0,120,5300,JPY,2026,https://todokede-search.re-lief-inc.com/shinryouka/naika,0.2,Fee schedule summary snippet Reiwa8 2026 revision; D215 chest/abdomen 530 points x10; not 2019
+Japan,ultrasound_other_d215,all,0,120,3500,JPY,2026,https://todokede-search.re-lief-inc.com/shinryouka/naika,0.2,Fee schedule summary snippet Reiwa8 2026 revision; D215 other 350 points x10; not 2019
+Japan,ultrasound_echocardiogram_d215,all,0,120,8800,JPY,2026,https://todokede-search.re-lief-inc.com/shinryouka/naika,0.2,Fee schedule summary snippet Reiwa8 2026 revision; D215 transthoracic echo 880 points x10; not 2019
+Japan,blood_draw_venous_d400,all,0,120,400,JPY,2026,https://todokede-search.re-lief-inc.com/shinryouka/naika,0.2,Fee schedule summary snippet Reiwa8 2026 revision; D400 venous 40 points x10; not 2019
+Japan,appendectomy_k718,all,0,120,67400,JPY,2026,https://tensu-sagashi.vercel.app/bunrui/K,0.2,tensu-sagashi aggregator current list; K718 6740 points x10; surgery fee only excl anesthesia/hospital; year not 2019
+Japan,appendectomy_laparoscopic_k718_2,all,0,120,220500,JPY,2026,https://tensu-sagashi.vercel.app/bunrui/K,0.2,tensu-sagashi aggregator current list; K718-2 22050 points x10; surgery fee only excl anesthesia/hospital; year not 2019
+Japan,hernia_surgery_k633,all,0,120,99500,JPY,2026,https://tensu-sagashi.vercel.app/bunrui/K,0.2,tensu-sagashi aggregator current list; K633 9950 points x10; surgery fee only excl anesthesia/hospital; year not 2019
+Japan,hernia_surgery_laparoscopic_k633_2,all,0,120,165200,JPY,2026,https://tensu-sagashi.vercel.app/bunrui/K,0.2,tensu-sagashi aggregator current list; K633-2 16520 points x10; surgery fee only excl anesthesia/hospital; year not 2019
+Japan,cesarean_section_k898,all,0,120,222000,JPY,2026,https://tensu-sagashi.vercel.app/bunrui/K,0.2,tensu-sagashi aggregator current list; K898 22200 points x10; surgery fee only excl anesthesia/hospital; year not 2019
+Japan,cataract_lens_reconstruction_k282,all,0,120,121000,JPY,2026,https://tensu-sagashi.vercel.app/bunrui/K,0.2,tensu-sagashi aggregator current list; K282 12100 points x10; surgery fee only excl anesthesia/hospital; year not 2019
+Japan,artificial_joint_replacement_k082,all,0,120,376900,JPY,2026,https://tensu-sagashi.vercel.app/bunrui/K,0.2,tensu-sagashi aggregator current list; K082 shoulder/hip/knee representative 37690 points x10; surgery fee only excl anesthesia/hospital; year not 2019
+Japan,artificial_head_insertion_k081,all,0,120,195000,JPY,2026,https://tensu-sagashi.vercel.app/bunrui/K,0.2,tensu-sagashi aggregator current list; K081 19500 points x10; surgery fee only excl anesthesia/hospital; year not 2019
+Japan,dental_initial_visit,all,0,120,2340,JPY,2014,https://backup.aa-nusd.jp/hoken/2014kaitei/tokushugo/201204hoken_tokushugo.pdf,0.3,Dental fee example 2014 snippet; dental initial 234 points x10
+Japan,dental_revisit,all,0,120,450,JPY,2014,https://backup.aa-nusd.jp/hoken/2014kaitei/tokushugo/201204hoken_tokushugo.pdf,0.3,Dental fee example 2014 snippet; dental revisit 45 points x10
+Japan,dental_cleaning_scaling,all,0,120,660,JPY,2014,https://backup.aa-nusd.jp/hoken/2014kaitei/tokushugo/201204hoken_tokushugo.pdf,0.3,Dental fee example 2014 snippet; scaling 66 points x10
+Tokyo,dental_implant_per_tooth_low,all,0,120,300000,JPY,2026,https://www.senga-implant.com/category/plan/,0.2,Senga Dental Tokyo snippet; market range low per tooth; undated/current
+Tokyo,dental_implant_per_tooth_high,all,0,120,500000,JPY,2026,https://www.senga-implant.com/category/plan/,0.2,Senga Dental Tokyo snippet; market range high per tooth; undated/current
+Japan,psychotherapy_outpatient_30min_plus_i002,all,0,120,4000,JPY,2016,https://www.mhlw.go.jp/file/06-Seisakujouhou-12400000-Hokenkyoku/0000114820.pdf,0.3,MHLW PDF snippet; I002 >=30min 400 points x10; NHI scheduled
+Japan,psychotherapy_outpatient_under30min_i002,all,0,120,3300,JPY,2016,https://www.mhlw.go.jp/file/06-Seisakujouhou-12400000-Hokenkyoku/0000114820.pdf,0.3,MHLW PDF snippet; I002 <30min 330 points x10; NHI scheduled
+Japan,psychotherapy_inpatient_i001,all,0,120,3600,JPY,2016,https://www.mhlw.go.jp/file/06-Seisakujouhou-12400000-Hokenkyoku/0000114820.pdf,0.3,MHLW PDF snippet; I001 360 points x10; NHI scheduled
+Japan,psychoanalysis_standard_i003,all,0,120,3900,JPY,2016,https://www.mhlw.go.jp/file/06-Seisakujouhou-12400000-Hokenkyoku/0000114820.pdf,0.3,MHLW PDF snippet; I003 390 points x10; NHI scheduled
+Japan,psychotherapy_group_outpatient_i006,all,0,120,2700,JPY,2016,https://www.mhlw.go.jp/file/06-Seisakujouhou-12400000-Hokenkyoku/0000114820.pdf,0.3,MHLW PDF snippet; I006 per day 270 points x10; NHI scheduled
+Japan,psychiatric_occupational_therapy_i007,all,0,120,2200,JPY,2016,https://www.mhlw.go.jp/file/06-Seisakujouhou-12400000-Hokenkyoku/0000114820.pdf,0.3,MHLW PDF snippet; I007 per day 220 points x10; NHI scheduled
+Japan,drug_metformin_per_tablet,all,0,120,10.5,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; 250mg tablet per tablet; list year not 2019 archive
+Japan,drug_metformin_30tablets_derived,all,0,120,315.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 10.5 JPY; 250mg tablet
+Japan,drug_amlodipine_per_tablet,all,0,120,10.8,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; 5mg tablet per tablet; list year not 2019 archive
+Japan,drug_amlodipine_30tablets_derived,all,0,120,324.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 10.8 JPY; 5mg tablet
+Japan,drug_atorvastatin_per_tablet,all,0,120,11.5,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; 10mg tablet per tablet; list year not 2019 archive
+Japan,drug_atorvastatin_30tablets_derived,all,0,120,345.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 11.5 JPY; 10mg tablet
+Japan,drug_omeprazole_per_tablet,all,0,120,20.2,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; 20mg generic snippet per tablet; list year not 2019 archive
+Japan,drug_omeprazole_30tablets_derived,all,0,120,606.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 20.2 JPY; 20mg generic snippet
+Japan,drug_paracetamol_per_tablet,all,0,120,11.2,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; acetaminophen 500mg tablet per tablet; list year not 2019 archive
+Japan,drug_paracetamol_30tablets_derived,all,0,120,336.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 11.2 JPY; acetaminophen 500mg tablet
+Japan,drug_ibuprofen_per_tablet,all,0,120,8.9,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; 200mg tablet per tablet; list year not 2019 archive
+Japan,drug_ibuprofen_30tablets_derived,all,0,120,267.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 8.9 JPY; 200mg tablet
+Japan,drug_amoxicillin_per_tablet,all,0,120,10.8,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; 250mg capsule per tablet; list year not 2019 archive
+Japan,drug_amoxicillin_30tablets_derived,all,0,120,324.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 10.8 JPY; 250mg capsule
+Japan,drug_losartan_per_tablet,all,0,120,18.1,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; 50mg tablet per tablet; list year not 2019 archive
+Japan,drug_losartan_30tablets_derived,all,0,120,543.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 18.1 JPY; 50mg tablet
+Japan,drug_bisoprolol_per_tablet,all,0,120,10.8,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; 5mg tablet per tablet; list year not 2019 archive
+Japan,drug_bisoprolol_30tablets_derived,all,0,120,324.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 10.8 JPY; 5mg tablet
+Japan,drug_levothyroxine_per_tablet,all,0,120,10.8,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; 50mcg tablet per tablet; list year not 2019 archive
+Japan,drug_levothyroxine_30tablets_derived,all,0,120,324.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 10.8 JPY; 50mcg tablet
+Japan,drug_salbutamol_per_tablet,all,0,120,6.3,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; 2mg tablet per tablet; list year not 2019 archive
+Japan,drug_salbutamol_30tablets_derived,all,0,120,189.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 6.3 JPY; 2mg tablet
+Japan,drug_diclofenac_per_tablet,all,0,120,6.1,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; 25mg tablet per tablet; list year not 2019 archive
+Japan,drug_diclofenac_30tablets_derived,all,0,120,183.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 6.1 JPY; 25mg tablet
+Japan,drug_azithromycin_per_tablet,all,0,120,56.3,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; 250mg tablet generic per tablet; list year not 2019 archive
+Japan,drug_azithromycin_30tablets_derived,all,0,120,1689.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 56.3 JPY; 250mg tablet generic
+Japan,drug_enalapril_per_tablet,all,0,120,10.8,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; 5mg tablet per tablet; list year not 2019 archive
+Japan,drug_enalapril_30tablets_derived,all,0,120,324.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 10.8 JPY; 5mg tablet
+Japan,drug_aspirin_per_tablet,all,0,120,6.3,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; 100mg enteric tablet per tablet; list year not 2019 archive
+Japan,drug_aspirin_30tablets_derived,all,0,120,189.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 6.3 JPY; 100mg enteric tablet
+Japan,drug_sertraline_per_tablet,all,0,120,19.7,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; 50mg tablet Meiji per tablet; list year not 2019 archive
+Japan,drug_sertraline_30tablets_derived,all,0,120,591.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 19.7 JPY; 50mg tablet Meiji
+Japan,drug_cetirizine_per_tablet,all,0,120,16.3,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; 10mg tablet per tablet; list year not 2019 archive
+Japan,drug_cetirizine_30tablets_derived,all,0,120,489.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 16.3 JPY; 10mg tablet
+Japan,drug_vitamin_d_analogue_alfacalcidol_per_tablet,all,0,120,6.3,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI drug price list current version opened; alfacalcidol 0.5mcg; active vitD analogue not cholecalciferol D3 per tablet; list year not 2019 archive
+Japan,drug_vitamin_d_analogue_alfacalcidol_30tablets_derived,all,0,120,189.0,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,Derived 30 x per-tablet NHI price 6.3 JPY; alfacalcidol 0.5mcg; active vitD analogue not cholecalciferol D3
+Japan,drug_insulin_glargine_cartridge,all,0,120,646,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI list current; insulin glargine BS cartridge 300 units
+Japan,drug_insulin_glargine_pen_kit,all,0,120,997,JPY,2026,https://www.mhlw.go.jp/web/t_doc?dataId=84aa9730&dataType=0,0.3,MHLW NHI list current; insulin glargine BS Miopen 300 units kit
+Japan,health_expenditure_per_capita_annual,all,0,120,351800,JPY,2019,https://www.mhlw.go.jp/toukei/saikin/hw/k-iryohi/19/dl/data.pdf,0.3,MHLW National Medical Expenditure FY2019 snippet; per capita 351800 JPY
+Japan,out_of_pocket_share_health_expenditure,all,0,120,12.91,percent,2019,https://www.indexmundi.com/facts/indicators/SH.XPD.OOPC.CH.ZS/rankings,0.5,WHO via IndexMundi; OOP % current health expenditure
+Japan,ambulance_ride,all,0,120,0,JPY,2019,https://www.la.emb-japan.go.jp/la/download/guide_living_en.pdf,0.3,Embassy of Japan living guide snippet; ambulance services free; guide year unclear
+Japan,insurance_copay_standard,all,0,120,30,percent,2019,https://www.la.emb-japan.go.jp/la/download/guide_living_en.pdf,0.3,Living guide snippet; residents pay 30pct medical expenses standard working age
+Japan,insurance_premium_kyokai_kenpo_average,all,0,120,10.0,percent,2019,https://kaikei.cc/news/item.htm?id=261202-kenpo-ryoritsu-r9-ronten&lang=en,0.3,Snippet; Kyokai Kenpo average rate 10.00pct FY2012 until FY2026 cut; total split employer/employee
+Japan,waiting_inpatient_within_1week_share,all,0,120,56,percent,2017,https://www.oecd.org/en/publications/waiting-times-for-health-services_242e3c8c-en/full-report/component-3.html,0.7,OECD waiting times; 2017 survey referral to hospitalization within 1 week
+Japan,waiting_inpatient_over_1month_share,all,0,120,13,percent,2017,https://www.oecd.org/en/publications/waiting-times-for-health-services_242e3c8c-en/full-report/component-3.html,0.7,OECD; waited more than 1 month
+Japan,cancer_stomach_inpatient_episode_avg,all,0,120,953595,JPY,2019,https://dm-net.co.jp/seido/11/,0.3,Diabetes network citing Japan Hospital Assoc 2019Q4 snippet; inpatient episode avg stomach; not annual
+Japan,cancer_colon_inpatient_episode_avg,all,0,120,924594,JPY,2019,https://dm-net.co.jp/seido/11/,0.3,Diabetes network citing Japan Hospital Assoc 2019Q4 snippet; inpatient episode avg colon; not annual
+Japan,cancer_rectum_inpatient_episode_avg,all,0,120,1022965,JPY,2019,https://dm-net.co.jp/seido/11/,0.3,Diabetes network citing Japan Hospital Assoc 2019Q4 snippet; inpatient episode avg rectum; not annual
+Japan,cancer_lung_inpatient_episode_avg,all,0,120,855040,JPY,2019,https://dm-net.co.jp/seido/11/,0.3,Diabetes network citing Japan Hospital Assoc 2019Q4 snippet; inpatient episode avg lung/bronchus; not annual
+Tokyo,nursing_home_special_monthly_low,all,0,120,80000,JPY,2025,https://joyn.tokyo/life-guide/society/nursing-home-care-in-japan,0.2,JoynTokyo 2025 snippet; tokuyo monthly range low
+Tokyo,nursing_home_special_monthly_high,all,0,120,150000,JPY,2025,https://joyn.tokyo/life-guide/society/nursing-home-care-in-japan,0.2,JoynTokyo 2025 snippet; tokuyo monthly range high
+Tokyo,nursing_home_private_monthly_start,all,0,120,200000,JPY,2025,https://joyn.tokyo/life-guide/society/nursing-home-care-in-japan,0.2,JoynTokyo snippet; fee-based yuryo monthly start Tokyo
+Tokyo,nursing_home_private_monthly_high,all,0,120,600000,JPY,2025,https://joyn.tokyo/life-guide/society/nursing-home-care-in-japan,0.2,JoynTokyo snippet; yuryo can exceed in Tokyo
+Portugal,gp_visit_public_sns_copay,all,0,120,4.5,EUR,2019,https://workinbraga.pt/saude,0.3,"SNS taxa moderadora GP; regime 2016-2022, snippet"
+Portugal,specialist_visit_public_sns_copay,all,0,120,7,EUR,2019,https://workinbraga.pt/saude,0.3,SNS taxa moderadora specialist; snippet
+Portugal,emergency_visit_public_sns_copay_polivalente,all,0,120,18,EUR,2019,https://as-tuas-ajudas.pt/saude/taxas-moderadoras,0.3,SNS urgency polivalente; Portaria 64-C/2016; snippet
+Portugal,emergency_visit_public_sns_copay_medico_cirurgica,all,0,120,16,EUR,2019,https://as-tuas-ajudas.pt/saude/taxas-moderadoras,0.3,SNS urgency medico-cirurgica; snippet
+Portugal,emergency_visit_public_sns_copay_basica,all,0,120,14,EUR,2019,https://as-tuas-ajudas.pt/saude/taxas-moderadoras,0.3,SNS urgency basica; snippet
+Portugal,mandatory_health_insurance_premium_sns,all,0,120,0,EUR,2019,https://workinbraga.pt/saude,0.3,"SNS tax-funded, no separate mandatory premium; copays above (snippet-based)"
+Lisbon,specialist_visit_private_medical,all,0,120,114.5,EUR,2026,https://www.cuf.pt/media/50902/download?inline,0.5,"CUF Belem medical specialty 104-125, midpoint; official price list 01.02.2026"
+Lisbon,specialist_visit_private_surgical,all,0,120,110.5,EUR,2026,https://www.cuf.pt/media/50902/download?inline,0.5,"CUF Belem surgical specialty 96-125, midpoint"
+Lisbon,psychotherapy_session_private,all,0,120,70,EUR,2026,https://www.cuf.pt/media/50902/download?inline,0.5,"CUF Belem Psychology 60-80, midpoint"
+Lisbon,ct_scan_private,all,0,120,285,EUR,2026,https://www.cuf.pt/media/50902/download?inline,0.5,"CUF Belem CT 190-380, midpoint"
+Lisbon,ultrasound_private,all,0,120,195,EUR,2026,https://www.cuf.pt/media/50902/download?inline,0.5,"CUF Belem ultrasound 100-290, midpoint"
+Lisbon,ecg_private,all,0,120,23,EUR,2026,https://www.cuf.pt/media/50902/download?inline,0.5,CUF Belem ECG
+Lisbon,echocardiogram_private,all,0,120,158,EUR,2026,https://www.cuf.pt/media/50902/download?inline,0.5,CUF Belem cardiac echo
+Lisbon,xray_private,all,0,120,211.5,EUR,2026,https://www.cuf.pt/media/50902/download?inline,0.5,"CUF Belem X-ray 38-385, midpoint"
+Lisbon,emergency_visit_private,all,0,120,135,EUR,2026,https://coveredabroad.com/guides/private-hospital-costs-lisbon/,0.3,CUF Descobertas urgent visit; aggregator page opened
+Lisbon,mri_scan_private,all,0,120,665,EUR,2026,https://coveredabroad.com/guides/private-hospital-costs-lisbon/,0.3,"CUF Descobertas MRI 400-930, midpoint"
+Lisbon,hospital_day_private_single_surgical,all,0,120,590,EUR,2026,https://coveredabroad.com/guides/private-hospital-costs-lisbon/,0.3,CUF Descobertas single room surgical per day
+Lisbon,hospital_day_private_single_medical,all,0,120,745,EUR,2026,https://coveredabroad.com/guides/private-hospital-costs-lisbon/,0.3,CUF Descobertas single room medical per day
+Lisbon,hospital_day_private_icu,all,0,120,1765,EUR,2026,https://coveredabroad.com/guides/private-hospital-costs-lisbon/,0.3,CUF Descobertas intensive care per day
+Lisbon,observation_unit_day_private,all,0,120,290,EUR,2026,https://coveredabroad.com/guides/private-hospital-costs-lisbon/,0.3,CUF Descobertas observation unit day
+Lisbon,gp_visit_private,all,0,120,39.5,EUR,2023,https://www.lusiadas.pt/sites/default/files/2023-03/Resumo_ADSE_Particulares_2023.pdf,0.5,Lusiadas ordinary medical consultation ADSE/particulares 2023
+Lisbon,specialist_visit_private_dermatology_gynecology_psychiatry,all,0,120,50,EUR,2023,https://www.lusiadas.pt/sites/default/files/2023-03/Resumo_ADSE_Particulares_2023.pdf,0.5,Lusiadas dermatology/gynecology/obstetrics/psychiatry/rheumatology
+Lisbon,pediatrics_visit_private,all,0,120,60,EUR,2023,https://www.lusiadas.pt/sites/default/files/2023-03/Resumo_ADSE_Particulares_2023.pdf,0.5,Lusiadas pediatrics
+Lisbon,mri_scan_private_lusiadas,all,0,120,405,EUR,2023,https://www.lusiadas.pt/sites/default/files/2023-03/Resumo_ADSE_Particulares_2023.pdf,0.5,"Lusiadas MRI/RMN 210-600, midpoint"
+Lisbon,ct_scan_private_lusiadas,all,0,120,233.46,EUR,2023,https://www.lusiadas.pt/sites/default/files/2023-03/Resumo_ADSE_Particulares_2023.pdf,0.5,"Lusiadas CT/TAC 102.50-364.41, midpoint"
+Lisbon,ultrasound_private_lusiadas,all,0,120,91.64,EUR,2023,https://www.lusiadas.pt/sites/default/files/2023-03/Resumo_ADSE_Particulares_2023.pdf,0.5,"Lusiadas ultrasound 37.50-145.77, midpoint"
+Lisbon,hospital_day_private_single_medical_lusiadas,all,0,120,213.7,EUR,2023,https://www.lusiadas.pt/sites/default/files/2023-03/Resumo_ADSE_Particulares_2023.pdf,0.5,Lusiadas private medical room per day
+Lisbon,hospital_day_private_icu_lusiadas,all,0,120,650,EUR,2023,https://www.lusiadas.pt/sites/default/files/2023-03/Resumo_ADSE_Particulares_2023.pdf,0.5,Lusiadas adult ICU per day
+Portugal,gp_visit_private_network,all,0,120,43.91,EUR,2025,https://www.cetelem.pt/documents/31514/20144276/Valores+de+Referencia_2025+-+Rede+Essencial.pdf/d0d690bf-8e22-1dc2-ec3d-9a8a9ca8c8cc?t=1763566858187,0.5,"AdvanceCare Rede Essencial mean GP/family medicine, range 17.50-60"
+Portugal,oncology_consultation_private_network,all,0,120,45.04,EUR,2025,https://www.cetelem.pt/documents/31514/20144276/Valores+de+Referencia_2025+-+Rede+Essencial.pdf/d0d690bf-8e22-1dc2-ec3d-9a8a9ca8c8cc?t=1763566858187,0.5,AdvanceCare oncology consultation mean
+Portugal,emergency_visit_private_network,all,0,120,66.78,EUR,2025,https://www.cetelem.pt/documents/31514/20144276/Valores+de+Referencia_2025+-+Rede+Essencial.pdf/d0d690bf-8e22-1dc2-ec3d-9a8a9ca8c8cc?t=1763566858187,0.5,AdvanceCare urgency mean
+Portugal,mri_brain_private_network,all,0,120,248.77,EUR,2025,https://www.cetelem.pt/documents/31514/20144276/Valores+de+Referencia_2025+-+Rede+Essencial.pdf/d0d690bf-8e22-1dc2-ec3d-9a8a9ca8c8cc?t=1763566858187,0.5,AdvanceCare brain MRI mean
+Portugal,ct_head_spine_private_network,all,0,120,120.82,EUR,2025,https://www.cetelem.pt/documents/31514/20144276/Valores+de+Referencia_2025+-+Rede+Essencial.pdf/d0d690bf-8e22-1dc2-ec3d-9a8a9ca8c8cc?t=1763566858187,0.5,AdvanceCare CT head/spine mean
+Portugal,ultrasound_abdominal_private_network,all,0,120,67.28,EUR,2025,https://www.cetelem.pt/documents/31514/20144276/Valores+de+Referencia_2025+-+Rede+Essencial.pdf/d0d690bf-8e22-1dc2-ec3d-9a8a9ca8c8cc?t=1763566858187,0.5,AdvanceCare abdominal ultrasound mean
+Portugal,rehabilitation_session_private_network,all,0,120,20.02,EUR,2025,https://www.cetelem.pt/documents/31514/20144276/Valores+de+Referencia_2025+-+Rede+Essencial.pdf/d0d690bf-8e22-1dc2-ec3d-9a8a9ca8c8cc?t=1763566858187,0.5,AdvanceCare physical medicine/rehabilitation session mean
+Portugal,cesarean_section_private_network,all,0,120,3990.79,EUR,2025,https://www.cetelem.pt/documents/31514/20144276/Valores+de+Referencia_2025+-+Rede+Essencial.pdf/d0d690bf-8e22-1dc2-ec3d-9a8a9ca8c8cc?t=1763566858187,0.5,"AdvanceCare elective cesarean package mean, range 2400-5775"
+Portugal,cataract_surgery_private_network,all,0,120,2074.8,EUR,2025,https://www.cetelem.pt/documents/31514/20144276/Valores+de+Referencia_2025+-+Rede+Essencial.pdf/d0d690bf-8e22-1dc2-ec3d-9a8a9ca8c8cc?t=1763566858187,0.5,AdvanceCare cataract phacoemulsification with IOL mean
+Portugal,inguinal_hernia_surgery_private_network,all,0,120,2075.67,EUR,2025,https://www.cetelem.pt/documents/31514/20144276/Valores+de+Referencia_2025+-+Rede+Essencial.pdf/d0d690bf-8e22-1dc2-ec3d-9a8a9ca8c8cc?t=1763566858187,0.5,AdvanceCare inguinal hernia with prosthesis mean
+Portugal,appendectomy_laparoscopic_private_network,all,0,120,2850.16,EUR,2025,https://www.cetelem.pt/documents/31514/20144276/Valores+de+Referencia_2025+-+Rede+Essencial.pdf/d0d690bf-8e22-1dc2-ec3d-9a8a9ca8c8cc?t=1763566858187,0.5,AdvanceCare laparoscopic appendectomy mean
+Portugal,blood_test_cbc_network,all,0,120,4.72,EUR,2025,https://www.cetelem.pt/documents/31514/20144276/Valores+de+Referencia_2025+-+Rede+Essencial.pdf/d0d690bf-8e22-1dc2-ec3d-9a8a9ca8c8cc?t=1763566858187,0.5,"AdvanceCare hemogram with platelets network price, not self-pay"
+Portugal,hospital_day_private_single_network,all,0,120,203.88,EUR,2025,https://www.cetelem.pt/documents/31514/20144276/Valores+de+Referencia_2025+-+Rede+Essencial.pdf/d0d690bf-8e22-1dc2-ec3d-9a8a9ca8c8cc?t=1763566858187,0.5,AdvanceCare single room per day mean
+Portugal,day_hospital_private_network,all,0,120,89.81,EUR,2025,https://www.cetelem.pt/documents/31514/20144276/Valores+de+Referencia_2025+-+Rede+Essencial.pdf/d0d690bf-8e22-1dc2-ec3d-9a8a9ca8c8cc?t=1763566858187,0.5,AdvanceCare day hospital mean
+Portugal,blood_test_cbc_private,all,0,120,32.5,EUR,2026,https://portugalmapped.com/healthcare-access/lab-tests-imaging-convencoes/,0.3,"Private hemogram/CBC 25-40, midpoint; snippet"
+Portugal,blood_test_biochemistry_private,all,0,120,65,EUR,2026,https://portugalmapped.com/healthcare-access/lab-tests-imaging-convencoes/,0.3,"Private biochemistry glucose/cholesterol/creatinine/ALT 45-85, midpoint; snippet"
+Lisbon,dental_consultation_private,all,0,120,36,EUR,2026,https://lusoinsider.com/pt/saude/dentista-portugal-precos/,0.3,"DECO Lisbon clinics mean, range 20-70; page opened, aggregator"
+Lisbon,dental_filling_composite_network,all,0,120,38,EUR,2026,https://lusoinsider.com/pt/saude/dentista-portugal-precos/,0.3,Restoration 3+ faces network price
+Lisbon,dental_root_canal_private,all,0,120,97.5,EUR,2026,https://lusoinsider.com/pt/saude/dentista-portugal-precos/,0.3,"Root canal/devitalization 85 (1 canal)-110 (3+), midpoint"
+Lisbon,dental_crown_ceramic_network,all,0,120,330,EUR,2026,https://lusoinsider.com/pt/saude/dentista-portugal-precos/,0.3,Ceramic crown network price
+Lisbon,dental_crown_on_implant_private,all,0,120,678,EUR,2026,https://lusoinsider.com/pt/saude/dentista-portugal-precos/,0.3,Crown on implant mean in clinics
+Lisbon,dental_implant_surgery_private,all,0,120,847,EUR,2026,https://lusoinsider.com/pt/saude/dentista-portugal-precos/,0.3,"Implant surgery only mean, range 500-2000"
+Lisbon,dental_implant_full_replacement_private,all,0,120,1600,EUR,2026,https://lusoinsider.com/pt/saude/dentista-portugal-precos/,0.3,"Implant+crown+consultations+X-rays mean, range ~920-3190"
+Lisbon,dental_cleaning_private,all,0,120,65,EUR,2026,https://portugalhandbook.com/dental-care-in-portugal-costs-clinics-and-private-insurance-add-ons/,0.3,"Cleaning/check-up 50-80 Lisbon/Porto, midpoint; snippet"
+Lisbon,dental_filling_composite_private,all,0,120,80,EUR,2026,https://portugalhandbook.com/dental-care-in-portugal-costs-clinics-and-private-insurance-add-ons/,0.3,"Composite filling 60-100, midpoint; snippet"
+Lisbon,dental_crown_ceramic_private,all,0,120,600,EUR,2026,https://portugalhandbook.com/dental-care-in-portugal-costs-clinics-and-private-insurance-add-ons/,0.3,"Ceramic/porcelain crown 500-700, midpoint; snippet"
+Portugal,knee_replacement_private,all,0,120,11500,EUR,2026,https://www.angolaexpert.com/tratamento-medico-em-portugal-custos-e-pagamentos-a-realidade-das-clinicas-privadas-em-portugal-para-pacientes-angolanos/,0.2,"Hip/knee prosthesis 8000-15000, midpoint; aggregator snippet"
+Lisbon,nursing_home_monthly,all,0,120,1300,EUR,2026,https://www.laresonline.pt/pt/blog/guia-para-os-residentes-de-lares-de-idosos-no-concelho-de-lisboa/,0.3,Average monthly fee Lisbon; snippet
+Lisbon,nursing_home_monthly_single_room,all,0,120,2000,EUR,2026,https://www.laresonline.pt/pt/blog/guia-para-os-residentes-de-lares-de-idosos-no-concelho-de-lisboa/,0.3,Single room approx; snippet
+Lisbon,ambulance_urban_trip_private,all,0,120,35,EUR,2022,https://clubenovobanco.pt/wp-content/uploads/2022/02/Tabela-de-Valores-2022-2Light-Healthcare-Solutions.pdf,0.3,Lisbon urban ambulance tariff 2022 table; snippet
+Portugal,private_health_insurance_monthly,all,0,120,100,EUR,2026,https://www.tejo-visa.com/resources/portugal-healthcare-costs-vs-us-what-d7-d8-d9-visa-holders-need-to-know,0.2,"Private plan 50-150/month, midpoint; snippet aggregator"
+Portugal,diabetes_hypertension_medications_annual_oop_proxy,all,0,120,180,EUR,2026,https://dev.to/expatcountdownhesr/healthcare-cost-shock-us-vs-portugal-spain-mexico-p72,0.2,PROXY not full treatment: age67 diabetes+hypertension meds/year scenario; snippet
+Portugal,diabetes_hypertension_specialist_copays_annual_proxy,all,0,120,150,EUR,2026,https://dev.to/expatcountdownhesr/healthcare-cost-shock-us-vs-portugal-spain-mexico-p72,0.2,PROXY specialist copays/year same scenario; snippet
+Portugal,oncology_followup_insurance_supplement_annual_proxy,all,0,120,600,EUR,2026,https://dev.to/expatcountdownhesr/healthcare-cost-shock-us-vs-portugal-spain-mexico-p72,0.2,PROXY not oncology treatment cost: SNS+private supplement from year2 after cancer history; snippet
+Portugal,insulin_monthly_oop_sns_proxy,all,0,120,20,EUR,2026,https://www.tejo-visa.com/resources/portugal-healthcare-costs-vs-us-what-d7-d8-d9-visa-holders-need-to-know,0.2,PROXY insulin with SNS 10-30/month midpoint; snippet
+Portugal,hypertension_medications_monthly_oop_proxy,all,0,120,10,EUR,2026,https://www.tejo-visa.com/resources/portugal-healthcare-costs-vs-us-what-d7-d8-d9-visa-holders-need-to-know,0.2,PROXY BP medications 5-15/month midpoint; snippet
+Portugal,health_expenditure_per_capita,all,0,120,2314,EUR,2019,https://www.oecd.org/content/dam/oecd/en/publications/reports/2021/12/portugal-country-health-profile-2021_298b45fc/8f3b0171-en.pdf,0.7,"OECD Country Health Profile 2021, 2019 value; PDF opened"
+Portugal,health_expenditure_share_gdp,all,0,120,9.5,percent,2019,https://www.oecd.org/content/dam/oecd/en/publications/reports/2021/12/portugal-country-health-profile-2021_298b45fc/8f3b0171-en.pdf,0.7,OECD 2019
+Portugal,out_of_pocket_share_current_health_expenditure,all,0,120,30.45,percent,2019,https://www.indexmundi.com/facts/portugal/indicator/SH.XPD.OOPC.CH.ZS,0.3,WHO via IndexMundi; snippet
+Portugal,waiting_time_cataract_surgery_median,all,0,120,119,days,2018,https://www.oecd.org/en/publications/waiting-times-for-health-services_242e3c8c-en/full-report/component-4.html,0.3,OECD median waiting 2018; snippet
+Portugal,waiting_time_hip_replacement_median,all,0,120,126,days,2018,https://www.oecd.org/en/publications/waiting-times-for-health-services_242e3c8c-en/full-report/component-4.html,0.3,OECD median 2018; snippet
+Portugal,waiting_time_knee_replacement_median,all,0,120,204,days,2018,https://www.oecd.org/en/publications/waiting-times-for-health-services_242e3c8c-en/full-report/component-4.html,0.3,OECD median 2018; snippet
+Portugal,waiting_time_hysterectomy_median,all,0,120,77,days,2018,https://www.oecd.org/en/publications/waiting-times-for-health-services_242e3c8c-en/full-report/component-4.html,0.3,OECD median 2018; snippet
+Lisbon,drug_metformin_pack_price,all,0,120,4.56,EUR,2026,https://afarmaciaonline.pt/metformina-generis-mg-1000-mg-x-60-comp-rev.html,0.5,Metformina Generis 1000mg x60; page opened
+Lisbon,drug_amlodipine_pack_price,all,0,120,6.67,EUR,2026,https://www.afarmaciaonline.pt/amlodipina-sandoz-mg-5-mg-x-60-comp.html,0.3,Amlodipina Sandoz 5mg x60; snippet
+Lisbon,drug_atorvastatin_pack_price,all,0,120,5.7,EUR,2026,https://www.afarmaciaonline.pt/atorvastatina-tecnigen-mg-20-mg-x-28-comp-revest.html,0.5,Atorvastatina Tecnigen 20mg x28; page opened
+Lisbon,drug_omeprazole_pack_price,all,0,120,8.49,EUR,2026,https://antigo.afarmaciaonline.pt/medicamentos/?price_min=0&price_max=10&pmax=60,0.3,Omeprazol Sandoz 20mg x56; catalogue snippet
+Lisbon,drug_paracetamol_pack_price,all,0,120,2.67,EUR,2026,https://antigo.afarmaciaonline.pt/medicamentos/?price_min=0&price_max=10&pmax=60,0.3,Paracetamol Pharmakern 1000mg x18; snippet
+Lisbon,drug_ibuprofen_pack_price,all,0,120,5.11,EUR,2026,https://antigo.afarmaciaonline.pt/medicamentos/?price_min=0&price_max=10&pmax=60,0.3,Ibuprofeno Farmoz 400mg x20; snippet
+Lisbon,drug_amoxicillin_pack_price,all,0,120,6.61,EUR,2026,http://app10.infarmed.pt/genericos/genericos_II/lista_genericos.php?tabela=disp&fonte=dci&escolha_dci=QW1veGljaWxpbmEgKyDBY2lkbyBjbGF2dWzibmljbw==,0.5,COMBO amoxicillin+clavulanic acid 875/125mg x16 INFARMED; pure amoxicillin not found
+Lisbon,drug_losartan_pack_price,all,0,120,8.4,EUR,2026,https://www.afarmaciaonline.pt/losartan-bluepharma-mg.html,0.3,Losartan Bluepharma 50mg x60; snippet
+Lisbon,drug_bisoprolol_pack_price,all,0,120,5.58,EUR,2026,https://antigo.afarmaciaonline.pt/medicamentos/?price_min=0&price_max=10&pmax=60,0.3,Bisoprolol Sandoz 5mg x56; snippet
+Lisbon,drug_levothyroxine_pack_price,all,0,120,3.64,EUR,2026,https://www.afarmaciaonline.pt/eutirox-100-mcg-x-60-comp.html,0.3,Eutirox 100mcg x60; snippet
+Lisbon,drug_salbutamol_pack_price,all,0,120,6.66,EUR,2026,https://www.farmaciamymed24.pt/produto/ventilan-inalador-100-mcg-d-200-doses-121,0.3,"Ventilan inhaler 100mcg/dose 200 doses, Lisbon pharmacy; snippet"
+Lisbon,drug_diclofenac_pack_price,all,0,120,4.92,EUR,2026,https://democms3.afarmaciaonline.pt/diclofenac-sandoz-mg-50-mg-x-60-comp-revest.html,0.3,Diclofenac Sandoz 50mg x60; snippet
+Lisbon,drug_azithromycin_pack_price,all,0,120,5.38,EUR,2026,https://antigo.afarmaciaonline.pt/medicamentos/?price_min=0&price_max=10&pmax=60,0.3,Azitromicina Farmoz 500mg x3; snippet
+Lisbon,drug_pantoprazole_pack_price,all,0,120,6.68,EUR,2026,https://antigo.afarmaciaonline.pt/medicamentos/?price_min=0&price_max=10&pmax=60,0.3,Pantoprazol Sandoz 20mg x56; snippet
+Lisbon,drug_enalapril_pack_price,all,0,120,8.34,EUR,2026,https://www.indice.eu/pt/medicamentos/medicamentos/enalapril-ciclum-20-mg-comprimidos/informacao-geral,0.3,Enalapril Ciclum 20mg x56 PVP; snippet
+Lisbon,drug_aspirin_pack_price,all,0,120,6.55,EUR,2026,https://antigo.afarmaciaonline.pt/medicamentos/?price_min=0&price_max=10&pmax=60,0.3,Aspirina GR 100mg x30; snippet
+Lisbon,drug_insulin_glargine_pack_price,all,0,120,50.2,EUR,2025,https://www.indice.eu/pt/medicamentos/medicamentos/lantus-solostar/informacao-geral,0.3,Lantus SoloStar 100UI/ml 5x3ml pens PVP rev.2025; snippet
+Lisbon,drug_sertraline_pack_price,all,0,120,6.37,EUR,2026,http://app10.infarmed.pt/genericos/genericos_II/lista_genericos.php?tabela=spr&fonte=dci&escolha_dci=U2VydHJhbGluYQ%3D%3D,0.3,Sertralina 100mg x56 INFARMED; snippet
+Lisbon,drug_cetirizine_pack_price,all,0,120,4.48,EUR,2026,https://www.indice.eu/pt/medicamentos/DCI/cetirizina/produtos-dci,0.3,Cetirizina oral solution 1mg/ml 150ml PVP (tablets PVP 0.00 in source); snippet
+Lisbon,drug_vitamin_d3_pack_price,all,0,120,5.51,EUR,2026,https://antigo.afarmaciaonline.pt/medicamentos/?price_min=0&price_max=10&pmax=60,0.3,Vigantol colecalciferol 0.5mg/ml 10ml drops; snippet
+Dubai,gp_visit_private,all,0,120,300,AED,2026,https://goprofiled.com/blogs/best-hospitals-in-dubai-complete-guide,0.2,Private GP 200-400 midpoint; aggregator opened
+Dubai,specialist_visit_private,all,0,120,600,AED,2026,https://goprofiled.com/blogs/best-hospitals-in-dubai-complete-guide,0.2,Private specialist 400-800 midpoint
+Dubai,gp_visit_public_dha_health_card,all,0,120,35,AED,2026,https://goprofiled.com/blogs/best-hospitals-in-dubai-complete-guide,0.2,DHA GP with health card 20-50 midpoint
+Dubai,specialist_visit_public_dha_health_card,all,0,120,75,AED,2026,https://goprofiled.com/blogs/best-hospitals-in-dubai-complete-guide,0.2,DHA specialist with health card 50-100 midpoint
+Dubai,emergency_visit_private,all,0,120,1000,AED,2026,https://goprofiled.com/blogs/best-hospitals-in-dubai-complete-guide,0.2,Private ER 500-1500 midpoint
+Dubai,emergency_visit_public_dha,all,0,120,125,AED,2026,https://goprofiled.com/blogs/best-hospitals-in-dubai-complete-guide,0.2,DHA ER 50-200 midpoint
+Dubai,ambulance_emergency_dha,all,0,120,0,AED,2026,https://goprofiled.com/blogs/best-hospitals-in-dubai-complete-guide,0.2,DHA ambulance in emergencies free
+Dubai,hospital_day_private_single_room,all,0,120,3500,AED,2026,https://goprofiled.com/blogs/best-hospitals-in-dubai-complete-guide,0.2,Private room 2000-5000/night midpoint
+Dubai,hospital_day_private_shared_room,all,0,120,1750,AED,2026,https://goprofiled.com/blogs/best-hospitals-in-dubai-complete-guide,0.2,Shared room 1000-2500/night midpoint
+Dubai,hospital_day_private_icu,all,0,120,10000,AED,2026,https://goprofiled.com/blogs/best-hospitals-in-dubai-complete-guide,0.2,ICU 5000-15000/night midpoint
+Dubai,hospital_day_public_dha_health_card,all,0,120,300,AED,2026,https://goprofiled.com/blogs/best-hospitals-in-dubai-complete-guide,0.2,DHA inpatient with health card 100-500/night midpoint
+Dubai,specialist_visit_american_hospital,all,0,120,600,AED,2026,https://goprofiled.com/blogs/best-hospitals-in-dubai-complete-guide,0.2,American Hospital Dubai consultation 400-800 midpoint
+Dubai,specialist_visit_mediclinic_city_hospital,all,0,120,550,AED,2026,https://goprofiled.com/blogs/best-hospitals-in-dubai-complete-guide,0.2,Mediclinic City Hospital consultation 400-700 midpoint
+Dubai,specialist_visit_saudi_german_hospital,all,0,120,375,AED,2026,https://goprofiled.com/blogs/best-hospitals-in-dubai-complete-guide,0.2,Saudi German Hospital Dubai consultation 250-500 midpoint
+Dubai,gp_visit_prime_hospital,all,0,120,300,AED,2026,https://goprofiled.com/blogs/best-hospitals-in-dubai-complete-guide,0.2,Prime Hospital consultation 200-400 midpoint
+Dubai,dha_health_card_annual,all,0,120,320,AED,2026,https://goprofiled.com/blogs/best-hospitals-in-dubai-complete-guide,0.2,DHA health card per year
+Dubai,waiting_time_outpatient_nonurgent_dubai_hospital,all,0,120,3,weeks,2026,https://goprofiled.com/blogs/best-hospitals-in-dubai-complete-guide,0.2,Dubai Hospital non-urgent outpatient wait 2-4 weeks midpoint
+Dubai,gp_visit_private_dcdc_from,all,0,120,249,AED,2026,https://doctorsclinicdubai.ae/blog/clinic-without-insurance-dubai,0.3,Doctors Clinic Diagnostic Center GP from; market 150-500; page opened
+Dubai,specialist_visit_private_dcdc,all,0,120,375,AED,2026,https://doctorsclinicdubai.ae/blog/clinic-without-insurance-dubai,0.3,DCDC specialist 250-500 midpoint; market 300-1000
+Dubai,blood_test_basic_panel_private_dcdc_from,all,0,120,150,AED,2026,https://doctorsclinicdubai.ae/blog/clinic-without-insurance-dubai,0.3,DCDC basic panel CBC/glucose/lipids/liver/kidney from; market 200-600
+Dubai,blood_test_basic_panel_market,all,0,120,400,AED,2026,https://doctorsclinicdubai.ae/blog/clinic-without-insurance-dubai,0.3,Dubai market basic blood panel 200-600 midpoint
+Dubai,ultrasound_private_dcdc_from,all,0,120,400,AED,2026,https://doctorsclinicdubai.ae/blog/clinic-without-insurance-dubai,0.3,DCDC ultrasound from; market 400-1200
+Dubai,mri_scan_private_dcdc_from,all,0,120,900,AED,2026,https://doctorsclinicdubai.ae/blog/clinic-without-insurance-dubai,0.3,DCDC MRI from; market 1500-5000
+Dubai,mri_scan_private_market,all,0,120,3250,AED,2026,https://doctorsclinicdubai.ae/blog/clinic-without-insurance-dubai,0.3,Dubai market MRI 1500-5000 midpoint
+Dubai,ct_scan_private_dcdc_from,all,0,120,600,AED,2026,https://doctorsclinicdubai.ae/blog/clinic-without-insurance-dubai,0.3,DCDC CT from; market 1000-4000
+Dubai,ct_scan_private_market,all,0,120,2500,AED,2026,https://doctorsclinicdubai.ae/blog/clinic-without-insurance-dubai,0.3,Dubai market CT 1000-4000 midpoint
+Dubai,ecg_private_dcdc_from,all,0,120,150,AED,2026,https://doctorsclinicdubai.ae/blog/clinic-without-insurance-dubai,0.3,DCDC ECG from; market 150-400
+Dubai,dental_cleaning_market,all,0,120,550,AED,2026,https://doctorsclinicdubai.ae/blog/clinic-without-insurance-dubai,0.3,Dubai market dental cleaning 300-800 midpoint
+Dubai,hospitalisation_day_private_market,all,0,120,9000,AED,2026,https://doctorsclinicdubai.ae/blog/clinic-without-insurance-dubai,0.3,Hospitalisation daily 3000-15000 midpoint
+Dubai,dental_consultation_mid_town,all,0,120,0,AED,2026,https://www.midtowndentalclinic.ae/prices/,0.5,Mid Town Dental Clinic Deira consultation; price list opened
+Dubai,dental_cleaning_scaling_polishing_mid_town,all,0,120,150,AED,2026,https://www.midtowndentalclinic.ae/prices/,0.5,Mid Town scaling/polishing
+Dubai,dental_filling_composite_mid_town,all,0,120,150,AED,2026,https://www.midtowndentalclinic.ae/prices/,0.5,Mid Town composite filling per tooth
+Dubai,dental_root_canal_mid_town,all,0,120,499,AED,2026,https://www.midtowndentalclinic.ae/prices/,0.5,Mid Town root canal per tooth
+Dubai,dental_extraction_simple_mid_town_from,all,0,120,99,AED,2026,https://www.midtowndentalclinic.ae/prices/,0.5,Mid Town simple extraction from
+Dubai,dental_crown_pfm_mid_town,all,0,120,299,AED,2026,https://www.midtowndentalclinic.ae/prices/,0.5,Mid Town PFM crown per tooth
+Dubai,dental_crown_zirconia_mid_town,all,0,120,499,AED,2026,https://www.midtowndentalclinic.ae/prices/,0.5,Mid Town zirconia crown per tooth
+Dubai,dental_implant_with_pfm_crown_mid_town,all,0,120,2999,AED,2026,https://www.midtowndentalclinic.ae/prices/,0.5,Mid Town implant incl PFM crown per tooth
+Dubai,dental_emergency_appointment_mid_town,all,0,120,499,AED,2026,https://www.midtowndentalclinic.ae/prices/,0.5,Mid Town emergency appointment
+Dubai,dental_consultation_top_smile,all,0,120,199,AED,2026,https://topsmiledentalclinic.com/affordable-dental-care-dubai/,0.3,Top Smile consultation; snippet
+Dubai,dental_cleaning_top_smile,all,0,120,250,AED,2026,https://topsmiledentalclinic.com/affordable-dental-care-dubai/,0.3,Top Smile cleaning; snippet
+Dubai,dental_filling_top_smile,all,0,120,200,AED,2026,https://topsmiledentalclinic.com/affordable-dental-care-dubai/,0.3,Top Smile filling; snippet
+Dubai,dental_root_canal_top_smile,all,0,120,800,AED,2026,https://topsmiledentalclinic.com/affordable-dental-care-dubai/,0.3,Top Smile root canal; snippet
+Dubai,dental_crown_zirconia_top_smile,all,0,120,1000,AED,2026,https://topsmiledentalclinic.com/affordable-dental-care-dubai/,0.3,Top Smile zirconia crown; snippet
+Dubai,dental_implant_top_smile_from,all,0,120,2999,AED,2026,https://topsmiledentalclinic.com/dental-services/,0.3,Top Smile implant from; snippet
+Dubai,dental_examination_truly,all,0,120,150,AED,2026,https://trulydental.ae/price-list,0.3,Truly Dental examination; snippet
+Dubai,dental_cleaning_scale_polish_truly,all,0,120,650,AED,2026,https://trulydental.ae/price-list,0.3,Truly scale/polish full mouth; snippet
+Dubai,dental_filling_composite_truly,all,0,120,775,AED,2026,https://trulydental.ae/price-list,0.3,Truly composite filling 550-1000 midpoint; snippet
+Dubai,dental_crown_ceramic_truly,all,0,120,3500,AED,2026,https://trulydental.ae/price-list,0.3,Truly porcelain/ceramic crown; snippet
+Dubai,dental_implant_with_crown_truly,all,0,120,3627,AED,2026,https://trulydental.ae/price-list,0.3,Truly implant+crown; snippet
+Dubai,cataract_surgery_private,all,0,120,12500,AED,2026,https://www.zavis.ai/directory/pricing/lists/procedures-covered-by-insurance/dubai,0.2,Zavis indicative 5000-20000 midpoint; aggregator snippet
+Dubai,appendectomy_laparoscopic_private,all,0,120,27500,AED,2026,https://www.zavis.ai/directory/pricing/lists/procedures-covered-by-insurance/dubai,0.2,Zavis indicative 15000-40000 midpoint
+Dubai,inguinal_hernia_surgery_private,all,0,120,27500,AED,2026,https://www.zavis.ai/directory/pricing/lists/procedures-covered-by-insurance/dubai,0.2,Zavis indicative 15000-40000 midpoint
+Dubai,cesarean_section_private,all,0,120,34000,AED,2026,https://www.zavis.ai/directory/pricing/lists/procedures-covered-by-insurance/dubai,0.2,Zavis indicative 18000-50000 midpoint
+Dubai,knee_replacement_total_private,all,0,120,70000,AED,2026,https://www.zavis.ai/directory/pricing/lists/procedures-covered-by-insurance/dubai,0.2,Zavis indicative 40000-100000 midpoint
+UAE,appendectomy_private_guide,all,0,120,22500,AED,2026,https://teamtitanjunkremoval.com/planned-hospital-treatment-in-the-uae-2026-appointments-cost-estimates-and-insurance-approvals/,0.2,Guide appendectomy 15000-30000 midpoint; snippet
+UAE,hernia_repair_private_guide,all,0,120,20000,AED,2026,https://teamtitanjunkremoval.com/planned-hospital-treatment-in-the-uae-2026-appointments-cost-estimates-and-insurance-approvals/,0.2,Guide hernia repair 12000-28000 midpoint; snippet
+UAE,knee_replacement_package_premium_guide,all,0,120,75960,AED,2026,https://teamtitanjunkremoval.com/planned-hospital-treatment-in-the-uae-2026-appointments-cost-estimates-and-insurance-approvals/,0.2,Single knee replacement 7-day premium package; snippet
+UAE,cesarean_section_private_guide,all,0,120,15500,AED,2026,https://teamtitanjunkremoval.com/planned-hospital-treatment-in-the-uae-2026-appointments-cost-estimates-and-insurance-approvals/,0.2,Guide cesarean 10499-20500 midpoint approx; snippet
+Dubai,childbirth_natural_private,all,0,120,20000,AED,2026,https://doctorsinemirates.com/blog/complete-guide-to-healthcare-in-dubai-for-expats-2026,0.2,Maternity natural 10000-30000 midpoint; snippet
+Dubai,psychotherapy_session_private,all,0,120,700,AED,2026,https://doctorsinemirates.com/blog/complete-guide-to-healthcare-in-dubai-for-expats-2026,0.2,Psychologist/psychiatrist session 400-1000 midpoint; snippet
+Dubai,ambulance_nonurgent_transport,all,0,120,350,AED,2026,https://doctorsinemirates.com/blog/complete-guide-to-healthcare-in-dubai-for-expats-2026,0.2,Non-urgent transport 200-500 midpoint; emergency free; snippet
+Dubai,mandatory_health_insurance_ebp_premium_annual,all,0,120,650,AED,2025,https://www.madena.ae/guides/health-insurance-in-the-uae,0.3,DHA Essential Benefits Plan band 550-750 +VAT from 01.01.2025 midpoint; snippet; 2019 premium not found
+Dubai,mandatory_health_insurance_ebp_insurer_price_annual,all,0,120,734.5,AED,2025,https://medicalinsurance.ae/guides/health-insurance-cost/,0.3,EBP insurer prices 643-826 incl VAT/Basmah midpoint; snippet
+Dubai,mandatory_insurance_fine_uncovered_employee_monthly_from,all,0,120,500,AED,2026,https://doctorsclinicdubai.ae/blog/clinic-without-insurance-dubai,0.3,Fine from 500/month per uncovered employee; page opened
+UAE,out_of_pocket_share_current_health_expenditure,all,0,120,12.51,percent,2019,https://www.indexmundi.com/facts/united-arab-emirates/indicator/SH.XPD.OOPC.CH.ZS,0.3,"WHO via IndexMundi; snippet. Per-capita in AED not found (only USD, not converted)"
+UAE,nursing_home_residential_monthly,all,0,120,16500,AED,2026,https://digiflow.ae/lifestyle/caring-for-elderly-parents-in-uae/,0.2,Residential/assisted living 8000-25000/month midpoint; snippet
+UAE,elderly_home_care_monthly,all,0,120,8000,AED,2026,https://digiflow.ae/lifestyle/caring-for-elderly-parents-in-uae/,0.2,Home care 4000-12000/month midpoint; snippet
+UAE,rehabilitation_physiotherapy_home_session,all,0,120,325,AED,2026,https://digiflow.ae/lifestyle/caring-for-elderly-parents-in-uae/,0.2,Physiotherapy at home 300-350/session midpoint; snippet
+UAE,diabetes_treatment_annual_per_patient,all,0,120,20700,AED,2026,https://aafiyahcare.clinic/blog/uae-chronic-disease-silent-crisis,0.2,Average annual diabetes treatment UAE; snippet aggregator
+Dubai,diabetes_spending_annual_per_patient,all,0,120,35500,AED,2026,https://aafiyahcare.clinic/blog/uae-chronic-disease-silent-crisis,0.2,Dubai-specific spending per diabetic patient; snippet
+Dubai,diabetes_management_package_annual_jts,all,0,120,4399,AED,2026,https://jtsmedicalcentre.com/doctor-facility/annual-diabetes-management-package/,0.3,JTS Annual Diabetes Management Package; snippet
+Dubai,drug_metformin_pack_price,all,0,120,14.5,AED,2026,https://deliveroo.ae/en/menu/Dubai/jumeirah-village-circle/med-7-sondons-pharmacy/?day=today&geohash=thrnyg54tjj1&time=ASAP&category_id=%23AISLE-x6luydj78zni&source=explore_tab_aisles_grid&linked_request_uuid=532987b5-00bb-4efc-b947-0bcaf96b0b1e,0.5,Glucophage 850mg x30 Med Care JVC; page opened
+Dubai,drug_amlodipine_pack_price,all,0,120,43.5,AED,2026,https://www.talabat.com/uae/grocery/773312/med-x-pharmacy-nad-al-sheba-1/medicines/chronic-medicines?aid=1263&page=2,0.5,Amvasc 5mg x30 MedX Dubai; page opened
+Dubai,drug_atorvastatin_pack_price,all,0,120,121.5,AED,2026,https://www.talabat.com/uae/grocery/773312/med-x-pharmacy-nad-al-sheba-1/medicines/chronic-medicines?aid=1263&page=2,0.5,Ateroz 40mg x30 MedX Dubai; page opened
+Dubai,drug_omeprazole_pack_price,all,0,120,52,AED,2026,https://deliveroo.ae/menu/dubai/dubai-badaa/umm-al-qura-pharmacy/?category_id=939593278&source=top_level&linked_request_uuid=013feb8d-daa8-4945-b0cf-bf7253499b47,0.3,Omiz 20mg x14 Umm Al Qura Dubai; snippet (other pharmacy 23)
+Dubai,drug_paracetamol_pack_price,all,0,120,13,AED,2026,https://deliveroo.ae/menu/dubai/dubai-badaa/umm-al-qura-pharmacy/?category_id=939593278&source=top_level&linked_request_uuid=013feb8d-daa8-4945-b0cf-bf7253499b47,0.3,Panadol Advance 500mg x24 Dubai; snippet
+Dubai,drug_ibuprofen_pack_price,all,0,120,16.5,AED,2026,https://deliveroo.ae/menu/dubai/dubai-badaa/umm-al-qura-pharmacy/?category_id=939593278&source=top_level&linked_request_uuid=013feb8d-daa8-4945-b0cf-bf7253499b47,0.3,Brufen 400mg x30 Dubai; snippet
+Dubai,drug_amoxicillin_pack_price,all,0,120,36,AED,2026,https://deliveroo.ae/en/menu/Dubai/jumeirah-village-circle/med-7-sondons-pharmacy/?day=today&geohash=thrnyg54tjj1&time=ASAP&category_id=%23AISLE-x6luydj78zni&source=explore_tab_aisles_grid&linked_request_uuid=532987b5-00bb-4efc-b947-0bcaf96b0b1e,0.3,Ospamox amoxicillin 1000mg x16 Dubai pharmacy; snippet
+Dubai,drug_losartan_pack_price,all,0,120,62,AED,2026,https://deliveroo.ae/en/menu/Dubai/jumeirah-village-circle/med-7-sondons-pharmacy/?day=today&geohash=thrnyg54tjj1&time=ASAP&category_id=%23AISLE-x6luydj78zni&source=explore_tab_aisles_grid&linked_request_uuid=532987b5-00bb-4efc-b947-0bcaf96b0b1e,0.3,Sartan 100mg x30 Dubai pharmacy; snippet
+Dubai,drug_bisoprolol_pack_price,all,0,120,34,AED,2026,https://www.talabat.com/uae/grocery/773312/med-x-pharmacy-nad-al-sheba-1/medicines/chronic-medicines?aid=1263&page=2,0.5,Concor 5mg x30 MedX Dubai; page opened
+Dubai,drug_levothyroxine_pack_price,all,0,120,29.5,AED,2026,https://deliveroo.ae/en/menu/Dubai/jumeirah-village-circle/med-7-sondons-pharmacy/?day=today&geohash=thrnyg54tjj1&time=ASAP&category_id=%23AISLE-x6luydj78zni&source=explore_tab_aisles_grid&linked_request_uuid=532987b5-00bb-4efc-b947-0bcaf96b0b1e,0.5,Euthyrox 100mcg x100 Med Care JVC; page opened
+Dubai,drug_salbutamol_pack_price,all,0,120,46,AED,2026,https://www.medxpharmacy.com/product/ventolin-evohaler-100mcg-metered-dose-inhaler-200-doses/,0.3,Ventolin Evohaler 100mcg 200 doses MedX UAE; snippet
+Dubai,drug_diclofenac_pack_price,all,0,120,35.5,AED,2026,https://deliveroo.ae/en/menu/Dubai/jumeirah-village-circle/med-7-sondons-pharmacy/?day=today&geohash=thrnyg54tjj1&time=ASAP&category_id=%23AISLE-x6luydj78zni&source=explore_tab_aisles_grid&linked_request_uuid=532987b5-00bb-4efc-b947-0bcaf96b0b1e,0.3,Emifenac diclofenac 50mg x20 Dubai pharmacy; snippet
+Dubai,drug_azithromycin_pack_price,all,0,120,81,AED,2026,https://deliveroo.ae/en/menu/Dubai/jumeirah-village-circle/med-7-sondons-pharmacy/?day=today&geohash=thrnyg54tjj1&time=ASAP&category_id=%23AISLE-x6luydj78zni&source=explore_tab_aisles_grid&linked_request_uuid=532987b5-00bb-4efc-b947-0bcaf96b0b1e,0.3,Zithromax 250mg x6 Dubai pharmacy; snippet
+Dubai,drug_pantoprazole_pack_price,all,0,120,80.5,AED,2026,https://deliveroo.ae/en/menu/Dubai/jumeirah-village-circle/med-7-sondons-pharmacy/?day=today&geohash=thrnyg54tjj1&time=ASAP&category_id=%23AISLE-x6luydj78zni&source=explore_tab_aisles_grid&linked_request_uuid=532987b5-00bb-4efc-b947-0bcaf96b0b1e,0.3,Pantoloc 40mg x30 Dubai pharmacy; snippet
+Dubai,drug_enalapril_pack_price,all,0,120,27.5,AED,2019,https://consultingwallah.com/drugs/enalapril.html,0.3,"Enapril enalapril maleate 10mg x30 public price, registry upd.2019-09-19; snippet aggregator"
+Dubai,drug_aspirin_pack_price,all,0,120,19.5,AED,2026,https://www.talabat.com/uae/pharmacy/783717/zest-pharmacy-madinat-khalifa-a/product/أسبرين-بروتكت-30-حبة-لحماية-القلب/s/1000654?aid=6490,0.3,Aspirin Protect 100mg x30 Talabat UAE; snippet
+Dubai,drug_insulin_glargine_pack_price,all,0,120,391.5,AED,2026,https://deliveroo.ae/en/menu/Dubai/jumeirah-village-circle/med-7-sondons-pharmacy/?day=today&geohash=thrnyg54tjj1&time=ASAP&category_id=%23AISLE-x6luydj78zni&source=explore_tab_aisles_grid&linked_request_uuid=532987b5-00bb-4efc-b947-0bcaf96b0b1e,0.3,Lantus Solostar 100IU/ml 5x3ml pens Dubai pharmacy; snippet
+Dubai,drug_sertraline_pack_price,all,0,120,273,AED,2026,https://uae.tdawi.com/en-ae/lustral-50-mg-20-tablets,0.3,Lustral sertraline 50mg x20 Tdawi UAE; snippet
+Dubai,drug_cetirizine_pack_price,all,0,120,9,AED,2026,https://deliveroo.ae/en/menu/Dubai/jumeirah-village-circle/med-7-sondons-pharmacy/?day=today&geohash=thrq839zn05g&time=ASAP&category_id=%23AISLE-x6luydj78zni&source=explore_tab_aisles_grid&linked_request_uuid=32d6bd2b-bb2d-4bca-a6b6-e3a5e66ce101,0.3,Artiz cetirizine 10mg x10 Med Care JVC Dubai; snippet
+Dubai,drug_vitamin_d3_pack_price,all,0,120,67.2,AED,2026,https://www.lifepharmacy.com/product/solgar-vitamin-d3-10000-iu-cholecalciferol-softgels-120-s,0.3,Solgar Vitamin D3 10000IU x120 Life Pharmacy; snippet

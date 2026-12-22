@@ -1,0 +1,117 @@
+# World pack: Kyiv, starting 1 January 2019.
+#
+# IMPORTANT: every number below marked provenance = "placeholder" is an engineering guess made so
+# the engine can run end to end. It is NOT measured data. The data pipeline replaces these with
+# real figures (State Statistics Service of Ukraine, National Bank of Ukraine, Kyiv open data,
+# OpenStreetMap, archived price pages) and flips provenance to "real" or "derived" per entry.
+# District names and the left/right bank split are real; weights and price indices are placeholders.
+
+name = "kyiv-2019"
+start = "2019-01-01"
+currency = "UAH"
+
+# Price level on 1 January of each year, base 2019 = 1.0, chained from Ukrainian CPI December-on-December
+# (4.1% 2019, 5.0% 2020, 10.0% 2021, 26.6% 2022, 5.1% 2023, 12.0% 2024, 8.0% 2025; index.minfin.com.ua, NBU).
+# 2026 uses the 11.8% reading (confidence 0.5). Source table: data/world/research/duet-round2/block1-indices-2019-2025.csv.
+[inflation]
+2019 = 1.000
+2020 = 1.041
+2021 = 1.093
+2022 = 1.202
+2023 = 1.522
+2024 = 1.600
+2025 = 1.792
+2026 = 1.935
+
+[demographics]
+# Founding population is adults only for now; children and births come with the family model.
+age_bands = [
+  { min = 18, max = 29, weight = 0.20 },
+  { min = 30, max = 44, weight = 0.30 },
+  { min = 45, max = 59, weight = 0.24 },
+  { min = 60, max = 74, weight = 0.18 },
+  { min = 75, max = 85, weight = 0.08 },
+]
+female_share = 0.54
+homeowner_share = 0.60
+# Gompertz mortality, annual hazard = a * exp(b * age). Roughly human-shaped, not calibrated to Ukraine.
+mortality_a = 0.00004
+mortality_b = 0.093
+# Net pay as a share of gross (approx. 18% income tax + 1.5% military levy in 2019; verify).
+net_wage_ratio = 0.805
+savings_months_median = 1.5
+savings_months_sigma = 0.9
+standard_wage_uah = 9000.0
+premium_wage_uah = 45000.0
+provenance = "placeholder"
+
+[labor]
+# Chance per hour of searching that an offer turns up.
+find_rate_per_hour = 0.04
+provenance = "placeholder"
+
+[names]
+female = ["Олена", "Ірина", "Наталія", "Оксана", "Катерина", "Тетяна", "Світлана", "Юлія", "Анна", "Марія", "Дарія", "Ольга", "Вікторія", "Галина", "Людмила"]
+male = ["Олександр", "Андрій", "Дмитро", "Сергій", "Володимир", "Микола", "Ігор", "Максим", "Тарас", "Богдан", "Юрій", "Василь", "Артем", "Роман", "Павло"]
+surname = ["Шевченко", "Коваленко", "Бондаренко", "Ткаченко", "Кравченко", "Мельник", "Бойко", "Мороз", "Лисенко", "Савченко", "Марченко", "Петренко", "Гриценко", "Поліщук", "Ковальчук", "Пономаренко", "Руденко", "Савчук", "Клименко", "Зінченко"]
+
+# The ten districts of Kyiv. Left bank of the Dnipro: Darnytskyi, Desnianskyi, Dniprovskyi.
+[[district]]
+id = "pecherskyi"
+name = "Pecherskyi"
+weight = 1.0
+price_index = 1.35
+
+[[district]]
+id = "shevchenkivskyi"
+name = "Shevchenkivskyi"
+weight = 1.0
+price_index = 1.25
+
+[[district]]
+id = "podilskyi"
+name = "Podilskyi"
+weight = 1.0
+price_index = 1.05
+
+[[district]]
+id = "holosiivskyi"
+name = "Holosiivskyi"
+weight = 1.0
+price_index = 1.05
+
+[[district]]
+id = "solomianskyi"
+name = "Solomianskyi"
+weight = 1.0
+price_index = 1.00
+
+[[district]]
+id = "obolonskyi"
+name = "Obolonskyi"
+weight = 1.0
+price_index = 0.95
+
+[[district]]
+id = "dniprovskyi"
+name = "Dniprovskyi"
+weight = 1.0
+price_index = 0.95
+
+[[district]]
+id = "darnytskyi"
+name = "Darnytskyi"
+weight = 1.0
+price_index = 0.85
+
+[[district]]
+id = "sviatoshynskyi"
+name = "Sviatoshynskyi"
+weight = 1.0
+price_index = 0.85
+
+[[district]]
+id = "desnianskyi"
+name = "Desnianskyi"
+weight = 1.0
+price_index = 0.80

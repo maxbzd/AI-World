@@ -1,0 +1,602 @@
+# Minds (language models) that can play residents. No secrets here: each entry names the
+# environment variable that holds its API key.
+#
+#   PowerShell:  $env:GROQ_API_KEY = "..."      $env:GOOGLE_API_KEY = "..."
+#   bash:        export GROQ_API_KEY=...        export GOOGLE_API_KEY=...
+#
+# NOTE: Google AI Studio's free tier allows only about 20 requests per day per model (observed 429:
+# 'generate_content_free_tier_requests, limit: 20'), so the Gemini entries are for spot checks, not runs.
+# Use one with --mind NAME, or share the population between several with --mind mix:NAME1,NAME2
+# (resident N is played by mind (N-1) mod count: the same people with different brains).
+# rpm / tpm = requests and tokens per minute the plan allows; the client spaces calls to stay
+# under them (Groq's free tier showed 8000 tokens per minute and 1000 requests per day on gpt-oss-20b).
+
+[[mind]]
+name = "groq-gpt-oss-20b"
+base_url = "https://api.groq.com/openai/v1"
+model = "openai/gpt-oss-20b"
+api_key_env = "GROQ_API_KEY"
+rpm = 30
+tpm = 7000
+extra = { reasoning_effort = "low" }
+
+[[mind]]
+name = "groq-gpt-oss-120b"
+base_url = "https://api.groq.com/openai/v1"
+model = "openai/gpt-oss-120b"
+api_key_env = "GROQ_API_KEY"
+rpm = 30
+tpm = 7000
+extra = { reasoning_effort = "low" }
+
+[[mind]]
+name = "groq-qwen3.8-27b"
+base_url = "https://api.groq.com/openai/v1"
+model = "qwen/qwen3.8-27b"
+api_key_env = "GROQ_API_KEY"
+rpm = 30
+tpm = 5000
+
+[[mind]]
+name = "gemini-flash-lite"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemini-3.5-flash-lite"
+api_key_env = "GOOGLE_API_KEY"
+rpm = 15
+tpm = 200000
+
+[[mind]]
+name = "gemini-flash"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemini-3.8-flash"
+api_key_env = "GOOGLE_API_KEY"
+rpm = 10
+tpm = 200000
+
+# AgentRouter (agentrouter.org): third-party gateway. Official docs were not available to check;
+# per third-party guides it offers an OpenAI-compatible API at /v1. Its site is behind a bot-check
+# (Aliyun WAF) and, per unverified reports, may accept only specific coding clients: it may refuse
+# this client. Run `models --provider agentrouter` on your own machine to see what the key can use,
+# then put a model id below and try `probe --mind agentrouter`.
+[[mind]]
+name = "agentrouter"
+paid = true
+base_url = "https://agentrouter.org/v1"
+model = ""
+api_key_env = "AGENTROUTER_API_KEY"
+rpm = 20
+
+# CrowLLM (crowllm.com): hosted gateway, one key for many vendors, OpenAI-compatible at /v1.
+# The model catalogue is public: GET https://crowllm.com/v1/models. Models ending in ":free" cost
+# nothing; the rest are billed per token from a wallet and need the "pro" group. Measured 24h
+# latency on its public price list is long for many models (tens of seconds), so the client
+# timeout is generous. Tested: the free group is limited to 10 requests per minute PER KEY (shared by
+# all models), hence rpm = 8 and a shared rate_group; paid models answer 503 model_not_found until
+# the wallet or a plan enables the pro group; laguna-xs-2.1:free gave valid JSON, nemotron-lightning
+# often returned truncated JSON.
+[[mind]]
+name = "crow-laguna-free"
+title = "Laguna XS 2.1"
+base_url = "https://crowllm.com/v1"
+model = "laguna-xs-2.1:free"
+api_key_env = "CROWLLM_API_KEY"
+rpm = 8
+rate_group = "crowllm"
+timeout_secs = 120
+
+[[mind]]
+name = "crow-nemotron-lightning-free"
+title = "Nemotron Lightning"
+base_url = "https://crowllm.com/v1"
+model = "nemotron-3.5-lightning-30b-a3b:free"
+api_key_env = "CROWLLM_API_KEY"
+rpm = 8
+rate_group = "crowllm"
+timeout_secs = 120
+
+[[mind]]
+name = "crow-deepseek-v4-flash"
+paid = true
+base_url = "https://crowllm.com/v1"
+model = "deepseek-v4-flash"
+api_key_env = "CROWLLM_API_KEY"
+rpm = 8
+rate_group = "crowllm"
+timeout_secs = 120
+
+[[mind]]
+name = "crow-haiku-5-5"
+paid = true
+base_url = "https://crowllm.com/v1"
+model = "claude-haiku-5-5"
+api_key_env = "CROWLLM_API_KEY"
+rpm = 8
+rate_group = "crowllm"
+timeout_secs = 120
+
+# A strong, expensive model for rare high-stakes calls (character creation, crises, deep reflection).
+[[mind]]
+name = "crow-opus-5-5"
+paid = true
+base_url = "https://crowllm.com/v1"
+model = "claude-opus-5-5"
+api_key_env = "CROWLLM_API_KEY"
+rpm = 8
+rate_group = "crowllm"
+timeout_secs = 180
+
+# OneAIAPIKey (oneaiapikey.com): another third-party gateway. API host is api.oneaiapikey.com (not the
+# site). Read from its published terms: an API key requires the paid "Verified Go" membership
+# ($5/month, manual activation 1-8 hours), limited to 300 requests and 10M tokens per day; the $10
+# signup credit works only for Verified Go members (PAYG, enabled on request). The free model lane
+# is for the browser apps only. Run `models --provider oneaiapikey` once you have a key, then pick a model.
+[[mind]]
+name = "oneaiapikey"
+paid = true
+base_url = "https://api.oneaiapikey.com/v1"
+model = ""
+api_key_env = "ONEAIAPIKEY_API_KEY"
+rpm = 5
+timeout_secs = 120
+
+# Coarena Model API (coarena.ai): OpenAI-compatible at /api/v1 (Anthropic-style at /api). Documented
+# openly; the model list needs no key. Free tier (verified with a key): up to $1 of usage per day on
+# four models only (GPT-6 Luna, Gemini 3.8 Flash, DeepSeek V4.1 Flash 1017, Ergo 1.0), 10 requests
+# per minute, 2 at once; credits (40% off) unlock the other models. WARNING, observed: asking for
+# deepseek-v4-1-flash-1017 returned replies labelled model "gpt-6-luna" every time, so it is not
+# listed here. The client records any such mismatch (`ПОДМЕНА МОДЕЛИ` in the usage line).
+[[mind]]
+name = "coarena-gpt-6-luna"
+base_url = "https://coarena.ai/api/v1"
+model = "gpt-6-luna"
+api_key_env = "COARENA_API_KEY"
+rpm = 8
+rate_group = "coarena"
+max_tokens = 3000
+timeout_secs = 120
+
+[[mind]]
+name = "coarena-gemini-3-8-flash"
+base_url = "https://coarena.ai/api/v1"
+model = "gemini-3-8-flash"
+api_key_env = "COARENA_API_KEY"
+rpm = 8
+rate_group = "coarena"
+max_tokens = 3000
+timeout_secs = 120
+
+[[mind]]
+name = "coarena-ergo-1-0"
+base_url = "https://coarena.ai/api/v1"
+model = "ergo-1-0"
+api_key_env = "COARENA_API_KEY"
+rpm = 8
+rate_group = "coarena"
+max_tokens = 3000
+timeout_secs = 120
+
+# Numes (numes.ai): OpenAI-compatible gateway over independent verified providers, API at
+# api.numes.ai (not the site host). Pay per request from a prepaid USD or BTC balance; keys are bound
+# to a currency. GET /models lists 127 models, of which only two are free (":free"): ergo-1.0 and
+# deepseek-v4.1-flash. Numes says it never stores prompts or replies, but the provider that serves a
+# request does receive the messages. Automatic failover stays within the same model.
+[[mind]]
+name = "numes-ergo-free"
+base_url = "https://api.numes.ai/api/v1"
+model = "amazon/ergo-1.0:free"
+api_key_env = "NUMES_API_KEY"
+rpm = 8
+rate_group = "numes"
+max_tokens = 3000
+timeout_secs = 120
+
+[[mind]]
+name = "numes-deepseek-free"
+base_url = "https://api.numes.ai/api/v1"
+model = "deepseek/deepseek-v4.1-flash:free"
+api_key_env = "NUMES_API_KEY"
+rpm = 8
+rate_group = "numes"
+max_tokens = 3000
+timeout_secs = 120
+
+# ---- Дополнительные ключи тех же сервисов (старые записи для CLI) ----
+# Ключи 2 и 3 лежат в переменных окружения среды: GROQ_API_KEY_2, COARENA_API_KEY_2, GOOGLE_API_KEY_2 и т.д.
+# В игре лимиты модели общие для всех ключей. Квоты провайдера могут быть общими на весь аккаунт.
+[[mind]]
+name = "groq-gpt-oss-20b-k2"
+base_url = "https://api.groq.com/openai/v1"
+model = "openai/gpt-oss-20b"
+api_key_env = "GROQ_API_KEY_2"
+rpm = 30
+tpm = 7000
+extra = { reasoning_effort = "low" }
+rate_group = "groq-k2"
+
+[[mind]]
+name = "groq-gpt-oss-20b-k3"
+base_url = "https://api.groq.com/openai/v1"
+model = "openai/gpt-oss-20b"
+api_key_env = "GROQ_API_KEY_3"
+rpm = 30
+tpm = 7000
+extra = { reasoning_effort = "low" }
+rate_group = "groq-k3"
+
+[[mind]]
+name = "groq-gpt-oss-120b-k2"
+base_url = "https://api.groq.com/openai/v1"
+model = "openai/gpt-oss-120b"
+api_key_env = "GROQ_API_KEY_2"
+rpm = 30
+tpm = 7000
+extra = { reasoning_effort = "low" }
+rate_group = "groq-k2"
+
+[[mind]]
+name = "groq-gpt-oss-120b-k3"
+base_url = "https://api.groq.com/openai/v1"
+model = "openai/gpt-oss-120b"
+api_key_env = "GROQ_API_KEY_3"
+rpm = 30
+tpm = 7000
+extra = { reasoning_effort = "low" }
+rate_group = "groq-k3"
+
+[[mind]]
+name = "groq-qwen3.8-27b-k2"
+base_url = "https://api.groq.com/openai/v1"
+model = "qwen/qwen3.8-27b"
+api_key_env = "GROQ_API_KEY_2"
+rpm = 30
+tpm = 5000
+rate_group = "groq-k2"
+
+[[mind]]
+name = "groq-qwen3.8-27b-k3"
+base_url = "https://api.groq.com/openai/v1"
+model = "qwen/qwen3.8-27b"
+api_key_env = "GROQ_API_KEY_3"
+rpm = 30
+tpm = 5000
+rate_group = "groq-k3"
+
+[[mind]]
+name = "gemini-flash-lite-k2"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemini-3.5-flash-lite"
+api_key_env = "GOOGLE_API_KEY_2"
+rpm = 15
+tpm = 200000
+rate_group = "google-k2"
+
+[[mind]]
+name = "gemini-flash-lite-k3"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemini-3.5-flash-lite"
+api_key_env = "GOOGLE_API_KEY_3"
+rpm = 15
+tpm = 200000
+rate_group = "google-k3"
+
+[[mind]]
+name = "gemini-flash-k2"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemini-3.8-flash"
+api_key_env = "GOOGLE_API_KEY_2"
+rpm = 10
+tpm = 200000
+rate_group = "google-k2"
+
+[[mind]]
+name = "gemini-flash-k3"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemini-3.8-flash"
+api_key_env = "GOOGLE_API_KEY_3"
+rpm = 10
+tpm = 200000
+rate_group = "google-k3"
+
+[[mind]]
+name = "coarena-gpt-6-luna-k2"
+base_url = "https://coarena.ai/api/v1"
+model = "gpt-6-luna"
+api_key_env = "COARENA_API_KEY_2"
+rpm = 8
+max_tokens = 3000
+timeout_secs = 120
+rate_group = "coarena-k2"
+
+[[mind]]
+name = "coarena-gpt-6-luna-k3"
+base_url = "https://coarena.ai/api/v1"
+model = "gpt-6-luna"
+api_key_env = "COARENA_API_KEY_3"
+rpm = 8
+max_tokens = 3000
+timeout_secs = 120
+rate_group = "coarena-k3"
+
+[[mind]]
+name = "coarena-gemini-3-8-flash-k2"
+base_url = "https://coarena.ai/api/v1"
+model = "gemini-3-8-flash"
+api_key_env = "COARENA_API_KEY_2"
+rpm = 8
+max_tokens = 3000
+timeout_secs = 120
+rate_group = "coarena-k2"
+
+[[mind]]
+name = "coarena-gemini-3-8-flash-k3"
+base_url = "https://coarena.ai/api/v1"
+model = "gemini-3-8-flash"
+api_key_env = "COARENA_API_KEY_3"
+rpm = 8
+max_tokens = 3000
+timeout_secs = 120
+rate_group = "coarena-k3"
+
+[[mind]]
+name = "coarena-ergo-1-0-k2"
+base_url = "https://coarena.ai/api/v1"
+model = "ergo-1-0"
+api_key_env = "COARENA_API_KEY_2"
+rpm = 8
+max_tokens = 3000
+timeout_secs = 120
+rate_group = "coarena-k2"
+
+[[mind]]
+name = "coarena-ergo-1-0-k3"
+base_url = "https://coarena.ai/api/v1"
+model = "ergo-1-0"
+api_key_env = "COARENA_API_KEY_3"
+rpm = 8
+max_tokens = 3000
+timeout_secs = 120
+rate_group = "coarena-k3"
+
+
+# ---- Сервисы, подключённые 11.12.2026 (проверены тестовым запросом) ----
+# В приложении ключи добавляют через настройки. Для CLI укажите их через переменные окружения.
+
+# OpenRouter: без баланса только бесплатные модели (:free), 50 запросов в сутки на весь аккаунт.
+[[mind]]
+name = "openrouter-nemotron-ultra-free"
+base_url = "https://openrouter.ai/api/v1"
+model = "nvidia/nemotron-3-ultra-550b-a55b:free"
+json_mode = false
+api_key_env = "OPENROUTER_API_KEY"
+rpm = 8
+rate_group = "openrouter"
+max_tokens = 3000
+timeout_secs = 120
+
+[[mind]]
+name = "openrouter-gemma-4-31b-free"
+base_url = "https://openrouter.ai/api/v1"
+model = "google/gemma-4-31b-it:free"
+api_key_env = "OPENROUTER_API_KEY"
+rpm = 8
+rate_group = "openrouter"
+max_tokens = 3000
+timeout_secs = 120
+
+# Cohere: OpenAI-совместимый режим /compatibility/v1. Пробный ключ: около 20 запросов в минуту, 1000 в месяц.
+[[mind]]
+name = "cohere-command-a"
+base_url = "https://api.cohere.com/compatibility/v1"
+model = "command-a-03-2025"
+api_key_env = "COHERE_API_KEY"
+rpm = 15
+rate_group = "cohere"
+max_tokens = 3000
+timeout_secs = 120
+
+# Z.AI (GLM): без баланса работают только Flash-модели; они долго «рассуждают», нужен запас токенов.
+[[mind]]
+name = "zai-glm-4.7-flash"
+base_url = "https://api.z.ai/api/paas/v4"
+model = "glm-4.7-flash"
+api_key_env = "ZAI_API_KEY"
+rpm = 8
+rate_group = "zai"
+max_tokens = 6000
+timeout_secs = 180
+
+[[mind]]
+name = "zai-glm-4.5-flash"
+base_url = "https://api.z.ai/api/paas/v4"
+model = "glm-4.5-flash"
+api_key_env = "ZAI_API_KEY"
+rpm = 8
+rate_group = "zai"
+max_tokens = 6000
+timeout_secs = 180
+
+# AnyModel (anymodel.org): ТОЛЬКО бесплатные модели с префиксом am/. Платные pg/... не подключать:
+# у ключа они доступны и могут списывать деньги.
+[[mind]]
+name = "anymodel-nemotron-ultra"
+base_url = "https://anymodel.org/v1"
+model = "am/nemotron-3-ultra-550b-a55b"
+api_key_env = "ANYMODEL_API_KEY"
+rpm = 8
+rate_group = "anymodel"
+max_tokens = 3000
+timeout_secs = 120
+
+[[mind]]
+name = "anymodel-nemotron-lightning"
+base_url = "https://anymodel.org/v1"
+model = "am/nemotron-3.5-lightning-30b-a3b"
+api_key_env = "ANYMODEL_API_KEY"
+rpm = 8
+rate_group = "anymodel"
+max_tokens = 3000
+timeout_secs = 120
+
+[[mind]]
+name = "anymodel-laguna-xs"
+base_url = "https://anymodel.org/v1"
+model = "am/laguna-xs-2.1"
+api_key_env = "ANYMODEL_API_KEY"
+rpm = 8
+rate_group = "anymodel"
+max_tokens = 3000
+timeout_secs = 120
+
+# Pollinations (gen.pollinations.ai): расход в pollen, баланс ключ посмотреть не даёт. Осторожно с объёмом.
+[[mind]]
+name = "pollinations-gpt-5.4-nano"
+paid = true
+base_url = "https://gen.pollinations.ai/v1"
+model = "openai/gpt-5.4-nano"
+api_key_env = "POLLINATIONS_API_KEY"
+rpm = 15
+rate_group = "pollinations"
+max_tokens = 3000
+timeout_secs = 120
+
+# Direct Mistral API requires API access on the organization. Disabled by default.
+[[mind]]
+name = "mistral-small-4"
+title = "Mistral Small 4"
+paid = true
+base_url = "https://api.mistral.ai/v1"
+model = "mistral-small-latest"
+api_key_env = "MISTRAL_API_KEY"
+rpm = 6
+rate_group = "mistral"
+max_tokens = 3500
+
+# Workers AI. Account ID is supplied separately in the app, not as part of the token.
+[[mind]]
+name = "cloudflare-mistral-small-3.1"
+title = "Mistral Small 3.1"
+base_url = "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1"
+model = "@cf/mistralai/mistral-small-3.1-24b-instruct"
+api_key_env = "CLOUDFLARE_API_KEY"
+rpm = 6
+rate_group = "cloudflare"
+json_mode = false
+max_tokens = 3000
+
+[[mind]]
+name = "cloudflare-llama-3.3"
+title = "Llama 3.3 70B"
+base_url = "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1"
+model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+api_key_env = "CLOUDFLARE_API_KEY"
+rpm = 6
+rate_group = "cloudflare"
+max_tokens = 3000
+
+# Vercel AI Gateway free tier credits apply only on eligible accounts.
+[[mind]]
+name = "vercel-mistral-small"
+title = "Mistral Small"
+base_url = "https://ai-gateway.vercel.sh/v1"
+model = "mistral/mistral-small"
+api_key_env = "VERCEL_AI_API_KEY"
+rpm = 5
+rate_group = "vercel"
+max_tokens = 3000
+output_cap = 4000
+
+# Cerebras trial credits expire. Use a trial account without purchased credits.
+[[mind]]
+name = "cerebras-gpt-oss-120b"
+title = "GPT-OSS 120B"
+base_url = "https://api.cerebras.ai/v1"
+model = "gpt-oss-120b"
+api_key_env = "CEREBRAS_API_KEY"
+rpm = 5
+tpm = 30000
+rate_group = "cerebras"
+max_tokens = 3500
+extra = { reasoning_effort = "low" }
+
+[[mind]]
+name = "crow-mistral-large-free"
+title = "Mistral Large 4"
+base_url = "https://crowllm.com/v1"
+model = "mistral-large-4-1t-a52b:free"
+api_key_env = "CROWLLM_API_KEY"
+rpm = 8
+rate_group = "crowllm"
+max_tokens = 3000
+timeout_secs = 120
+
+[[mind]]
+name = "openrouter-gemma-4-26b-free"
+title = "Gemma 4 26B"
+base_url = "https://openrouter.ai/api/v1"
+model = "google/gemma-4-26b-a4b-it:free"
+api_key_env = "OPENROUTER_API_KEY"
+rpm = 8
+rate_group = "openrouter"
+max_tokens = 3000
+timeout_secs = 120
+
+# Kitani Free · https://kitani.ai/docs/free-tier · one budget per account, UTC reset.
+[[mind]]
+name = "kitani-qwen4-35b-a3b"
+title = "Qwen4 35B A3B"
+base_url = "https://api.kitani.ai/v1"
+model = "qwen/qwen4-35b-a3b"
+api_key_env = "KITANI_API_KEY"
+rate_group = "kitani"
+rpm = 20
+rpd = 200
+max_tokens = 3000
+output_cap = 4096
+json_mode = false
+max_attempts = 2
+timeout_secs = 120
+
+[[mind]]
+name = "kitani-qwen4-35b-a3b-uncensored"
+title = "Qwen4 35B Uncensored"
+base_url = "https://api.kitani.ai/v1"
+model = "qwen/qwen4-35b-a3b-uncensored"
+api_key_env = "KITANI_API_KEY"
+rate_group = "kitani"
+rpm = 20
+rpd = 200
+max_tokens = 3000
+output_cap = 4096
+json_mode = false
+max_attempts = 2
+timeout_secs = 120
+
+[[mind]]
+name = "kitani-qwen4-35b-a3b-abliterated"
+title = "Qwen4 35B Abliterated"
+base_url = "https://api.kitani.ai/v1"
+model = "qwen/qwen4-35b-a3b-abliterated"
+api_key_env = "KITANI_API_KEY"
+rate_group = "kitani"
+rpm = 20
+rpd = 200
+max_tokens = 3000
+output_cap = 4096
+json_mode = false
+max_attempts = 2
+timeout_secs = 120
+
+[[mind]]
+name = "kitani-qwen3.8-27b-uncensored"
+title = "Qwen3.8 27B Uncensored"
+base_url = "https://api.kitani.ai/v1"
+model = "qwen/qwen3.8-27b-uncensored"
+api_key_env = "KITANI_API_KEY"
+rate_group = "kitani"
+rpm = 20
+rpd = 200
+max_tokens = 3000
+output_cap = 4096
+json_mode = false
+max_attempts = 2
+timeout_secs = 120

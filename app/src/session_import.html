@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI World · Подключение моделей</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#0c0f12;color:#f3f5f7;font:16px/1.5 "Segoe UI",system-ui,sans-serif;color-scheme:dark}
+main{width:min(100% - 32px,960px);margin:clamp(18px,4vh,52px) auto 0}
+header,footer,.row,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{font-size:14px;color:#b2bbc5;padding-bottom:20px;border-bottom:1px solid #313a43}
+strong{color:#ffa83a;letter-spacing:2px}
+h1{font-size:clamp(26px,5vw,34px);letter-spacing:-.7px;margin:25px 0 6px}
+p{margin:0 0 20px;color:#b2bbc5}
+article{background:#161b20;padding:14px 18px 16px;margin-bottom:10px;border:1px solid #2c353d;border-radius:12px}
+article:focus-within{border-color:#ee8d1e}
+.line{margin-bottom:10px}
+label{font-weight:600}
+small,output{font-size:14px;color:#b2bbc5}
+button,input{border-radius:7px;background:#262e36;color:inherit;border:1px solid #3b454e;font:inherit;padding:10px 12px}
+button{cursor:pointer;font-size:14px;font-weight:600;min-height:44px}
+button:hover{background:#333e49}
+input[type=password]{width:100%;min-width:0;background:#0c0f12;min-height:44px}
+input::placeholder{color:#95a1ad}
+:focus-visible{outline:2px solid #ffa83a;outline-offset:2px}
+button:disabled{opacity:.48;cursor:default}
+footer{margin-top:22px;flex-wrap:wrap}
+#save{background:#ffa83a;color:#191308;border:0;font-size:16px;padding:12px 24px}
+#save:hover:enabled{background:#ffbe6d}
+#note{font-size:14px;margin-top:18px}
+#message{color:#ff998c;margin:12px 0 0}
+#done{border-left:3px solid #8bc34a;padding:14px 18px;background:#18241d;margin-top:28px}
+#done p{margin:6px 0 0}
+.active{color:#b5db80}
+@media(max-width:520px){article{padding:12px}.row{gap:6px}button{padding:8px}#save{width:100%}input[type=password]{padding:8px}.line{flex-wrap:wrap}header{font-size:13px}}
+
+#rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+article{display:flex;flex-direction:column;margin:0;gap:9px;min-width:0}
+article.chosen{border-color:#66884b;background:#18221e}
+.line{margin:0}
+.models{font-size:13px;overflow-wrap:anywhere;color:#b5c1ce}
+aside{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+aside a{font-size:13px;color:#ffb259;white-space:nowrap}
+details{font-size:13px;color:#bbc5d0}
+summary{cursor:pointer;list-style-position:inside}
+details[open]{padding-bottom:4px}
+article .terms{color:#ffc889;font-size:14px;font-weight:400;cursor:pointer}
+input[type=checkbox]{width:16px;height:16px;vertical-align:middle;accent-color:#ffa83a}
+input[type=text],input[type=search]{min-width:0;width:100%;background:#0c0f12}
+output{flex:none;font-variant-numeric:tabular-nums}
+#filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
+#filter input{flex:1 1 230px}
+#filter button[aria-pressed=true]{border-color:#ee8d1e;color:#ffc178;background:#352616}
+
+#actions{position:sticky;bottom:0;background:#0c0f12;padding:12px 0;border-top:1px solid #38424b;box-shadow:0 -12px 20px #0c0f12aa}
+footer{margin:0}
+#message{margin:0;font-size:14px}
+#message:not(:empty){margin:0 0 10px}
+#note{margin:8px 0 0;font-size:13px}
+#locked{margin:18px 0;color:#a6b0bb}
+#locked p{margin:8px 0 0}
+#rows input{scroll-margin-block:100px 190px}
+@media(max-width:760px){#rows{grid-template-columns:1fr}#filter input{flex-basis:100%}}
+@media(max-width:520px){footer{gap:5px}#note{font-size:12px}#actions{padding-bottom:calc(8px + env(safe-area-inset-bottom))}#filter button{min-height:38px}#save{padding:10px}}
+</style>
+<main>
+<header><strong>AI WORLD</strong><span>Временный сеанс</span></header>
+<h1>Подключить модели</h1>
+<div id="panel" hidden>
+<p>Для старта хватит одного ключа. Вставьте ключи выбранного сервиса по одному на строку или загрузите TXT. Для каждого сервиса можно добавить до 50 ключей.</p>
+<div id="filter">
+  <input type="search" id="search" placeholder="Найти сервис или модель" aria-label="Найти сервис или модель" autocomplete="off">
+  <button id="all" aria-pressed="true">Все</button>
+  <button id="mistralFilter" aria-pressed="false">Mistral</button>
+  <button id="selected" aria-pressed="false">Выбранные</button>
+</div>
+<div id="rows"></div>
+<p id="empty" hidden>Совпадений нет. Выберите «Все», чтобы вернуться к списку.</p>
+<details id="locked"><summary>Только в настройках игры</summary><p></p></details>
+<template id="service">
+  <article>
+    <div class="line"><label></label><output></output></div>
+    <div class="models"></div>
+    <aside><details><summary></summary></details><a target="_blank" rel="noopener noreferrer">Получить ключ</a></aside>
+    <div class="row">
+      <input type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Ключ или список">
+      <input type="file" accept=".txt,text/plain" hidden>
+      <button type="button" class="file">TXT</button>
+      <button type="button" class="clear" hidden>Убрать</button>
+    </div>
+  </article>
+</template>
+<div id="actions">
+<p id="message" role="alert"></p>
+<footer><span id="total" aria-live="polite"></span><button id="save" disabled>Сохранить в сеансе</button></footer>
+<p id="note">Сохраните все сервисы за один раз. Ключи останутся в памяти облачной игры до остановки. Используйте ключи без оплаты сверх квоты. Игра не проверяет баланс.</p>
+</div>
+</div>
+<p id="failure" role="alert"></p>
+<div id="done" hidden><b></b><p>Импорт закрыт. Вернитесь в чат и напишите «Готово». Сами ключи отправлять не нужно.</p></div>
+<noscript>Для импорта включите JavaScript.</noscript>
+</main>
+<script src="/import.js"></script>
+</html>
