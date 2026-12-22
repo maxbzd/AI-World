@@ -788,6 +788,7 @@ pub fn resolve(w: &World, r: &Resident, t: SimTime, cash: i64, c: &Choice, a: &m
     }
     let k = c.activity.as_str();
     let &(_, label, minutes, fee) = ACTIVITIES.iter().find(|a| a.0 == k).unwrap();
+    if w.civic.overlaps(r.id,t.0,minutes) { a.note = "На это время назначен городской приём".into(); return; }
     let price = priced(w, r, t, k, fee);
     if price > 0 && cash < price {
         a.note = "Не хватает денег".into();
@@ -973,6 +974,7 @@ fn invite(w: &World, r: &Resident, b: &Resident, t: SimTime, c: &Choice, a: &mut
         let when = SimTime(
             (t.0.div_euclid(MIN_PER_DAY) + if later { 4 } else { 2 }) * MIN_PER_DAY + 18 * 60,
         );
+        if [r.id,b.id].into_iter().any(|id|w.civic.overlaps(id,when.0,90)) { a.note = "На это время назначен городской приём".into(); return; }
         let answer = format!(
             "{} · {} в 18:00",
             if later {

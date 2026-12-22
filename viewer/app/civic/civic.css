@@ -1,0 +1,9 @@
+:root{color-scheme:dark;font:16px/1.5 system-ui;color:#f3ede4;background:#171a20}
+*{box-sizing:border-box}body{margin:0}main{max-width:54rem;margin:0 auto;padding:clamp(1rem,4vw,3rem)}
+header{display:flex;align-items:center;justify-content:space-between;gap:.7rem;border-bottom:1px solid #4f5358;padding-bottom:1rem}header span{font-size:.71rem;letter-spacing:.09em;color:#ddbc84}
+h1{font:clamp(2rem,7vw,3.8rem)/1.1 Georgia,serif;margin:1.6rem 0 .6rem}h2{font-family:Georgia,serif;color:#e5c697}
+a,button{color:#fae0ad}button,select{font:inherit;background:#2d343d;border:1px solid #6b7177;border-radius:.45rem;padding:.5rem .8rem;min-height:44px;max-width:100%}
+button{cursor:pointer}label{display:grid;gap:.3rem;margin:.7rem 0}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ffdc89;outline-offset:2px}
+#controls,#confirmBox{margin:.8rem 0}button{margin:.2rem .35rem .2rem 0}#notice,#confirmBox{padding:.75rem;border-left:3px solid #d3ae70;background:#222831}#notice:empty{display:none}
+#summary{font-variant-numeric:tabular-nums}#tickets{padding-left:1.3rem}li{margin:.35rem 0}button:disabled{opacity:.5;cursor:wait}
+label{grid-template-columns:minmax(0,1fr);min-width:0}select{min-width:0;width:100%}

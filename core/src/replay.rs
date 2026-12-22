@@ -56,6 +56,7 @@ impl SavedReplay {
             "Дата мира отстаёт от журнала в записи №{seq}"
         );
         match ev {
+            Event::Civic { record } => crate::civic::validate_record(world,record,seq,at.0)?,
             Event::WorldCreated {
                 residents, start, ..
             } => {

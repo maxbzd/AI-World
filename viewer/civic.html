@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Городской портал · AI World</title>
+<link rel="stylesheet" href="/app/civic/civic.css">
+<main><header><a href="/#/world" id="back">← В город</a><span>AI WORLD · ИГРОВАЯ СИМУЛЯЦИЯ</span></header>
+<h1>Городской портал</h1><p>Запись в городские мастерские и решения по их работе. Никаких реальных услуг.</p>
+<p id="notice" role="status" aria-live="polite">Загружаем условия…</p><button id="reload">Обновить</button>
+<section id="portal" hidden>
+<p id="summary"></p><label>Услуга <select id="service"></select></label>
+<h2>Доступное время</h2><label>Интервал приёма <select id="slot" aria-describedby="slotInfo"></select></label><p id="slotInfo"></p>
+<p id="project"></p><ul id="discussion"></ul>
+<h2>Место игрока</h2><p><strong>Приватность:</strong> обычный экспорт мира включает базу с личными игровыми обращениями. Храните такой ZIP как личную резервную копию. Для передачи снимите отметку включения базы и проверьте остальные файлы.</p><p id="roleInfo">Вы наблюдаете. Просмотр ничего не записывает.</p>
+<button id="mode">Войти в режим Бога</button><div id="desk" hidden>
+<label>Действовать от имени <select id="actor"></select></label><div id="controls"></div>
+<div id="confirmBox" hidden><p id="terms"></p><button id="confirm">Подтвердить</button><button id="dismiss">Отмена</button></div>
+<h3>Статус обращений</h3><ul id="tickets"></ul></div></section></main>
+<script type="module" src="/app/civic/civic.js"></script></html>
