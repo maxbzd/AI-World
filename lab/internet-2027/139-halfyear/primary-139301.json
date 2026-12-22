@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "header": {
+    "seed": 139301,
+    "residents": 24,
+    "pack": "kyiv-2019",
+    "pack_hash": 8264747651685679731,
+    "start": 0
+  },
+  "clock": 50205,
+  "journal": "fc06b1f8d5636d21a966db6c9ae20e1d0aed92947342be63af7a716e96ebfd27",
+  "events": 752,
+  "source": {
+    "sign": {
+      "seq": 61,
+      "minute": 1980,
+      "raw_sha256": "43260da813f515bb06d92e48462788b9a126cf545072d2ef8cf02ebb7a780505",
+      "actor": 1,
+      "application": 58,
+      "candidate": 1,
+      "company": 1,
+      "previous": null,
+      "wage_minor": 3500000
+    },
+    "invite": {
+      "seq": 93,
+      "minute": 2640,
+      "raw_sha256": "fde5378e8eab8897fc28acc62fe0db3de3e2166686e945767c2c66885cecb25a",
+      "actor": 3,
+      "target": 2,
+      "board": 91
+    },
+    "answer": {
+      "seq": 94,
+      "minute": 2640,
+      "raw_sha256": "3dcd66a17f09db87fafb7097e508153c953118aa83b4905f9514815acb7c0f67",
+      "actor": 2,
+      "invitation": 93,
+      "accept": true
+    },
+    "open": {
+      "seq": 95,
+      "minute": 2640,
+      "raw_sha256": "686de893d67a97d4f511b2c8fd59eb41f889e74cb9a4066644818328393bd331",
+      "actor": 3,
+      "request_id": "h139-139301-inv-93-ans-94-from-3-to-2",
+      "service": 5
+    },
+    "select": {
+      "seq": 97,
+      "minute": 2640,
+      "raw_sha256": "f776decd999cb7f47654035b68764db6a09cb61e1fa8a6745617fc311714b771",
+      "actor": 3,
+      "order": 95,
+      "worker": 2
+    },
+    "settlement": {
+      "seq": 121,
+      "minute": 4125,
+      "raw_sha256": "58d59f00075cc931ae8dd8622be32f242be29a9003f73bb142af9169b8eeff0a",
+      "actor": 3,
+      "order": 95,
+      "request_id": "f-120-3",
+      "transfer": {
+        "buyer": 3,
+        "worker": 2,
+        "service": 5,
+        "gross_minor": 12345,
+        "fee_minor": 345
+      }
+    },
+    "payroll": {
+      "seq": 661,
+      "minute": 44640,
+      "raw_sha256": "c34e9f73f45c7614c99c335560f01c7f9f880ae7935a5447d578f65b89993ab3",
+      "firm": 1,
+      "actor": 1,
+      "amount_minor": 2827311
+    },
+    "ordinary": {
+      "1": {
+        "seq": 294,
+        "minute": 16955,
+        "raw_sha256": "5aae28f2a9b253b8031ea113be5e5bd2c97dc5f6a0f89bb01426f030686533b3",
+        "index": 0,
+        "kind": "leisure",
+        "activity": "series",
+        "actor": 1,
+        "minutes": 95
+      },
+      "2": {
+        "seq": 212,
+        "minute": 10906,
+        "raw_sha256": "3a14fa8f9a15c222d766be46a632243cfb6b50ae4a704b3663b1ea8587708095",
+        "index": 0,
+        "kind": "spend_time",
+        "activity": "exercise",
+        "actor": 2,
+        "minutes": 90
+      }
+    },
+    "settlement_request_seqs": [
+      121
+    ]
+  },
+  "native_reads": {
+    "staff": {
+      "before": {
+        "resident": 1,
+        "employer": null,
+        "company": 1,
+        "staff_wage": null
+      },
+      "after": {
+        "resident": 1,
+        "employer": 1,
+        "company": 1,
+        "staff_wage": 3500000
+      }
+    },
+    "letter": {
+      "id": 93,
+      "from": 3,
+      "to": 2,
+      "board": 91,
+      "status": "interested"
+    },
+    "retry": {
+      "request_id": "f-120-3",
+      "before_seq": 121,
+      "after_seq": 121,
+      "reply": {
+        "accepted": true,
+        "cost_minutes": 0,
+        "event_refs": [
+          121
+        ],
+        "reason": "already_recorded",
+        "revision": 121,
+        "transfer": null
+      }
+    }
+  }
+}

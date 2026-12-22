@@ -11,8 +11,10 @@ import subprocess
 import sys
 import tempfile
 from halfyear import Invalid, require, LEISURE, SPEND
+from primary139 import read_primary
 
-def play(repo, bindir, seed, trace):
+def play(repo, bindir, seed, trace, evidence_dir=None, decline=False):
+    observed={}
     nb=0
     env={k:v for k,v in os.environ.items() if not k.startswith("AIWORLD_")}
     env.update(AIWORLD_LEARN="1",AIWORLD_FREELANCE="1")
@@ -53,6 +55,8 @@ def play(repo, bindir, seed, trace):
                 row["completed_at"]=(rc.get("progress") or {}).get("completed_at")
             if k=="vacancy132" and e.get("hire"):
                 row["hire"]={key:e["hire"][key] for key in ("candidate","company","previous","wage_minor")}
+            if k=="creative_v1" and action=="answer":row["accepted_invitation"]=op["accept"]
+            if k=="freelance_v1" and action=="open":row["request_key"]=q["request_id"]
             if k=="creative_v1" and op.get("source",{}).get("kind")=="tile":
                 row["links"]["tile"]=op["source"]["id"]
             if k=="freelance_v1" and e.get("transfer"):
@@ -100,16 +104,20 @@ def play(repo, bindir, seed, trace):
             require(r["accepted"],"creative refusal: "+r["reason"])
             return trace_event(r["event_refs"][0],"creative_v1",w,kind)
         def view(w):return call("aiworld-freelance","--db",db,"--actor",w)
-        def job(w,op,**kw):
+        def job(w,op,cause_key=None,**kw):
             d=view(w);args=("--db",db,"--actor",w,"--god")
-            q=dict(actor=w,world_id=d["world_id"],request_id=f"f-{d['revision']}-{w}",
+            q=dict(actor=w,world_id=d["world_id"],request_id=cause_key or f"f-{d['revision']}-{w}",
                    expected_minute=d["now_minute"],expected_revision=d["revision"],
                    expected_state=d["state"],action=dict(op=op,**kw))
             r=call("aiworld-freelance",*args,body=q)
             require(r["accepted"] and r["reason"]=="recorded","no freelance acceptance")
             seq=trace_event(r["event_refs"][0],"freelance_v1",w,op)
             if op=="accept":
+                before_tip=sql("select max(seq) from events")[0][0]
                 repeat=call("aiworld-freelance",*args,body=q)
+                after_tip=sql("select max(seq) from events")[0][0]
+                observed["retry"]={"request_id":q["request_id"],"before_seq":before_tip,"after_seq":after_tip,"reply":repeat}
+                trace["repeat"]={"seq":repeat["event_refs"][0],"reason":repeat["reason"],"cost_minutes":repeat["cost_minutes"],"transfer":repeat["transfer"],"new_rows":after_tip-before_tip}
                 require(repeat["event_refs"]==[seq] and repeat["transfer"] is None and
                         repeat["cost_minutes"]==0 and repeat["reason"]=="already_recorded","repeat moved funds")
             return seq
@@ -142,7 +150,13 @@ def play(repo, bindir, seed, trace):
         before=snap()
         require(next(x["employer"] for x in before["residents"] if x["id"]==pupil) is None,"offer is not hire")
         vact(pupil,"sign",application=app)
-        staff=next(x for x in snap()["companies"] if x["id"]==company["id"])["staff"]
+        after_hire=snap()
+        def staffing(snapshot):
+            resident=next(x for x in snapshot["residents"] if x["id"]==pupil)
+            firm=next(x for x in snapshot["companies"] if x["id"]==company["id"])
+            return {"resident":resident["id"],"employer":resident["employer"],"company":firm["id"],"staff_wage":firm["staff"].get(str(pupil))}
+        observed["staff"]={"before":staffing(before),"after":staffing(after_hire)}
+        staff=next(x for x in after_hire["companies"] if x["id"]==company["id"])["staff"]
         require(staff[str(pupil)]==3500000,"no core staff change")
         trace["hire_observed"]=True
         until(weekday_slot(1200))
@@ -159,9 +173,22 @@ def play(repo, bindir, seed, trace):
         cre(artist,"publish",board=board)
         buyer_cases=call("examples/creative139",db,scope,owner,"view")["cases"]
         require(any(x["id"]==board and x["owner"]==artist for x in buyer_cases),"buyer cannot see portfolio")
-        invite=cre(owner,"invite",board=board,recipient=artist);cre(artist,"answer",invitation=invite,accept=True)
+        invite=cre(owner,"invite",board=board,recipient=artist)
+        answer=cre(artist,"answer",invitation=invite,accept=not decline)
+        letters=call("examples/creative139",db,scope,owner,"view")["letters"]
+        letter=next(l for l in letters if l["id"]==invite)
+        observed["letter"]={k:letter[k] for k in ("id","from","to","board","status")}
+        require(letter["from"]==owner and letter["to"]==artist and letter["board"]==board,"mismatched letter")
+        if decline:
+            require(letter["status"]=="declined","declined answer not retained")
+            cause=f"independent-{seed}-{now()}";trace["invitation_link"]=None
+        else:
+            require(letter["status"]=="interested","accepted answer not retained")
+            cause=f"h139-{seed}-inv-{invite}-ans-{answer}-from-{owner}-to-{artist}"
+            trace["invitation_link"]={"kind":"owner_test_correlation_not_game_automation","key":cause}
+        trace["scenario"]="declined_then_independent_order" if decline else "accepted_owner_link"
         terms=dict(brief=dict(reserve_uah=1000,split="double_first",min_skill=0),price_minor=12345,days=10,service=service)
-        order=job(owner,"open",terms=terms);job(artist,"offer",order=order,price_minor=12345)
+        order=job(owner,"open",cause_key=cause,terms=terms);job(artist,"offer",order=order,price_minor=12345)
         job(owner,"select",order=order,worker=artist);job(artist,"outline",order=order,weights=[2,1,1,1])
         until(now()+30);job(owner,"approve",order=order,advance=False)
         for _ in range(7):
@@ -192,13 +219,20 @@ def play(repo, bindir, seed, trace):
         require(bool(learn(pupil)["cards"]) and any(x["id"]==board for x in call("examples/creative139",db,scope,owner,"view")["cases"]),
                 "reopened shared world lost course or portfolio")
         trace.update(checks="passed",calls=nb,final_clock=now())
+        if evidence_dir is not None:
+            evidence_dir.mkdir(parents=True,exist_ok=True)
+            primary=read_primary(db,observed)
+            (evidence_dir/f"primary-{seed}.json").write_text(json.dumps(primary,ensure_ascii=False,indent=2)+"\n")
     return trace
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("repo",type=Path);p.add_argument("bindir",type=Path);p.add_argument("seed",type=int)
+    p.add_argument("--primary-dir",type=Path,help="export independent sanitized native witnesses")
+    p.add_argument("--decline-and-independent",action="store_true",help="negative scenario: decline, then stage an unrelated paid job")
     a=p.parse_args();trace={"chain":[],"refusals":[],"scope":"four pinned modules, shared test market; staged, not autonomous"}
-    try:play(a.repo.resolve(),a.bindir.resolve(),a.seed,trace)
+    try:play(a.repo.resolve(),a.bindir.resolve(),a.seed,trace,a.primary_dir,a.decline_and_independent)
     except (Invalid,OSError,ValueError,KeyError,StopIteration,IndexError,subprocess.TimeoutExpired) as e:
         trace.update(checks="blocked",reason=str(e));print(json.dumps(trace,ensure_ascii=False));sys.exit(2)
     print(json.dumps(trace,ensure_ascii=False))
+

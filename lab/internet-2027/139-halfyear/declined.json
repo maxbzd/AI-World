@@ -1,0 +1,324 @@
+{
+  "chain": [
+    {
+      "seq": 33,
+      "minute": 450,
+      "kind": "learn_v1",
+      "actor": 1,
+      "action": "publish",
+      "links": {},
+      "receipt": {
+        "seq": 33,
+        "course": 35,
+        "passed": null,
+        "amount_minor": 0,
+        "cost_minutes": 30
+      },
+      "completed_at": null
+    },
+    {
+      "seq": 34,
+      "minute": 450,
+      "kind": "learn_v1",
+      "actor": 4,
+      "action": "submit",
+      "links": {
+        "course": 35,
+        "module": 1
+      },
+      "receipt": {
+        "seq": 34,
+        "course": 35,
+        "passed": true,
+        "amount_minor": 345,
+        "cost_minutes": 30
+      },
+      "completed_at": null
+    },
+    {
+      "seq": 53,
+      "minute": 1890,
+      "kind": "learn_v1",
+      "actor": 4,
+      "action": "submit",
+      "links": {
+        "course": 35,
+        "module": 2
+      },
+      "receipt": {
+        "seq": 53,
+        "course": 35,
+        "passed": true,
+        "amount_minor": 0,
+        "cost_minutes": 30
+      },
+      "completed_at": 1890
+    },
+    {
+      "seq": 54,
+      "minute": 1935,
+      "kind": "vacancy132",
+      "actor": 4,
+      "action": "resume",
+      "links": {}
+    },
+    {
+      "seq": 55,
+      "minute": 1935,
+      "kind": "vacancy132",
+      "actor": 1,
+      "action": "post",
+      "links": {}
+    },
+    {
+      "seq": 56,
+      "minute": 1935,
+      "kind": "vacancy132",
+      "actor": 4,
+      "action": "apply",
+      "links": {
+        "vacancy": 55
+      }
+    },
+    {
+      "seq": 57,
+      "minute": 1935,
+      "kind": "vacancy132",
+      "actor": 1,
+      "action": "interview",
+      "links": {
+        "application": 56
+      }
+    },
+    {
+      "seq": 58,
+      "minute": 1980,
+      "kind": "vacancy132",
+      "actor": 1,
+      "action": "offer",
+      "links": {
+        "application": 56
+      }
+    },
+    {
+      "seq": 59,
+      "minute": 1980,
+      "kind": "vacancy132",
+      "actor": 4,
+      "action": "sign",
+      "links": {
+        "application": 56
+      },
+      "hire": {
+        "candidate": 4,
+        "company": 1,
+        "previous": null,
+        "wage_minor": 3500000
+      }
+    },
+    {
+      "seq": 90,
+      "minute": 2640,
+      "kind": "creative_v1",
+      "actor": 6,
+      "action": "draw",
+      "links": {}
+    },
+    {
+      "seq": 91,
+      "minute": 2640,
+      "kind": "creative_v1",
+      "actor": 6,
+      "action": "make",
+      "links": {
+        "tile": 90
+      }
+    },
+    {
+      "seq": 92,
+      "minute": 2640,
+      "kind": "creative_v1",
+      "actor": 6,
+      "action": "publish",
+      "links": {
+        "board": 91
+      }
+    },
+    {
+      "seq": 93,
+      "minute": 2640,
+      "kind": "creative_v1",
+      "actor": 1,
+      "action": "invite",
+      "links": {
+        "board": 91,
+        "recipient": 6
+      }
+    },
+    {
+      "seq": 94,
+      "minute": 2640,
+      "kind": "creative_v1",
+      "actor": 6,
+      "action": "answer",
+      "links": {
+        "invitation": 93
+      },
+      "accepted_invitation": false
+    },
+    {
+      "seq": 95,
+      "minute": 2640,
+      "kind": "freelance_v1",
+      "actor": 1,
+      "action": "open",
+      "links": {},
+      "request_key": "independent-139303-2640"
+    },
+    {
+      "seq": 96,
+      "minute": 2640,
+      "kind": "freelance_v1",
+      "actor": 6,
+      "action": "offer",
+      "links": {
+        "order": 95
+      }
+    },
+    {
+      "seq": 97,
+      "minute": 2640,
+      "kind": "freelance_v1",
+      "actor": 1,
+      "action": "select",
+      "links": {
+        "order": 95,
+        "worker": 6
+      }
+    },
+    {
+      "seq": 98,
+      "minute": 2640,
+      "kind": "freelance_v1",
+      "actor": 6,
+      "action": "outline",
+      "links": {
+        "order": 95
+      }
+    },
+    {
+      "seq": 99,
+      "minute": 2670,
+      "kind": "freelance_v1",
+      "actor": 1,
+      "action": "approve",
+      "links": {
+        "order": 95
+      }
+    },
+    {
+      "seq": 190,
+      "minute": 6960,
+      "kind": "freelance_v1",
+      "actor": 6,
+      "action": "submit",
+      "links": {
+        "order": 95,
+        "for_order": 95
+      }
+    },
+    {
+      "seq": 191,
+      "minute": 7005,
+      "kind": "freelance_v1",
+      "actor": 1,
+      "action": "accept",
+      "links": {
+        "order": 95
+      },
+      "transfer": {
+        "buyer": 1,
+        "worker": 6,
+        "service": 3,
+        "gross_minor": 12345,
+        "fee_minor": 345
+      }
+    }
+  ],
+  "refusals": [
+    {
+      "module": 132,
+      "at": 1935,
+      "actor": 1,
+      "reason": "сначала завершите 45-минутное собеседование",
+      "revision": 57,
+      "mutated": false
+    }
+  ],
+  "scope": "four pinned modules, shared test market; staged, not autonomous",
+  "seed": 139303,
+  "learner": 4,
+  "employer": 1,
+  "market": 1,
+  "owner_assigned": true,
+  "header": {
+    "seed": 139303,
+    "residents": 24,
+    "pack": "kyiv-2019",
+    "pack_hash": 8264747651685679731,
+    "start": 0
+  },
+  "hire_observed": true,
+  "artist": 6,
+  "invitation_link": null,
+  "scenario": "declined_then_independent_order",
+  "repeat": {
+    "seq": 191,
+    "reason": "already_recorded",
+    "cost_minutes": 0,
+    "transfer": null,
+    "new_rows": 0
+  },
+  "settlement_delta": [
+    -12345,
+    12000,
+    345
+  ],
+  "balances_before": [
+    31525696,
+    9841476,
+    15897297
+  ],
+  "balances_after": [
+    31513351,
+    9853476,
+    15897642
+  ],
+  "order": 95,
+  "board": 91,
+  "payment_seq": 191,
+  "service": 3,
+  "returned_to_leisure": {
+    "4": [
+      287,
+      14877,
+      "exercise",
+      90
+    ],
+    "6": [
+      398,
+      24164,
+      "exercise",
+      90
+    ]
+  },
+  "pupil_payroll": [
+    694,
+    44640,
+    4,
+    2827311
+  ],
+  "checks": "passed",
+  "calls": 79,
+  "final_clock": 53085
+}
