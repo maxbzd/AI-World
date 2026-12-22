@@ -1,0 +1,149 @@
+{
+  "functional_sha": "eab76be6a0d49dbd7fe2bac468174a2fda034b92",
+  "cli_sha256": "3a1eb94e6ec58c39791927eb812e6e6beb8d88f2d1e48f49def23468ea6cf711",
+  "checks": [
+    {
+      "check": "generated fresh world",
+      "seed": 160735,
+      "residents": 24,
+      "performers": [
+        8,
+        13
+      ],
+      "local_attendee": 16
+    },
+    {
+      "check": "local observer & invitation checks",
+      "organizer_and_holder_can_invite": true,
+      "unrelated_cannot_invite_or_reschedule": true,
+      "private_recipient_and_cash_hidden": true
+    },
+    {
+      "check": "sale race and reconciliation on cancellation",
+      "winner_count": 1,
+      "full_price": 137,
+      "partial_paid": 109,
+      "returned_after_postpone": 137,
+      "cancelled_holder_refund": 137,
+      "net": {
+        "2": -28,
+        "8": 28
+      },
+      "ledger_legs": [
+        [
+          16,
+          -137
+        ],
+        [
+          2,
+          -137
+        ],
+        [
+          2,
+          109
+        ],
+        [
+          3,
+          -137
+        ],
+        [
+          16,
+          137
+        ],
+        [
+          3,
+          137
+        ],
+        [
+          8,
+          28
+        ]
+      ]
+    },
+    {
+      "check": "fresh CLI reopened live checkpoint",
+      "minute": 1440,
+      "held": 514,
+      "inside": 1,
+      "absent": 1,
+      "invited_without_ticket": 1,
+      "attended_so_far": 0
+    },
+    {
+      "check": "durable finish and repeat are balanced",
+      "reopened_minute": 2880,
+      "attended": 1,
+      "net": {
+        "16": -257,
+        "2": -28,
+        "8": 285,
+        "4": -257,
+        "13": 257
+      },
+      "net_sum": 0,
+      "minutes": [
+        [
+          1428,
+          8,
+          33
+        ],
+        [
+          1428,
+          13,
+          33
+        ],
+        [
+          1428,
+          16,
+          33
+        ]
+      ],
+      "ledger_legs": [
+        [
+          16,
+          -137
+        ],
+        [
+          2,
+          -137
+        ],
+        [
+          2,
+          109
+        ],
+        [
+          3,
+          -137
+        ],
+        [
+          16,
+          137
+        ],
+        [
+          3,
+          137
+        ],
+        [
+          8,
+          28
+        ],
+        [
+          16,
+          -257
+        ],
+        [
+          4,
+          -257
+        ],
+        [
+          13,
+          257
+        ],
+        [
+          8,
+          257
+        ]
+      ]
+    }
+  ]
+}
