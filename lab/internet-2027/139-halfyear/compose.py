@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import tarfile
 
 HERE=Path(__file__).resolve().parent
 PARTS=(132,133,134,136)
@@ -52,14 +53,20 @@ def build_tree(repo,out):
     manifest=json.loads((HERE/"manifest.json").read_text())
     base=manifest["base"]; pins={k:manifest["pins"][str(k)]["sha"] for k in PARTS}
     if out.exists(): raise ValueError("destination exists; use a fresh directory")
-    # Refuse to reuse a modified implementation as the source.
-    for key in ("core","data","Cargo.lock","Cargo.toml","server","app"):
-        if git(repo,"diff",base,"--",key).strip(): raise ValueError("wrong source tree: "+key)
     out.mkdir(parents=True)
-    # Only core is the candidate. All other paths are read-only inputs to its build.
-    for key in ("Cargo.toml","Cargo.lock","app","server","data","lab",".cargo","providers.toml"):
-        (out/key).symlink_to((repo/key).resolve())
-    shutil.copytree(repo/"core",out/"core")
+    # Export only tracked objects; never slurp untracked files or symlink back into a
+    # live checkout. A --locked build cannot modify another workspace's lockfile.
+    def export(sha, paths):
+        p=subprocess.Popen(["git","-C",str(repo),"archive",sha,*paths],stdout=subprocess.PIPE)
+        with p, tarfile.open(fileobj=p.stdout,mode="r|") as archive:
+            archive.extractall(out,filter="data")
+        if p.returncode: raise ValueError("could not export "+sha)
+    export(base,["Cargo.toml","Cargo.lock",".cargo","app/Cargo.toml","app/src/main.rs",
+                 "server/Cargo.toml","server/src/lib.rs","server/src/main.rs","core","data","providers.toml",
+                 "lab/initiatives","lab/idea_diversity","lab/study-v1.json","lab/fixtures.json"])
+    # Test/example includes, not footage, databases or someone else's results.
+    export(pins[134],["lab/internet-2027/134-learn/run.rs"])
+    export(pins[136],["lab/internet-2027/136-creative/common.rs"])
     edits=collections.defaultdict(dict)
     for owner,sha in pins.items():
         for p in git(repo,"diff","--name-only",base,sha,"--","core").decode().splitlines():
