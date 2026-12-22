@@ -4,9 +4,9 @@
     "action_processes": 91,
     "before_after_wallet_deltas": {
       "1": 6173,
+      "16": -12345,
       "2": 0,
-      "3": 6172,
-      "16": -12345
+      "3": 6172
     },
     "clock_candidate": {
       "domestic_chores_minutes": 75,
@@ -24,6 +24,10 @@
     },
     "common_preintervention_rows": 121,
     "mutations": [
+      {
+        "reason": "wrong coauthor distribution",
+        "scenario": "changed_signed_share"
+      },
       {
         "reason": "wrong coauthor distribution",
         "scenario": "balanced_coauthor_shift"

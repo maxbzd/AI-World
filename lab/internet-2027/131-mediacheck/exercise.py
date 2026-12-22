@@ -73,7 +73,11 @@ def test_artist(args,src,out):
             last,now=c.execute('select seq,t from events order by seq desc limit 1').fetchone()
             v=json.loads(p);r=v['record'];r['seq']=last+1;r['request']['request_id']='independent-retry';r['request']['stamp'].update(expected_revision=last,expected_minute=now)
             c.execute('insert into events(seq,t,kind,subject,payload) values(?,?,?,?,?)',(last+1,now,k,s,json.dumps(v)))
-        failures=[altered(game,out,'balanced_coauthor_shift',shift,'artists_v1','wrong coauthor distribution'),
+        def altered_terms(c):
+            def f(r):r['request']['action']['deal']['cast'][0]['bps']=4000;r['request']['action']['deal']['cast'][1]['bps']=6000
+            edit_event(c,pay['project'],f)
+        failures=[altered(game,out,'changed_signed_share',altered_terms,'artists_v1','wrong coauthor distribution'),
+                  altered(game,out,'balanced_coauthor_shift',shift,'artists_v1','wrong coauthor distribution'),
                   altered(game,out,'repeat_payment_new_request',duplicate,'artists_v1','duplicate project payment')]
         return dict(register=observed,before_after_wallet_deltas=deltas,mutations=failures,
                     action_processes=len(samples),common_preintervention_rows=initial,
