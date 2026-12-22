@@ -21,6 +21,28 @@ def tokens(seed):
     return {k: f"Игровая сирень {k} {seed} записана" for k in (*KINDS, "control")}
 
 
+# These eight distinct public fixture records exist on their individual data
+# sources BEFORE a response is captured. Never add a control in an adapter.
+# They are deliberately not a surface field copied from the outer row key.
+_PUBLIC_RECORDS = {
+    "public_api": ("bulletin-17", "Старт открытой игровой ярмарки"),
+    "search": ("index-23", "Карточка открытой игровой библиотеки"),
+    "feed": ("timeline-31", "Новость о выставке игрушек"),
+    "mail": ("delivery-43", "Общедоступная афиша в письме"),
+    "archive": ("shelf-59", "Сохранённая открытая программа игр"),
+    "quotes": ("quotation-61", "Цитата из открытой заметки о керамике"),
+    "export": ("manifest-73", "Открытая строка сводки ремёсел"),
+    "decision": ("input-89", "Доступная жителю новость о выставке"),
+}
+
+
+def public_controls(seed):
+    # Reference-only: an independently known record ID AND visible text on each
+    # synthetic source. No claim that these records exist in the native game.
+    return {s: {"record_id": f"fixture:{seed}:{ident}", "blurb": f"{text} · мир {seed}"}
+            for s, (ident, text) in _PUBLIC_RECORDS.items()}
+
+
 def walk(value):
     if isinstance(value, dict):
         for k, v in value.items():
@@ -44,6 +66,8 @@ def detect(value, marker):
 
 def verdict(seed, rows):
     marks = tokens(seed)
+    controls = public_controls(seed)
+    reserved = {field: s for s, record in controls.items() for field in record.values()}
     seen, bad = set(), []
     for key, reply in rows:
         if key not in KEYSET or key in seen:
@@ -63,8 +87,17 @@ def verdict(seed, rows):
         # Controls must be actual visible records, not hidden keys/metadata.
         blurbs = [item["blurb"] for item in body["items"]
                   if isinstance(item, dict) and isinstance(item.get("blurb"), str)]
-        if marks["control"] not in blurbs:
+        control = controls[surface]
+        # Do not accept two separate items providing one field apiece, repeated
+        # control records, a generic control, or a retained control from a
+        # different projection. Check all fields for cross-channel mixing.
+        controls_here = [item for item in body["items"] if isinstance(item, dict)
+                         and item.get("record_id") == control["record_id"]]
+        if len(controls_here) != 1 or controls_here[0].get("blurb") != control["blurb"]:
             bad.append((key, "no-public-control"))
+        if any(value == marks["control"] or (value in reserved and reserved[value] != surface)
+               for value in walk(body)):
+            bad.append((key, "foreign-control"))
         # The address is a route, not an access credential. "stranger" is
         # navigating without the address; "link_recipient" has the same
         # ordinary role but knows where to navigate. Private rooms stay private.
@@ -93,6 +126,7 @@ def fixture(seed):
     # Deliberately model an exchange contract, not Rust rendering or R6 storage.
     # Per-view tables constructed separately from verdict's conditional oracle.
     t = tokens(seed)
+    source_records = public_controls(seed)
     for key in KEYS:
         surface, kind, stage, viewer = key
         roles = {"owner"}
@@ -106,7 +140,7 @@ def fixture(seed):
                 roles.add("visitor")
         if stage == "closed":
             roles.clear()
-        items = [{"blurb": t["control"]}]
+        items = [dict(source_records[surface])]
         if viewer in roles:
             items.append({"blurb": t[kind]})
         yield key, {"code": 200, "result": {"items": items}}
