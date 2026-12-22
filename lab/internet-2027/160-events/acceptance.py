@@ -1,11 +1,16 @@
 """Native owner flow: real save, subprocess per operation, no fixtures inserted into the game."""
-import argparse, concurrent.futures, json, os, shutil, sqlite3, subprocess as sp, tempfile, time, collections, pathlib
+import hashlib, resource, argparse, concurrent.futures, json, os, shutil, sqlite3, subprocess as sp, tempfile, time, collections, pathlib
 p=argparse.ArgumentParser();p.add_argument('--game',required=True);p.add_argument('--stock',required=True);p.add_argument('--pack',default='data/world/kyiv-2019');p.add_argument('--seed',type=int,default=160001);p.add_argument('--residents',type=int,default=240);opts=p.parse_args()
 game,stock,pack=map(os.path.abspath,(opts.game,opts.stock,opts.pack))
 def run(exe,*args,ok=True):
     res=sp.run([exe,*map(str,args)],capture_output=True,text=True)
     if ok and res.returncode:raise AssertionError(res.stderr)
     return res
+def digest(path):
+    with open(path,'rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
+bin_sha={'stock':digest(stock),'candidate':digest(game)}
+assert bin_sha['stock']!=bin_sha['candidate'] and 'concert160' not in run(stock,'--help').stdout and 'concert160' in run(game,'--help').stdout,'candidate/stock executable mixup'
+durations={}
 def dbread(db,sql,p=()):
     with sqlite3.connect('file:'+str(db)+'?mode=ro',uri=True) as c:return c.execute(sql,p).fetchall()
 def view(db,a):return send(db,{'type':'view','actor':a})
@@ -22,7 +27,7 @@ def act(db,a,op,**fields):return send(db,request(db,a,op,**fields))
 def denied(db,a,reason,op,**fields):
     v=view(db,a);assert reason in send(db,request(db,a,op,**fields),False);assert v==view(db,a)
 def advance(exe,db):
-    return run(exe,'run','--db',db,'--pack',pack,'--mind','mock','--parallel','0','--days','1')
+    began=time.monotonic();res=run(exe,'run','--db',db,'--pack',pack,'--mind','mock','--parallel','0','--days','1');durations[pathlib.Path(db).stem]=round((time.monotonic()-began)*1000,3);return res
 def rows(db):
     return dbread(db,'select t,kind,subject,payload from events order by seq')
 def balance(db,who):return view(db,who)['cash_minor']
@@ -111,4 +116,4 @@ with tempfile.TemporaryDirectory() as tmp:
     shutil.copy(main,broken)
     with sqlite3.connect(broken) as cx:cx.execute("delete from meta where key='internet_160_v1'")
     assert 'Утеряно' in send(broken,dict(type='view',actor=b),False)
-    print(json.dumps({'seed':opts.seed,'residents':opts.residents,'district':district,'group':len(g),'host':h,'artist':s,'spectator':b,'control_events':len(rows(control)),'ticket_price':1001,'partial_refund':800,'postponed_refund':1001,'organizer_income':1102,'artist_income':1101,'spectator_delta':-1001,'sum_delta_after_settlement':cashsum,'sold_out_denials':1,'concurrent_winners':1,'elapsed_minutes_each':[45,45,45],'registered_did_not_attend':c,'after_restart':'pass','elapsed_s':round(time.monotonic()-before,3)},ensure_ascii=False))
+    print(json.dumps({'seed':opts.seed,'residents':opts.residents,'district':district,'group':len(g),'host':h,'artist':s,'spectator':b,'control_events':len(rows(control)),'ticket_price':1001,'partial_refund':800,'postponed_refund':1001,'organizer_income':1102,'artist_income':1101,'spectator_delta':-1001,'sum_delta_after_settlement':cashsum,'sold_out_denials':1,'concurrent_winners':1,'elapsed_minutes_each':[45,45,45],'registered_did_not_attend':c,'after_restart':'pass','day_wall_ms':durations,'bin_sha256':bin_sha,'max_child_rss_kib':resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,'world_bytes':main.stat().st_size,'stock_world_bytes':reference.stat().st_size,'elapsed_s':round(time.monotonic()-before,3)},ensure_ascii=False))

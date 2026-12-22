@@ -5,7 +5,7 @@ Requires HEAD and the four pins to be locally fetched; no merge or push.
 import argparse,json,os,pathlib,shutil,sqlite3,subprocess,tempfile
 from collections import defaultdict
 p=argparse.ArgumentParser();p.add_argument('--stock',type=pathlib.Path,required=True);p.add_argument('--target',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--pin',type=int,required=True);o=p.parse_args()
-root=pathlib.Path(__file__).resolve().parents[3];o.target=o.target.resolve();o.out=o.out.resolve();o.out.mkdir(parents=True,exist_ok=True)
+root=pathlib.Path(__file__).resolve().parents[3];o.target=o.target.resolve()/str(o.pin);o.out=o.out.resolve();o.out.mkdir(parents=True,exist_ok=True)
 pins={120:"f2878d6187b0cef478ce99f17ebff098ba27f122",127:"71ebc24b43e5d9624f658c9ea8131d1643293245",142:"621075a75045b7c4e18a3e5f7737c296ef1c34c4",156:"ce126ced21b5078d9d2d308b770fe0b6c0a9305c"}
 def shell(args,cwd=None,data=None):
     res=subprocess.run(list(map(str,args)),cwd=cwd,input=None if data is None else json.dumps(data),text=True,capture_output=True)
