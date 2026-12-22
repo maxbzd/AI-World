@@ -113,11 +113,21 @@ def audit(path):
                      f"founding index mismatch at {seq}")
                 need(isinstance(key,str) and key and key not in requests, "duplicate/empty request")
                 requests.add(key)
+                effects=e["effects"]
                 if action == "career":
-                    need(target == 0, "unexpected career target")
+                    need(target == 0 and effects==[], "unexpected career target/effects")
                     continue
+                minutes={"start":15,"work":30,"ready":10}.get(action,2)
+                energy=[(a,d["d"]) for a,d in effects if d.get("type")=="stat" and d.get("stat")=="energy"]
+                need(energy==[(actor,-minutes/10)],f"invalid native time/energy cost at {seq}")
+                cash=[(a,d["amount"]) for a,d in effects if d.get("type")=="cash"]
+                need(len(effects)==1+len(cash) and all(type(a) is int and type(v) is int for a,v in cash),
+                     "unexpected founding effect")
+                if action not in ("work","buy"):need(not cash,"unexpected cash transfer")
                 if action == "start":
-                    need(target == 0 and op["service"] in ("count","distinct"), "unrecognised start")
+                    need(target==0 and op["service"] in ("count","distinct") and
+                         type(op["price_minor"]) is int and 1<=op["price_minor"]<=1000000,
+                         "unrecognised founding terms")
                     target = seq
                     projects[target] = {"id":target,"founder":actor,"service":op["service"],
                         "price_minor":op["price_minor"],"trace":[],"work_minutes":0,
@@ -125,12 +135,9 @@ def audit(path):
                 need(target in projects, f"unknown project reference at {seq}")
                 p = projects[target]
                 p["trace"].append({"seq":seq,"at":minute,"actor":actor,"op":action})
-                cash = [(a,d["amount"]) for a,d in e["effects"] if d["type"]=="cash"]
                 if action == "work":
                     need(cash == [(actor,-75)] and not p["ready_seq"] and not p["closed_seq"],
                          f"missing work/material or post-close work at {seq}")
-                    energy = [(a,d["d"]) for a,d in e["effects"] if d["type"]=="stat" and d["stat"]=="energy"]
-                    need(energy == [(actor,-3.0)], "wrong native work-time energy effect")
                     p["work_minutes"] += 30
                     p["materials_minor"] += 75
                 elif action == "ready":

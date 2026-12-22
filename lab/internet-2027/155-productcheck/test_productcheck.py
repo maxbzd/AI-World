@@ -24,8 +24,9 @@ class Checks(unittest.TestCase):
         self.term(seq,0,who,0,"start",service="count",price_minor=7,title="same")
 
     def term(self,s,t,who,p,k,**op):
-        fx=[] if k!="work" else [[who,{"type":"cash","amount":-75}],[who,{"type":"stat","stat":"energy","d":-3}]]
-        if k=="buy":fx=[[who,{"type":"cash","amount":-7}],[1,{"type":"cash","amount":7}]]
+        fx=[[who,{"type":"stat","stat":"energy","d":-{"start":15,"work":30,"ready":10}.get(k,2)/10}]]
+        if k=="work":fx.append([who,{"type":"cash","amount":-75}])
+        if k=="buy":fx.extend([[who,{"type":"cash","amount":-7}],[1,{"type":"cash","amount":7}]])
         self.ev(s,t,{"type":"effects","id":who,"cause":"founding_agreement_150_v1","effects":fx},who)
         self.sql("INSERT INTO founding_150_data VALUES(?,?,?,?)",(s,f"r:{s}",p,json.dumps(dict(kind=k,**op))))
 
@@ -52,6 +53,12 @@ class Checks(unittest.TestCase):
         self.origin();self.sql("DELETE FROM founding_150_data");self.assertRaises(Invalid,audit,self.db)
     def test_orphan_receipt(self):
         self.origin();self.sql("DELETE FROM events WHERE seq=2");self.assertRaises(Invalid,audit,self.db)
+    def test_empty_cost_start_not_a_real_start(self):
+        self.origin();self.sql("UPDATE events SET payload=json_set(payload,'$.effects',json('[]')) WHERE seq=2")
+        self.assertRaises(Invalid,audit,self.db)
+    def test_impossible_terms(self):
+        self.origin();self.sql("UPDATE founding_150_data SET op=json_set(op,'$.price_minor',-7)")
+        self.assertRaises(Invalid,audit,self.db)
     def test_wrong_actor(self):
         self.origin();self.sql("UPDATE events SET subject=2 WHERE seq=2");self.assertRaises(Invalid,audit,self.db)
     def test_double_request(self):
