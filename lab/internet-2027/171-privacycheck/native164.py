@@ -105,10 +105,13 @@ def run(a, seed):
                      "directory positive/negative control")
                 for kind in ("private","hidden"):
                     need(not detect(body["search"], marks[kind]), "private phrase in directory")
+                    if kind not in permitted:
+                        need(not detect(body, marks[kind]), "private phrase outside search list")
                 checks["search"] += 1
             stages.append(label)
         ordinary = {"public","link"}
         with host(a, db, 2) as api:
+            need(api("/api/clubs").get("link")==1, "story recipient missing scoped link")
             capture(api,"invited",ordinary)
             for n in (2,3): move(api,"accept",room=n)
             capture(api,"joined",set(kinds))
@@ -116,7 +119,18 @@ def run(a, seed):
             capture(api,"owner",set(kinds))
             for n in (2,3): move(api,"revoke",room=n,to=2)
         for actor,phase in ((2,"revoked"),(3,"outsider"),(0,"observer"),(2,"reopened")):
-            with host(a, db, actor) as api: capture(api,phase,ordinary)
+            with host(a, db, actor) as api:
+                if actor in (0,3): need(api("/api/clubs").get("link") is None, "link exposed in unrelated recipient menu")
+                capture(api,phase,ordinary)
+        with host(a, db, 1) as api: move(api,"invite",room=2,to=2)
+        with host(a, db, 2) as api:
+            active = [i for i in api("/api/clubs")["invites"] if i["room"]==2]
+            need(len(active)==1, "no pre-expiry control")
+            api("/api/run",{"days":1})
+            menu = api("/api/clubs")
+            need(menu["now"]==active[0]["until"] and not any(i["room"]==2 for i in menu["invites"]),
+                 "expiry boundary not observed")
+            capture(api,"expired_invitation",ordinary)
         with sqlite3.connect(db) as c:
             seqs = [r[0] for r in c.execute("select seq from events where kind='club_move' and json_extract(payload,'$.record.action.op')='discuss' order by seq")]
             need(len(seqs)==4, "wrong count of actual game discussion receipts")
@@ -135,7 +149,7 @@ def run(a, seed):
             need(api("/api/clubs")=={"enabled":False}, "disable after history")
         with sqlite3.connect(db) as c:
             club_events = c.execute("select count(*) from events where kind='club_move'").fetchone()[0]
-        need(club_events==11, "reopening/reading changed event count")
+        need(club_events==12, "reopening/reading changed event count")
         return {"scope":"isolated #164 actual local game", "seed":seed, "stages":stages,
                 "checks":checks, "club_events":club_events,"private_event_seqs":seqs[2:],
                 "sqlite_bytes":db.stat().st_size, "month_accepted":False}
