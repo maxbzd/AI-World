@@ -1,0 +1,25 @@
+{
+  "seed": 155031,
+  "assigned_source_publication": true,
+  "manually_confirmed_return": true,
+  "old_and_new_release_seqs": [
+    28,
+    30
+  ],
+  "v1_recall_seq": 54,
+  "old_new_min_level": [
+    1,
+    2
+  ],
+  "explicit_opens": [
+    32,
+    53
+  ],
+  "distinct_day_returns": 1,
+  "opening_charges": [
+    17,
+    0
+  ],
+  "recall_preserves_history": true,
+  "unrelated_to_natural_founding": true
+}

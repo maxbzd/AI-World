@@ -1,5 +1,5 @@
 """Build a private CORE-only overlay on the reproducible #154 joint recipe. No merge or UI/server claim."""
-import argparse,difflib,json,shutil,subprocess
+import argparse,difflib,hashlib,json,shutil,subprocess
 from pathlib import Path
 from stage import version, git
 
@@ -24,7 +24,23 @@ def mix(staged,dst):
     if dst.exists():raise FileExistsError(dst)
     manifest=json.loads(Path(__file__).with_name("manifest.json").read_text())
     # The input is an already privately staged, *unmodified* final #154 recipe, not an arbitrary workspace.
-    shutil.copytree(staged,dst,ignore=shutil.ignore_patterns("target",".git","__pycache__"))
+    # Only copy the pinned, expected private recipe. Do not quietly include local builds,
+    # journal files, symlinks or unrelated modifications from a user-supplied workspace.
+    staged=staged.resolve(strict=True)
+    files=[]
+    for path in staged.rglob("*"):
+        rel=path.relative_to(staged)
+        if "__pycache__" in rel.parts:continue
+        if path.is_symlink():raise ValueError("symlink in staged input")
+        if path.is_file():files.append((rel.as_posix(),path))
+    seal=hashlib.sha256()
+    for name,p in sorted(files):
+        seal.update(name.encode()+b"\0"+hashlib.sha256(p.read_bytes()).digest())
+    if seal.hexdigest()!="dddc0535eda1cb4462f52cdf40d651018f6c91eb6f1a59e5042b7524a6cd9353":
+        raise ValueError("selected tree differs from pinned #154 recipe; use a fresh, unbuilt stage")
+    dst.mkdir()
+    for name,p in files:
+        out=dst/name;out.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,out)
     base=manifest["base"]
     for n,sha in [("148",manifest["cohort"]["148"]["sha"]),("152",manifest["cohort"]["152"]["sha"]),
                   ("153",manifest["cohort"]["153"]["sha"]),("97",manifest["catalog97"]["sha"])]:
