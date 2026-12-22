@@ -1,0 +1,9 @@
+# №131: preregistered, independent May audit
+
+AI World simulation only. No accounts, transactions or actual media on the Internet. This is a read-only acceptance tool, not another economy, clock, or mutable projection. Baseline on the pinned base: no May modules and no May register. GitHub PR existence is not evidence of integration.
+
+Before observing candidate runs, lock all eight dependencies (manifest), preserve April's negative result, and compare these approaches: trusting totals in reports (cannot catch balanced misattribution), joining labels (collides across worlds and same-name works), re-deriving identities, credits, observed minutes and minor-unit allocations from the recorded events of one save (chosen). Separate synthetic controls, independently replayed saved traces, locally executed native scenarios and a composed build. Never combine rows from separate worlds to manufacture an end-to-end journey.
+
+Acceptance thresholds: no duplicated settled basis, no wrong coauthor share, no detached clip credited as a full watch, zero cross-world/revision matches; reject missing evidence. For time compare a paired pre-intervention/alternative game clock, distinguish work and domestic activity from media occupancy; an unknown duration is not zero. On small worlds compare the same seed and action schedule, rerun repeat and fresh holdout. Publish negative controls, unsuccessful probes, exact paths, commands, pin-specific findings and feature-owner action items. No automatic balancing or activation.
+
+No combined May admission unless the preceding April gate, all source pins, a conflict-free build, and one entirely connected single-save route (rehearsal → release → first listener → payment → removal; collection and performance checked explicitly) are actually verified. No Windows/client or autonomous claims from a command-line stand. No release, merge, or assets from neighbors in this branch.

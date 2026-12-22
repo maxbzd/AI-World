@@ -1,0 +1,53 @@
+{
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "dependencies": [
+    {
+      "n": 123,
+      "pr": 229,
+      "ref": "ai/net-123-communicationcheck",
+      "sha": "1b1f5433e184d7217d30803f45a68d637d475e17"
+    },
+    {
+      "n": 124,
+      "pr": 115,
+      "ref": "ai/net-124-music",
+      "sha": "c2e937f51e4ea3b19bc1ec9f3bcbe70cf5df680b"
+    },
+    {
+      "n": 125,
+      "pr": 122,
+      "ref": "ai/net-125-cinema",
+      "sha": "9eae343bbdba01eaef21196963939b6f089752dd"
+    },
+    {
+      "n": 126,
+      "pr": 97,
+      "ref": "ai/net-126-live",
+      "sha": "0c7889d1cf113996cf9c3dc3f7316aec6a26610a"
+    },
+    {
+      "n": 127,
+      "pr": 133,
+      "ref": "ai/net-127-artists",
+      "sha": "71ebc24b43e5d9624f658c9ea8131d1643293245"
+    },
+    {
+      "n": 128,
+      "pr": 123,
+      "ref": "ai/net-128-games",
+      "sha": "364e84291d9e77d7c1080d79e246cdfba87085cf"
+    },
+    {
+      "n": 129,
+      "pr": 128,
+      "ref": "ai/net-129-support",
+      "sha": "e4c1f876f004cacd6711d29ecaca3a41d718e119"
+    },
+    {
+      "n": 130,
+      "pr": 110,
+      "ref": "ai/net-130-trends",
+      "sha": "4b5ff7d6f5714eb3e00cb0978247a0ac6ce95547"
+    }
+  ]
+}

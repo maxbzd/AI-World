@@ -1,0 +1,73 @@
+{
+  "component": 125,
+  "result": {
+    "clip_source": {
+      "actor": 2,
+      "scene": 50,
+      "seq": 51,
+      "show": 45
+    },
+    "clock_candidate": {
+      "domestic_chores_minutes": 225,
+      "extra_work_action_minutes": 480,
+      "leisure_action_minutes": 5800,
+      "nonwork_life_session_minutes": 6340,
+      "recorded_work_session_minutes": 0
+    },
+    "clock_control": {
+      "domestic_chores_minutes": 300,
+      "extra_work_action_minutes": 600,
+      "leisure_action_minutes": 6515,
+      "nonwork_life_session_minutes": 7345,
+      "recorded_work_session_minutes": 0
+    },
+    "common_preintervention_rows": 3610,
+    "mutations": [
+      {
+        "reason": "clip or unsupported cinema action",
+        "scenario": "substitute_real_clip"
+      },
+      {
+        "reason": "receipt not supported by watched minutes/fee",
+        "scenario": "credit_half_as_full"
+      }
+    ],
+    "register": {
+      "events": 9,
+      "register": {
+        "views": [
+          {
+            "completed": false,
+            "confirm": 3615,
+            "minutes": 15,
+            "payment_minor": 0,
+            "position": 15,
+            "start": 3614,
+            "title": 3611,
+            "viewer": 3
+          },
+          {
+            "completed": true,
+            "confirm": 3737,
+            "minutes": 15,
+            "payment_minor": 123,
+            "position": 30,
+            "start": 3736,
+            "title": 3611,
+            "viewer": 3
+          }
+        ]
+      },
+      "scope": "cinema_v1",
+      "seed": 131011,
+      "world_id": "cinema-c4d86cca3d8cf5bd"
+    },
+    "wallet_delta": [
+      -123,
+      123,
+      0
+    ]
+  },
+  "seed": 131011,
+  "source": "9eae343bbdba01eaef21196963939b6f089752dd"
+}

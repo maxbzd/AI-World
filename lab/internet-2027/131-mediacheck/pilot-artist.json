@@ -1,0 +1,130 @@
+{
+  "component": 127,
+  "result": {
+    "action_processes": 91,
+    "before_after_wallet_deltas": {
+      "1": 6173,
+      "16": -12345,
+      "2": 0,
+      "3": 6172
+    },
+    "clock_candidate": {
+      "domestic_chores_minutes": 75,
+      "extra_work_action_minutes": 0,
+      "leisure_action_minutes": 1180,
+      "nonwork_life_session_minutes": 1780,
+      "recorded_work_session_minutes": 0
+    },
+    "clock_control": {
+      "domestic_chores_minutes": 0,
+      "extra_work_action_minutes": 0,
+      "leisure_action_minutes": 1405,
+      "nonwork_life_session_minutes": 2070,
+      "recorded_work_session_minutes": 0
+    },
+    "common_preintervention_rows": 121,
+    "mutations": [
+      {
+        "reason": "wrong coauthor distribution",
+        "scenario": "changed_signed_share"
+      },
+      {
+        "reason": "wrong coauthor distribution",
+        "scenario": "balanced_coauthor_shift"
+      },
+      {
+        "reason": "duplicate project payment",
+        "scenario": "repeat_payment_new_request"
+      }
+    ],
+    "register": {
+      "events": 18,
+      "register": {
+        "occupied_person_minutes": 180,
+        "releases": [
+          {
+            "cash_postings": [
+              [
+                16,
+                -12345
+              ],
+              [
+                1,
+                6173
+              ],
+              [
+                3,
+                6172
+              ]
+            ],
+            "credits": [
+              1,
+              3
+            ],
+            "project": 141,
+            "recorded_at": 11280,
+            "recording": 145,
+            "release": 150,
+            "released_at": 11325,
+            "signatures": [
+              [
+                1,
+                142
+              ],
+              [
+                3,
+                143
+              ]
+            ],
+            "signed_shares": [
+              [
+                1,
+                5000
+              ],
+              [
+                3,
+                5000
+              ]
+            ]
+          },
+          {
+            "cash_postings": [],
+            "credits": [
+              1,
+              2
+            ],
+            "project": 183,
+            "recorded_at": 14160,
+            "recording": 186,
+            "release": 187,
+            "released_at": 14205,
+            "signatures": [
+              [
+                1,
+                184
+              ],
+              [
+                2,
+                185
+              ]
+            ],
+            "signed_shares": [
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      "scope": "artists_v1",
+      "world_id": "480e7e104a1606d7"
+    }
+  },
+  "seed": 131001,
+  "source": "71ebc24b43e5d9624f658c9ea8131d1643293245"
+}

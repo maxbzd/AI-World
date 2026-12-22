@@ -1,0 +1,44 @@
+{
+  "component": 124,
+  "result": {
+    "natural_song_count": 14,
+    "old_rows": 4932,
+    "owner_restarts": 21,
+    "register": {
+      "events": 4,
+      "register": {
+        "listened": [
+          {
+            "at": 217863,
+            "listener": 1,
+            "minutes": 3,
+            "paid_seq": 4935,
+            "payment_minor": 5,
+            "playlist": null,
+            "publication": 1017,
+            "release": 4933,
+            "source": 90,
+            "start": 4934,
+            "work": [
+              3,
+              1
+            ]
+          }
+        ],
+        "playlists": [],
+        "withdrawn": [
+          {
+            "at": 217863,
+            "ref": 4933,
+            "seq": 4936
+          }
+        ]
+      },
+      "scope": "music",
+      "seed": 131001,
+      "world_id": "cli-5dbd4b0fd035669b-000000000001ffb9"
+    }
+  },
+  "seed": 131001,
+  "source": "c2e937f51e4ea3b19bc1ec9f3bcbe70cf5df680b"
+}

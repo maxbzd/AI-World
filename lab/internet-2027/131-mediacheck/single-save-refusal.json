@@ -1,0 +1,22 @@
+{
+  "seed": 131001,
+  "studio_recording": 145,
+  "studio_release": 150,
+  "solo124_exit": 1,
+  "solo124_diagnostic": "unknown variant artists_v1",
+  "combined_core_open": true,
+  "revision": 223,
+  "now_minute": 20160,
+  "creator": 1,
+  "paired_player_work_refs": [],
+  "publish_recording_ref": {
+    "accepted": false,
+    "reason": "unavailable",
+    "event_refs": [],
+    "revision": 223,
+    "cost_minutes": 0,
+    "amount_minor": 0,
+    "result": null
+  },
+  "rows_before_after_equal": true
+}

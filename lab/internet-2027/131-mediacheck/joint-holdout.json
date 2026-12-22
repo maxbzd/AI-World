@@ -1,0 +1,89 @@
+{
+  "curator_minor": 1,
+  "independent_native_work": {
+    "listened": [
+      {
+        "at": 228843,
+        "listener": 3,
+        "minutes": 3,
+        "paid_seq": 5512,
+        "payment_minor": 5,
+        "playlist": 5510,
+        "publication": 1088,
+        "release": 5509,
+        "source": 646,
+        "start": 5511,
+        "work": [
+          1,
+          1
+        ]
+      }
+    ],
+    "playlists": [
+      5510
+    ],
+    "withdrawn": [
+      {
+        "at": 228843,
+        "ref": 5509,
+        "seq": 5513
+      }
+    ]
+  },
+  "missing": "No signed studio record → published R6 song mapping. No same-material performance. This is NOT month acceptance.",
+  "music_attempt_using_recording": {
+    "accepted": false,
+    "actor": 2,
+    "reason": "unavailable",
+    "song": 5277
+  },
+  "seed": 131011,
+  "source": "one SQLite file in temporary #124+#127 core",
+  "studio_output": {
+    "cash_postings": [
+      [
+        36,
+        -12345
+      ],
+      [
+        2,
+        6173
+      ],
+      [
+        3,
+        6172
+      ]
+    ],
+    "credits": [
+      2,
+      3
+    ],
+    "project": 5273,
+    "recorded_at": 218640,
+    "recording": 5277,
+    "release": 5282,
+    "released_at": 218685,
+    "signatures": [
+      [
+        2,
+        5274
+      ],
+      [
+        3,
+        5275
+      ]
+    ],
+    "signed_shares": [
+      [
+        2,
+        5000
+      ],
+      [
+        3,
+        5000
+      ]
+    ]
+  },
+  "studio_release_count": 2,
+  "unrelated_work_control": true
+}

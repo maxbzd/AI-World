@@ -1,0 +1,354 @@
+{
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "heads": {
+    "123": "1b1f5433e184d7217d30803f45a68d637d475e17",
+    "124": "c2e937f51e4ea3b19bc1ec9f3bcbe70cf5df680b",
+    "125": "9eae343bbdba01eaef21196963939b6f089752dd",
+    "126": "0c7889d1cf113996cf9c3dc3f7316aec6a26610a",
+    "127": "71ebc24b43e5d9624f658c9ea8131d1643293245",
+    "128": "364e84291d9e77d7c1080d79e246cdfba87085cf",
+    "129": "e4c1f876f004cacd6711d29ecaca3a41d718e119",
+    "130": "4b5ff7d6f5714eb3e00cb0978247a0ac6ce95547"
+  },
+  "pairs": [
+    {
+      "a": 123,
+      "b": 124,
+      "conflicts": []
+    },
+    {
+      "a": 123,
+      "b": 125,
+      "conflicts": []
+    },
+    {
+      "a": 123,
+      "b": 126,
+      "conflicts": []
+    },
+    {
+      "a": 123,
+      "b": 127,
+      "conflicts": []
+    },
+    {
+      "a": 123,
+      "b": 128,
+      "conflicts": []
+    },
+    {
+      "a": 123,
+      "b": 129,
+      "conflicts": []
+    },
+    {
+      "a": 123,
+      "b": 130,
+      "conflicts": []
+    },
+    {
+      "a": 124,
+      "b": 125,
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/store.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "a": 124,
+      "b": 126,
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/replay.rs",
+        "core/src/studio.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "a": 124,
+      "b": 127,
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/replay.rs",
+        "core/src/sim.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "a": 124,
+      "b": 128,
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/sim.rs",
+        "core/src/store.rs",
+        "core/src/studio.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "a": 124,
+      "b": 129,
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/replay.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "a": 124,
+      "b": 130,
+      "conflicts": [
+        "core/src/store.rs",
+        "core/src/studio.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "a": 125,
+      "b": 126,
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/sim.rs",
+        "core/src/store.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "a": 125,
+      "b": 127,
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "a": 125,
+      "b": 128,
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/replay.rs",
+        "core/src/store.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "a": 125,
+      "b": 129,
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/sim.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "a": 125,
+      "b": 130,
+      "conflicts": [
+        "core/src/replay.rs",
+        "core/src/sim.rs",
+        "core/src/store.rs",
+        "core/src/world.rs"
+      ]
+    },
+    {
+      "a": 126,
+      "b": 127,
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/replay.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "a": 126,
+      "b": 128,
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/studio.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "a": 126,
+      "b": 129,
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/replay.rs",
+        "core/src/sim.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "a": 126,
+      "b": 130,
+      "conflicts": [
+        "core/src/sim.rs",
+        "core/src/store.rs",
+        "core/src/studio.rs",
+        "core/src/world.rs"
+      ]
+    },
+    {
+      "a": 127,
+      "b": 128,
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/sim.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "a": 127,
+      "b": 129,
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/replay.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "a": 127,
+      "b": 130,
+      "conflicts": [
+        "core/src/world.rs"
+      ]
+    },
+    {
+      "a": 128,
+      "b": 129,
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "a": 128,
+      "b": 130,
+      "conflicts": [
+        "core/src/replay.rs",
+        "core/src/store.rs",
+        "core/src/studio.rs",
+        "core/src/world.rs"
+      ]
+    },
+    {
+      "a": 129,
+      "b": 130,
+      "conflicts": [
+        "core/src/sim.rs",
+        "core/src/world.rs"
+      ]
+    }
+  ],
+  "conflicting_pairs": 21,
+  "steps": [
+    {
+      "n": 123,
+      "tree": "1717327e4129df4b5e6726b25283e3342b88d972",
+      "conflicts": []
+    },
+    {
+      "n": 124,
+      "tree": "0f76d581a648b12c7c86fc68bb675de80a9593f2",
+      "conflicts": []
+    },
+    {
+      "n": 125,
+      "tree": "c7b5fab7caca6cb100da60939cd6721907c03540",
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/store.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "n": 126,
+      "tree": "5979c3ada6e6602f043e07faad0d68652d799605",
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/replay.rs",
+        "core/src/sim.rs",
+        "core/src/store.rs",
+        "core/src/studio.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "n": 127,
+      "tree": "130099ac3429592d5abe3a568bbc6800d922bb0f",
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/replay.rs",
+        "core/src/sim.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "n": 128,
+      "tree": "3834d3ba498c67c0b14ba0220684daa2362a2817",
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/replay.rs",
+        "core/src/sim.rs",
+        "core/src/store.rs",
+        "core/src/studio.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "n": 129,
+      "tree": "0e709673d8785f5abdb3bb4cee8a94e2a9d2a1e5",
+      "conflicts": [
+        "core/src/events.rs",
+        "core/src/replay.rs",
+        "core/src/sim.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    },
+    {
+      "n": 130,
+      "tree": "400ea2c4448ea8ffb7ba5a92e6cd5e95548b7656",
+      "conflicts": [
+        "core/src/replay.rs",
+        "core/src/sim.rs",
+        "core/src/store.rs",
+        "core/src/studio.rs",
+        "core/src/world.rs",
+        "server/src/events_db.rs"
+      ]
+    }
+  ],
+  "unresolved": [
+    "core/src/events.rs",
+    "core/src/replay.rs",
+    "core/src/sim.rs",
+    "core/src/store.rs",
+    "core/src/studio.rs",
+    "core/src/world.rs",
+    "server/src/events_db.rs"
+  ],
+  "temporary_tip": "e7018d69d01bc2765b7daeb74fec0fe560fb8c2e",
+  "disposition": "blocked"
+}

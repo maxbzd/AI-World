@@ -1,0 +1,101 @@
+{
+  "scope": "secondary recomputation on SHA-pinned published traces; NOT direct execution",
+  "april": false,
+  "cinema": [
+    {
+      "seed": 125001,
+      "amount": 123,
+      "minutes": 30
+    },
+    {
+      "seed": 125002,
+      "amount": 123,
+      "minutes": 30
+    },
+    {
+      "seed": 125011,
+      "amount": 123,
+      "minutes": 30
+    },
+    {
+      "seed": 125012,
+      "amount": 123,
+      "minutes": 30
+    },
+    {
+      "seed": 125013,
+      "amount": 123,
+      "minutes": 30
+    },
+    {
+      "seed": 125014,
+      "amount": 123,
+      "minutes": 30
+    },
+    {
+      "seed": 125015,
+      "amount": 123,
+      "minutes": 30
+    },
+    {
+      "seed": 125016,
+      "amount": 123,
+      "minutes": 30
+    }
+  ],
+  "live_clip_refs": [
+    51
+  ],
+  "games_sales": [
+    1868,
+    1869
+  ],
+  "support": [
+    {
+      "seed": 129011,
+      "net_minor": 304,
+      "count": 6
+    },
+    {
+      "seed": 129012,
+      "net_minor": 304,
+      "count": 6
+    },
+    {
+      "seed": 129013,
+      "net_minor": 304,
+      "count": 6
+    },
+    {
+      "seed": 129014,
+      "net_minor": 304,
+      "count": 6
+    },
+    {
+      "seed": 129015,
+      "net_minor": 304,
+      "count": 6
+    },
+    {
+      "seed": 129016,
+      "net_minor": 304,
+      "count": 6
+    },
+    {
+      "seed": 129017,
+      "net_minor": 304,
+      "count": 6
+    },
+    {
+      "seed": 129018,
+      "net_minor": 304,
+      "count": 6
+    }
+  ],
+  "trend_source_seqs": [
+    34,
+    41,
+    47,
+    48
+  ]
+}
