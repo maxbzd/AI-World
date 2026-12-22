@@ -11,8 +11,9 @@ async function api(body){
 async function load(status=''){const n=++serial;const a=actor();row=null;draw();$('#status').textContent='Загружаем афишу…';
   try{const fresh=await api({type:'view',actor:a});if(n!==serial)return;row=fresh;people($('#actor'),a);const observer=node('option','Открытая афиша · наблюдатель');observer.value='0';$('#actor').prepend(observer);$('#actor').value=String(a);draw();$('#status').textContent=status||'Афиша обновлена.'}catch(e){if(n===serial)$('#status').textContent=e.message}
 }
+function clearDraft(){ $('#create').reset(); $('#publish details').open=false; }
 async function act(op){if(!row||loading||!god())return;const a=actor();const q={type:'act',actor:a,world_id:row.world_id,expected_revision:row.revision,expected_now:row.now,request_id:crypto.randomUUID(),op};loading=true;draw();let result;
-  try{await api(q);result='Изменение сохранено.'}catch(e){result=e.message}finally{loading=false;await load(result)}
+  try{await api(q);if(op.kind==='publish')clearDraft();result='Изменение сохранено.'}catch(e){result=e.message}finally{loading=false;await load(result)}
 }
 const states={sale:'Продажа',live:'Идёт',finished:'Завершён',cancelled:'Отменён',registered:'Куплен',planned:'Запланировано',inside:'В зале',attended:'Посещён',absent:'Не пришёл',returned:'Возвращён'};
 function action(parent,label,fn){let b=node('button',label);b.type='button';b.disabled=!god()||loading;b.onclick=fn;parent.append(b);return b}
@@ -39,4 +40,4 @@ function draw(){const sw=$('#switch'),board=$('#board');sw.replaceChildren();boa
   }
 }
 $('#create').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),op={kind:'publish'};for(const [k,v] of f)op[k]=['title','venue','service'].includes(k)?v:k==='work'&&!v?null:Number(v);act(op)};
-$('#actor').onchange=()=>{$('#god').checked=false;load()};$('#god').onchange=draw;$('#refresh').onclick=()=>load();if(world)load();else $('#status').textContent='Откройте афишу из списка миров.';
+$('#actor').onchange=()=>{$('#god').checked=false;clearDraft();load()};$('#god').onchange=draw;$('#refresh').onclick=()=>load();if(world)load();else $('#status').textContent='Откройте афишу из списка миров.';
