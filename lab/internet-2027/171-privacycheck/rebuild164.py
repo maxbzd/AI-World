@@ -8,16 +8,22 @@ from types import SimpleNamespace
 from native164 import RUNTIME, digest, need, run
 BASE="5f3e190d7498f94ad6a0635a7e2181822f46b224"
 
-def build(repo, ref, package, name, dest):
+def export_project(repo, ref, dest):
     sha=subprocess.check_output(["git","-C",repo,"rev-parse",ref+"^{commit}"],text=True).strip()
     need(sha==ref,"checkout version mismatch")
     src=dest/"source"; src.mkdir(parents=True)
     # Only the pinned project trees; not a user's worktree, DB or dotfiles.
-    names=[".cargo","Cargo.toml","Cargo.lock","core","server","app","data","viewer","providers.toml"]
+    names=[".cargo","Cargo.toml","Cargo.lock","core","server","app","data","viewer","providers.toml",
+           "lab/idea_diversity", "lab/study-v1.json", "lab/fixtures.json",
+           "lab/initiatives/weights.json", "lab/world-v6/80-social/run.rs"]
     with tempfile.TemporaryFile() as archive:
         subprocess.run(["git","-C",repo,"archive",sha,"--",*names],stdout=archive,check=True)
         archive.seek(0)
         subprocess.run(["tar","-xf","-","-C",str(src)],stdin=archive,check=True)
+    return src
+
+def build(repo, ref, package, name, dest):
+    src=export_project(repo,ref,dest)
     env=os.environ|{"CARGO_TARGET_DIR":str(dest/"target"),"CARGO_INCREMENTAL":"0",
                     "CARGO_BUILD_JOBS":"1","CARGO_PROFILE_DEV_DEBUG":"0"}
     subprocess.run(["cargo","build","--locked","--offline","-p",package,"--bin",name],cwd=src,env=env,check=True)
