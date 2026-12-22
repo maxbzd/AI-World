@@ -1,0 +1,113 @@
+{
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "binary_sha256": {
+    "app": "16e00a47a30289f0b9e9f6ac6f98a754080351f7019e4ea94339dc3ee65443b1",
+    "game": "3a1eb94e6ec58c39791927eb812e6e6beb8d88f2d1e48f49def23468ea6cf711",
+    "stock": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238"
+  },
+  "damage": {
+    "capacity": "capacity",
+    "checkout_fee_in_physical_visit": "visit charged again",
+    "duplicate_charge": "single debit",
+    "empty": "journal sequence",
+    "missing_debit": "single debit",
+    "nested_foreign_seat": "projection schema",
+    "physical_double_occupancy": "overlapping physical occupancy",
+    "previsit_move_city": "unverified travel before appointment",
+    "projection_wrong_host": "view mismatch",
+    "renamed_double_debit": "unattributed cash in window",
+    "teleport_claim": "location",
+    "visit_time_erased": "visit duration",
+    "visit_without_effect": "visit has no effect"
+  },
+  "day_one_ticket": {
+    "attended": 1,
+    "capacity": 1,
+    "concurrent_last_seat_winners": 1,
+    "locality_precision": "district (not a street address or route)",
+    "minutes_each": 45,
+    "net_minor": 0,
+    "paid_minor": 1001,
+    "remote_absent": true,
+    "remote_plan_denied": true,
+    "repeat_same_ref": true,
+    "request_ref": 58,
+    "second_seat_refused": true,
+    "selected_event_refs": [
+      58,
+      63,
+      64,
+      65,
+      66
+    ],
+    "ticket_debits": 1,
+    "window_cash_entries": 3
+  },
+  "family_controlled": {
+    "before_events": 51,
+    "days": 7,
+    "economic_and_other_nonseal_rows": "1c8894996a1acc25b314e8cf2df98db3176a952c643cd16fec3499a792be0a94",
+    "members": [
+      1,
+      3
+    ],
+    "minutes_elapsed": 10080,
+    "off_equals_stock_exactly": true,
+    "off_events": 195,
+    "off_family_events": {
+      "1": {
+        "action_resolved": 4,
+        "effects": 1,
+        "payday": 1,
+        "reflected": 2
+      },
+      "3": {
+        "action_resolved": 2,
+        "effects": 1,
+        "payday": 1,
+        "reflected": 1
+      }
+    },
+    "off_journal": "5772cff46da6a728fde2df223f4e57b967a7877287e2954b6f7acf6d8f62f478",
+    "on_events": 216,
+    "on_family_events": {
+      "1": {
+        "action_resolved": 5,
+        "effects": 4,
+        "payday": 1,
+        "reflected": 3
+      },
+      "3": {
+        "action_resolved": 4,
+        "effects": 3,
+        "payday": 1,
+        "reflected": 2
+      }
+    },
+    "on_journal": "b83e04e0b042650c8e53b23435c8c1ea792a999b39e7d0aa42ede7c0b89aa8a9",
+    "relation_source_seq": 50,
+    "scope_seals": 7,
+    "source_unchanged": true,
+    "ticket_reconciled_through_day_7": true
+  },
+  "isolated": "b98a9ab481ab2909b3a2b714e5a55bd44a830990",
+  "month_accepted": false,
+  "ordinary_unedited_stock_day": {
+    "actor": 1,
+    "actor_events": {},
+    "new_events": 19,
+    "paired_service_control": {
+      "off_actor_events": {},
+      "on_actor_events": {},
+      "on_concerts": 0,
+      "on_minutes": 1440,
+      "on_world_day_events": 19,
+      "only_intervention": "enable isolated #160 service; no appointments created by test",
+      "stock_off_journal_equal": true
+    }
+  },
+  "residents": 24,
+  "seed": 16301,
+  "street_route": null,
+  "whole_internet_on_off": null
+}
