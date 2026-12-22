@@ -198,8 +198,11 @@ def main():
     args = ap.parse_args()
     if args.require_halfyear:
         m = json.loads((HOME/"manifest.json").read_text())
-        print(json.dumps(dict(accepted=False,reason="No approved joint SHA or traced worker paths",
-                              missing_months=m["unaccepted_months"]),ensure_ascii=False))
+        blockers = [f"month {n}: not accepted" for n in m["unaccepted_months"]]
+        if m.get("accepted_joint_sha") is None:
+            blockers.append("no accepted Jan-Jun runtime SHA")
+        blockers += ["no accepted common client or autonomous cross-module provenance"]
+        print(json.dumps(dict(accepted=False,scope="release gate",blockers=blockers),ensure_ascii=False))
         return 2
     if args.binary is None:
         ap.error("--binary is required to run a native pair")
