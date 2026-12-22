@@ -107,7 +107,21 @@ def trial(seed,bin,fix,td,days,storage=None,checker=None,trade=None):
     cli(b,{'mode':'submit','request':make(b,'wrong-service',use('never')|{'service':sv|{'key':'other'}})},True)
     if (count,money)!=(desk(b)['revision'],bag(fix,db)):raise AssertionError('refusal changed the game')
     s2,_=put(b,'pay-2',use('show-2'))
-    rf,_=put(b,'refund-1',{'op':'refund','sale':s1})
+    # The native economy may leave a recipient below zero before this window.
+    # Two sales do NOT imply a refund is affordable. Predict from actual wallets
+    # and the independently hand-calculated distribution; never inject funding.
+    wallets=bag(fix,db)
+    owed={f'resident:{a}':6172,f'resident:{c}':4115,f'company:{f}':2058}
+    short={k:{'available':wallets[k],'refund_due':v} for k,v in owed.items() if wallets[k]<v}
+    refund={'op':'refund','sale':s1}
+    if short:
+        rr=desk(b)['revision'];cmd=make(b,'refund-1',refund)
+        denied=subprocess.run([str(bin),'licensing','--db',str(db),'--enable','--actor',str(b),'--json',json.dumps({'mode':'submit','request':cmd})],capture_output=True,text=True)
+        if denied.returncode==0 or 'insufficient original wallet' not in denied.stderr:raise AssertionError('unexpected refusal outcome')
+        if bag(fix,db)!=wallets or desk(b)['revision']!=rr:raise AssertionError('partial debit on refused refund')
+        rf=None
+    else:
+        rf,_=put(b,'refund-1',refund)
     rev,_=put(a,'revoke',{'op':'revoke','grant':g})
     w['end_seq']=rev;after=td/'reopened.sqlite';backup(db,after)
     # Fresh OS processes for every engine and audit step. Verify base save was not written.
@@ -115,7 +129,8 @@ def trial(seed,bin,fix,td,days,storage=None,checker=None,trade=None):
     t0=time.monotonic_ns();original=readout(db,w,td,0);ms=(time.monotonic_ns()-t0)/1e6
     restored=readout(after,w,td,0)
     if original!=restored or bag(fix,after)!=w['steps'][-1]['observed']:raise AssertionError('reopen changed evidence')
-    if original['refundable_minor']!=12345 or original['refundable_sales']!=1:raise AssertionError(original)
+    expected_open=2 if short else 1
+    if (original['refundable_minor'],original['refundable_sales'])!=(expected_open*12345,expected_open):raise AssertionError(original)
     dependencies={}
     if storage:
         # Real #181 archive open + mandatory strict replay + checked restore in another process.
@@ -151,7 +166,7 @@ def trial(seed,bin,fix,td,days,storage=None,checker=None,trade=None):
     def offset(p,w):
         amount(p,s1)
         def inverse(r):r['transfers'][1]['minor']-=1;r['transfers'][2]['minor']+=1
-        change(p,rf,inverse)
+        change(p,s2 if rf is None else rf,inverse)
     mutant('compensated',offset,'wrong_allocation')
     def hidden(p,w):
         # No change to any posted legs; only one actual independently observed wallet is wrong.
@@ -171,7 +186,7 @@ def trial(seed,bin,fix,td,days,storage=None,checker=None,trade=None):
     with open(db,'rb') as src:
         if retained!=(hashlib.file_digest(src,'sha256').hexdigest(),os.stat(db).st_size):raise AssertionError('audit modified input')
     return dict(seed=seed,days_before_staging=days,scope='assigned native R6 licensing window; not autonomous trade',
-                dependencies=dependencies,stock_control=untested,verified=original,verified_reopened=restored==original,denial_unchanged=True,
+                refund={'outcome':'refused_insufficient' if short else 'paid','shortfalls':short},dependencies=dependencies,stock_control=untested,verified=original,verified_reopened=restored==original,denial_unchanged=True,
                 replay_idempotent=True,msec_cli=round(ms,3),mid_refundable_minor=midok['refundable_minor'],mutants=results)
 
 
