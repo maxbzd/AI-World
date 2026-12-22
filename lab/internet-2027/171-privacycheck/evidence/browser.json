@@ -1,0 +1,24 @@
+{
+  "scope": "isolated #164 user path; NOT whole-month acceptance",
+  "seed": 17193,
+  "view": "real native R6, loopback Chromium",
+  "residents": 8,
+  "actions": [
+    "story",
+    "accept",
+    "discuss",
+    "leave"
+  ],
+  "reloaded_post": true,
+  "no_read_after_leave": true,
+  "screens": 3,
+  "viewport": [
+    1180,
+    900
+  ],
+  "chromium": "158.0.8127.0 Linux",
+  "upstream_player_git_blob": "766cda3ddecdacf398552475f8b2ca44d3cad40b",
+  "screen_published": "after-leave.png",
+  "screen_sha256": "804b52f55198c7790cd0bbc77dde388914bb4411b10240fd52019a31106abe80",
+  "private_content_uploaded": false
+}
