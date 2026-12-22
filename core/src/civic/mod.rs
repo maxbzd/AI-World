@@ -447,7 +447,7 @@ impl Sim {
             "slots":slots(at).iter().map(|t|{let n=c.line(s,*t).count();json!({"minute":t,"date":SimTime(*t).date_string(),"free":c.capacity(s).saturating_sub(n),"waiting":n.saturating_sub(c.capacity(s))})}).collect::<Vec<_>>()})
         }).collect::<Vec<_>>();
         let desk=actor.map(|a|c.by_actor.get(&a).into_iter().flatten().rev().take(64).map(|i|{
-            let t=&c.tickets[i];json!({"ticket":i,"service":t.service,"slot":t.slot,"status":c.status(*i,t,at),"channel":t.channel})
+            let t=&c.tickets[i];json!({"ticket":i,"service":t.service,"slot":t.slot,"date":SimTime(t.slot).date_string(),"status":c.status(*i,t,at),"channel":t.channel})
         }).collect::<Vec<_>>());
         Ok(
             json!({"world_id":host,"revision":self.civic_checked_head()?,"now_minute":at,"budget_minor":c.budget(),"cost_minor":GRANT,

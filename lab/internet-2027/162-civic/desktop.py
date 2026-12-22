@@ -1,5 +1,5 @@
 """Actual local desktop HTTP/Chromium path. No external service and no private profile."""
-import argparse, concurrent.futures, json, os, pathlib, socket, subprocess, tempfile, time, urllib.request, urllib.error, uuid
+import argparse, concurrent.futures, json, math, os, pathlib, socket, sqlite3, subprocess, tempfile, time, urllib.request, urllib.error, uuid
 from playwright.sync_api import sync_playwright
 p=argparse.ArgumentParser()
 p.add_argument('--app',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--seed',type=int,default=16201)
@@ -7,7 +7,19 @@ args=p.parse_args();root=pathlib.Path(__file__).resolve().parents[3];args.out.mk
 env=dict(os.environ, AIWORLD_HOME=str(root),AIWORLD_MIND='mock',AIWORLD_CIVIC='1')
 with tempfile.TemporaryDirectory(prefix='civic162-profile-') as profile, sync_playwright() as pw:
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
-    base=f'http://127.0.0.1:{port}';app=args.app.resolve();proc=None;lat=[];results={}
+    base=f'http://127.0.0.1:{port}';app=args.app.resolve();proc=None;lat=[];samples={};rss=[];results={}
+    def record(kind,ms):samples.setdefault(kind,[]).append(ms)
+    def memory():
+        if proc is None:return
+        f=pathlib.Path(f'/proc/{proc.pid}/status')
+        if f.exists():
+            for line in f.read_text().splitlines():
+                if line.startswith('VmHWM:'):rss.append(int(line.split()[1]))
+    def sqlite_size(w):
+        db=pathlib.Path(profile)/'worlds'/w/'world.db'
+        with sqlite3.connect(f'file:{db}?mode=ro',uri=True) as cx:
+            return cx.execute('pragma page_count').fetchone()[0]*cx.execute('pragma page_size').fetchone()[0]
+    def summaries():return {k:{'n':len(v),'p50_ms':round(sorted(v)[(len(v)-1)//2],3),'p95_ms':round(sorted(v)[max(0,math.ceil(.95*len(v))-1)],3)} for k,v in samples.items() if v}
     def api(path,body=None,actor=None,expected=200):
         headers={'Content-Type':'application/json','X-AIWorld':'1'}
         if actor is not None: headers.update({'X-Civic-Actor':str(actor),'X-Civic-Role':'institution' if actor==0 else 'resident'})
@@ -15,7 +27,7 @@ with tempfile.TemporaryDirectory(prefix='civic162-profile-') as profile, sync_pl
         try:
             with urllib.request.urlopen(req,timeout=50) as res:status=res.status; val=json.load(res)
         except urllib.error.HTTPError as err:status=err.code;val=json.load(err)
-        assert status==expected,(path,expected,status,val);lat.append((time.perf_counter()-start)*1000);return val
+        assert status==expected,(path,expected,status,val);lat.append((time.perf_counter()-start)*1000);record(("GET " if body is None else "POST ")+path.split("?")[0],lat[-1]);return val
     def launch(on=True):
         global proc
         proc=subprocess.Popen([str(app),'--data',profile,'--port',str(port),'--no-browser','--session-settings'],env=dict(env,AIWORLD_CIVIC=str(int(on))),cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
@@ -28,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix='civic162-profile-') as profile, sync_pl
     def stop():
         global proc
         if proc:
-            proc.terminate();proc.wait(10);proc=None
+            memory();proc.terminate();proc.wait(10);proc=None
     def view():return api('/api/civic')
     def req(v,actor,kind,service='tool_library',**args):return dict(world_id=v['world_id'],request_id=str(uuid.uuid4()),expected_revision=v['revision'],expected_minute=v['now_minute'],actor=actor,service=service,action=dict(kind=kind,**args))
     def send(q,expected=200):return api('/api/civic',q,q['actor'],expected)
@@ -41,16 +53,16 @@ with tempfile.TemporaryDirectory(prefix='civic162-profile-') as profile, sync_pl
     try:
         launch();api('/app/api/settings',dict(mode='mock',check_updates=False))
         created=api('/app/api/worlds',dict(seed=args.seed,name='Мастерские · игровой контроль',residents=18,open=True));wid=created['id'];assert created['opened'],created
-        v=view();a,b,c=[r['id'] for r in v['actors'][:3]];at=v['services'][0]['slots'][0]['minute'];initial=v['revision']
+        v=view();a,b,c=[r['id'] for r in v['actors'][:3]];at=v['services'][0]['slots'][0]['minute'];initial=v['revision'];initial_db=sqlite_size(wid)
         pg.goto(base+'/#/world');entry=pg.get_by_role('link',name='Городской портал');entry.focus();pg.keyboard.press('Enter')
         pg.wait_for_url('**/civic.html');pg.locator('#portal').wait_for();assert view()['revision']==initial
         pg.get_by_role('button',name='Войти в режим Бога',exact=True).click();pg.locator('#desk').wait_for();assert pg.locator('#actor').input_value()==str(a)
         def click(name):pg.get_by_role('button',name=name,exact=True).click()
         def commit(name):
-            click(name);pg.locator('#terms').wait_for()
+            click(name);pg.locator('#terms').wait_for();started=time.perf_counter()
             with pg.expect_response(lambda r:r.url==base+'/api/civic' and r.request.method=='POST') as resp:click('Подтвердить')
             assert resp.value.ok,resp.value.text();pg.wait_for_function("!document.querySelector('#confirm').disabled && !document.querySelector('#portal').hidden")
-            return resp.value.json()
+            record("UI "+name,(time.perf_counter()-started)*1000);return resp.value.json()
         t=commit('Через сайт')['ticket'];assert commit('Лично в учреждении')['ticket']==t
         assert len(desk(a))==1 and view()['revision']==initial+2
         shot=args.out/'390-confirm.jpg';pg.set_viewport_size({'width':390,'height':850});click('Предложить дополнительные места');pg.locator('#confirm').focus()
@@ -84,12 +96,13 @@ with tempfile.TemporaryDirectory(prefix='civic162-profile-') as profile, sync_pl
         assert any(e['seq']==attendance['revision'] for e in civic)
         pg.set_viewport_size({'width':1440,'height':900});pg.reload();pg.locator('#portal').wait_for();click('Войти в режим Бога');pg.get_by_text('услуга оказана',exact=False).wait_for()
         pg.screenshot(path=str(args.out/'1440-attended.jpg'),type='jpeg',quality=76,full_page=True);pg.locator('#back').click();entry.wait_for()
+        final_db=sqlite_size(wid);memory()
         other=api('/app/api/worlds',dict(seed=args.seed,name='Независимый мир',residents=18,open=True))['id'];assert other!=wid
         assert 'другой мир' in send(fund,409)['error'];assert view()['budget_minor']==10000
         stop();launch(False);api(f'/app/api/worlds/{wid}/open',{});api('/api/civic',expected=404);api('/api/civic',fund,0,404)
         assert not api('/api/world').get('civic_enabled');assert not external,(external,errors)
         # WebGL may be unavailable in headless Chrome; keep unrelated 3D diagnostics visible.
-        results=dict(seed=args.seed,initial_revision=initial,requests=len(lat),read_write_max_ms=round(max(lat),3),total_client_errors=errors,external_requests=external,booked=t,attended=a,stood_by=winner,last_budget=balance,civic_events=len(civic),actual_visits=int(attendance['effect']=='attended'),visit_seq=attendance['revision'],visit_minute=time_receipt['arrived_at'],world_guard=409,operator_guard=403,off=404,widths=[390,768,1440],browser=browser.version)
+        results=dict(seed=args.seed,initial_revision=initial,requests=len(lat),read_write_max_ms=round(max(lat),3),total_client_errors=errors,external_requests=external,booked=t,attended=a,stood_by=winner,last_budget=balance,civic_events=len(civic),actual_visits=int(attendance['effect']=='attended'),visit_seq=attendance['revision'],visit_minute=time_receipt['arrived_at'],world_guard=409,operator_guard=403,off=404,widths=[390,768,1440],browser=browser.version,desktop_peak_rss_kib=max(rss,default=None),database_logical_bytes=[initial_db,final_db],timings={k:v for k,v in summaries().items() if k in {'GET /api/civic','POST /api/civic','POST /api/run'} or k.startswith('UI ')})
         print(json.dumps(results,ensure_ascii=False))
     finally:
         browser.close();stop()
