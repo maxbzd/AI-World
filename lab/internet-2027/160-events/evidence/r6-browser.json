@@ -17,15 +17,21 @@
   "explicit_db_export": true,
   "stale_publish_draft": false,
   "foreign_draft_requests": 0,
-  "assets_and_test_sha": "a40e22541b98153375607c99a5d9e048716e3227",
+  "assets_and_test_sha": "f7dfdec3542da0a8bcd0c5762bde8b8b7279a363",
   "app_source_sha": "8e90dc822ef5cb2b05c2f08e7eefcf586e2e0591",
   "app_sha256": "16e00a47a30289f0b9e9f6ac6f98a754080351f7019e4ea94339dc3ee65443b1",
   "chromium": "158.0.8127.0",
   "screens": {
-    "attended-desktop.jpg": "cf5e398d75167b7688e6fecca3d8c49170b11074ef392ce40adc332daef1bb1d",
+    "attended-desktop.jpg": "174c6131437c5af30ef689d267f568cc6070e43c53f212bc9fa6fc80b7a2a878",
     "concert-1440.jpg": "d82c586e6f9480989461c1873c2954184b45dc880da84c5ada905fb746f3f5f5",
     "concert-390.jpg": "f5ab3acc19b3c3a06ac27b2a43008dfb3e7a019ce41f4b3740bf41bea36719e1",
     "concert-768.jpg": "afedad80b03a146ce9d658663f0f3663501a81f09ee69aea671e35ecc8e736db",
     "observer-off.jpg": "55e0cdcd25697c1b276621ab9b6684a2b7b6794751442d49b8f04eacb62073ae"
-  }
+  },
+  "first_actor": 1,
+  "default_artist": 66,
+  "artist_default_city": "san_francisco",
+  "singleton_seed": 160850,
+  "singleton_actor": 2,
+  "blocked_empty_artist": true
 }
