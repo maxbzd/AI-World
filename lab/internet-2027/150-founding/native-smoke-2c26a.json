@@ -1,0 +1,24 @@
+{
+  "runtime_commit": "2c26aa2b10df037ef610a49b982d1e5dfeeb420f",
+  "cli_sha256": "9885095024f567a3ed47ea71eadb0bfdea07c8f5102193d6f05ffcb0280248e3",
+  "source": "fresh native new/add-person (fictional teacher), local operator founding CLI, each command reopened the save",
+  "initial_cash_minor": 225,
+  "seed": 150093,
+  "receipt": {
+    "accepted": true,
+    "charged_now_minutes": 15,
+    "original_cost_minutes": 15,
+    "product": 4,
+    "replayed": false,
+    "revision": 4,
+    "seq": 4
+  },
+  "retry": 4,
+  "duplicate_charge_minutes": 0,
+  "cash_after_build": 0,
+  "work_minutes": {
+    "1": 90
+  },
+  "service_result": 3,
+  "closed_on_reopen": true
+}
