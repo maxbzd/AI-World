@@ -23,10 +23,11 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
         pg.goto(base+'/menu/#worlds');entry=pg.get_by_role('button',name='Афиша',exact=True);entry.focus();pg.keyboard.press('Enter')
         pg.wait_for_url('**/concert160.html?world=*');pg.get_by_text('Афиша выключена. Просмотр ничего не меняет.').wait_for()
         assert pg.locator('#actor').input_value()=='0' and pg.locator('#god').is_disabled()
-        draft_marker='Неоконченный черновик организатора';draft_requests=[]
+        draft_marker='Неоконченный черновик организатора';draft_requests=[];concert_writes=[]
         def watch_body(r):
             if r.url.endswith('/concert160') and r.method=='POST':
                 body=r.post_data_json
+                if body.get('type')=='act':concert_writes.append(body)
                 if draft_marker in json.dumps(body,ensure_ascii=False):draft_requests.append(body)
         pg.on('request',watch_body)
         pg.screenshot(path=str(opt.out/'observer-off.jpg'),type='jpeg',quality=72,full_page=True)
@@ -60,8 +61,33 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
             url=api('/app/api/export',opts)['url']
             with urllib.request.urlopen(base+url,timeout=60) as resp,zipfile.ZipFile(io.BytesIO(resp.read())) as archive:
                 assert ('world/world.db' in archive.namelist())==full
+        # Regression from a separate auditor: after changing profile to the first
+        # resident, submit an untouched default, not a hand-selected performer.
+        people=view(0)['people'];first=people[0];fid=first['id'];locals_=[p for p in people if p['id']!=fid and p['city']==first['city']]
+        assert locals_;preferred=next((p for p in locals_ if p['district']==first['district']),locals_[0])
+        pg.goto(base+f'/menu/concert160.html?world={world}');pg.get_by_role('heading',name='Малый зал: первый вечер').wait_for();role(people[1]['id'])
+        pg.get_by_text('Опубликовать концерт',exact=True).click();f.locator('[name=title]').fill(draft_marker);role(fid)
+        assert not f.is_visible() and f.locator('[name=title]').input_value()==''
+        pg.get_by_text('Опубликовать концерт',exact=True).click();sel=f.locator('[name=artist]')
+        assert int(sel.input_value())==preferred['id'] and {int(x) for x in sel.locator('option').evaluate_all('(xs)=>xs.map(x=>x.value)')}=={p['id'] for p in locals_}
+        f.locator('[name=title]').fill('Публикация без ручного выбора исполнителя');f.locator('[name=venue]').fill('Районная сцена')
+        posted=click('Опубликовать')['concerts'][-1];assert posted['host']==fid and posted['artist']==preferred['id'] and posted['city']==first['city']
+        # Genuine 5-resident city-isolation case: no fabricated response or DOM.
+        lonely=None
+        for small_seed in (160850,160851,160852,160853,160854):
+            small=api('/app/api/worlds',dict(name='Малая афиша',seed=small_seed,residents=5,open=False))['id'];ep=f'/app/api/worlds/{small}/concert160'
+            small_people=api(ep,dict(type='view',actor=0))['people'];counts=collections.Counter(p['city'] for p in small_people)
+            lonely=next((p for p in small_people if counts[p['city']]==1),None)
+            if lonely:break
+        assert lonely, 'fixture has no real singleton city'
+        pg.goto(base+f'/menu/concert160.html?world={small}');pg.get_by_text('Афиша выключена. Просмотр ничего не меняет.').wait_for();role(lonely['id']);click('Включить афишу')
+        pg.get_by_text('Опубликовать концерт',exact=True).click();assert sel.is_disabled() and sel.input_value()=='' and f.get_by_role('button',name='Опубликовать').is_disabled()
+        assert sel.locator('option').all_text_contents()==['Нет другого исполнителя в этом городе']
+        f.locator('[name=title]').fill('Нет исполнителя');f.locator('[name=venue]').fill('Пустой зал');writes_before=len(concert_writes)
+        f.evaluate('(form)=>form.requestSubmit()');pg.get_by_text('Для публикации нужен другой житель из города организатора.').wait_for()
+        assert len(concert_writes)==writes_before and not api(ep,dict(type='view',actor=0))['concerts']
         assert not draft_requests,draft_requests
-        assert not errors and not external,(errors,external);print(json.dumps(dict(seed=opt.seed,widths=[390,768,1440],ticket=v['concerts'][0]['own'],errors=errors,external=external,guard=409,default_db_export=False,explicit_db_export=True,stale_publish_draft=False,foreign_draft_requests=len(draft_requests)),ensure_ascii=False))
+        assert not errors and not external,(errors,external);print(json.dumps(dict(seed=opt.seed,widths=[390,768,1440],ticket=v['concerts'][0]['own'],errors=errors,external=external,guard=409,default_db_export=False,explicit_db_export=True,stale_publish_draft=False,foreign_draft_requests=len(draft_requests),first_actor=fid,default_artist=posted['artist'],artist_default_city=posted['city'],singleton_seed=small_seed,singleton_actor=lonely['id'],blocked_empty_artist=True),ensure_ascii=False))
     finally:
         browser.close();proc.terminate()
         try:proc.wait(5)
