@@ -6,11 +6,13 @@ from pathlib import Path
 import subprocess
 
 HERE=Path(__file__).resolve().parent
+# Git displays merge-conflict paths relative to its working directory.
+ROOT=subprocess.check_output(["git","rev-parse","--show-toplevel"],text=True).strip()
 def git(*args, check=True):
     env = dict(os.environ, GIT_AUTHOR_NAME="AI World local acceptance",GIT_AUTHOR_EMAIL="qa@invalid",
                GIT_COMMITTER_NAME="AI World local acceptance",GIT_COMMITTER_EMAIL="qa@invalid",
                GIT_AUTHOR_DATE="2026-12-01T00:00:00Z",GIT_COMMITTER_DATE="2026-12-01T00:00:00Z")
-    return subprocess.run(["git","-c","http.version=HTTP/1.1",*args],text=True,capture_output=True,env=env,check=check)
+    return subprocess.run(["git","-c","http.version=HTTP/1.1",*args],text=True,capture_output=True,env=env,check=check,cwd=ROOT)
 
 def run(fetch=False):
     pins=json.loads((HERE/"pins.json").read_text())
