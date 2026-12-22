@@ -23,6 +23,12 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
         pg.goto(base+'/menu/#worlds');entry=pg.get_by_role('button',name='Афиша',exact=True);entry.focus();pg.keyboard.press('Enter')
         pg.wait_for_url('**/concert160.html?world=*');pg.get_by_text('Афиша выключена. Просмотр ничего не меняет.').wait_for()
         assert pg.locator('#actor').input_value()=='0' and pg.locator('#god').is_disabled()
+        draft_marker='Неоконченный черновик организатора';draft_requests=[]
+        def watch_body(r):
+            if r.url.endswith('/concert160') and r.method=='POST':
+                body=r.post_data_json
+                if draft_marker in json.dumps(body,ensure_ascii=False):draft_requests.append(body)
+        pg.on('request',watch_body)
         pg.screenshot(path=str(opt.out/'observer-off.jpg'),type='jpeg',quality=72,full_page=True)
         def updated(fn):
             with pg.expect_response(lambda r:r.url.endswith('/concert160') and '"type":"view"' in (r.request.post_data or '')) as result:fn()
@@ -37,7 +43,7 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
         for key,val in [('title','Малый зал: первый вечер'),('venue','Зал района'),('start','240'),('minutes','40'),('capacity','1'),('price_minor','1001')]:f.locator('[name='+key+']').fill(val)
         f.locator('[name=artist]').select_option(str(artist));assert len(click('Опубликовать')['concerts'])==1
         assert not f.is_visible() and f.locator('[name=title]').input_value()==''
-        pg.get_by_text('Опубликовать концерт',exact=True).click();f.locator('[name=title]').fill('Неоконченный черновик организатора')
+        pg.get_by_text('Опубликовать концерт',exact=True).click();f.locator('[name=title]').fill(draft_marker)
         role(artist);assert not f.is_visible() and f.locator('[name=title]').input_value()==''
         assert click('Подтвердить выступление')['concerts'][0]['confirmed'];role(buyer);assert click('Купить билет')['concerts'][0]['own']['seat']=='registered';assert click('Запланировать посещение')['concerts'][0]['own']['seat']=='planned'
         for width in (390,768,1440):
@@ -54,7 +60,8 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
             url=api('/app/api/export',opts)['url']
             with urllib.request.urlopen(base+url,timeout=60) as resp,zipfile.ZipFile(io.BytesIO(resp.read())) as archive:
                 assert ('world/world.db' in archive.namelist())==full
-        assert not errors and not external,(errors,external);print(json.dumps(dict(seed=opt.seed,widths=[390,768,1440],ticket=v['concerts'][0]['own'],errors=errors,external=external,guard=409,default_db_export=False,explicit_db_export=True,stale_publish_draft=False),ensure_ascii=False))
+        assert not draft_requests,draft_requests
+        assert not errors and not external,(errors,external);print(json.dumps(dict(seed=opt.seed,widths=[390,768,1440],ticket=v['concerts'][0]['own'],errors=errors,external=external,guard=409,default_db_export=False,explicit_db_export=True,stale_publish_draft=False,foreign_draft_requests=len(draft_requests)),ensure_ascii=False))
     finally:
         browser.close();proc.terminate()
         try:proc.wait(5)
