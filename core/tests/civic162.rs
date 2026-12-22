@@ -46,7 +46,7 @@ fn seed() -> u64 {
         .unwrap_or(16201)
 }
 fn start(d: &Temp) -> Sim {
-    Sim::create(&d.db(), pack(), seed(), 12, brain()).unwrap()
+    Sim::create(&d.db(), pack(), seed(), 18, brain()).unwrap()
 }
 fn open(d: &Temp) -> Sim {
     Sim::open_saved(&d.db(), pack(), brain()).unwrap()
