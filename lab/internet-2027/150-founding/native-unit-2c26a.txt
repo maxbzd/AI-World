@@ -1,0 +1,13 @@
+Checked revision: 2c26aa2b10df037ef610a49b982d1e5dfeeb420f
+Command: cargo test --offline --locked -p aiworld-core --lib founding::
+Scope: targeted module only (113 unrelated tests filtered out).
+running 6 tests
+test founding::allocation::tests::rejects_missing_authority_invalid_price_duplicate_and_overbooked_shares ... ok
+test founding::tests::policy_basic_skill_is_in_points_and_start_covers_actual_materials ... ok
+test founding::tests::refuse_incomplete_or_leaderless_agreement ... ok
+test founding::tests::services_do_not_interpret_or_retain_input ... ok
+test founding::allocation::tests::partition_and_compare_to_naive_floor_on_same_terms ... ok
+test founding::tests::integer_income_is_conserved_at_each_two_person_split ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 113 filtered out; finished in 0.05s
+
