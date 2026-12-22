@@ -217,7 +217,7 @@ impl Sim {
         self.emit(now,Event::Effects{id,cause:"Ход игрока".into(),effects:vec![(id,crate::life::delta(crate::life::Change::Turn{choice}))]})
     }
 
-    fn emit(&mut self, t: SimTime, ev: Event) -> Result<()> {
+    pub(crate) fn emit(&mut self, t: SimTime, ev: Event) -> Result<()> {
         self.store.append(t, &ev)?;
         self.world.apply(t, &ev);
         if let Event::ActionResolved { id, actions, .. } = &ev {
@@ -488,11 +488,19 @@ impl Sim {
     }
 
     fn run_inner(&mut self, until: SimTime) -> Result<()> {
+        let mut concert = crate::concert160::Runtime::read(self)?;
         while let Some(Reverse(task)) = self.queue.peek().copied() {
             if task.at > until {
                 break;
             }
+            concert.until(self, task.at)?;
             self.queue.pop();
+            if let TaskKind::Reflect(_) = task.kind {
+                if let Some(free) = concert.busy_until(task.id, task.at) {
+                    self.queue.push(Reverse(Task { at: free, ..task }));
+                    continue;
+                }
+            }
             self.world.now = task.at;
             match task.kind {
                 TaskKind::MonthStart => {
@@ -522,6 +530,7 @@ impl Sim {
                 }
             }
         }
+        concert.until(self, until)?;
         self.world.now = until;
         Ok(())
     }
