@@ -135,7 +135,7 @@ def audit(db, witness=None):
                 # Publication facts are read from the journal, never the UI. Only the
                 # closed prefix is trusted; do not claim to replay its wider economy.
                 if k in ('world_created','born','died','work_monthly','licensing170'):
-                    e=json_in(raw);need(e['type']==k,'prefix_header',seq)
+                    e=json_in(raw);need(isinstance(e,dict) and e.get('type')==k,'prefix_header',seq)
                     if k=='world_created':
                         need(seq==1 and integer(w['seed'],0,2**64-1) and e['seed']==w['seed'],'wrong_genesis',seq);genesis=True
                     if k=='born':
@@ -149,9 +149,10 @@ def audit(db, witness=None):
             need(seq<=end,'unwitnessed_tail',seq)
             need(k=='licensing170' and subject is None,'unsupported_or_wrong_event_header',seq)
             obj=json_in(raw)
-            need(obj.get('type')==k,'event_type',seq)
-            r=obj['record'];inp=r['input'];op=inp['op'];tag=op['op']
-            s=next(checkpoints);request=s['request'];actor=r['actor']
+            need(isinstance(obj,dict) and set(obj)=={'type','record'} and obj.get('type')==k,'event_type',seq)
+            r=obj['record'];need(isinstance(r,dict) and set(r)=={'schema','seq','actor','input','transfers','rounding','checksum'},'invalid_record_shape',seq)
+            inp=r['input'];need(isinstance(inp,dict) and isinstance(inp.get('op'),dict),'invalid_request_shape',seq);op=inp['op'];tag=op['op']
+            s=next(checkpoints);need(isinstance(s,dict) and isinstance(s.get('request'),dict),'invalid_observation_shape',seq);request=s['request'];actor=r['actor']
             need(type(r['schema']) is int and r['schema']==2 and integer(r['seq']) and r['seq']==seq and integer(inp['expected']) and inp['expected']==seq-1,'record_id_or_revision',seq)
             need(integer(inp['minute'],-(2**63)) and inp['minute']==t and request['minute']==t,'unexpected_time',seq)
             need(inp['world']==w['world']==request['world'],'wrong_world',seq)

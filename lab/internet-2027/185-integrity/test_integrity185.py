@@ -94,6 +94,14 @@ class Test(unittest.TestCase):
         self.c.execute("""update events set payload=replace(payload,'"schema": 2','"schema":1, "schema": 2') where seq=7""");self.c.commit()
         self.assertEqual(self.call(self.w)[1]['reason'],'duplicate_json_field')
 
+    def test_nonobject_and_extra_event_field_reject(self):
+        self.c.execute("update events set payload='[]' where seq=7");self.c.commit()
+        self.assertEqual(self.call(self.w)[1]['reason'],'event_type')
+
+    def test_invalid_witness_observation_reject(self):
+        self.w['steps'][1]=None
+        self.assertEqual(self.call(self.w)[1]['reason'],'invalid_observation_shape')
+
     def test_corrupted_metadata_seal(self):
         self.c.execute("update meta set value='00' where key='licensing170-seal'");self.c.commit()
         self.assertEqual(self.call(self.w)[1]['reason'],'unsealed_end')
