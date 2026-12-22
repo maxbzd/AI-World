@@ -76,7 +76,7 @@ with tempfile.TemporaryDirectory() as tmp:
     cashsum=0
     for body, in dbread(main,"select payload from events where kind='effects' and json_extract(payload,'$.cause') in ('Расчёт концерта','Операция афиши','Концерт отменён')"):
         for i,e in json.loads(body)['effects']:
-            if e['kind']=='cash':cashsum+=e['amount']
+            if e['type']=='cash':cashsum+=e['amount']
     assert cashsum==0,cashsum
     # Same resident has an actual shift. Two free-time locals stage the concert, if available.
     # Guaranteed refusal in the creator path uses an employed founder; no invented shifts.
