@@ -93,7 +93,7 @@ def trial(seed,bin,fix,td,days,storage=None,checker=None,trade=None):
             w['seal']=cc.execute("select value from meta where key='licensing170-seal'").fetchone()[0]
         w['steps'].append(step)
         return out['receipt']['seq'],cmd
-    sv={'operator':b,'key':'district'};term=dict(work=1,service=sv,rights=['show'],start=now,end=now+100,price_minor=12345,
+    sv={'operator':b,'key':'district'};term=dict(work=1,source=None,service=sv,rights=['show'],start=now,end=now+100,price_minor=12345,
         author_bp=5000,team=[{'resident':c,'bp':3333}],publisher={'bp':1667,'account':{'company':f}})
     g,_=put(a,'grant',{'op':'grant','terms':term})
     use=lambda s:{'op':'use','grant':g,'service':sv,'right':'show','usage':s}

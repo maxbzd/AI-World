@@ -125,7 +125,7 @@ def audit(db, witness=None):
         nonce=c.execute("select value from meta where key='licensing170-instance'").fetchone()
         need(nonce==(w['world'].split('-')[0],),'wrong_world')
         checkpoints=iter(w['steps']);h=hashlib.sha256();n=0;genesis=False
-        residents=set();works=set();grants={};sales={};paid=set();revoked=set();refunded=set();keys=set();ops=Counter()
+        residents=set();works=set();created={};grants={};sales={};paid=set();revoked=set();refunded=set();keys=set();ops=Counter()
         open_minor=0
         for row in rows:
             seq,t,k,subject,raw=row
@@ -134,7 +134,7 @@ def audit(db, witness=None):
                 prefix_update(h,row)
                 # Publication facts are read from the journal, never the UI. Only the
                 # closed prefix is trusted; do not claim to replay its wider economy.
-                if k in ('world_created','born','died','work_monthly','licensing170'):
+                if k in ('world_created','born','died','action_resolved','work_monthly','licensing170'):
                     e=json_in(raw);need(isinstance(e,dict) and e.get('type')==k,'prefix_header',seq)
                     if k=='world_created':
                         need(seq==1 and integer(w['seed'],0,2**64-1) and e['seed']==w['seed'],'wrong_genesis',seq);genesis=True
@@ -142,7 +142,23 @@ def audit(db, witness=None):
                         need(e['id']==subject and e.get('real',False) is False,'non_synthetic_or_bad_birth',seq)
                         residents.add(subject)
                     if k=='died':residents.discard(subject)
-                    if k=='work_monthly' and e['finished_quality'] is not None:works.add((e['id'],e['work']))
+                    if k=='action_resolved':
+                        for activity in e['actions']:
+                            if activity.get('ok') is not True or activity['primitive'].get('kind')!='create_work':continue
+                            for target,delta in activity['effects']:
+                                if delta.get('type')!='start_work':continue
+                                obj=delta['work'];owner=e['id'];key=(owner,obj['id'])
+                                need(target==subject==owner and owner in residents and integer(obj['id'],1)
+                                     and integer(obj['months_left'],1) and obj['published'] is None and key not in created,'bad_work_creation',seq)
+                                created[key]=obj['months_left']
+                    if k=='work_monthly':
+                        key=(e['id'],e['work'])
+                        if key in created and key not in works:
+                            need(subject==e['id'] and created[key]>0,'bad_work_progress',seq)
+                            created[key]-=1
+                            if e['finished_quality'] is not None:
+                                need(created[key]==0,'premature_publication',seq)
+                                works.add(key)
                     need(k!='licensing170','unsupported_existing_book',seq)
                 if seq==begin:need(genesis and h.hexdigest()==w['prefix_sha256'],'prefix_mismatch',seq)
                 continue
@@ -183,7 +199,14 @@ def audit(db, witness=None):
                 refunded.add(basis);legs=[(a,-v) for a,v in l];open_minor+=l[0][1]
             else:raise Failure('unsupported_operation',seq)
             # Witness comes from the submitted action, not a rereading of the receipt.
-            need(canonical(inp)==canonical(request),'intent_changed',seq,basis)
+            normalized=request
+            # Native Grant::source is Option with skip_serializing_if(None). Do not
+            # quietly discard null or absent values for any other operation/field.
+            if tag=='grant' and isinstance(request.get('op'),dict) and request['op'].get('op')=='grant':
+                terms_in=request['op'].get('terms')
+                if isinstance(terms_in,dict) and 'source' in terms_in and terms_in['source'] is None:
+                    normalized=request|{'op':request['op']|{'terms':{k:v for k,v in terms_in.items() if k!='source'}}}
+            need(canonical(inp)==canonical(normalized),'intent_changed',seq,basis)
             transfers=r['transfers'];need(isinstance(transfers,list),'invalid_transfers',seq,basis)
             actual=[]
             for leg in transfers:
@@ -202,8 +225,11 @@ def audit(db, witness=None):
         need(integer(w['now'],-(2**63)) and minute==(str(w['now']),),'world_clock_disagreement',n)
         need(isinstance(w['seal'],str) and seal==(w['seal'],),'unsealed_end',n)
         need(ops['grant']>0 and ops['use']>0,'no_verified_payout',n)
+        paid_sales={sale for sale,(_,legs,_) in sales.items() if legs[0][1]<0}
+        if not paid_sales:
+            return {'status':'unverified','reason':'no_positive_payout','valid_access_ops':ops['use'],'rows':n}
         return {'status':'verified_window','seed':w['seed'],'start_seq':begin,'end_seq':end,'rows':n,'checked_ops':dict(ops),
-                'refundable_sales':len(sales)-len(refunded),'refundable_minor':open_minor,'wallets_checked':len(balances),
+                'refundable_sales':len(paid_sales-refunded),'refundable_minor':open_minor,'wallets_checked':len(balances),
                 'net_minor':{k:v-initial[k] for k,v in balances.items() if v!=initial[k]}}
 
 
@@ -214,7 +240,7 @@ def main():
         code=0 if report['status']=='verified_window' else 2
     except Failure as e:
         report={'status':'rejected','reason':e.code,'at_seq':e.seq,'basis_seq':e.source};code=1
-    except (TypeError,ValueError,KeyError,IndexError,OverflowError,RecursionError,OSError,sqlite3.Error) as e:
+    except (TypeError,ValueError,KeyError,IndexError,AttributeError,OverflowError,RecursionError,OSError,sqlite3.Error) as e:
         report={'status':'invalid_input','reason':type(e).__name__};code=1
     print(json.dumps(report,sort_keys=True));return code
 
