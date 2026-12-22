@@ -2,6 +2,7 @@
 
 pub mod adapter;
 mod events_db;
+mod civic;
 mod overview;
 
 use adapter::{Paths, RunError, RunSpec};
@@ -111,7 +112,9 @@ impl AppState {
         let (r, rx) = oneshot::channel();
         self.tx.send(Cmd::Snapshot(r)).map_err(|_| internal("simulation thread is gone"))?;
         let mut world = rx.await.map_err(|_| internal("simulation thread is gone"))?;
-        if let Some(id) = &self.world_id { world["world_id"] = json!(id); }
+        if let Some(id) = &self.world_id { world["world_id"] = json!(id);
+            if std::env::var("AIWORLD_CIVIC").as_deref()==Ok("1") { world["civic_enabled"] = json!(true); }
+        }
         Ok(world)
     }
 
@@ -552,6 +555,8 @@ pub fn build_app_with_world_id(cfg: &Config, id: Option<String>) -> anyhow::Resu
         .allow_methods([axum::http::Method::GET, axum::http::Method::POST, axum::http::Method::PUT, axum::http::Method::DELETE, axum::http::Method::OPTIONS])
         .allow_headers([header::CONTENT_TYPE]);
     let mut app = Router::new()
+        .route("/api/civic", get(civic::portal).post(civic::command).layer(DefaultBodyLimit::max(4096)))
+        .route("/api/civic/desk",post(civic::desk).layer(DefaultBodyLimit::max(1024)))
         .route("/api/world", get(api_world))
         .route("/api/events", get(api_events))
         .route("/api/run", post(api_run))

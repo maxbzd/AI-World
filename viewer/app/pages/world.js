@@ -10,6 +10,7 @@ let built = false;
 let frame, catalogue, error = false;
 
 function calendar() {
+  const portal = document.getElementById('wd-civic'); if (portal) portal.hidden = R.world.value?.civic_enabled !== true;
   if (!frame) return;
   frame.dispatchEvent(new CustomEvent('cityworld'));
   const date = R.world.value?.date;
@@ -20,10 +21,11 @@ export default function mount() {
   const host = document.getElementById('world-host');
   if (!built) {
     host.innerHTML = `<div class="world-bar"><span class="lbl">Город</span><div class="seg" id="wd-cities"></div>
-      <span class="grow"></span><a class="btn sm" id="wd-planet">К планете</a>
+      <span class="grow"></span><a class="btn sm" id="wd-civic" href="/civic.html" hidden>Городской портал</a><a class="btn sm" id="wd-planet">К планете</a>
       <a class="btn sm" id="wd-open" target="_blank" rel="noopener" hidden>${icon('external')}Открыть</a></div>
       <div class="empty" role="status" id="wd-status"></div>`;
     R.world.subscribe(calendar);
+    calendar();
     built = true;
   }
   const choices = host.querySelector('#wd-cities'), message = host.querySelector('#wd-status');
