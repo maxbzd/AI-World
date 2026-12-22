@@ -6,8 +6,12 @@ p=argparse.ArgumentParser();p.add_argument('--game',type=Path,required=True);p.a
 with tempfile.TemporaryDirectory(prefix='154-scale-') as tmp:
  root=Path(tmp)
  def measured(bin,*args):
-  outf=root/'time';r=subprocess.run(['/usr/bin/time','-f','%e %M','-o',str(outf),str(bin),*map(str,args)],text=True,capture_output=True,timeout=1200)
-  C.ok(r);t,rss=outf.read_text().strip().split();return {'sec':float(t),'peak_kib':int(rss)}
+  # Linux wait4 reports this child only, unlike cumulative RUSAGE_CHILDREN.
+  before=time.perf_counter()
+  with tempfile.TemporaryFile() as err, subprocess.Popen([str(bin),*map(str,args)],stdout=subprocess.DEVNULL,stderr=err) as child:
+   _,status,ru=os.wait4(child.pid,0);child.returncode=os.waitstatus_to_exitcode(status)
+   if child.returncode:err.seek(0);raise RuntimeError(err.read().decode('utf-8'))
+  return {'sec':round(time.perf_counter()-before,4),'peak_kib':ru.ru_maxrss}
  for n in [24,500,1000]:
   db=root/f'new{n}.db';other=root/f'old{n}.db'
   C.ok(C.proc(old,'new','--db',db,'--seed',154031,'--residents',n));C.ok(C.proc(old,'fork','--db',db,'--out',other))
