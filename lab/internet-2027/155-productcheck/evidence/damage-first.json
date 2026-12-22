@@ -1,0 +1,42 @@
+{
+  "seed": 150001,
+  "control_sha256": "838f0f63808e16c7f0d0008388211b55fbc9155795085080badb454735c83cf0",
+  "faults": [
+    {
+      "fault": "missing_terms",
+      "audit": "refused",
+      "reason": "detached founding evidence at 22",
+      "native_report_refused": true
+    },
+    {
+      "fault": "header_actor",
+      "audit": "refused",
+      "reason": "founding index mismatch at 22",
+      "native_report_refused": true
+    },
+    {
+      "fault": "wrong_cost",
+      "audit": "refused",
+      "reason": "missing work/material or post-close work at 38",
+      "native_report_refused": true
+    },
+    {
+      "fault": "invalid_project",
+      "audit": "refused",
+      "reason": "unknown project reference at 38",
+      "native_report_refused": true
+    },
+    {
+      "fault": "gap",
+      "audit": "refused",
+      "reason": "bad seq/time",
+      "native_report_refused": true
+    },
+    {
+      "fault": "detached_tail",
+      "audit": "refused",
+      "reason": "native event watermark differs from last row",
+      "native_report_refused": true
+    }
+  ]
+}

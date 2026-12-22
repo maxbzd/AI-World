@@ -1,0 +1,81 @@
+{
+  "verified_instrument": "5e5f056b158b65d07acacf16ebd1f2e826ce63e0",
+  "first_clean_instrument": "fab5e7de9805418bfaa04d43e9d35d98f50f0e2f",
+  "clean_semantic_report_equality_excluding_elapsed": "5/5",
+  "source_seal_sha256": "dddc0535eda1cb4462f52cdf40d651018f6c91eb6f1a59e5042b7524a6cd9353",
+  "python": "3.12.16",
+  "rust": "1.100.1",
+  "git": "git version 2.56.1",
+  "unit_contract": {
+    "passed": 32,
+    "failed": 0
+  },
+  "native_core_library": {
+    "passed": 134,
+    "failed": 0,
+    "ignored": 3
+  },
+  "native_damage_cases": 6,
+  "pairs": 5,
+  "pilot": 1,
+  "holdouts": 4,
+  "elapsed_seconds_full_pair_without_manual": {
+    "min": 6.981,
+    "median": 7.392,
+    "max": 11.88
+  },
+  "binary_sha256": {
+    "aiworld": "d5ab6783129c19cc0ca1d48699daa84a38ccc3982d43de2483bed2cbb709d94a",
+    "aiworld-growth": "48f6d52e06411c5d1a9cb6d9391ce6056bce8d757cdad54ebad27aabae58a887",
+    "aiworld-appstores": "2667566b12d74b0c04502bfab609c70cbf9e4ab5d2da85381908ff355413074d",
+    "aiworld-composer": "b8ae27e8ce94e2eb3d052f470575dbcc912f26b3fb2be7a14b3913ff9c1e826b",
+    "aiworld-services": "de20778bc19bca0c4a54967e67368533338d8056c2f5659707d643068d54e708"
+  },
+  "seed_results": [
+    {
+      "seed": 150001,
+      "ready_projects": 1,
+      "per_mode": true,
+      "observable_market_offers_for_probe": 0,
+      "modes_same_events": true,
+      "contrast_in_live_platforms": false
+    },
+    {
+      "seed": 155011,
+      "ready_projects": 1,
+      "per_mode": true,
+      "observable_market_offers_for_probe": 0,
+      "modes_same_events": true,
+      "contrast_in_live_platforms": false
+    },
+    {
+      "seed": 155021,
+      "ready_projects": 1,
+      "per_mode": true,
+      "observable_market_offers_for_probe": 0,
+      "modes_same_events": true,
+      "contrast_in_live_platforms": false
+    },
+    {
+      "seed": 155031,
+      "ready_projects": 2,
+      "per_mode": true,
+      "observable_market_offers_for_probe": 0,
+      "modes_same_events": true,
+      "contrast_in_live_platforms": false
+    },
+    {
+      "seed": 155041,
+      "ready_projects": 0,
+      "per_mode": true,
+      "observable_market_offers_for_probe": 0,
+      "modes_same_events": true,
+      "contrast_in_live_platforms": false
+    }
+  ],
+  "native_composer148_integration": {
+    "passed": 11,
+    "failed": 0,
+    "ignored": 0
+  }
+}

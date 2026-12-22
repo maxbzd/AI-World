@@ -1,0 +1,138 @@
+{
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "module_files": {
+    "147": 0,
+    "148": 12,
+    "149": 13,
+    "150": 9,
+    "151": 4,
+    "152": 4,
+    "153": 12,
+    "154": 10
+  },
+  "unique_changed": 37,
+  "overlap": {
+    "core/src/events.rs": [
+      "148",
+      "149",
+      "153",
+      "154"
+    ],
+    "core/src/lib.rs": [
+      "148",
+      "149",
+      "150",
+      "151",
+      "152",
+      "153",
+      "154"
+    ],
+    "core/src/main.rs": [
+      "150",
+      "154"
+    ],
+    "core/src/replay.rs": [
+      "148",
+      "149",
+      "153",
+      "154"
+    ],
+    "core/src/sim.rs": [
+      "148",
+      "149",
+      "150",
+      "153",
+      "154"
+    ],
+    "core/src/store.rs": [
+      "149",
+      "150",
+      "153",
+      "154"
+    ],
+    "core/src/world.rs": [
+      "148",
+      "149",
+      "153",
+      "154"
+    ],
+    "server/src/events_db.rs": [
+      "148",
+      "149",
+      "150",
+      "153",
+      "154"
+    ]
+  },
+  "conflicts": [
+    {
+      "file": "core/src/events.rs",
+      "adding": "149",
+      "hunks": 1
+    },
+    {
+      "file": "core/src/lib.rs",
+      "adding": "153",
+      "hunks": 1
+    },
+    {
+      "file": "core/src/replay.rs",
+      "adding": "149",
+      "hunks": 2
+    },
+    {
+      "file": "core/src/sim.rs",
+      "adding": "150",
+      "hunks": 1
+    },
+    {
+      "file": "core/src/store.rs",
+      "adding": "153",
+      "hunks": 1
+    },
+    {
+      "file": "core/src/world.rs",
+      "adding": "153",
+      "hunks": 2
+    },
+    {
+      "file": "server/src/events_db.rs",
+      "adding": "150",
+      "hunks": 1
+    }
+  ],
+  "assembled_paths": 30,
+  "digest": {
+    "core/bridges/growth149.rs": "47500de43ee8c347cf5cd97d2418fd88d1a3b99eef915a91fdd789a8123c1df4",
+    "core/bridges/growth_cli.rs": "03f92168c34ff5ebecc2c5a7c19ccf707f9c98099ce13dfc44a55167d6e03348",
+    "core/examples/composer148_matrix.rs": "f35ef0c89020ef951d4af427bdee78f763dd4a63f3ff2454e7df6be3aab2f7b6",
+    "core/examples/transfer153_native.rs": "cfe9e5a8c56acba7363ab1d3908718149485d114c86e11cb992f2bdf68cda730",
+    "core/src/advertising/live.rs": "f774e6a602d375745a17ab4668d46a4b05a4ad83ef2c605aa65aa8fc398dea81",
+    "core/src/advertising/live/commit.rs": "b1cb3891c813717fec9ebc3e0684014629878c426837862b4e600e5e90015f3c",
+    "core/src/advertising/mod.rs": "bdfb28510f426e087bf4a14f6703b35ff7f9a681d789f558d0c69eeafebdf9a4",
+    "core/src/appstores/desk.rs": "aa6d2338e1991da26c59e97e1bce04a08b5683b4a6f97d6675a5960158b568a4",
+    "core/src/appstores/mod.rs": "5190a4769056db124184e3d5e5564ad787af4318a5706987207aab6adb3986fa",
+    "core/src/bin/aiworld-appstores.rs": "0dbd15c097fbaf71a981ecd6498552fe0eeebf314c256584e4223283bf8d1152",
+    "core/src/bin/aiworld-composer.rs": "d83e52733e9e1603e14a99657240c0b87767e3397bd2350952a8bb86e7a01f74",
+    "core/src/bin/aiworld-services.rs": "38a9b841140bc27b18563a70ef78713410c9b72354329c5c5d1f9f1376608bdb",
+    "core/src/composer/journal.rs": "d26785791e3e8c551cf3418e9570b8bfd381d16f519d91dcb063caaf4fb16af8",
+    "core/src/composer/mod.rs": "ca0ccde4ad21013c7e00fa6b8f490d14cc154f420e2c3ccc5390421d270ed1ae",
+    "core/src/composer/rules.rs": "32b821e602f1192251ac731603ef595bb53d00c65d7542938daa637ab0003ec4",
+    "core/src/founding/allocation.rs": "087e86fad7bedbc9aa10c9ca8b46b23c037eb55abb085e4414ac3f9578d8d36d",
+    "core/src/founding/journal.rs": "dcaa4f0700c098914f05766548cfb18e559b6122b9399bbb247cfff909e1ad63",
+    "core/src/founding/mod.rs": "620bcc8c7991be71fe7cb1094ba102dae35d38842760413d4323fc396760b9b3",
+    "core/src/founding/tests.rs": "32c726e1d0aac41c704fd73ef045ebfdf560b15c01ecb994811d38b4bd03e054",
+    "core/src/growth.rs": "82d1f5d0dfcabe260bb629f594a6c059f251e731eda6aac34bc32f1dee672ab4",
+    "core/src/identity/ambitions.rs": "061a62d30875937f1a2d324147dd93d6eee0ae260ae020a1d37d0ffaa161cdc3",
+    "core/src/main.rs": "767f77f10fe95ce47be52f8aca428d0f1b37f0181594c0af7ef28fd1c7c18365",
+    "core/src/ownership/desk.rs": "a305c043849717c57f2e7c65410b1835fe0dbbb1f162d0619aa6a079be45ebe6",
+    "core/src/ownership/mod.rs": "1eaccd60cfc49e1f32d44f690d2d4b6cd4326a2c1e87badccbedfb8ca42b11a4",
+    "core/src/services/mod.rs": "52cc27fc7d1647d4c6cee3e2f0714451e0eeda951ac9a4ba998fb28a4d845d21",
+    "core/src/services/owner.rs": "aa2fb1f43bba012d95d3db973455f9b12a933421329382e1653782c1a473598d",
+    "core/tests/appstores149.rs": "9b1bf6a523ac99f71b2461cd055bceb1341405b15d67a76519175e6dd4cfbdd2",
+    "core/tests/composer148.rs": "81bd424f70232f2f78dffa73d26b631be06495c2485f7dc2a518271581701472",
+    "server/src/lib.rs": "4d1211af14935d162a186296db53a94e7992a3f2f7e4e75d06c4ba6140d8bde9",
+    "server/tests/api.rs": "8b40d34873b4db7f223d3d294c342721cc1ee5f21cd5fe40047b940fa1f146ea"
+  },
+  "status": "source-conflicts"
+}

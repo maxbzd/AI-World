@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "repository": "maxbzd/AI-World",
+  "cohort": {
+    "147": {
+      "branch": "ai/net-147-tradecheck",
+      "sha": "b9073b64c36b5baeff5d4de7245189b43b0baaa2",
+      "pr": 194
+    },
+    "148": {
+      "branch": "ai/net-148-composer",
+      "sha": "cd23bcaf005d18948f0334483646df6242bb8901",
+      "pr": 129
+    },
+    "149": {
+      "branch": "ai/net-149-appstores",
+      "sha": "cfba6949b104835ec9c3340c4cbfc974f41fdc2c",
+      "pr": 174
+    },
+    "150": {
+      "branch": "ai/net-150-founding",
+      "sha": "b38208760c3a9861fb92d892d914916adfb5842e",
+      "pr": 231
+    },
+    "151": {
+      "branch": "ai/net-151-growth",
+      "sha": "5aca0b2758dfc9770318776c12a505d63fe6f9f6",
+      "pr": 197
+    },
+    "152": {
+      "branch": "ai/net-152-advertising",
+      "sha": "c0c31acdc8e209bba0f8efed0a7c044991e22728",
+      "pr": 103
+    },
+    "153": {
+      "branch": "ai/net-153-services",
+      "sha": "8a3cf3e3ca707add5f9089192f3c66280a663f77",
+      "pr": 175
+    },
+    "154": {
+      "branch": "ai/net-154-ownership",
+      "sha": "2ef843ea252b9ece9bcf16febc033ad8094f5a31",
+      "pr": 234
+    }
+  },
+  "catalog97": {
+    "sha": "185d2e669735f689c3be99d30d9b14a8d69ce14c",
+    "pr": 64
+  },
+  "selected_recipe": {
+    "owner_task": 154,
+    "from": "2ef843ea252b9ece9bcf16febc033ad8094f5a31",
+    "reported_final": "d4628f2e9638c673bafafc94709094516fcf796f",
+    "founding_recipe_pin": "0126642822085266357525dc713bcdf193daaa58",
+    "gameplay_trees": {
+      "154": {
+        "core": "629263857c3ed5a7ebcf314c19045a01e0c37a92",
+        "server": "3b3a3df0a4ec0a07cf6b96aaa317274855fc764a",
+        "app": "48c66e815e4245b4fdfc8c49ef7940163fdbfe37",
+        "data": "8bcda8ca96657177c88dc06b764a9a59e3b02d60"
+      },
+      "150": {
+        "core": "1d3e8d5f824dc1b11b4a243d5d7ab272985c82b7",
+        "server": "410c044a953e115c8b5fe1ae1ae6e3fb551cd242",
+        "app": "48c66e815e4245b4fdfc8c49ef7940163fdbfe37",
+        "data": "8bcda8ca96657177c88dc06b764a9a59e3b02d60"
+      }
+    }
+  }
+}
