@@ -1,0 +1,100 @@
+{
+  "seed": 189047,
+  "binary_sha256": "1a7e349827c277d34bdbf1c16d77dcaeef20e47ebe515ef43ad5e876f99b5e5e",
+  "city_pack_sha256": "81b20a9a05ee8d623078fa89e1e5885efd7bbb5122d4aa12b1b18f869906f71a",
+  "violations": [
+    {
+      "id": "waitlist-route-unavailable",
+      "http": 404,
+      "owner": "component 104 not integrated"
+    },
+    {
+      "id": "opened-receipt",
+      "opened": true,
+      "selected_new": false
+    },
+    {
+      "id": "same-future",
+      "different_destinations": true
+    }
+  ],
+  "checks": [
+    "invalid refused",
+    "active removal refused",
+    "source world id",
+    "feed rows + cursor",
+    "read only",
+    "copy journal",
+    "wallet diff entire roster",
+    "money event target + amount",
+    "invalid target refused",
+    "queued not executed",
+    "invalid choice refused",
+    "Chromium keyboard menu, open + queued book 1440px",
+    "restart pending + cash",
+    "cancel no charge",
+    "source unchanged",
+    "fork provenance + actual run"
+  ],
+  "candidate_accepted": false,
+  "scope": "local desktop and read-only input readers",
+  "form_waitlist": {
+    "read_status": 404,
+    "admission_tested": false,
+    "positions_tested": false
+  },
+  "wallet": {
+    "actor": 1,
+    "before_minor": 1185505,
+    "after_minor": 1186739,
+    "source_seq": 12
+  },
+  "queue": {
+    "queued_at": 13,
+    "requested": "book",
+    "subject": "planning",
+    "immediate_charge": 0,
+    "restart": true,
+    "queue_type": "next personal activity, not a marketplace waitlist"
+  },
+  "branch": {
+    "compared_founders": 10,
+    "display_split": null,
+    "seeds": [
+      666542324,
+      666542324
+    ],
+    "future_digests": [
+      "9b03b0c000851839f3e629256ce1b95e1f0eef7b77dfe05bf21ba4ac67eb37b1",
+      "9b03b0c000851839f3e629256ce1b95e1f0eef7b77dfe05bf21ba4ac67eb37b1"
+    ],
+    "source_rows": 11
+  },
+  "dependency_checks": {
+    "blobs": {
+      "privacycheck.py": "f008eb08c557163cf3065266399a280f6eb79919",
+      "integrity185.py": "4b499c714ea9a1f6db7240bad10949092fc51eb3",
+      "observe.py": "4c910dbe1c11c3b1a2c01bbcbe17160139b439d0",
+      "endurance.py": "3de3c89b321380d91372c0e15819979f8fdbcf6d"
+    },
+    "synthetic_privacy_controls": 8,
+    "economic_observation": {
+      "licensing_rows": 0,
+      "reason": "independent_witness_required",
+      "rows": 71,
+      "status": "unverified"
+    },
+    "endurance_on_actual_save": {
+      "minute": 10080,
+      "initial_residents": 10,
+      "actual_posts": 1
+    },
+    "shared_month_accepted": false
+  },
+  "legacy": {
+    "cli_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+    "rows": 71,
+    "digest": "72a4396cd45068b9680c0bb826c15264b8b76525f8ac8f6deb0ad8bb98a2f5cd",
+    "reopened": true
+  }
+}
