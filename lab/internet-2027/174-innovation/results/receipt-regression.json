@@ -1,0 +1,51 @@
+{
+  "functional_commit": "ab95b405bea5dd077b7df1f30437a5d3822f0f26",
+  "tree": "84127713b8204babd4492e6953957c569e9b3404",
+  "clean_archive": true,
+  "cli_sha256": "1d91dcf191a7188ed470bfe8b3439a2d706082c4b5745f6f045c0df0dc35855e",
+  "directed_test_binary_sha256": "38368009360574e61665dafec2687a9940b595304e2c0e512bd3a1e2ae59e69b",
+  "targeted": {
+    "command": "cargo test --offline --locked -j 1 -p aiworld-core --test innovation174 -- --nocapture",
+    "passed": 3,
+    "failed": 0,
+    "ignored": 0,
+    "seconds": 13.2,
+    "receipt_rows": 13,
+    "typed_missing_rows": 13,
+    "typed_missing_renamed_rows": 13,
+    "legacy_missing_rows": 13,
+    "corrupt_cases_both_loaders": 78,
+    "directed": {
+      "uses": 11,
+      "useful": 5,
+      "independent": 2,
+      "student_minutes": 990,
+      "author_minutes": 45
+    }
+  },
+  "native": {
+    "old_730d_unchanged_methods": 3,
+    "old_seq1904_no_receipt_exit": 1,
+    "new_112d_unchanged_methods": 1,
+    "typed_seq1904_no_receipt_exit": 1,
+    "normal_off_equals_previous_extension_off": true,
+    "tool_restart_equals_tool": true,
+    "new_organic_uses": 0
+  },
+  "full_lib": {
+    "command": "cargo test --offline --locked -j 1 -p aiworld-core --lib -- --test-threads=2",
+    "status": "not completed",
+    "reason": "rustc process SIGKILL during lib test compile, exit 101; no lib tests started; RAM later measured 1.6 GiB available, no retry under resource guard"
+  },
+  "historical_results_not_repeated_at_this_sha": [
+    "241 core tests passed (5 ignored)",
+    "31 combined dependency tests passed",
+    "3 worlds × 730 days: 9 tools, zero use"
+  ],
+  "local_log_sha256": {
+    "receipt-tests.log": "0aa74fe9e9b40e1455f3632f66d9faf72323a9fc4efe21db6a8634f649f8e02e",
+    "receipt-lib.log": "2c91f1d63883d21556bd8dab86a1e2d44e30780ec27a2fd8334acb74f59e60ac",
+    "receipt-real-qa.json": "989b6ed75119fcc0c70bc6eb71292a6ec68d192afd5ce235b7f60f085e7c23eb",
+    "receipt-pair17412.json": "75ab8948aed0c7e1e02f56178b2bf40072417086c4e50d4325691b813d71b347"
+  }
+}
