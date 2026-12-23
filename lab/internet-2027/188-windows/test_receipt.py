@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/"scripts/windows188"))
@@ -55,6 +56,47 @@ class Lifecycle(unittest.TestCase):
     def test_leftover_registration(self):
         self.remove_owned_fixture()
         with self.assertRaisesRegex(RuntimeError,"registration"):a.check_uninstalled(self.install,self.shortcut,self.reg,self.db,self.dbhash)
+    def race_clock(self):
+        class Clock:
+            def __init__(self):self.now=0
+            def monotonic(self):return self.now
+            def sleep(self,d):self.now+=d
+        return Clock()
+    def test_uninstall_clone_removes_file_between_walk_and_stat(self):
+        self.remove_owned_fixture()
+        late=self.install/"unins000.exe";late.write_bytes(b"pending clone removal")
+        original=Path.lstat; vanished=[]
+        def raced(path,*args,**kwargs):
+            if path==late and not vanished:
+                late.unlink()
+                vanished.append(True)
+                raise FileNotFoundError(2,"uninstaller clone deleted file",str(path))
+            return original(path,*args,**kwargs)
+        with patch.object(Path,"lstat",raced),patch.object(a,"time",self.race_clock()),patch.object(a,"windows_registration",return_value=()):
+            a.wait_for_removal(self.install,self.shortcut,self.db,self.dbhash,timeout=2,interval=.25)
+        self.assertEqual(vanished,[True])
+        self.assertFalse(late.exists())
+    def test_continuous_race_cannot_be_empty_receipt(self):
+        self.remove_owned_fixture()
+        with patch.object(a,"inventory",side_effect=FileNotFoundError(2,"raced")),patch.object(a,"time",self.race_clock()):
+            with self.assertRaisesRegex(RuntimeError,"stable clean receipt"):
+                a.wait_for_removal(self.install,self.shortcut,self.db,self.dbhash,timeout=1,interval=.25)
+    def test_persistent_extra_file_cannot_be_empty_receipt(self):
+        self.remove_owned_fixture()
+        (self.install/"menu/menu.js").write_bytes(b"residual")
+        with patch.object(a,"time",self.race_clock()),patch.object(a,"windows_registration",return_value=()):
+            with self.assertRaisesRegex(RuntimeError,"stable clean receipt"):
+                a.wait_for_removal(self.install,self.shortcut,self.db,self.dbhash,timeout=1,interval=.25)
+    def test_access_denied_is_not_retryable(self):
+        self.remove_owned_fixture()
+        with patch.object(a,"inventory",side_effect=PermissionError(13,"denied")),patch.object(a,"time",self.race_clock()):
+            with self.assertRaises(PermissionError):
+                a.wait_for_removal(self.install,self.shortcut,self.db,self.dbhash,timeout=1,interval=.25)
+    def test_final_strict_check_is_not_skipped(self):
+        self.remove_owned_fixture()
+        with patch.object(a,"inventory",side_effect=[set(),set(),{"menu/menu.js"}]),patch.object(a,"time",self.race_clock()),patch.object(a,"windows_registration",return_value=()):
+            with self.assertRaisesRegex(RuntimeError,"leftover files"):
+                a.wait_for_removal(self.install,self.shortcut,self.db,self.dbhash,timeout=1,interval=.25)
     def test_loss_of_db(self):
         self.remove_owned_fixture();self.db.write_bytes(b"changed")
         with self.assertRaisesRegex(RuntimeError,"save"):a.check_uninstalled(self.install,self.shortcut,(),self.db,self.dbhash)
