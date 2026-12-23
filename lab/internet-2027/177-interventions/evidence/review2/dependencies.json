@@ -1,0 +1,35 @@
+{
+  "binary_sha256": {
+    "97": "238bfdc8708798fcf86dd3927ec3011cf50a8f14cac9417075f14d0d9368d2ee",
+    "155": "62e06380c115e89babd58d6e0b3d5f4dab651a4fd715407bf6822e1dd7cbeca9",
+    "current": "f38b51efb04b13e50856e4dc4428667bbd48f0b970d1d1d11d12fab90bf24806"
+  },
+  "empty": {
+    "from_97": true,
+    "copied_catalog": {
+      "version": 1,
+      "mode": "empty"
+    },
+    "source_unchanged": true,
+    "read_only_observation": 21,
+    "new_fork_ran_days": 1
+  },
+  "modern": {
+    "from_97": true,
+    "copied_catalog": {
+      "version": 1,
+      "mode": "modern"
+    },
+    "source_unchanged": true,
+    "read_only_observation": 21,
+    "new_fork_ran_days": 1
+  },
+  "august": {
+    "founding_visible_ids": [
+      22
+    ],
+    "preview_accepted": false,
+    "diagnostic": "Error: В сохранении есть дополнительный игровой модуль. Для этой развилки нужна совместимая сборка; исходный мир не изменён",
+    "source_unchanged": true
+  }
+}

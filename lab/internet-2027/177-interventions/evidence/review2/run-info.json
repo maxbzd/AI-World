@@ -1,0 +1,93 @@
+{
+  "run_id": 51435249322,
+  "job_id": 158938241631,
+  "workflow_commit": "5f9d8fc4746a6d844b1667824cb16974b08617bf",
+  "functional_commit": "95703e82863815aa4512b1409a7af2b155c036df",
+  "functional_tree": "ffef7983b0fa1963a4c8fed5916f6f772de6abd2",
+  "runner": "ubuntu-24.04",
+  "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+  "job_result": "success",
+  "steps": [
+    "Exact public source pins (no credentials, no cache)",
+    "Clean build and native regression tests",
+    "Real dependency saves and repeated CLI worlds",
+    "Actual R6 browser, isolated synthetic profiles",
+    "Public synthetic evidence in free job logs (no artifacts)"
+  ],
+  "native_tests": [
+    "test damaged_charge_is_rejected_by_player_reload ... ok",
+    "test expiry_survives_restart_and_ordinary_posts_still_work ... ok",
+    "test preview_refuses_unimplemented_side_ledger_and_stale_catalog ... ok",
+    "test readonly_identity_preview_and_clone_guard ... ok",
+    "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.70s"
+  ],
+  "binary_sha256": {
+    "97": "238bfdc8708798fcf86dd3927ec3011cf50a8f14cac9417075f14d0d9368d2ee",
+    "155": "62e06380c115e89babd58d6e0b3d5f4dab651a4fd715407bf6822e1dd7cbeca9",
+    "current": "f38b51efb04b13e50856e4dc4428667bbd48f0b970d1d1d11d12fab90bf24806",
+    "desktop": "724367cc6c34ae07f481a064fea237ebabd13aad2f03624737ffe25e6a35ff89"
+  },
+  "source_pins": {
+    "catalog97": "185d2e669735f689c3be99d30d9b14a8d69ce14c",
+    "august_recipe155": "5143c31beab789177bd81056f7c53e9bfb8a7b09",
+    "ownership_recipe154": "d4628f2e9638c673bafafc94709094516fcf796f"
+  },
+  "world_summary": [
+    {
+      "seed": 17701,
+      "city": "kyiv",
+      "posts30_control": 17,
+      "posts30_city": 15,
+      "posts30_world": 0,
+      "denials30": 13,
+      "posts90_world": 23,
+      "entrant90": 8,
+      "post_cost30": 4800,
+      "source_unchanged": true,
+      "deterministic_repeat": true
+    },
+    {
+      "seed": 17702,
+      "city": "kyiv",
+      "posts30_control": 23,
+      "posts30_city": 8,
+      "posts30_world": 0,
+      "denials30": 14,
+      "posts90_world": 28,
+      "entrant90": 24,
+      "post_cost30": 3600,
+      "source_unchanged": true,
+      "deterministic_repeat": true
+    },
+    {
+      "seed": 17703,
+      "city": "kyiv",
+      "posts30_control": 17,
+      "posts30_city": 15,
+      "posts30_world": 0,
+      "denials30": 12,
+      "posts90_world": 26,
+      "entrant90": 24,
+      "post_cost30": 3900,
+      "source_unchanged": true,
+      "deterministic_repeat": true
+    }
+  ],
+  "runtime_s": {
+    "count": 72,
+    "min": 0.1579,
+    "max": 0.6321
+  },
+  "screen_sha256": {
+    "created-1440.jpg": "1de05c91bc987a0c1e6f02215157f16d5b0fb2fc872e881eb6054ee476eb8ab0",
+    "created-390.jpg": "b9e4ebe005d870309e63eb456d5ee75e0a7894eeed6e36269577e192dc4f8594",
+    "created-768.jpg": "fbd6eec40f78f9642b5cc9b3030959c48c2d62bda3e55e0f82e4b62b6d9e6c1d",
+    "preview-1440.jpg": "49567847c76a6176d1d860f67d2c3d71fcd86e0aea5e7c0bb475a9034f38deaf",
+    "preview-390.jpg": "80d596c89be2b960ecc474e760dad67c324caaa799a0bd76ca36234d60487534",
+    "preview-768.jpg": "d2724feeb6472cb0dcc302d158830a1eb486ce43c47df6ef51cf9a42fec599cc"
+  },
+  "screens_recovered": [
+    "preview-390.jpg",
+    "created-390.jpg"
+  ]
+}
