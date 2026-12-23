@@ -20,3 +20,7 @@ path = "src/main.rs"
 [[example]]
 name = "social80"
 path = "../lab/world-v6/80-social/run.rs"
+
+[[example]]
+name = "inclusion176-studio"
+path = "../lab/internet-2027/176-inclusion/studio.rs"
