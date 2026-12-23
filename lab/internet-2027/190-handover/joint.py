@@ -1,7 +1,7 @@
 """Targeted integration of the reading switch, residents language, optional first day and read-only audit."""
 import argparse, hashlib, importlib.util,json,tempfile,os
 from pathlib import Path
-from playwright.sync_api import sync_playwright, TimeoutError as BrowserTimeout, expect
+from playwright.sync_api import sync_playwright, TimeoutError as BrowserTimeout, Error as BrowserError, expect
 from journey import server,facts,require
 from urllib.request import Request,urlopen
 def settings(p):
@@ -38,11 +38,23 @@ def reading_text(p, section, selector):
     element.wait_for(timeout=3000)
     return element
 
-def rendered(element):
-    element.scroll_into_view_if_needed()
-    expect(element).to_be_visible()
-    expect(element).to_be_in_viewport(ratio=0.05)
-    return element.evaluate("""el=>({font:parseFloat(getComputedStyle(el).fontSize),text:el.innerText})""")
+def rendered(p,selector):
+    element=p.locator(selector).first
+    element.wait_for()
+    p.locator('.rd-discreet').wait_for(state='hidden')
+    require(p.locator('.rd-warning').count()==0,'reading history incomplete')
+    # Viewer rebuilds the list as history is loaded; resolve the locator again
+    # rather than using a detached handle from an earlier render. Only retry
+    # that specific race; all other browser failures must fail the trial.
+    for _ in range(4):
+        try:
+            element.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+            expect(element).to_be_visible()
+            expect(element).to_be_in_viewport(ratio=0.05)
+            return element.evaluate("""el=>({font:parseFloat(getComputedStyle(el).fontSize),text:el.innerText})""")
+        except BrowserError as e:
+            if 'not attached' not in str(e):raise
+    raise RuntimeError('reading text did not remain attached')
 
 def inspect_reading(p,api,db,out):
     # A from_zero world can honestly have neither publications nor messages
@@ -66,12 +78,12 @@ def inspect_reading(p,api,db,out):
     section,selector=found
     select_scale(p,100)
     element=reading_text(p,section,selector);p.reload()
-    baseline=rendered(p.locator(selector).first)
+    baseline=rendered(p,selector)
     require(computed_scale(p)==1.0 and baseline['text'].strip(),'missing 100% control')
     p.screenshot(path=out/'reading-100.jpg',type='jpeg',quality=65)
     select_scale(p,150)
     element=reading_text(p,section,selector);p.reload()
-    enlarged=rendered(p.locator(selector).first)
+    enlarged=rendered(p,selector)
     require(computed_scale(p)==1.5,'150% lost after page reload')
     require(enlarged['text']==baseline['text'],'different reading sample')
     require(abs(enlarged['font']-baseline['font']*1.5)<0.1,'rendered font not enlarged')
@@ -88,7 +100,7 @@ def check(home,binary,chrome,auditor,seed,out):
         d=Path(temp);(d/'settings.json').write_text('{"mode":"mock","check_updates":false}')
         with server(binary,home,d) as base:
             def api(path,data=None):
-                with urlopen(Request(base+path,data=json.dumps(data).encode() if data is not None else None,headers={'X-AIWorld':'1','Content-Type':'application/json'})) as r:return json.load(r)
+                with urlopen(Request(base+path,data=json.dumps(data).encode() if data is not None else None,headers={'X-AIWorld':'1','Content-Type':'application/json'}),timeout=120) as r:return json.load(r)
             wid=api('/app/api/firstday',{'kind':'from_zero','token':f'{seed:032x}','seed':seed})['id'];api('/app/api/worlds/'+wid+'/open',{})
             db=d/'worlds'/wid/'world.db';before=facts(db)
             def match():

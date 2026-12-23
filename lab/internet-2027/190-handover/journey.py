@@ -1,6 +1,7 @@
 """Play through ordinary R6 using only a fresh fictional profile, with local SQLite proof."""
 import argparse, hashlib, json, os, socket, sqlite3, subprocess, tempfile, time
 from contextlib import contextmanager,closing
+from datetime import date,timedelta
 from pathlib import Path
 from urllib.request import urlopen
 from urllib.error import URLError
@@ -65,6 +66,13 @@ def trial(binary,home,chrome,seed,width,out):
                 if after['minute']-first['minute']==1440:break
                 time.sleep(.05)
             require(after['minute']-first['minute']==1440 and after['events']>first['events'],'day not persisted')
+            # The DB can commit ahead of the viewer's run-finished refresh.
+            # Wait for the actual expected date in the player toolbar, not a timeout.
+            next_day=date.fromisoformat(world['date'][:10])+timedelta(days=1)
+            months='января февраля марта апреля мая июня июля августа сентября октября ноября декабря'.split()
+            visible_date=f'{next_day.day} {months[next_day.month-1]} {next_day.year}'
+            p.wait_for_function("""expected=>document.querySelector('#tb-date')?.textContent===expected &&
+                !document.querySelector('#timebox')?.classList.contains('busy')""",arg=visible_date,timeout=35000)
             # Use actual player controls rather than a constructed dossier URL.
             p.locator('#play-tabs [data-page="people"]').click()
             p.locator('#pp-view [data-v="cards"]').click()
@@ -74,6 +82,8 @@ def trial(binary,home,chrome,seed,width,out):
             shot(p,'residents')
             card.click();heading=p.locator('.rh-main h2').first
             heading.wait_for()
+            p.locator('.rh-kpis').first.wait_for()
+            p.locator('.dr-tabs').first.wait_for()
             require(heading.inner_text()==selected['name'],'clicked card opened wrong dossier')
             require('r='+str(selected['id']) in p.url.split('?')[-1].split('&'),'wrong selected resident route')
             shot(p,'dossier');require(after==facts(db),'opening dossier changed journal');ctx.close()
@@ -83,7 +93,7 @@ def trial(binary,home,chrome,seed,width,out):
             shot(p,'reopen');row.locator('[data-a="play"]').click();p.wait_for_selector('#play-tabs')
             require(get(base,'/api/world')['world_id']==wid and after==facts(db),'wrong reload');ctx.close()
         version=b.version;b.close()
-        return dict(seed=seed,width=width,chromium=version,before=first,after=after,invalid_population_refused=True,roster=10,resident_card_clicked=True,resident_id=selected["id"],resident_name=selected["name"],reopen_same=True)
+        return dict(seed=seed,width=width,chromium=version,before=first,after=after,invalid_population_refused=True,roster=10,visible_date=visible_date,dossier_loaded=True,resident_card_clicked=True,resident_id=selected["id"],resident_name=selected["name"],reopen_same=True)
 if __name__=='__main__':
     a=argparse.ArgumentParser()
     for k in ('binary','home','chrome','out'):a.add_argument('--'+k,type=Path,required=True)

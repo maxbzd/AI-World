@@ -1,0 +1,24 @@
+{
+  "seed": 190127,
+  "width": 390,
+  "chromium": "158.0.8127.0",
+  "before": {
+    "minute": 0,
+    "events": 33,
+    "journal_sha256": "e03fe80338cff1b8adb9ad4aba37ee46e10f8423f900db143cdfc880fb3a31ab"
+  },
+  "after": {
+    "minute": 1440,
+    "events": 52,
+    "journal_sha256": "ca87218f7adb948f310fc24b75742bc6c3c0470bcb5f068cccd1314efafd1ae0"
+  },
+  "invalid_population_refused": true,
+  "roster": 10,
+  "visible_date": "2 \u044f\u043d\u0432\u0430\u0440\u044f 2019",
+  "dossier_loaded": true,
+  "resident_card_clicked": true,
+  "resident_id": 1,
+  "resident_name": "Haruto Mori",
+  "reopen_same": true,
+  "exe_sha256": "1a7e349827c277d34bdbf1c16d77dcaeef20e47ebe515ef43ad5e876f99b5e5e"
+}
