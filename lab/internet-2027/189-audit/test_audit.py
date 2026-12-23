@@ -1,12 +1,15 @@
 import json
+import copy
+from decimal import Decimal
+from urllib.parse import parse_qs, urlsplit
 import unittest
-from audit import check_turn, check_wallet, match_feed, cents
+from audit import check_turn, check_wallet, match_feed, cents, verify_feed, decode_event_json
 
 
 class AuditTests(unittest.TestCase):
     def setUp(self):
         self.entry=(2,1440,'effects',3,'{}')
-        self.page={'head_seq':2,'last_seq':2,'events':[dict(seq=2,t=1440,kind='effects',subject=3)]}
+        self.page={'head_seq':2,'last_seq':2,'events':[dict(seq=2,t=1440,kind='effects',subject=3,payload={})]}
         self.choice={'activity':'book','subject':'planning','text':'','who':0}
 
     def turn(self,actor=3,record=None,multiple=False):
@@ -40,3 +43,142 @@ class AuditTests(unittest.TestCase):
         with self.assertRaises(ValueError): check_turn(self.turn(record={**self.choice,'subject':'credit'}),3,self.choice)
     def test_extra_turn_effect(self):
         with self.assertRaises(ValueError): check_turn(self.turn(multiple=True),3,self.choice)
+
+
+class FullFeedTests(unittest.TestCase):
+    def setUp(self):
+        self.payload={'targets':[7],'ops':[{'op':'add_cash','uah':12.34}],'note':'source'}
+        self.row=(5,41,'god',7,json.dumps(self.payload))
+        self.event={'seq':5,'t':41,'kind':'god','subject':7,'payload':copy.deepcopy(self.payload)}
+        self.page={'head_seq':5,'last_seq':5,'events':[self.event]}
+
+    def reject(self):
+        with self.assertRaises(ValueError): match_feed([self.row],self.page)
+
+    def test_qa_wrong_money(self):
+        self.event['payload']['ops'][0]['uah']=-4000
+        self.reject()
+
+    def test_qa_wrong_recipient(self):
+        self.event['payload']['targets']=[99]
+        self.reject()
+
+    def test_qa_payload_absent(self):
+        del self.event['payload']
+        self.reject()
+
+    def test_missing_field(self):
+        del self.event['payload']['note']
+        self.reject()
+
+    def test_added_field(self):
+        self.event['payload']['verified']=True
+        self.reject()
+
+    def test_bool_recipient(self):
+        self.row=(5,41,'god',7,'{"targets":[1]}')
+        self.event['payload']={'targets':[True]}
+        self.reject()
+
+    def test_precision_not_binary_roundoff(self):
+        self.row=(5,41,'god',7,'{"value":9007199254740993.0}')
+        self.event['payload']=decode_event_json('{"value":9007199254740992.0}')
+        self.reject()
+
+    def test_number_format_equivalent(self):
+        self.row=(5,41,'god',7,'{"amount":12.3400}')
+        self.event['payload']={'amount':Decimal('12.34')}
+        match_feed([self.row],self.page)
+
+    def test_bad_json_duplicate_keys(self):
+        with self.assertRaises(ValueError): decode_event_json('{"a":1,"a":2}')
+
+    def test_bad_json_nonfinite(self):
+        with self.assertRaises(ValueError): decode_event_json('{"amount":NaN}')
+
+    def test_reseed_wrong_seed(self):
+        self.row=(5,41,'reseeded',None,'{"seed":989}')
+        self.event.update(kind='reseeded',subject=None,payload={'seed':990})
+        self.reject()
+
+    def test_typed_queue_wrong_subject(self):
+        def payload(subject):
+            return {'id':7,'effects':[[7,{'type':'life','record':{'change':'turn','choice':{'activity':'book','subject':subject}}}]]}
+        self.row=(5,41,'effects',7,json.dumps(payload('planning')))
+        self.event.update(kind='effects',payload=payload('credit'))
+        self.reject()
+
+    def test_typed_cancel_null_not_missing(self):
+        self.row=(5,41,'effects',7,'{"effects":[[7,{"type":"life","record":{"change":"turn","choice":null}}]]}')
+        self.event.update(kind='effects',payload={'effects':[[7,{'type':'life','record':{'change':'turn'}}]]})
+        self.reject()
+
+    def discovery(self):
+        replay={'type':'discovery','event':{'truth':True}}
+        cash={'type':'cash','amount':-2000}
+        payload={'effects':[[2,replay]],'actions':[{'effects':[[1,cash],[1,replay]]}],'event':'visible root'}
+        public=json.loads(json.dumps(payload))
+        del public['effects'][0][1]['event'];del public['actions'][0]['effects'][1][1]['event']
+        self.row=(5,41,'step',None,json.dumps(payload))
+        self.event.update(kind='step',subject=None,payload=public)
+        return payload
+
+    def test_discovery_projection_allowed(self):
+        self.discovery()
+        self.assertEqual(match_feed([self.row],self.page),2)
+
+    def test_discovery_hidden_replay_leak(self):
+        raw=self.discovery()
+        self.event['payload']=raw
+        self.reject()
+
+    def test_discovery_action_cash_mutated(self):
+        self.discovery()
+        self.event['payload']['actions'][0]['effects'][0][1]['amount']=0
+        self.reject()
+
+    def test_discovery_other_event_field_missing(self):
+        self.discovery()
+        del self.event['payload']['event']
+        self.reject()
+
+    def test_action_array_order(self):
+        self.discovery()
+        self.event['payload']['actions'][0]['effects'].reverse()
+        self.reject()
+
+    def test_null_payload_present(self):
+        self.row=(5,41,'god',7,'null')
+        self.event['payload']=None
+        match_feed([self.row],self.page)
+        del self.event['payload']
+        self.reject()
+
+    def verify(self,mutate=None):
+        rows=[(i,41,'god',7,json.dumps({'amount':i})) for i in range(1,21)]
+        def fetch(url):
+            q=parse_qs(urlsplit(url).query);after=int(q['after'][0]);limit=int(q['limit'][0])
+            subset=[r for r in rows if r[0]>after][:limit]
+            p={'head_seq':20,'last_seq':subset[-1][0] if subset else after,
+               'events':[dict(seq=r[0],t=r[1],kind=r[2],subject=r[3],payload=json.loads(r[4])) for r in subset]}
+            if mutate: mutate(p,after)
+            return p
+        return verify_feed(fetch,rows)
+
+    def test_paged_feed_all_rows(self):
+        self.assertEqual(self.verify(),{'events':20,'pages':4,'kinds':['god'],'replay_private_redactions':0})
+
+    def test_corrupt_later_page(self):
+        def mutate(p,after):
+            if after==7:p['events'][0]['payload']['amount']=-1
+        with self.assertRaises(ValueError):self.verify(mutate)
+
+    def test_paged_feed_head_moved(self):
+        def mutate(p,after):
+            if after==7:p['head_seq']=21
+        with self.assertRaises(ValueError):self.verify(mutate)
+
+    def test_paged_feed_terminal_extra_row(self):
+        def mutate(p,after):
+            if after==20:p['events'].append(self.event)
+        with self.assertRaises(ValueError):self.verify(mutate)
