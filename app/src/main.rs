@@ -25,7 +25,8 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-const PREVIEW: bool = match option_env!("AIWORLD_PREVIEW") {
+mod windows188;
+const PREVIEW: bool = windows188::ENABLED || match option_env!("AIWORLD_PREVIEW") {
     Some(v) => matches!(v.as_bytes(), [b'1']),
     None => false,
 };
@@ -91,6 +92,10 @@ fn open_ui(url: &str, mode: &str) {
 
 /// The folder with the program's files (providers.toml, data/, viewer/, menu/).
 fn find_root() -> Option<PathBuf> {
+    if windows188::ENABLED {
+        let dir = std::env::current_exe().ok()?.parent()?.to_path_buf();
+        return worlds::pack_ok(&dir).then_some(dir);
+    }
     let mut cands: Vec<PathBuf> = Vec::new();
     if let Ok(p) = std::env::var("AIWORLD_HOME") {
         cands.push(p.into());
@@ -113,11 +118,11 @@ fn find_root() -> Option<PathBuf> {
 }
 
 fn data_dir(root: &std::path::Path, arg: Option<String>) -> (PathBuf, bool) {
-    if let Some(d) = arg.or_else(|| std::env::var("AIWORLD_DATA").ok()) {
+    if let Some(d) = arg.or_else(|| (!windows188::ENABLED).then(|| std::env::var("AIWORLD_DATA").ok()).flatten()) {
         return (d.into(), false);
     }
     if root.join("portable.flag").exists() {
-        return (root.join("UserData"), true);
+        return (root.join(if windows188::ENABLED { windows188::PORTABLE } else { "UserData" }), true);
     }
     #[cfg(windows)]
     let base = std::env::var("APPDATA").map(PathBuf::from).unwrap_or_else(|_| PathBuf::from("."));
@@ -126,9 +131,9 @@ fn data_dir(root: &std::path::Path, arg: Option<String>) -> (PathBuf, bool) {
     #[cfg(all(unix, not(target_os = "macos")))]
     let base = std::env::var("XDG_DATA_HOME").map(PathBuf::from).or_else(|_| std::env::var("HOME").map(|h| PathBuf::from(h).join(".local/share"))).unwrap_or_else(|_| PathBuf::from("."));
     #[cfg(windows)]
-    let name = if PREVIEW { "AI World Preview" } else { "AI World" };
+    let name = if windows188::ENABLED { windows188::PRODUCT } else if PREVIEW { "AI World Preview" } else { "AI World" };
     #[cfg(not(windows))]
-    let name = if PREVIEW { "ai-world-preview" } else { "ai-world" };
+    let name = if windows188::ENABLED { windows188::PRODUCT } else if PREVIEW { "ai-world-preview" } else { "ai-world" };
     (base.join(name), false)
 }
 
@@ -178,6 +183,10 @@ fn main() {
             _ => {}
         }
     }
+    if windows188::ENABLED && (port_arg.is_some() || data_arg.is_some() || import_origin.is_some()) {
+        eprintln!("Lab 188 has a reserved port and profile.");
+        std::process::exit(2);
+    }
     let preview = import_origin.map(|url| {
         session_import::Preview::parse(&url, session_settings).unwrap_or_else(|| {
             eprintln!("Нужны --session-settings и адрес личного HTTPS-просмотра Codex.");
@@ -188,7 +197,7 @@ fn main() {
         unsafe { std::env::set_var("AIWORLD_NO_BROWSER", "1") };
     }
     let Some(root) = find_root() else {
-        fatal(&std::env::temp_dir().join("AI World"), "Не найдены файлы программы (providers.toml и папка data). Запускайте AIWorld рядом с ними, не переносите один только exe-файл.");
+        fatal(&std::env::temp_dir().join(if windows188::ENABLED { windows188::PRODUCT } else { "AI World" }), "Не найдены файлы программы (providers.toml и папка data). Запускайте AIWorld рядом с ними, не переносите один только exe-файл.");
     };
     let (data, portable) = data_dir(&root, data_arg);
     let _ = std::fs::create_dir_all(&data);
@@ -196,6 +205,7 @@ fn main() {
     // One copy at a time: a second start just brings the first one's window up.
     let ports: Vec<u16> = match port_arg {
         Some(p) => vec![p],
+        None if windows188::ENABLED => vec![windows188::port(portable)],
         None => PORTS.collect(),
     };
     let mut settings = if session_settings {
@@ -210,7 +220,7 @@ fn main() {
     };
     if PREVIEW { settings.check_updates = false; }
     for p in &ports {
-        if !session_settings && is_ours(*p) {
+        if !windows188::ENABLED && !session_settings && is_ours(*p) {
             open_ui(&format!("http://127.0.0.1:{p}/menu/"), &settings.browser);
             return;
         }

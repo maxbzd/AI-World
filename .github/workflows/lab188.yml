@@ -1,0 +1,56 @@
+name: Lab 188 disposable Windows check
+on:
+  push:
+    branches: [ai/net-188-windows]
+    paths:
+      - '.github/workflows/lab188.yml'
+      - 'scripts/windows188/**'
+      - 'installer/Lab188.iss'
+      - 'app/**'
+      - 'lab/internet-2027/188-windows/test_contract.py'
+      - 'lab/internet-2027/188-windows/GUIDE.txt'
+permissions:
+  contents: read
+concurrency:
+  group: lab188-windows
+  cancel-in-progress: false
+jobs:
+  isolated:
+    # No private/paid runner, cache, artifact storage, release, or publish permission.
+    if: github.event.repository.visibility == 'public' && github.event.repository.full_name == 'maxbzd/AI-World'
+    runs-on: windows-2022
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      CARGO_PROFILE_RELEASE_LTO: 'false'
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check portable-file contract (synthetic)
+        run: python -B lab/internet-2027/188-windows/test_contract.py
+      - name: Build portable and Inno Setup from the same source revision
+        shell: pwsh
+        run: |
+          $bundle = Join-Path $env:RUNNER_TEMP lab188-built
+          python -B scripts/windows188/build.py build $bundle 0.188.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          (Get-FileHash (Join-Path $bundle manifest.json) -Algorithm SHA256).Hash.ToLowerInvariant() | Set-Content (Join-Path $env:RUNNER_TEMP lab188.sha)
+      - name: Download from a loopback HTTP fixture, recheck hashes and test the installed game
+        shell: pwsh
+        run: |
+          $src = Join-Path $env:RUNNER_TEMP lab188-built
+          $dest = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP lab188-incoming)
+          $server = Start-Process python -ArgumentList '-m','http.server','19688','--bind','127.0.0.1' -WorkingDirectory $src -PassThru -WindowStyle Hidden
+          try {
+            foreach ($f in @('manifest.json','AIWorld-Lab188-portable.zip','AIWorld-Lab188-Setup.exe')) {
+              curl.exe --fail --silent --show-error --retry 5 --retry-all-errors "http://127.0.0.1:19688/$f" --output (Join-Path $dest $f)
+              if ($LASTEXITCODE -ne 0) { throw "Download failed: $f" }
+            }
+            $pin = (Get-Content (Join-Path $env:RUNNER_TEMP lab188.sha) -Raw).Trim()
+            python -B scripts/windows188/accept.py $dest 0.188.1 $env:GITHUB_SHA $pin
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { if (!$server.HasExited) { Stop-Process -Id $server.Id } }
