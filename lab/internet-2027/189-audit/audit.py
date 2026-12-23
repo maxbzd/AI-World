@@ -65,6 +65,12 @@ def check_turn(row,actor,choice):
     need(row[2:4]==('effects',actor) and data['id']==actor,'turn anchor')
     need(data['effects']==[[actor,{'type':'life','record':{'change':'turn','choice':choice}}]],'different turn/extra effects')
 
+def pack_hash(home):
+    root=home/'data/world/kyiv-2019'
+    files=sorted(p for p in root.rglob('*') if p.is_file())
+    need(files,'empty city pack')
+    return digest([[str(p.relative_to(root)),sha(p)] for p in files]+[[n,sha(root.parent/n)] for n in ('migration.toml','start_cities.toml') if (root.parent/n).is_file()])
+
 def anchored_inputs(directory):
     manifest={"privacycheck.py":"f008eb08c557163cf3065266399a280f6eb79919","integrity185.py":"4b499c714ea9a1f6db7240bad10949092fc51eb3","observe.py":"4c910dbe1c11c3b1a2c01bbcbe17160139b439d0","endurance.py":"3de3c89b321380d91372c0e15819979f8fdbcf6d"}
     for name,want in manifest.items():
@@ -89,7 +95,7 @@ def readers(directory,save,seed):
 def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None,inputs=None):
     data=tmp/'data';data.mkdir()
     (data/'settings.json').write_text('{"mode":"mock","check_updates":false}')
-    out={'seed':seed,'binary_sha256':sha(binary),'violations':[],'checks':[]}
+    out={'seed':seed,'binary_sha256':sha(binary),'city_pack_sha256':pack_hash(home),'violations':[],'checks':[],'candidate_accepted':False,'scope':'local desktop and read-only input readers'}
     def db(w): return data/'worlds'/w/'world.db'
     def cash(c):
         rs=c('/api/world')['residents']; return {r['id']:cents(r['cash_uah']) for r in rs}
@@ -107,7 +113,8 @@ def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None,inputs=None):
         else:raise ValueError('no available resident')
         actor=candidate
         need(journal(db(source))==orig,'view or dossier wrote events')
-        out['checks']+=['invalid refused','source world id','feed rows + cursor','read only']
+        c('/app/api/worlds/'+source,want=400,method='DELETE');need(journal(db(source))==orig and c('/app/api/worlds')['current']==source,'refused active removal changed save')
+        out['checks']+=['invalid refused','active removal refused','source world id','feed rows + cursor','read only']
         opt=c('/app/api/worlds',{'name':'Audit deferred','seed':seed+1,'residents':10,'open':False})
         curr=c('/app/api/worlds')['current']
         if opt['opened']!=(curr==opt['id']):
@@ -132,6 +139,7 @@ def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None,inputs=None):
         need(cash(c)==after,'enqueuing charged before execution')
         after_queue=journal(db(copy));need(after_queue[:-1]==r and after_queue[-1][2]=='effects','missing turn source')
         check_turn(after_queue[-1],actor,pending)
+        need(c('/api/events?after='+str(r[-1][0]-1)+'&limit=1')['events'][0]['payload']==persisted,'cash event feed differs from local source')
         out['wallet']={'actor':actor,'before_minor':before[actor],'after_minor':after[actor],'source_seq':r[-1][0]}
         out['queue']={'queued_at':after_queue[-1][0],'requested':activity,'subject':'planning','immediate_charge':0}
         out['checks']+=['copy journal','wallet diff entire roster','money event target + amount','invalid target refused','queued not executed','invalid choice refused']
@@ -154,6 +162,7 @@ def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None,inputs=None):
         openworld(c,copy);need(cash(c)==after and journal(db(copy))==after_queue,'restart changed money or journal')
         need(c(f'/api/resident/{actor}')['personal']['pending']==pending,'restart lost pending choice')
         out['queue']['restart']=True
+        out['queue']['queue_type']='next personal activity, not a marketplace waitlist'
         need(c(turn,{'choice':None})['personal']['pending'] is None,'cancel failed')
         need(cash(c)==after,'cancel charged')
         after_cancel=journal(db(copy));need(after_cancel[:-1]==after_queue,'cancel changed history');check_turn(after_cancel[-1],actor,None)
@@ -168,7 +177,11 @@ def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None,inputs=None):
             openworld(c,w);c('/api/run',{'days':7})
             later=journal(db(w));need(len(later)>len(j),'no later events')
             futures.append(digest(later[len(j):]))
-        out['branch']={'seeds':seeds,'future_digests':futures,'source_rows':len(orig)}
+        comparison=c(f'/app/api/compare/{branches[0]}/{branches[1]}')
+        need(comparison['shared']==len(wallets) and len(comparison['rows'])>=len(wallets),'incomplete matched cohort')
+        if seeds[0]==seeds[1]:
+            need(comparison['split'] is None and all(row['left']==row['right'] for row in comparison['rows']),'compare disagrees with identical trajectories')
+        out['branch']={'compared_founders':comparison['shared'],'display_split':comparison['split'],'seeds':seeds,'future_digests':futures,'source_rows':len(orig)}
         if seeds[0]==seeds[1] and futures[0]==futures[1]:out['violations'].append({'id':'same-future','different_destinations':True})
         need(journal(db(source))==orig,'fork changed source')
         out['checks']+=['restart pending + cash','cancel no charge','source unchanged','fork provenance + actual run']
