@@ -1,0 +1,403 @@
+{
+  "implementation_sha": "0f7dc7e4efc641415c12c540193cd4e3caa46d0c",
+  "clean_sha": "0f7dc7e4efc641415c12c540193cd4e3caa46d0c",
+  "unit_tests_passed": 11,
+  "profiles": {
+    "rules": "real native",
+    "gguf_cpu": "unverified",
+    "gguf_gpu": "unverified",
+    "windows": "unverified",
+    "live_microphone": "unverified"
+  },
+  "native_pairs": [
+    {
+      "seed": 18401,
+      "days": 1,
+      "native_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+      "journal_sha256": "4741aaf42e0ad4c9a6fa18a445743c2409f6adfc3320c4f2a9b85abd3fe36d2b",
+      "stock_equals_candidate": true,
+      "reopen_equals": true,
+      "duplicate_refused": true,
+      "stock_native_day_ms": 215.28,
+      "candidate_native_day_ms": 203.07,
+      "whole_session_ms": 668.78,
+      "peak_single_process_kib_linux": 25772,
+      "hero": {
+        "id": 13,
+        "born_seq": 14,
+        "portrait_seq": 15
+      },
+      "actions": 10,
+      "reflections": {
+        "mock-v1": 6
+      },
+      "new_events": 18,
+      "reading": {
+        "comment": "Последнее выполненное действие: запись №29, минута 1416.",
+        "retelling": "Последнее выполненное действие: запись №29, минута 1416. Журнал содержит решений: 6. С начала календаря прошло 1440 мин.",
+        "selection_source": "rules",
+        "wording_source": "event_templates",
+        "published": false
+      },
+      "latest_successful_event_sql": {
+        "seq": 29,
+        "at_minute": 1416
+      },
+      "latest_event_and_reading_verified": true,
+      "model_calls": 0,
+      "external_api_cost": 0,
+      "vram_bytes": null
+    },
+    {
+      "seed": 18402,
+      "days": 1,
+      "native_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+      "journal_sha256": "879bbb98f8e4a27825199d59a8e049e764d5ebf38eaf7bfffa6e2d70c62752f4",
+      "stock_equals_candidate": true,
+      "reopen_equals": true,
+      "duplicate_refused": true,
+      "stock_native_day_ms": 177.98,
+      "candidate_native_day_ms": 166.88,
+      "whole_session_ms": 621.39,
+      "peak_single_process_kib_linux": 25764,
+      "hero": {
+        "id": 13,
+        "born_seq": 14,
+        "portrait_seq": 15
+      },
+      "actions": 9,
+      "reflections": {
+        "mock-v1": 3
+      },
+      "new_events": 14,
+      "reading": {
+        "comment": "Последнее выполненное действие: запись №20, минута 904.",
+        "retelling": "Последнее выполненное действие: запись №20, минута 904. Журнал содержит решений: 3. С начала календаря прошло 1440 мин.",
+        "selection_source": "rules",
+        "wording_source": "event_templates",
+        "published": false
+      },
+      "latest_successful_event_sql": {
+        "seq": 20,
+        "at_minute": 904
+      },
+      "latest_event_and_reading_verified": true,
+      "model_calls": 0,
+      "external_api_cost": 0,
+      "vram_bytes": null
+    },
+    {
+      "seed": 68417,
+      "days": 1,
+      "native_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+      "journal_sha256": "abfff2e6c8b3aa0f634d8744de77e8a079eb93da598b69fd6f058f2c17ac7e69",
+      "stock_equals_candidate": true,
+      "reopen_equals": true,
+      "duplicate_refused": true,
+      "stock_native_day_ms": 175.66,
+      "candidate_native_day_ms": 226.17,
+      "whole_session_ms": 695.69,
+      "peak_single_process_kib_linux": 25392,
+      "hero": {
+        "id": 13,
+        "born_seq": 14,
+        "portrait_seq": 15
+      },
+      "actions": 10,
+      "reflections": {
+        "mock-v1": 3
+      },
+      "new_events": 14,
+      "reading": {
+        "comment": "Последнее выполненное действие: запись №29, минута 921.",
+        "retelling": "Последнее выполненное действие: запись №29, минута 921. Журнал содержит решений: 3. С начала календаря прошло 1440 мин.",
+        "selection_source": "rules",
+        "wording_source": "event_templates",
+        "published": false
+      },
+      "latest_successful_event_sql": {
+        "seq": 29,
+        "at_minute": 921
+      },
+      "latest_event_and_reading_verified": true,
+      "model_calls": 0,
+      "external_api_cost": 0,
+      "vram_bytes": null
+    },
+    {
+      "seed": 68419,
+      "days": 1,
+      "native_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+      "journal_sha256": "a82a1c172b304a00e7387582eab65e6e284e103cc9c643b878907a0ab7427abd",
+      "stock_equals_candidate": true,
+      "reopen_equals": true,
+      "duplicate_refused": true,
+      "stock_native_day_ms": 170.49,
+      "candidate_native_day_ms": 170.29,
+      "whole_session_ms": 595.57,
+      "peak_single_process_kib_linux": 25412,
+      "hero": {
+        "id": 13,
+        "born_seq": 14,
+        "portrait_seq": 15
+      },
+      "actions": 8,
+      "reflections": {
+        "mock-v1": 3
+      },
+      "new_events": 14,
+      "reading": {
+        "comment": "Последнее выполненное действие: запись №29, минута 1006.",
+        "retelling": "Последнее выполненное действие: запись №29, минута 1006. Журнал содержит решений: 3. С начала календаря прошло 1440 мин.",
+        "selection_source": "rules",
+        "wording_source": "event_templates",
+        "published": false
+      },
+      "latest_successful_event_sql": {
+        "seq": 29,
+        "at_minute": 1006
+      },
+      "latest_event_and_reading_verified": true,
+      "model_calls": 0,
+      "external_api_cost": 0,
+      "vram_bytes": null
+    },
+    {
+      "seed": 68417,
+      "days": 1,
+      "native_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+      "journal_sha256": "abfff2e6c8b3aa0f634d8744de77e8a079eb93da598b69fd6f058f2c17ac7e69",
+      "stock_equals_candidate": true,
+      "reopen_equals": true,
+      "duplicate_refused": true,
+      "stock_native_day_ms": 187.69,
+      "candidate_native_day_ms": 202.96,
+      "whole_session_ms": 646.37,
+      "peak_single_process_kib_linux": 25640,
+      "hero": {
+        "id": 13,
+        "born_seq": 14,
+        "portrait_seq": 15
+      },
+      "actions": 10,
+      "reflections": {
+        "mock-v1": 3
+      },
+      "new_events": 14,
+      "reading": {
+        "comment": "Последнее выполненное действие: запись №29, минута 921.",
+        "retelling": "Последнее выполненное действие: запись №29, минута 921. Журнал содержит решений: 3. С начала календаря прошло 1440 мин.",
+        "selection_source": "rules",
+        "wording_source": "event_templates",
+        "published": false
+      },
+      "latest_successful_event_sql": {
+        "seq": 29,
+        "at_minute": 921
+      },
+      "latest_event_and_reading_verified": true,
+      "model_calls": 0,
+      "external_api_cost": 0,
+      "vram_bytes": null
+    }
+  ],
+  "joint172_off": [
+    {
+      "seed": 68417,
+      "days": 1,
+      "native_sha256": "bf32cd72a5ac5be34e22a4061cb01e004c3e4ef3d6bffacb6b06d2434cfbb6d4",
+      "journal_sha256": "abfff2e6c8b3aa0f634d8744de77e8a079eb93da598b69fd6f058f2c17ac7e69",
+      "stock_equals_candidate": true,
+      "reopen_equals": true,
+      "duplicate_refused": true,
+      "stock_native_day_ms": 165.18,
+      "candidate_native_day_ms": 200.74,
+      "whole_session_ms": 612.15,
+      "peak_single_process_kib_linux": 25812,
+      "hero": {
+        "id": 13,
+        "born_seq": 14,
+        "portrait_seq": 15
+      },
+      "actions": 10,
+      "reflections": {
+        "mock-v1": 3
+      },
+      "new_events": 14,
+      "reading": {
+        "comment": "Последнее выполненное действие: запись №29, минута 921.",
+        "retelling": "Последнее выполненное действие: запись №29, минута 921. Журнал содержит решений: 3. С начала календаря прошло 1440 мин.",
+        "selection_source": "rules",
+        "wording_source": "event_templates",
+        "published": false
+      },
+      "latest_successful_event_sql": {
+        "seq": 29,
+        "at_minute": 921
+      },
+      "latest_event_and_reading_verified": true,
+      "model_calls": 0,
+      "external_api_cost": 0,
+      "vram_bytes": null
+    }
+  ],
+  "interruption": {
+    "days_completed": 1,
+    "orphan_private_staging_dirs": 1,
+    "portrait_count": 1,
+    "published_at_interruption": false,
+    "readback_matches": true,
+    "retry_same_destination": "ok",
+    "sigkill_seen": true
+  },
+  "joint_inputs": {
+    "62": "rules card: name, age, sex and biography submitted to real core; not full Studio card import",
+    "63_rule_vote_not_applied": "A",
+    "74_reviewed_text_only": [
+      "name",
+      "name",
+      "age",
+      "number",
+      "name",
+      "name",
+      "name",
+      "neg",
+      "name"
+    ],
+    "asr_ran": false,
+    "born_seq": 14,
+    "portrait_seq": 15,
+    "new_events": 14,
+    "generation": "mock-v1",
+    "model_calls": 0
+  },
+  "narrow_model_not_llm": {
+    "formats": 6,
+    "generates_character_dialogue": false,
+    "max_reference_error": 5.14228770676084e-08,
+    "median_us_per_six": 401.06,
+    "passes": 60,
+    "source": "existing study-v1 weights, Python numeric inference on 6 known game feature fixtures, not an LLM or predictive-quality evaluation",
+    "uses_gpu": false,
+    "weights_bytes": 29853,
+    "weights_sha256": "9b1268e95dc11204583ac908e3f0b12bbbb42186faa2900ac330015a0c954cf7"
+  },
+  "socket_blocked_run": {
+    "schema": 1,
+    "profile": "rules",
+    "weights_sha256": null,
+    "native_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+    "days": 1,
+    "hero": {
+      "id": 13,
+      "born_seq": 14,
+      "portrait_seq": 15
+    },
+    "new_events": 14,
+    "elapsed_ms": {
+      "new": 155.3977860021405,
+      "hero": 153.35813899582718,
+      "days": 167.24271500424948,
+      "reading": 0.017936996300704777
+    },
+    "native_day_ms": 167.24271500424948,
+    "model_completions": 0,
+    "failed_completions": 0,
+    "provider_charge": 0,
+    "vram_measured_bytes": null,
+    "world": {
+      "seed": 68419,
+      "now_minute": 1440,
+      "event_counts": {
+        "action_resolved": 8,
+        "born": 13,
+        "effects": 3,
+        "portrait": 1,
+        "reflected": 3,
+        "world_created": 1
+      },
+      "actions_seen": 8,
+      "actions_carried_out": 8,
+      "last_carried_out": {
+        "seq": 29,
+        "at_minute": 1006
+      },
+      "reflection_sources": {
+        "mock-v1": 3
+      },
+      "cache_by_engine": [
+        {
+          "kind": "character",
+          "engine": "mock-v1",
+          "rows": 1
+        }
+      ]
+    },
+    "reading": {
+      "comment": "Последнее выполненное действие: запись №29, минута 1006.",
+      "retelling": "Последнее выполненное действие: запись №29, минута 1006. Журнал содержит решений: 3. С начала календаря прошло 1440 мин.",
+      "selection_source": "rules",
+      "wording_source": "event_templates",
+      "published": false
+    }
+  },
+  "existing_world_read": {
+    "world": {
+      "seed": 18401,
+      "now_minute": 1440,
+      "event_counts": {
+        "action_resolved": 9,
+        "born": 13,
+        "effects": 3,
+        "portrait": 1,
+        "reflected": 6,
+        "world_created": 1
+      },
+      "actions_seen": 10,
+      "actions_carried_out": 10,
+      "last_carried_out": {
+        "seq": 29,
+        "at_minute": 1416
+      },
+      "reflection_sources": {
+        "mock-v1": 6
+      },
+      "cache_by_engine": [
+        {
+          "kind": "character",
+          "engine": "mock-v1",
+          "rows": 1
+        }
+      ]
+    },
+    "reading": {
+      "comment": "Последнее выполненное действие: запись №29, минута 1416.",
+      "retelling": "Последнее выполненное действие: запись №29, минута 1416. Журнал содержит решений: 6. С начала календаря прошло 1440 мин.",
+      "selection_source": "rules",
+      "wording_source": "event_templates",
+      "published": false
+    }
+  },
+  "independent_review_defect": {
+    "old_head": "4a506a5f851c296b3958336dc616620030e893a8",
+    "seed18401_previous_wrong_reference": {
+      "seq": 32,
+      "at_minute": 945
+    },
+    "correct_reference": {
+      "seq": 29,
+      "at_minute": 1416
+    },
+    "regression_on_old_code_exit": 1,
+    "regression_on_fixed_code_exit": 0,
+    "old_actual": {
+      "seq": 7,
+      "at_minute": 8
+    },
+    "expected": {
+      "seq": 5,
+      "at_minute": 20
+    },
+    "all_new_journal_digests_equal_pre_fix": true
+  }
+}
