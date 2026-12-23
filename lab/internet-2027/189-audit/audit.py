@@ -32,6 +32,7 @@ def desktop(binary,home,data):
         try:
             with urlopen(req,timeout=45) as res: status=res.status; raw=res.read()
         except HTTPError as e: status=e.code; raw=e.read()
+        if want is None: return status
         need(status==want,f'{path}: {status} != {want}'); return json.loads(raw) if status==200 else None
     try:
         for _ in range(150):
@@ -106,6 +107,7 @@ def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None,inputs=None):
         source=c('/app/api/worlds',{'name':'Audit source','seed':seed,'residents':10,'studio':False})['id']
         orig=journal(db(source)); need(orig and c('/api/world')['world_id']==source,'world mismatch')
         match_feed(orig,c('/api/events?limit=5000'))
+        out['form_waitlist']={'read_status':c('/api/forms',want=None),'admission_tested':False,'positions_tested':False}
         wallets=cash(c)
         for candidate in wallets:
             card=c(f'/api/resident/{candidate}')
@@ -114,6 +116,8 @@ def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None,inputs=None):
         actor=candidate
         need(journal(db(source))==orig,'view or dossier wrote events')
         c('/app/api/worlds/'+source,want=400,method='DELETE');need(journal(db(source))==orig and c('/app/api/worlds')['current']==source,'refused active removal changed save')
+        if out['form_waitlist']['read_status']!=200:
+            out['violations'].append({'id':'waitlist-route-unavailable','http':out['form_waitlist']['read_status'],'owner':'component 104 not integrated'})
         out['checks']+=['invalid refused','active removal refused','source world id','feed rows + cursor','read only']
         opt=c('/app/api/worlds',{'name':'Audit deferred','seed':seed+1,'residents':10,'open':False})
         curr=c('/app/api/worlds')['current']
