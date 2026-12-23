@@ -136,6 +136,8 @@ enum Cmd {
         #[arg(long)]
         reseed: Option<u64>,
     },
+    /// Предпросмотр цифрового правила; с --out-dir и --expected создаёт только новую папку развилки.
+    DigitalFork { #[arg(long)] db: PathBuf, #[arg(long)] rule: PathBuf, #[arg(long)] expected: Option<String>, #[arg(long)] out_dir: Option<PathBuf> },
     /// Показать состояние мира
     Report {
         #[arg(long)]
@@ -173,6 +175,20 @@ fn print_usage(sim: &Sim) {
 
 fn main() -> Result<()> {
     match Cli::parse().cmd {
+        Cmd::DigitalFork { db,rule,expected,out_dir } => {
+            let key=std::fs::canonicalize(&db)?; let key=key.to_str().context("Путь мира не в UTF-8")?;
+            let rule: aiworld_core::interventions::Policy=serde_json::from_reader(std::fs::File::open(rule)?)?;
+            let result=match (out_dir,expected){
+                (None,None)=>aiworld_core::interventions::preview(&db,key,&rule)?,
+                (Some(dir),Some(token))=>{
+                    std::fs::create_dir(&dir).context("Нужна новая папка развилки")?;
+                    match aiworld_core::interventions::materialize(&db,&dir.join("world.db"),key,&rule,&token) {
+                        Ok(value)=>value,Err(e)=>{let _=std::fs::remove_dir_all(dir);return Err(e);}
+                    }
+                },
+                _=>bail!("Для создания нужны и --expected, и --out-dir"),
+            }; println!("{}",serde_json::to_string_pretty(&result)?);
+        }
         Cmd::New { db, pack, seed, residents } => {
             let pack = Pack::load(&pack)?;
             let sim = Sim::create(&db, pack, seed, residents, brain())?;

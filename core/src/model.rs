@@ -577,12 +577,16 @@ pub struct ResolvedAction {
     pub price: Option<PriceInfo>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub follow_origin: Option<crate::social::reading::Origin>,
+    #[serde(default, skip_serializing_if="Option::is_none")]
+    pub digital_service: Option<crate::interventions::Service>,
+    #[serde(default, skip_serializing_if="Option::is_none")]
+    pub digital_expiry: Option<SimTime>,
     pub effects: Vec<(ResidentId, Delta)>,
 }
 
 impl ResolvedAction {
     pub fn new(primitive: Primitive) -> Self {
-        ResolvedAction { primitive, ok: false, note: String::new(), minutes: 0, price: None, follow_origin: None, effects: vec![] }
+        ResolvedAction { primitive, ok: false, note: String::new(), minutes: 0, price: None, follow_origin: None, digital_service: None, digital_expiry: None, effects: vec![] }
     }
 
     pub fn cash_delta_for(&self, who: ResidentId) -> i64 {

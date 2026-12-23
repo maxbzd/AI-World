@@ -164,10 +164,12 @@ impl Sim {
                     );
                 }
             }
+            if let Event::DigitalWindow{window}=&ev {window.check(&sim.world,seq,t)?;}
             if let Some(check) = &mut check {
                 return check.apply(&mut sim.world, seq, t, &ev);
             }
             if let Event::ActionResolved { id, actions, .. } = &ev {
+                sim.world.digital_receipts(*id,t,actions)?;
                 social::reading::check(&sim.world, *id, t, actions)?;
             }
             sim.world.apply(t, &ev);
@@ -218,6 +220,7 @@ impl Sim {
     }
 
     fn emit(&mut self, t: SimTime, ev: Event) -> Result<()> {
+        if let Event::ActionResolved{id,actions,..}=&ev {self.world.digital_receipts(*id,t,actions)?;}
         self.store.append(t, &ev)?;
         self.world.apply(t, &ev);
         if let Event::ActionResolved { id, actions, .. } = &ev {
@@ -1688,6 +1691,7 @@ impl Sim {
         let infl = self.pack.inflation_at(t);
         let cutoff = t.plus_days(-30);
         for id in self.world.alive_ids() {
+            if !self.world.digital_route(&self.world.residents[&id],t).is_some_and(|route|route.ads){continue;}
             let followers = self.world.residents[&id].followers;
             let recent = self.world.posts.iter().filter(|p| p.author == id && p.at >= cutoff).count() as u32;
             let amount = social::creator_income_minor(&self.pack.social, followers, recent, infl);

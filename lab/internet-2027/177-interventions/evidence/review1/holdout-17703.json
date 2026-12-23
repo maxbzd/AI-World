@@ -1,0 +1,426 @@
+{
+  "seed": 17703,
+  "residents": 14,
+  "source_sha256": "e2fffaf87f6f2250656ba6d6f2ac837559c4bd9f3ddffc2ebbdbe77716c542f4",
+  "source_unchanged": true,
+  "cli_sha256": "2157c09817f7e1918fe0a1d84b75485f9eb90047e984e6105d404fa5ccdb150d",
+  "city": "kyiv",
+  "worlds": {
+    "control": [
+      {
+        "minute": 1440,
+        "counts": {
+          "events": 28,
+          "successful_minutes": 580
+        },
+        "obligations_and_controls": {},
+        "journal_sha256": "2a78891320948da12e312d69817260f8a63a0cc77e6e5c6bc02a81cd14612f02",
+        "day": 1,
+        "elapsed_s": 0.1824
+      },
+      {
+        "minute": 10080,
+        "counts": {
+          "events": 100,
+          "successful_minutes": 3965,
+          "posts": 2,
+          "channel_stock": 2
+        },
+        "obligations_and_controls": {
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "f5aa31d29477b81181cc248788582d15473799c123b001faedb05be4c067ac11",
+        "day": 7,
+        "elapsed_s": 0.2093
+      },
+      {
+        "minute": 43200,
+        "counts": {
+          "events": 340,
+          "successful_minutes": 18649,
+          "posts": 17,
+          "channel_stock": 17
+        },
+        "obligations_and_controls": {
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "2bd89dd9df12c661509e9f9d8332739e90b1a69a884e141d3fb05fa4590a4c23",
+        "day": 30,
+        "elapsed_s": 0.4694
+      },
+      {
+        "minute": 129600,
+        "counts": {
+          "events": 1163,
+          "successful_minutes": 57792,
+          "posts": 40,
+          "channel_stock": 40
+        },
+        "obligations_and_controls": {
+          "payday": 37,
+          "bank_monthly": 3,
+          "living_costs": 42,
+          "study_monthly": 8
+        },
+        "journal_sha256": "fb3da24bad43d32bd41a8fc8b5161c5e2431f6ede0f5b3c9eeee651f65b04654",
+        "day": 90,
+        "elapsed_s": 0.5519
+      }
+    ],
+    "city": [
+      {
+        "minute": 1440,
+        "counts": {
+          "events": 29,
+          "successful_minutes": 580
+        },
+        "obligations_and_controls": {
+          "digital_window": 1
+        },
+        "journal_sha256": "70d06c690a2907f9fd57918c407ac24d49c5c9a08aec76fdcad06dafbb23e8b7",
+        "day": 1,
+        "elapsed_s": 0.1829
+      },
+      {
+        "minute": 10080,
+        "counts": {
+          "events": 108,
+          "successful_minutes": 4045,
+          "posts": 2,
+          "channel_stock": 2,
+          "denied_policy": 1
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "e0d2b62149c423836ab6081ed11d0bd374991bda34f064c019d856a92b6b1cfa",
+        "day": 7,
+        "elapsed_s": 0.2167
+      },
+      {
+        "minute": 43200,
+        "counts": {
+          "events": 362,
+          "successful_minutes": 17618,
+          "posts": 15,
+          "channel_stock": 15,
+          "denied_policy": 2
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "145a55a522b56c227adc076944ae4791055bd664cc08cc05da2a8abb93baf669",
+        "day": 30,
+        "elapsed_s": 0.3247
+      },
+      {
+        "minute": 129600,
+        "counts": {
+          "events": 1184,
+          "successful_minutes": 56983,
+          "posts": 36,
+          "channel_stock": 36,
+          "denied_policy": 2
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 37,
+          "bank_monthly": 3,
+          "living_costs": 42,
+          "study_monthly": 9
+        },
+        "journal_sha256": "7eaa96427a0e8c89531a930c8c761e9c55bfa3e704798d30276815cda8783c59",
+        "day": 90,
+        "elapsed_s": 0.554
+      }
+    ],
+    "major": [
+      {
+        "minute": 1440,
+        "counts": {
+          "events": 29,
+          "successful_minutes": 580
+        },
+        "obligations_and_controls": {
+          "digital_window": 1
+        },
+        "journal_sha256": "746ed008d81aa6abbe2a2cf95c4972744cfe61e86e1d8ea991a88380f872197e",
+        "day": 1,
+        "elapsed_s": 0.1867
+      },
+      {
+        "minute": 10080,
+        "counts": {
+          "events": 102,
+          "successful_minutes": 3880,
+          "denied_policy": 2
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "6df3af5c5ba1e3e09ef00ab81602b7ae7e81cb4ac5bd47ab5dfe1e0183834d1c",
+        "day": 7,
+        "elapsed_s": 0.1956
+      },
+      {
+        "minute": 43200,
+        "counts": {
+          "events": 341,
+          "successful_minutes": 16440,
+          "denied_policy": 12
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "c34fffa4058f8ef99356c39942e9c97847fa041ffbbe843793b059717b59d7e7",
+        "day": 30,
+        "elapsed_s": 0.3048
+      },
+      {
+        "minute": 129600,
+        "counts": {
+          "events": 1163,
+          "successful_minutes": 52863,
+          "denied_policy": 12,
+          "posts": 26,
+          "channel_stock": 26
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 39,
+          "bank_monthly": 5,
+          "living_costs": 42,
+          "study_monthly": 2
+        },
+        "journal_sha256": "3a5da767138b03aac7e123de83f9f2ebb8cff006ed1e4c0fed8b9e1065310612",
+        "day": 90,
+        "elapsed_s": 0.5892
+      }
+    ],
+    "free": [
+      {
+        "minute": 1440,
+        "counts": {
+          "events": 29,
+          "successful_minutes": 580
+        },
+        "obligations_and_controls": {
+          "digital_window": 1
+        },
+        "journal_sha256": "3ccebb794f6bd0e9ef6fb31542bbb91267a8a008c2c82180feb05c186269b074",
+        "day": 1,
+        "elapsed_s": 0.1709
+      },
+      {
+        "minute": 10080,
+        "counts": {
+          "events": 105,
+          "successful_minutes": 4000,
+          "posts": 2,
+          "channel_independent": 2
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "3a8a9d554e442299ac6879f0c8d281f78ac6e4078450e47c9e8fefb93d1d6bc4",
+        "day": 7,
+        "elapsed_s": 0.209
+      },
+      {
+        "minute": 43200,
+        "counts": {
+          "events": 357,
+          "successful_minutes": 16959,
+          "posts": 12,
+          "channel_independent": 9,
+          "channel_stock": 3
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "f054bfd671fddcdce592394e7ac0b363b15c7c42c483acb82e61e260bc1ef2fb",
+        "day": 30,
+        "elapsed_s": 0.3852
+      },
+      {
+        "minute": 129600,
+        "counts": {
+          "events": 1142,
+          "successful_minutes": 56039,
+          "posts": 36,
+          "channel_independent": 24,
+          "channel_stock": 12
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 40,
+          "bank_monthly": 4,
+          "living_costs": 42,
+          "study_monthly": 8
+        },
+        "journal_sha256": "796ff7e1d711d1d1d5f46fb4a56e95235d96c83756dbb41765bfa4939cfbdbc2",
+        "day": 90,
+        "elapsed_s": 0.5647
+      }
+    ],
+    "fee": [
+      {
+        "minute": 1440,
+        "counts": {
+          "events": 29,
+          "successful_minutes": 580
+        },
+        "obligations_and_controls": {
+          "digital_window": 1
+        },
+        "journal_sha256": "6b6b074ff6567fb16c444103281e469a97539344d85a4f41635c31e6e6c407e0",
+        "day": 1,
+        "elapsed_s": 0.1673
+      },
+      {
+        "minute": 10080,
+        "counts": {
+          "events": 102,
+          "successful_minutes": 3920,
+          "post_cost_minor": 600,
+          "posts": 2,
+          "channel_public": 2
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "c6fe3ecdde69581b78f17a6c4da686b04b3622b6d7f6139cce9b41e70173bf6f",
+        "day": 7,
+        "elapsed_s": 0.1896
+      },
+      {
+        "minute": 43200,
+        "counts": {
+          "events": 360,
+          "successful_minutes": 18042,
+          "post_cost_minor": 3900,
+          "posts": 13,
+          "channel_public": 13
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "8fcc20bcc9f93d34fe3a8af1de82bb2866a4ba087d8ca907156247b26ca3fe51",
+        "day": 30,
+        "elapsed_s": 0.3475
+      },
+      {
+        "minute": 129600,
+        "counts": {
+          "events": 1151,
+          "successful_minutes": 49408,
+          "post_cost_minor": 3900,
+          "posts": 38,
+          "channel_public": 13,
+          "channel_stock": 25
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 39,
+          "bank_monthly": 4,
+          "living_costs": 42,
+          "study_monthly": 3
+        },
+        "journal_sha256": "b0cb5832d5d99fc3bc28ddb6d4bf7cef685a1ae58a8f4684692f8abcb53b3a69",
+        "day": 90,
+        "elapsed_s": 0.5849
+      }
+    ],
+    "repeat": [
+      {
+        "minute": 1440,
+        "counts": {
+          "events": 29,
+          "successful_minutes": 580
+        },
+        "obligations_and_controls": {
+          "digital_window": 1
+        },
+        "journal_sha256": "746ed008d81aa6abbe2a2cf95c4972744cfe61e86e1d8ea991a88380f872197e",
+        "day": 1,
+        "elapsed_s": 0.2019
+      },
+      {
+        "minute": 10080,
+        "counts": {
+          "events": 102,
+          "successful_minutes": 3880,
+          "denied_policy": 2
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "6df3af5c5ba1e3e09ef00ab81602b7ae7e81cb4ac5bd47ab5dfe1e0183834d1c",
+        "day": 7,
+        "elapsed_s": 0.2457
+      },
+      {
+        "minute": 43200,
+        "counts": {
+          "events": 341,
+          "successful_minutes": 16440,
+          "denied_policy": 12
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "c34fffa4058f8ef99356c39942e9c97847fa041ffbbe843793b059717b59d7e7",
+        "day": 30,
+        "elapsed_s": 0.3517
+      },
+      {
+        "minute": 129600,
+        "counts": {
+          "events": 1163,
+          "successful_minutes": 52863,
+          "denied_policy": 12,
+          "posts": 26,
+          "channel_stock": 26
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 39,
+          "bank_monthly": 5,
+          "living_costs": 42,
+          "study_monthly": 2
+        },
+        "journal_sha256": "3a5da767138b03aac7e123de83f9f2ebb8cff006ed1e4c0fed8b9e1065310612",
+        "day": 90,
+        "elapsed_s": 0.5661
+      }
+    ]
+  },
+  "failures": {
+    "repeat_output": "Error: Нужна новая папка развилки\n\nCaused by:\n    File exists (os error 17)",
+    "stale_rule": "Error: Мир или правила изменились. Повторите предпросмотр",
+    "unknown_city": "Error: В городе нет вымышленных жителей",
+    "zero_duration": "Error: Проверьте границы правил"
+  }
+}

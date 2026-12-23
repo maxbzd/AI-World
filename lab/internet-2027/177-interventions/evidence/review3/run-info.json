@@ -1,0 +1,218 @@
+{
+  "workflow_commit": "b237d4eb96c1a0118aa607b2cc7c95a57e8b1672",
+  "tested_commit": "cac17ad984e4280251236bae9941124ac8571a35",
+  "tested_tree": "49ee005159ce297e75ecee7b4925f80b45062f1a",
+  "unchanged_engine_commit": "95703e82863815aa4512b1409a7af2b155c036df",
+  "run_id": 51439397473,
+  "job_id": 158952505505,
+  "runner": "ubuntu-24.04",
+  "rustc": "1.100.1",
+  "conclusion": "success",
+  "native_test_log": [
+    "test city_closure_is_local_half_open_and_replays_actual_public_posts ... assigned city control: kyiv=2, other=1:berlin, window=[0,43200), denied=2, public=4, journal=6, source unchanged",
+    "test damaged_charge_is_rejected_by_player_reload ... ok",
+    "test expiry_survives_restart_and_ordinary_posts_still_work ... ok",
+    "test preview_refuses_unimplemented_side_ledger_and_stale_catalog ... ok",
+    "test readonly_identity_preview_and_clone_guard ... ok",
+    "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.75s"
+  ],
+  "cli_sha256": "f38b51efb04b13e50856e4dc4428667bbd48f0b970d1d1d11d12fab90bf24806",
+  "segment_count": 72,
+  "exact_old_journal_matches": 72,
+  "segment_elapsed_s": {
+    "min": 0.1206,
+    "max": 0.5152
+  },
+  "negative_controls_rejected": 6,
+  "city_scopes": [
+    {
+      "seed": 17701,
+      "city": "kyiv",
+      "start": 0,
+      "end": 43200,
+      "public_inside_target": 0,
+      "public_inside_other": 15,
+      "denied_inside_target": 2,
+      "post_denied_inside_target": 2,
+      "public_target_at_or_after_end": 4,
+      "witnesses": {
+        "other_public": {
+          "seq": 36,
+          "minute": 2224,
+          "actor": 9,
+          "city": "lisbon",
+          "real": false,
+          "kind": "post",
+          "channel": "public",
+          "post": 1
+        },
+        "target_denied": {
+          "seq": 68,
+          "minute": 5256,
+          "actor": 12,
+          "city": "kyiv",
+          "real": false,
+          "kind": "post_denied",
+          "channel": "public",
+          "post": null
+        },
+        "reopened_public": {
+          "seq": 625,
+          "minute": 71386,
+          "actor": 2,
+          "city": "kyiv",
+          "real": false,
+          "kind": "post",
+          "channel": "public",
+          "post": 24
+        }
+      },
+      "control_leak": {
+        "seq": 153,
+        "minute": 15416,
+        "actor": 12,
+        "city": "kyiv",
+        "real": false,
+        "kind": "post",
+        "channel": "public",
+        "post": 7
+      },
+      "global_scope_excess": {
+        "seq": 36,
+        "minute": 2224,
+        "actor": 9,
+        "city": "lisbon",
+        "real": false,
+        "kind": "post_denied",
+        "channel": "public",
+        "post": null
+      }
+    },
+    {
+      "seed": 17702,
+      "city": "kyiv",
+      "start": 0,
+      "end": 43200,
+      "public_inside_target": 0,
+      "public_inside_other": 8,
+      "denied_inside_target": 10,
+      "post_denied_inside_target": 9,
+      "public_target_at_or_after_end": 9,
+      "witnesses": {
+        "other_public": {
+          "seq": 73,
+          "minute": 5114,
+          "actor": 8,
+          "city": "berlin",
+          "real": false,
+          "kind": "post",
+          "channel": "public",
+          "post": 1
+        },
+        "target_denied": {
+          "seq": 128,
+          "minute": 12304,
+          "actor": 9,
+          "city": "kyiv",
+          "real": false,
+          "kind": "post_denied",
+          "channel": "public",
+          "post": null
+        },
+        "reopened_public": {
+          "seq": 363,
+          "minute": 44123,
+          "actor": 11,
+          "city": "kyiv",
+          "real": false,
+          "kind": "post",
+          "channel": "public",
+          "post": 9
+        }
+      },
+      "control_leak": {
+        "seq": 77,
+        "minute": 5366,
+        "actor": 12,
+        "city": "kyiv",
+        "real": false,
+        "kind": "post",
+        "channel": "public",
+        "post": 2
+      },
+      "global_scope_excess": {
+        "seq": 73,
+        "minute": 5114,
+        "actor": 8,
+        "city": "berlin",
+        "real": false,
+        "kind": "post_denied",
+        "channel": "public",
+        "post": null
+      }
+    },
+    {
+      "seed": 17703,
+      "city": "kyiv",
+      "start": 0,
+      "end": 43200,
+      "public_inside_target": 0,
+      "public_inside_other": 15,
+      "denied_inside_target": 2,
+      "post_denied_inside_target": 2,
+      "public_target_at_or_after_end": 3,
+      "witnesses": {
+        "other_public": {
+          "seq": 43,
+          "minute": 2331,
+          "actor": 13,
+          "city": "warsaw",
+          "real": false,
+          "kind": "post",
+          "channel": "public",
+          "post": 1
+        },
+        "target_denied": {
+          "seq": 54,
+          "minute": 4004,
+          "actor": 6,
+          "city": "kyiv",
+          "real": false,
+          "kind": "post_denied",
+          "channel": "public",
+          "post": null
+        },
+        "reopened_public": {
+          "seq": 497,
+          "minute": 52714,
+          "actor": 9,
+          "city": "kyiv",
+          "real": false,
+          "kind": "post",
+          "channel": "public",
+          "post": 17
+        }
+      },
+      "control_leak": {
+        "seq": 189,
+        "minute": 22459,
+        "actor": 9,
+        "city": "kyiv",
+        "real": false,
+        "kind": "post",
+        "channel": "public",
+        "post": 8
+      },
+      "global_scope_excess": {
+        "seq": 43,
+        "minute": 2331,
+        "actor": 13,
+        "city": "warsaw",
+        "real": false,
+        "kind": "post_denied",
+        "channel": "public",
+        "post": null
+      }
+    }
+  ]
+}
