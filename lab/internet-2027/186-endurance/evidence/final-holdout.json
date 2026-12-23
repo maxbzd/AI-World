@@ -1,0 +1,174 @@
+{
+  "phase-2": {
+    "bytes": 344064,
+    "day": 21,
+    "equal": true,
+    "founders": 20,
+    "native_digest": "b5e992e940dd61da",
+    "native_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+    "seconds_in_run": 0.254,
+    "seed": 186701,
+    "state": {
+      "events": 335,
+      "kind_counts": {
+        "action_resolved": 161,
+        "bank_monthly": 1,
+        "born": 20,
+        "effects": 62,
+        "payday": 19,
+        "reflected": 71,
+        "world_created": 1
+      },
+      "minute": 30240,
+      "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+      "sha256": {
+        "events": "190d74b281c9df92284d0f001258f45c6ccd2bd8e4f7df8cb9058c6a57181a28",
+        "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "meta": "51ac5ebcbcf33e3ea0401e7250977de688f3690f4206d2417bd8aee7066a547d",
+        "sqlite_sequence": "d2370117941238de5e0fb41859aad39601cf1eb64be4c5ab9bf6d5f3e60987b3"
+      }
+    }
+  },
+  "phase-0": {
+    "bytes": 344064,
+    "day": 21,
+    "founders": 20,
+    "genesis": {
+      "events": 21,
+      "kind_counts": {
+        "born": 20,
+        "world_created": 1
+      },
+      "minute": 0,
+      "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+      "sha256": {
+        "events": "bc7b5a2c4a5c5918b1272424286a58d8bdbee8d4d15cab3a32c2d24af5847fd7",
+        "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "meta": "4c7dbce6fd45883024ab0e4fa660dd0eba91a2da771564ecd16a8693aff8e7bd",
+        "sqlite_sequence": "5410f9263d018850dfa266ba7b397387cc15f75aebb491e2e1d6c2fa4a5c8856"
+      }
+    },
+    "native_digest": "b5e992e940dd61da",
+    "native_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+    "seconds_in_run": 0.373,
+    "seed": 186701,
+    "state": {
+      "events": 335,
+      "kind_counts": {
+        "action_resolved": 161,
+        "bank_monthly": 1,
+        "born": 20,
+        "effects": 62,
+        "payday": 19,
+        "reflected": 71,
+        "world_created": 1
+      },
+      "minute": 30240,
+      "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+      "sha256": {
+        "events": "190d74b281c9df92284d0f001258f45c6ccd2bd8e4f7df8cb9058c6a57181a28",
+        "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "meta": "51ac5ebcbcf33e3ea0401e7250977de688f3690f4206d2417bd8aee7066a547d",
+        "sqlite_sequence": "d2370117941238de5e0fb41859aad39601cf1eb64be4c5ab9bf6d5f3e60987b3"
+      }
+    }
+  },
+  "phase-1": {
+    "bytes": 225280,
+    "day": 11,
+    "founders": 20,
+    "native_digest": "56d789f1b21b73ab",
+    "native_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+    "seconds_in_run": 0.307,
+    "seed": 186701,
+    "state": {
+      "events": 215,
+      "kind_counts": {
+        "action_resolved": 96,
+        "bank_monthly": 1,
+        "born": 20,
+        "effects": 37,
+        "payday": 19,
+        "reflected": 41,
+        "world_created": 1
+      },
+      "minute": 15840,
+      "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+      "sha256": {
+        "events": "ef11d04be43bc0461ba68e0089f2597c3b7730812e7e82a680a81e865949a6b7",
+        "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "meta": "b93acfae01961320abaf0e029385bf3f2d1e0f40801aee1933d89f04bc7ed5b9",
+        "sqlite_sequence": "a979de7e042a7d92c2c16ddd348fdb8de5983c7596a1ba5547648af1c8a27951"
+      }
+    }
+  },
+  "configuration": {
+    "base_binary_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+    "days": [
+      11,
+      10
+    ],
+    "pack_inputs": {
+      "../migration.toml": "945b1a0d40d00bbae95dfbb26299980653cf4b38e387faf5b791e7cabf99d6cd",
+      "../start_cities.toml": "a3733fe859c0e9092651b9791af20361da63f52a90565226212c91ca0d803655",
+      "assets.toml": "e97d00043fad9d1fb45682545b8a71eac45eae72c5b05acac50463ad7301acae",
+      "business.toml": "205e64dd509ed59c3073d2dbc5b3a100c4ae34fef7b1788dc7af6382698ccea9",
+      "catalog.toml": "6374a4dad5b14cc0b91854c4ab55d9e4a80ac07940dc3eeb70d4a6b0a27b1aa8",
+      "city_catalog.json": "772d7e90bc6f39c5198e4da92e89d1c486efa37ab1c423f24fb04889b25c1887",
+      "consumption.toml": "ff17dafc64691320346b6cd1dff75b8114d020c9f67f68129a075f43593abe79",
+      "professions.toml": "7d27679c2551b6946b6dbab9bfea6c34e25d39116247ab7511c15a98e5a12262",
+      "taxonomy.toml": "495d1d4a55ca22a68b4c33b715f141b38c72c551d3721619ba986d0419057aab",
+      "world.toml": "8e937e56e9098514ecfab4ebd3fbe8d61bc06c96a3dca508be968032aad47109"
+    },
+    "residents": 20,
+    "seed": 186701
+  },
+  "product_holdout": {
+    "binary": "d5ab6783129c19cc0ca1d48699daa84a38ccc3982d43de2483bed2cbb709d94a",
+    "branch_point_unchanged": true,
+    "buyer": 5,
+    "closure_persists_after_restore": true,
+    "founder": 1,
+    "live_distinct_result": 2,
+    "old_owner_cannot_close": true,
+    "paid_minor": 101,
+    "premature_founder_exit_blocks_release": true,
+    "product": 34,
+    "scope": "operator-directed local product, not a web page or natural site turnover",
+    "seed": 186715,
+    "seq_take_lead_ready_leave_buy_close": [
+      41,
+      42,
+      43,
+      44,
+      45
+    ],
+    "successor": 4
+  },
+  "source_commit": "e0fe45a7d0e41cab6612454c38e53efe45a0de52",
+  "unittest_log": [
+    "test_clock (test_endurance.Endurance.test_clock) ... ok",
+    "test_copy_includes_cache_and_headers (test_endurance.Endurance.test_copy_includes_cache_and_headers) ... ok",
+    "test_extra_tables (test_endurance.Endurance.test_extra_tables) ... ok",
+    "test_gap (test_endurance.Endurance.test_gap) ... ok",
+    "test_incomplete_payload (test_endurance.Endurance.test_incomplete_payload) ... ok",
+    "test_no_overwrite (test_endurance.Endurance.test_no_overwrite) ... ok",
+    "test_owner (test_endurance.Endurance.test_owner) ... ok",
+    "test_row_time_inversion_is_valid (test_endurance.Endurance.test_row_time_inversion_is_valid) ... ok",
+    "test_seed (test_endurance.Endurance.test_seed) ... ok",
+    "test_uncommitted_wal (test_endurance.Endurance.test_uncommitted_wal) ... ok",
+    "test_wrong_kind (test_endurance.Endurance.test_wrong_kind) ... ok",
+    "test_wrong_refusal (test_endurance.Endurance.test_wrong_refusal) ... ok",
+    "test_cannot_reuse_different_world (test_phased.Stages.test_cannot_reuse_different_world) ... ok",
+    "test_cannot_reuse_preexisting_dir (test_phased.Stages.test_cannot_reuse_preexisting_dir) ... ok",
+    "test_later_phase_demands_matching_earlier_proof (test_phased.Stages.test_later_phase_demands_matching_earlier_proof) ... ok",
+    "test_markers_never_replace (test_phased.Stages.test_markers_never_replace) ... ok",
+    "test_missing_baseline_rejected (test_phased.Stages.test_missing_baseline_rejected) ... ok",
+    "test_same_stage_not_rerun (test_phased.Stages.test_same_stage_not_rerun) ... ok",
+    "",
+    "----------------------------------------------------------------------",
+    "Ran 18 tests in 0.016s",
+    "",
+    "OK"
+  ]
+}
