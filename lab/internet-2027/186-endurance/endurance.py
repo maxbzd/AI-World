@@ -8,7 +8,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import sqlite3
 import subprocess
 import time
@@ -51,6 +50,14 @@ def state(path,seed,pop,minute):
         require(db.execute("select value from meta where key='now'").fetchone()==(str(minute),),'wrong minute')
         n,hi,lo=db.execute('select count(*),max(seq),min(seq) from events').fetchone()
         require(lo==1 and hi==n and db.execute("select seq from sqlite_sequence where name='events'").fetchone()==(n,), 'missing journal row')
+        # R6's raw CLI report replays payloads. Healthy SQLite plus matching bytes
+        # alone does not prove the denormalized kind or decision owner is correct.
+        if db.execute("SELECT 1 FROM events WHERE NOT json_valid(payload) LIMIT 1").fetchone():
+            raise ValueError('malformed event payload')
+        if db.execute("""SELECT 1 FROM events WHERE kind IS NOT json_extract(payload,'$.type')
+                       OR (kind IN ('born','reflected','action_resolved','effects','died','payday')
+                           AND subject IS NOT json_extract(payload,'$.id')) LIMIT 1""").fetchone():
+            raise ValueError('inconsistent indexed event or owner')
         counts=dict(db.execute('select kind,count(*) from events group by kind'))
         require(counts.get('world_created')==1 and counts.get('born',0)>=pop and (minute==0 or counts.get('action_resolved',0)>0),'missing lives or activity')
         schema=rows_hash(db.execute('select type,name,tbl_name,sql from sqlite_master order by type,name'))
@@ -77,6 +84,9 @@ def native(binary,pack,db,cmd,*args,fail=False):
                      env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=3600)
     if fail:
         require(p.returncode!=0,'native reader silently accepted damaged test copy')
+        require('corrupt event payload' in p.stderr.decode('utf-8','replace').lower() or
+                'expected value' in p.stderr.decode('utf-8','replace').lower(),
+                'nonzero exit for a different reason, not a damaged world')
         return p.returncode
     if p.returncode: raise RuntimeError(f'{cmd} exit={p.returncode}: '+p.stderr.decode('utf-8','replace')[-800:])
     txt=p.stdout.decode('utf-8')
