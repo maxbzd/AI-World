@@ -1,0 +1,4166 @@
+{
+  "seed": 17703,
+  "residents": 14,
+  "source_sha256": "e2fffaf87f6f2250656ba6d6f2ac837559c4bd9f3ddffc2ebbdbe77716c542f4",
+  "source_unchanged": true,
+  "cli_sha256": "f38b51efb04b13e50856e4dc4428667bbd48f0b970d1d1d11d12fab90bf24806",
+  "city": "kyiv",
+  "worlds": {
+    "control": [
+      {
+        "minute": 1440,
+        "counts": {
+          "events": 28,
+          "successful_minutes": 580
+        },
+        "obligations_and_controls": {},
+        "journal_sha256": "2a78891320948da12e312d69817260f8a63a0cc77e6e5c6bc02a81cd14612f02",
+        "digital_activity": [],
+        "windows": [],
+        "day": 1,
+        "elapsed_s": 0.1405
+      },
+      {
+        "minute": 10080,
+        "counts": {
+          "events": 100,
+          "successful_minutes": 3965,
+          "posts": 2,
+          "channel_stock": 2
+        },
+        "obligations_and_controls": {
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "f5aa31d29477b81181cc248788582d15473799c123b001faedb05be4c067ac11",
+        "digital_activity": [
+          {
+            "seq": 42,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 1
+          },
+          {
+            "seq": 67,
+            "minute": 5256,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 2
+          }
+        ],
+        "windows": [],
+        "day": 7,
+        "elapsed_s": 0.1646
+      },
+      {
+        "minute": 43200,
+        "counts": {
+          "events": 340,
+          "successful_minutes": 18649,
+          "posts": 17,
+          "channel_stock": 17
+        },
+        "obligations_and_controls": {
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "2bd89dd9df12c661509e9f9d8332739e90b1a69a884e141d3fb05fa4590a4c23",
+        "digital_activity": [
+          {
+            "seq": 42,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 1
+          },
+          {
+            "seq": 67,
+            "minute": 5256,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 2
+          },
+          {
+            "seq": 113,
+            "minute": 10966,
+            "actor": 2,
+            "city": "london",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 3
+          },
+          {
+            "seq": 118,
+            "minute": 12292,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 4
+          },
+          {
+            "seq": 148,
+            "minute": 15194,
+            "actor": 8,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 5
+          },
+          {
+            "seq": 153,
+            "minute": 15336,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 6
+          },
+          {
+            "seq": 171,
+            "minute": 20924,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 7
+          },
+          {
+            "seq": 189,
+            "minute": 22459,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 8
+          },
+          {
+            "seq": 224,
+            "minute": 25506,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 9
+          },
+          {
+            "seq": 231,
+            "minute": 25692,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 10
+          },
+          {
+            "seq": 236,
+            "minute": 26495,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 11
+          },
+          {
+            "seq": 242,
+            "minute": 30974,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 12
+          },
+          {
+            "seq": 246,
+            "minute": 30937,
+            "actor": 5,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 13
+          },
+          {
+            "seq": 268,
+            "minute": 32611,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 14
+          },
+          {
+            "seq": 292,
+            "minute": 35414,
+            "actor": 8,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 15
+          },
+          {
+            "seq": 325,
+            "minute": 41146,
+            "actor": 2,
+            "city": "london",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 16
+          },
+          {
+            "seq": 339,
+            "minute": 42631,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 17
+          }
+        ],
+        "windows": [],
+        "day": 30,
+        "elapsed_s": 0.2836
+      },
+      {
+        "minute": 129600,
+        "counts": {
+          "events": 1163,
+          "successful_minutes": 57792,
+          "posts": 40,
+          "channel_stock": 40
+        },
+        "obligations_and_controls": {
+          "payday": 37,
+          "bank_monthly": 3,
+          "living_costs": 42,
+          "study_monthly": 8
+        },
+        "journal_sha256": "fb3da24bad43d32bd41a8fc8b5161c5e2431f6ede0f5b3c9eeee651f65b04654",
+        "digital_activity": [
+          {
+            "seq": 42,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 1
+          },
+          {
+            "seq": 67,
+            "minute": 5256,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 2
+          },
+          {
+            "seq": 113,
+            "minute": 10966,
+            "actor": 2,
+            "city": "london",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 3
+          },
+          {
+            "seq": 118,
+            "minute": 12292,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 4
+          },
+          {
+            "seq": 148,
+            "minute": 15194,
+            "actor": 8,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 5
+          },
+          {
+            "seq": 153,
+            "minute": 15336,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 6
+          },
+          {
+            "seq": 171,
+            "minute": 20924,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 7
+          },
+          {
+            "seq": 189,
+            "minute": 22459,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 8
+          },
+          {
+            "seq": 224,
+            "minute": 25506,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 9
+          },
+          {
+            "seq": 231,
+            "minute": 25692,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 10
+          },
+          {
+            "seq": 236,
+            "minute": 26495,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 11
+          },
+          {
+            "seq": 242,
+            "minute": 30974,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 12
+          },
+          {
+            "seq": 246,
+            "minute": 30937,
+            "actor": 5,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 13
+          },
+          {
+            "seq": 268,
+            "minute": 32611,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 14
+          },
+          {
+            "seq": 292,
+            "minute": 35414,
+            "actor": 8,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 15
+          },
+          {
+            "seq": 325,
+            "minute": 41146,
+            "actor": 2,
+            "city": "london",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 16
+          },
+          {
+            "seq": 339,
+            "minute": 42631,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 17
+          },
+          {
+            "seq": 349,
+            "minute": 44123,
+            "actor": 11,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 18
+          },
+          {
+            "seq": 474,
+            "minute": 52651,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 19
+          },
+          {
+            "seq": 523,
+            "minute": 61154,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 20
+          },
+          {
+            "seq": 582,
+            "minute": 65736,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 21
+          },
+          {
+            "seq": 593,
+            "minute": 67055,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 22
+          },
+          {
+            "seq": 623,
+            "minute": 72811,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 23
+          },
+          {
+            "seq": 632,
+            "minute": 74140,
+            "actor": 10,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 24
+          },
+          {
+            "seq": 638,
+            "minute": 74363,
+            "actor": 11,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 25
+          },
+          {
+            "seq": 660,
+            "minute": 76032,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 26
+          },
+          {
+            "seq": 684,
+            "minute": 82822,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 27
+          },
+          {
+            "seq": 696,
+            "minute": 84220,
+            "actor": 10,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 28
+          },
+          {
+            "seq": 778,
+            "minute": 86006,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 29
+          },
+          {
+            "seq": 784,
+            "minute": 86112,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 30
+          },
+          {
+            "seq": 789,
+            "minute": 86975,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 31
+          },
+          {
+            "seq": 807,
+            "minute": 91394,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 32
+          },
+          {
+            "seq": 870,
+            "minute": 96272,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 33
+          },
+          {
+            "seq": 883,
+            "minute": 101564,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 34
+          },
+          {
+            "seq": 922,
+            "minute": 104513,
+            "actor": 11,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 35
+          },
+          {
+            "seq": 940,
+            "minute": 106056,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 36
+          },
+          {
+            "seq": 951,
+            "minute": 107135,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 37
+          },
+          {
+            "seq": 966,
+            "minute": 111706,
+            "actor": 2,
+            "city": "london",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 38
+          },
+          {
+            "seq": 1044,
+            "minute": 123142,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 39
+          },
+          {
+            "seq": 1057,
+            "minute": 124540,
+            "actor": 10,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 40
+          }
+        ],
+        "windows": [],
+        "day": 90,
+        "elapsed_s": 0.4109
+      }
+    ],
+    "city": [
+      {
+        "minute": 1440,
+        "counts": {
+          "events": 29,
+          "successful_minutes": 580
+        },
+        "obligations_and_controls": {
+          "digital_window": 1
+        },
+        "journal_sha256": "70d06c690a2907f9fd57918c407ac24d49c5c9a08aec76fdcad06dafbb23e8b7",
+        "digital_activity": [],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "public",
+                "open": false,
+                "city": "kyiv",
+                "days": 30,
+                "fee_minor": 0,
+                "ads": false,
+                "retention_days": 21,
+                "recommendation_pct": 100
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 1,
+        "elapsed_s": 0.1211
+      },
+      {
+        "minute": 10080,
+        "counts": {
+          "events": 108,
+          "successful_minutes": 4045,
+          "posts": 2,
+          "channel_stock": 2,
+          "denied_policy": 1
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "e0d2b62149c423836ab6081ed11d0bd374991bda34f064c019d856a92b6b1cfa",
+        "digital_activity": [
+          {
+            "seq": 43,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 1
+          },
+          {
+            "seq": 54,
+            "minute": 4004,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 72,
+            "minute": 5256,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 2
+          }
+        ],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "public",
+                "open": false,
+                "city": "kyiv",
+                "days": 30,
+                "fee_minor": 0,
+                "ads": false,
+                "retention_days": 21,
+                "recommendation_pct": 100
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 7,
+        "elapsed_s": 0.1485
+      },
+      {
+        "minute": 43200,
+        "counts": {
+          "events": 362,
+          "successful_minutes": 17618,
+          "posts": 15,
+          "channel_stock": 15,
+          "denied_policy": 2
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "145a55a522b56c227adc076944ae4791055bd664cc08cc05da2a8abb93baf669",
+        "digital_activity": [
+          {
+            "seq": 43,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 1
+          },
+          {
+            "seq": 54,
+            "minute": 4004,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 72,
+            "minute": 5256,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 2
+          },
+          {
+            "seq": 121,
+            "minute": 10966,
+            "actor": 2,
+            "city": "london",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 3
+          },
+          {
+            "seq": 126,
+            "minute": 12292,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 4
+          },
+          {
+            "seq": 131,
+            "minute": 12379,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 158,
+            "minute": 15374,
+            "actor": 8,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 5
+          },
+          {
+            "seq": 193,
+            "minute": 22387,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 6
+          },
+          {
+            "seq": 202,
+            "minute": 22411,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 7
+          },
+          {
+            "seq": 211,
+            "minute": 24220,
+            "actor": 10,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 8
+          },
+          {
+            "seq": 235,
+            "minute": 25416,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 9
+          },
+          {
+            "seq": 240,
+            "minute": 25677,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 10
+          },
+          {
+            "seq": 253,
+            "minute": 26575,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 11
+          },
+          {
+            "seq": 312,
+            "minute": 35444,
+            "actor": 8,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 12
+          },
+          {
+            "seq": 325,
+            "minute": 37055,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 13
+          },
+          {
+            "seq": 339,
+            "minute": 41017,
+            "actor": 5,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 14
+          },
+          {
+            "seq": 351,
+            "minute": 42502,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 15
+          }
+        ],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "public",
+                "open": false,
+                "city": "kyiv",
+                "days": 30,
+                "fee_minor": 0,
+                "ads": false,
+                "retention_days": 21,
+                "recommendation_pct": 100
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 30,
+        "elapsed_s": 0.2529
+      },
+      {
+        "minute": 129600,
+        "counts": {
+          "events": 1184,
+          "successful_minutes": 56983,
+          "posts": 36,
+          "channel_stock": 36,
+          "denied_policy": 2
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 37,
+          "bank_monthly": 3,
+          "living_costs": 42,
+          "study_monthly": 9
+        },
+        "journal_sha256": "7eaa96427a0e8c89531a930c8c761e9c55bfa3e704798d30276815cda8783c59",
+        "digital_activity": [
+          {
+            "seq": 43,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 1
+          },
+          {
+            "seq": 54,
+            "minute": 4004,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 72,
+            "minute": 5256,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 2
+          },
+          {
+            "seq": 121,
+            "minute": 10966,
+            "actor": 2,
+            "city": "london",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 3
+          },
+          {
+            "seq": 126,
+            "minute": 12292,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 4
+          },
+          {
+            "seq": 131,
+            "minute": 12379,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 158,
+            "minute": 15374,
+            "actor": 8,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 5
+          },
+          {
+            "seq": 193,
+            "minute": 22387,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 6
+          },
+          {
+            "seq": 202,
+            "minute": 22411,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 7
+          },
+          {
+            "seq": 211,
+            "minute": 24220,
+            "actor": 10,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 8
+          },
+          {
+            "seq": 235,
+            "minute": 25416,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 9
+          },
+          {
+            "seq": 240,
+            "minute": 25677,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 10
+          },
+          {
+            "seq": 253,
+            "minute": 26575,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 11
+          },
+          {
+            "seq": 312,
+            "minute": 35444,
+            "actor": 8,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 12
+          },
+          {
+            "seq": 325,
+            "minute": 37055,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 13
+          },
+          {
+            "seq": 339,
+            "minute": 41017,
+            "actor": 5,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 14
+          },
+          {
+            "seq": 351,
+            "minute": 42502,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 15
+          },
+          {
+            "seq": 480,
+            "minute": 51164,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 16
+          },
+          {
+            "seq": 497,
+            "minute": 52714,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 17
+          },
+          {
+            "seq": 550,
+            "minute": 61154,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 18
+          },
+          {
+            "seq": 554,
+            "minute": 61177,
+            "actor": 5,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 19
+          },
+          {
+            "seq": 587,
+            "minute": 64594,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 20
+          },
+          {
+            "seq": 611,
+            "minute": 66012,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 21
+          },
+          {
+            "seq": 666,
+            "minute": 74564,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 22
+          },
+          {
+            "seq": 676,
+            "minute": 75674,
+            "actor": 8,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 23
+          },
+          {
+            "seq": 682,
+            "minute": 75836,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 24
+          },
+          {
+            "seq": 699,
+            "minute": 76895,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 25
+          },
+          {
+            "seq": 704,
+            "minute": 81314,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 26
+          },
+          {
+            "seq": 730,
+            "minute": 82891,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 27
+          },
+          {
+            "seq": 741,
+            "minute": 84280,
+            "actor": 10,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 28
+          },
+          {
+            "seq": 825,
+            "minute": 86192,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 29
+          },
+          {
+            "seq": 829,
+            "minute": 87035,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 30
+          },
+          {
+            "seq": 860,
+            "minute": 92902,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 31
+          },
+          {
+            "seq": 905,
+            "minute": 96086,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 32
+          },
+          {
+            "seq": 926,
+            "minute": 101954,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 33
+          },
+          {
+            "seq": 983,
+            "minute": 107135,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 34
+          },
+          {
+            "seq": 1061,
+            "minute": 122137,
+            "actor": 5,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 35
+          },
+          {
+            "seq": 1109,
+            "minute": 126576,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 36
+          }
+        ],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "public",
+                "open": false,
+                "city": "kyiv",
+                "days": 30,
+                "fee_minor": 0,
+                "ads": false,
+                "retention_days": 21,
+                "recommendation_pct": 100
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 90,
+        "elapsed_s": 0.4234
+      }
+    ],
+    "major": [
+      {
+        "minute": 1440,
+        "counts": {
+          "events": 29,
+          "successful_minutes": 580
+        },
+        "obligations_and_controls": {
+          "digital_window": 1
+        },
+        "journal_sha256": "746ed008d81aa6abbe2a2cf95c4972744cfe61e86e1d8ea991a88380f872197e",
+        "digital_activity": [],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "public",
+                "open": false,
+                "city": null,
+                "days": 30,
+                "fee_minor": 0,
+                "ads": false,
+                "retention_days": 21,
+                "recommendation_pct": 100
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 1,
+        "elapsed_s": 0.1224
+      },
+      {
+        "minute": 10080,
+        "counts": {
+          "events": 102,
+          "successful_minutes": 3880,
+          "denied_policy": 2
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "6df3af5c5ba1e3e09ef00ab81602b7ae7e81cb4ac5bd47ab5dfe1e0183834d1c",
+        "digital_activity": [
+          {
+            "seq": 43,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 54,
+            "minute": 4004,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          }
+        ],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "public",
+                "open": false,
+                "city": null,
+                "days": 30,
+                "fee_minor": 0,
+                "ads": false,
+                "retention_days": 21,
+                "recommendation_pct": 100
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 7,
+        "elapsed_s": 0.1394
+      },
+      {
+        "minute": 43200,
+        "counts": {
+          "events": 341,
+          "successful_minutes": 16440,
+          "denied_policy": 12
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "c34fffa4058f8ef99356c39942e9c97847fa041ffbbe843793b059717b59d7e7",
+        "digital_activity": [
+          {
+            "seq": 43,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 54,
+            "minute": 4004,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 154,
+            "minute": 15426,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 181,
+            "minute": 22417,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 190,
+            "minute": 22891,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 198,
+            "minute": 23873,
+            "actor": 11,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 226,
+            "minute": 26495,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 255,
+            "minute": 32544,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "other_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 289,
+            "minute": 35856,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 294,
+            "minute": 35787,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 308,
+            "minute": 40994,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 330,
+            "minute": 42544,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          }
+        ],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "public",
+                "open": false,
+                "city": null,
+                "days": 30,
+                "fee_minor": 0,
+                "ads": false,
+                "retention_days": 21,
+                "recommendation_pct": 100
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 30,
+        "elapsed_s": 0.2297
+      },
+      {
+        "minute": 129600,
+        "counts": {
+          "events": 1163,
+          "successful_minutes": 52863,
+          "denied_policy": 12,
+          "posts": 26,
+          "channel_stock": 26
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 39,
+          "bank_monthly": 5,
+          "living_costs": 42,
+          "study_monthly": 2
+        },
+        "journal_sha256": "3a5da767138b03aac7e123de83f9f2ebb8cff006ed1e4c0fed8b9e1065310612",
+        "digital_activity": [
+          {
+            "seq": 43,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 54,
+            "minute": 4004,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 154,
+            "minute": 15426,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 181,
+            "minute": 22417,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 190,
+            "minute": 22891,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 198,
+            "minute": 23873,
+            "actor": 11,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 226,
+            "minute": 26495,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 255,
+            "minute": 32544,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "other_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 289,
+            "minute": 35856,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 294,
+            "minute": 35787,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 308,
+            "minute": 40994,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 330,
+            "minute": 42544,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 353,
+            "minute": 44324,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 1
+          },
+          {
+            "seq": 472,
+            "minute": 52624,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 2
+          },
+          {
+            "seq": 496,
+            "minute": 54404,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 3
+          },
+          {
+            "seq": 515,
+            "minute": 55872,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 4
+          },
+          {
+            "seq": 520,
+            "minute": 56735,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 5
+          },
+          {
+            "seq": 529,
+            "minute": 61177,
+            "actor": 5,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 6
+          },
+          {
+            "seq": 546,
+            "minute": 62704,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 7
+          },
+          {
+            "seq": 552,
+            "minute": 62806,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 8
+          },
+          {
+            "seq": 558,
+            "minute": 64193,
+            "actor": 11,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 9
+          },
+          {
+            "seq": 572,
+            "minute": 65594,
+            "actor": 8,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 10
+          },
+          {
+            "seq": 590,
+            "minute": 66875,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 11
+          },
+          {
+            "seq": 621,
+            "minute": 72811,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 12
+          },
+          {
+            "seq": 691,
+            "minute": 82864,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 13
+          },
+          {
+            "seq": 712,
+            "minute": 84644,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 14
+          },
+          {
+            "seq": 795,
+            "minute": 86112,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 15
+          },
+          {
+            "seq": 843,
+            "minute": 92902,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 16
+          },
+          {
+            "seq": 853,
+            "minute": 92971,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 17
+          },
+          {
+            "seq": 862,
+            "minute": 94433,
+            "actor": 11,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 18
+          },
+          {
+            "seq": 899,
+            "minute": 97055,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 19
+          },
+          {
+            "seq": 912,
+            "minute": 101497,
+            "actor": 5,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 20
+          },
+          {
+            "seq": 932,
+            "minute": 103051,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 21
+          },
+          {
+            "seq": 945,
+            "minute": 104804,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 22
+          },
+          {
+            "seq": 954,
+            "minute": 105914,
+            "actor": 8,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 23
+          },
+          {
+            "seq": 960,
+            "minute": 106076,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 24
+          },
+          {
+            "seq": 1019,
+            "minute": 114944,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 25
+          },
+          {
+            "seq": 1101,
+            "minute": 126216,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 26
+          }
+        ],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "public",
+                "open": false,
+                "city": null,
+                "days": 30,
+                "fee_minor": 0,
+                "ads": false,
+                "retention_days": 21,
+                "recommendation_pct": 100
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 90,
+        "elapsed_s": 0.4514
+      }
+    ],
+    "free": [
+      {
+        "minute": 1440,
+        "counts": {
+          "events": 29,
+          "successful_minutes": 580
+        },
+        "obligations_and_controls": {
+          "digital_window": 1
+        },
+        "journal_sha256": "3ccebb794f6bd0e9ef6fb31542bbb91267a8a008c2c82180feb05c186269b074",
+        "digital_activity": [],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "independent",
+                "open": true,
+                "city": null,
+                "days": 90,
+                "fee_minor": 0,
+                "ads": true,
+                "retention_days": 21,
+                "recommendation_pct": 100
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 1,
+        "elapsed_s": 0.1219
+      },
+      {
+        "minute": 10080,
+        "counts": {
+          "events": 105,
+          "successful_minutes": 4000,
+          "posts": 2,
+          "channel_independent": 2
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "3a8a9d554e442299ac6879f0c8d281f78ac6e4078450e47c9e8fefb93d1d6bc4",
+        "digital_activity": [
+          {
+            "seq": 43,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 1
+          },
+          {
+            "seq": 71,
+            "minute": 5256,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 2
+          }
+        ],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "independent",
+                "open": true,
+                "city": null,
+                "days": 90,
+                "fee_minor": 0,
+                "ads": true,
+                "retention_days": 21,
+                "recommendation_pct": 100
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 7,
+        "elapsed_s": 0.144
+      },
+      {
+        "minute": 43200,
+        "counts": {
+          "events": 357,
+          "successful_minutes": 16959,
+          "posts": 12,
+          "channel_independent": 9,
+          "channel_stock": 3
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "f054bfd671fddcdce592394e7ac0b363b15c7c42c483acb82e61e260bc1ef2fb",
+        "digital_activity": [
+          {
+            "seq": 43,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 1
+          },
+          {
+            "seq": 71,
+            "minute": 5256,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 2
+          },
+          {
+            "seq": 113,
+            "minute": 10777,
+            "actor": 5,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 3
+          },
+          {
+            "seq": 118,
+            "minute": 10906,
+            "actor": 2,
+            "city": "london",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 4
+          },
+          {
+            "seq": 123,
+            "minute": 12262,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 5
+          },
+          {
+            "seq": 133,
+            "minute": 12441,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 6
+          },
+          {
+            "seq": 160,
+            "minute": 15336,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 7
+          },
+          {
+            "seq": 175,
+            "minute": 16475,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 8
+          },
+          {
+            "seq": 210,
+            "minute": 22864,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 9
+          },
+          {
+            "seq": 224,
+            "minute": 23820,
+            "actor": 10,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 10
+          },
+          {
+            "seq": 227,
+            "minute": 23873,
+            "actor": 11,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 11
+          },
+          {
+            "seq": 312,
+            "minute": 35496,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 12
+          }
+        ],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "independent",
+                "open": true,
+                "city": null,
+                "days": 90,
+                "fee_minor": 0,
+                "ads": true,
+                "retention_days": 21,
+                "recommendation_pct": 100
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 30,
+        "elapsed_s": 0.2758
+      },
+      {
+        "minute": 129600,
+        "counts": {
+          "events": 1142,
+          "successful_minutes": 56039,
+          "posts": 36,
+          "channel_independent": 24,
+          "channel_stock": 12
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 40,
+          "bank_monthly": 4,
+          "living_costs": 42,
+          "study_monthly": 8
+        },
+        "journal_sha256": "796ff7e1d711d1d1d5f46fb4a56e95235d96c83756dbb41765bfa4939cfbdbc2",
+        "digital_activity": [
+          {
+            "seq": 43,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 1
+          },
+          {
+            "seq": 71,
+            "minute": 5256,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 2
+          },
+          {
+            "seq": 113,
+            "minute": 10777,
+            "actor": 5,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 3
+          },
+          {
+            "seq": 118,
+            "minute": 10906,
+            "actor": 2,
+            "city": "london",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 4
+          },
+          {
+            "seq": 123,
+            "minute": 12262,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 5
+          },
+          {
+            "seq": 133,
+            "minute": 12441,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 6
+          },
+          {
+            "seq": 160,
+            "minute": 15336,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 7
+          },
+          {
+            "seq": 175,
+            "minute": 16475,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 8
+          },
+          {
+            "seq": 210,
+            "minute": 22864,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 9
+          },
+          {
+            "seq": 224,
+            "minute": 23820,
+            "actor": 10,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 10
+          },
+          {
+            "seq": 227,
+            "minute": 23873,
+            "actor": 11,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 11
+          },
+          {
+            "seq": 312,
+            "minute": 35496,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 12
+          },
+          {
+            "seq": 370,
+            "minute": 44324,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 13
+          },
+          {
+            "seq": 478,
+            "minute": 51074,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 14
+          },
+          {
+            "seq": 493,
+            "minute": 52672,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 15
+          },
+          {
+            "seq": 498,
+            "minute": 52629,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 16
+          },
+          {
+            "seq": 589,
+            "minute": 64484,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 17
+          },
+          {
+            "seq": 607,
+            "minute": 65756,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 18
+          },
+          {
+            "seq": 621,
+            "minute": 71324,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 19
+          },
+          {
+            "seq": 625,
+            "minute": 71257,
+            "actor": 5,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 20
+          },
+          {
+            "seq": 651,
+            "minute": 74140,
+            "actor": 10,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 21
+          },
+          {
+            "seq": 656,
+            "minute": 74273,
+            "actor": 11,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 22
+          },
+          {
+            "seq": 696,
+            "minute": 81466,
+            "actor": 2,
+            "city": "london",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 23
+          },
+          {
+            "seq": 712,
+            "minute": 84220,
+            "actor": 10,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 24
+          },
+          {
+            "seq": 791,
+            "minute": 86502,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 25
+          },
+          {
+            "seq": 796,
+            "minute": 87035,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 26
+          },
+          {
+            "seq": 842,
+            "minute": 93046,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 27
+          },
+          {
+            "seq": 858,
+            "minute": 94724,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 28
+          },
+          {
+            "seq": 888,
+            "minute": 101519,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 29
+          },
+          {
+            "seq": 919,
+            "minute": 104513,
+            "actor": 11,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 30
+          },
+          {
+            "seq": 924,
+            "minute": 104804,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 31
+          },
+          {
+            "seq": 972,
+            "minute": 113302,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 32
+          },
+          {
+            "seq": 1027,
+            "minute": 121679,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 33
+          },
+          {
+            "seq": 1035,
+            "minute": 121786,
+            "actor": 2,
+            "city": "london",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 34
+          },
+          {
+            "seq": 1048,
+            "minute": 123211,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "independent",
+            "post": 35
+          },
+          {
+            "seq": 1082,
+            "minute": 126912,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 36
+          }
+        ],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "independent",
+                "open": true,
+                "city": null,
+                "days": 90,
+                "fee_minor": 0,
+                "ads": true,
+                "retention_days": 21,
+                "recommendation_pct": 100
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 90,
+        "elapsed_s": 0.4133
+      }
+    ],
+    "fee": [
+      {
+        "minute": 1440,
+        "counts": {
+          "events": 29,
+          "successful_minutes": 580
+        },
+        "obligations_and_controls": {
+          "digital_window": 1
+        },
+        "journal_sha256": "6b6b074ff6567fb16c444103281e469a97539344d85a4f41635c31e6e6c407e0",
+        "digital_activity": [],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "public",
+                "open": true,
+                "city": null,
+                "days": 30,
+                "fee_minor": 300,
+                "ads": false,
+                "retention_days": 0,
+                "recommendation_pct": 0
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 1,
+        "elapsed_s": 0.1206
+      },
+      {
+        "minute": 10080,
+        "counts": {
+          "events": 102,
+          "successful_minutes": 3920,
+          "posts": 2,
+          "channel_public": 2,
+          "post_cost_minor": 600
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "c6fe3ecdde69581b78f17a6c4da686b04b3622b6d7f6139cce9b41e70173bf6f",
+        "digital_activity": [
+          {
+            "seq": 43,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 1
+          },
+          {
+            "seq": 54,
+            "minute": 4004,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 2
+          }
+        ],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "public",
+                "open": true,
+                "city": null,
+                "days": 30,
+                "fee_minor": 300,
+                "ads": false,
+                "retention_days": 0,
+                "recommendation_pct": 0
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 7,
+        "elapsed_s": 0.1393
+      },
+      {
+        "minute": 43200,
+        "counts": {
+          "events": 360,
+          "successful_minutes": 18042,
+          "posts": 13,
+          "channel_public": 13,
+          "post_cost_minor": 3900
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "8fcc20bcc9f93d34fe3a8af1de82bb2866a4ba087d8ca907156247b26ca3fe51",
+        "digital_activity": [
+          {
+            "seq": 43,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 1
+          },
+          {
+            "seq": 54,
+            "minute": 4004,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 2
+          },
+          {
+            "seq": 127,
+            "minute": 12331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 3
+          },
+          {
+            "seq": 141,
+            "minute": 14144,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 4
+          },
+          {
+            "seq": 153,
+            "minute": 15336,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 5
+          },
+          {
+            "seq": 161,
+            "minute": 16415,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 6
+          },
+          {
+            "seq": 178,
+            "minute": 21096,
+            "actor": 2,
+            "city": "london",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 7
+          },
+          {
+            "seq": 194,
+            "minute": 22501,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 8
+          },
+          {
+            "seq": 230,
+            "minute": 25632,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 9
+          },
+          {
+            "seq": 297,
+            "minute": 34244,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 10
+          },
+          {
+            "seq": 311,
+            "minute": 35496,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 11
+          },
+          {
+            "seq": 326,
+            "minute": 40994,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 12
+          },
+          {
+            "seq": 336,
+            "minute": 41206,
+            "actor": 2,
+            "city": "london",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 13
+          }
+        ],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "public",
+                "open": true,
+                "city": null,
+                "days": 30,
+                "fee_minor": 300,
+                "ads": false,
+                "retention_days": 0,
+                "recommendation_pct": 0
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 30,
+        "elapsed_s": 0.2609
+      },
+      {
+        "minute": 129600,
+        "counts": {
+          "events": 1151,
+          "successful_minutes": 49408,
+          "posts": 38,
+          "channel_public": 13,
+          "post_cost_minor": 3900,
+          "channel_stock": 25
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 39,
+          "bank_monthly": 4,
+          "living_costs": 42,
+          "study_monthly": 3
+        },
+        "journal_sha256": "b0cb5832d5d99fc3bc28ddb6d4bf7cef685a1ae58a8f4684692f8abcb53b3a69",
+        "digital_activity": [
+          {
+            "seq": 43,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 1
+          },
+          {
+            "seq": 54,
+            "minute": 4004,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 2
+          },
+          {
+            "seq": 127,
+            "minute": 12331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 3
+          },
+          {
+            "seq": 141,
+            "minute": 14144,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 4
+          },
+          {
+            "seq": 153,
+            "minute": 15336,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 5
+          },
+          {
+            "seq": 161,
+            "minute": 16415,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 6
+          },
+          {
+            "seq": 178,
+            "minute": 21096,
+            "actor": 2,
+            "city": "london",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 7
+          },
+          {
+            "seq": 194,
+            "minute": 22501,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 8
+          },
+          {
+            "seq": 230,
+            "minute": 25632,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 9
+          },
+          {
+            "seq": 297,
+            "minute": 34244,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 10
+          },
+          {
+            "seq": 311,
+            "minute": 35496,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 11
+          },
+          {
+            "seq": 326,
+            "minute": 40994,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 12
+          },
+          {
+            "seq": 336,
+            "minute": 41206,
+            "actor": 2,
+            "city": "london",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 13
+          },
+          {
+            "seq": 373,
+            "minute": 44564,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 14
+          },
+          {
+            "seq": 471,
+            "minute": 51134,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 15
+          },
+          {
+            "seq": 493,
+            "minute": 52651,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 16
+          },
+          {
+            "seq": 525,
+            "minute": 55872,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 17
+          },
+          {
+            "seq": 550,
+            "minute": 62782,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 18
+          },
+          {
+            "seq": 554,
+            "minute": 62704,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 19
+          },
+          {
+            "seq": 608,
+            "minute": 66895,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 20
+          },
+          {
+            "seq": 618,
+            "minute": 71234,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 21
+          },
+          {
+            "seq": 623,
+            "minute": 71257,
+            "actor": 5,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 22
+          },
+          {
+            "seq": 634,
+            "minute": 72742,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 23
+          },
+          {
+            "seq": 706,
+            "minute": 82882,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 24
+          },
+          {
+            "seq": 715,
+            "minute": 83131,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 25
+          },
+          {
+            "seq": 720,
+            "minute": 84460,
+            "actor": 10,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 26
+          },
+          {
+            "seq": 790,
+            "minute": 85754,
+            "actor": 8,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 27
+          },
+          {
+            "seq": 865,
+            "minute": 94799,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 28
+          },
+          {
+            "seq": 878,
+            "minute": 96336,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 29
+          },
+          {
+            "seq": 888,
+            "minute": 97145,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 30
+          },
+          {
+            "seq": 943,
+            "minute": 106116,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 31
+          },
+          {
+            "seq": 952,
+            "minute": 106332,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 32
+          },
+          {
+            "seq": 959,
+            "minute": 107210,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 33
+          },
+          {
+            "seq": 981,
+            "minute": 113104,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 34
+          },
+          {
+            "seq": 1014,
+            "minute": 116136,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 35
+          },
+          {
+            "seq": 1024,
+            "minute": 117215,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 36
+          },
+          {
+            "seq": 1088,
+            "minute": 126216,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 37
+          },
+          {
+            "seq": 1099,
+            "minute": 127405,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 38
+          }
+        ],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "public",
+                "open": true,
+                "city": null,
+                "days": 30,
+                "fee_minor": 300,
+                "ads": false,
+                "retention_days": 0,
+                "recommendation_pct": 0
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 90,
+        "elapsed_s": 0.4549
+      }
+    ],
+    "repeat": [
+      {
+        "minute": 1440,
+        "counts": {
+          "events": 29,
+          "successful_minutes": 580
+        },
+        "obligations_and_controls": {
+          "digital_window": 1
+        },
+        "journal_sha256": "746ed008d81aa6abbe2a2cf95c4972744cfe61e86e1d8ea991a88380f872197e",
+        "digital_activity": [],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "public",
+                "open": false,
+                "city": null,
+                "days": 30,
+                "fee_minor": 0,
+                "ads": false,
+                "retention_days": 21,
+                "recommendation_pct": 100
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 1,
+        "elapsed_s": 0.1206
+      },
+      {
+        "minute": 10080,
+        "counts": {
+          "events": 102,
+          "successful_minutes": 3880,
+          "denied_policy": 2
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "6df3af5c5ba1e3e09ef00ab81602b7ae7e81cb4ac5bd47ab5dfe1e0183834d1c",
+        "digital_activity": [
+          {
+            "seq": 43,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 54,
+            "minute": 4004,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          }
+        ],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "public",
+                "open": false,
+                "city": null,
+                "days": 30,
+                "fee_minor": 0,
+                "ads": false,
+                "retention_days": 21,
+                "recommendation_pct": 100
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 7,
+        "elapsed_s": 0.1389
+      },
+      {
+        "minute": 43200,
+        "counts": {
+          "events": 341,
+          "successful_minutes": 16440,
+          "denied_policy": 12
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 13,
+          "bank_monthly": 1
+        },
+        "journal_sha256": "c34fffa4058f8ef99356c39942e9c97847fa041ffbbe843793b059717b59d7e7",
+        "digital_activity": [
+          {
+            "seq": 43,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 54,
+            "minute": 4004,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 154,
+            "minute": 15426,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 181,
+            "minute": 22417,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 190,
+            "minute": 22891,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 198,
+            "minute": 23873,
+            "actor": 11,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 226,
+            "minute": 26495,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 255,
+            "minute": 32544,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "other_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 289,
+            "minute": 35856,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 294,
+            "minute": 35787,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 308,
+            "minute": 40994,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 330,
+            "minute": 42544,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          }
+        ],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "public",
+                "open": false,
+                "city": null,
+                "days": 30,
+                "fee_minor": 0,
+                "ads": false,
+                "retention_days": 21,
+                "recommendation_pct": 100
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 30,
+        "elapsed_s": 0.2306
+      },
+      {
+        "minute": 129600,
+        "counts": {
+          "events": 1163,
+          "successful_minutes": 52863,
+          "denied_policy": 12,
+          "posts": 26,
+          "channel_stock": 26
+        },
+        "obligations_and_controls": {
+          "digital_window": 1,
+          "payday": 39,
+          "bank_monthly": 5,
+          "living_costs": 42,
+          "study_monthly": 2
+        },
+        "journal_sha256": "3a5da767138b03aac7e123de83f9f2ebb8cff006ed1e4c0fed8b9e1065310612",
+        "digital_activity": [
+          {
+            "seq": 43,
+            "minute": 2331,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 54,
+            "minute": 4004,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 154,
+            "minute": 15426,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 181,
+            "minute": 22417,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 190,
+            "minute": 22891,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 198,
+            "minute": 23873,
+            "actor": 11,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 226,
+            "minute": 26495,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 255,
+            "minute": 32544,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "other_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 289,
+            "minute": 35856,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 294,
+            "minute": 35787,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 308,
+            "minute": 40994,
+            "actor": 7,
+            "city": "san_francisco",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 330,
+            "minute": 42544,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post_denied",
+            "channel": "public",
+            "post": null
+          },
+          {
+            "seq": 353,
+            "minute": 44324,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 1
+          },
+          {
+            "seq": 472,
+            "minute": 52624,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 2
+          },
+          {
+            "seq": 496,
+            "minute": 54404,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 3
+          },
+          {
+            "seq": 515,
+            "minute": 55872,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 4
+          },
+          {
+            "seq": 520,
+            "minute": 56735,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 5
+          },
+          {
+            "seq": 529,
+            "minute": 61177,
+            "actor": 5,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 6
+          },
+          {
+            "seq": 546,
+            "minute": 62704,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 7
+          },
+          {
+            "seq": 552,
+            "minute": 62806,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 8
+          },
+          {
+            "seq": 558,
+            "minute": 64193,
+            "actor": 11,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 9
+          },
+          {
+            "seq": 572,
+            "minute": 65594,
+            "actor": 8,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 10
+          },
+          {
+            "seq": 590,
+            "minute": 66875,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 11
+          },
+          {
+            "seq": 621,
+            "minute": 72811,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 12
+          },
+          {
+            "seq": 691,
+            "minute": 82864,
+            "actor": 9,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 13
+          },
+          {
+            "seq": 712,
+            "minute": 84644,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 14
+          },
+          {
+            "seq": 795,
+            "minute": 86112,
+            "actor": 14,
+            "city": "lisbon",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 15
+          },
+          {
+            "seq": 843,
+            "minute": 92902,
+            "actor": 3,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 16
+          },
+          {
+            "seq": 853,
+            "minute": 92971,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 17
+          },
+          {
+            "seq": 862,
+            "minute": 94433,
+            "actor": 11,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 18
+          },
+          {
+            "seq": 899,
+            "minute": 97055,
+            "actor": 1,
+            "city": "berlin",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 19
+          },
+          {
+            "seq": 912,
+            "minute": 101497,
+            "actor": 5,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 20
+          },
+          {
+            "seq": 932,
+            "minute": 103051,
+            "actor": 13,
+            "city": "warsaw",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 21
+          },
+          {
+            "seq": 945,
+            "minute": 104804,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 22
+          },
+          {
+            "seq": 954,
+            "minute": 105914,
+            "actor": 8,
+            "city": "new_york",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 23
+          },
+          {
+            "seq": 960,
+            "minute": 106076,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 24
+          },
+          {
+            "seq": 1019,
+            "minute": 114944,
+            "actor": 6,
+            "city": "kyiv",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 25
+          },
+          {
+            "seq": 1101,
+            "minute": 126216,
+            "actor": 12,
+            "city": "tokyo",
+            "real": false,
+            "kind": "post",
+            "channel": "public",
+            "post": 26
+          }
+        ],
+        "windows": [
+          {
+            "seq": 16,
+            "minute": 0,
+            "window": {
+              "rule": {
+                "service": "public",
+                "open": false,
+                "city": null,
+                "days": 30,
+                "fee_minor": 0,
+                "ads": false,
+                "retention_days": 21,
+                "recommendation_pct": 100
+              },
+              "start": 0,
+              "source_seq": 15
+            }
+          }
+        ],
+        "day": 90,
+        "elapsed_s": 0.4516
+      }
+    ]
+  },
+  "failures": {
+    "repeat_output": "Error: Нужна новая папка развилки\n\nCaused by:\n    File exists (os error 17)",
+    "stale_rule": "Error: Мир или правила изменились. Повторите предпросмотр",
+    "unknown_city": "Error: В городе нет вымышленных жителей",
+    "zero_duration": "Error: Проверьте границы правил"
+  },
+  "city_scope": {
+    "city": "kyiv",
+    "start": 0,
+    "end": 43200,
+    "public_inside_target": 0,
+    "public_inside_other": 15,
+    "denied_inside_target": 2,
+    "post_denied_inside_target": 2,
+    "public_target_at_or_after_end": 3,
+    "witnesses": {
+      "other_public": {
+        "seq": 43,
+        "minute": 2331,
+        "actor": 13,
+        "city": "warsaw",
+        "real": false,
+        "kind": "post",
+        "channel": "public",
+        "post": 1
+      },
+      "target_denied": {
+        "seq": 54,
+        "minute": 4004,
+        "actor": 6,
+        "city": "kyiv",
+        "real": false,
+        "kind": "post_denied",
+        "channel": "public",
+        "post": null
+      },
+      "reopened_public": {
+        "seq": 497,
+        "minute": 52714,
+        "actor": 9,
+        "city": "kyiv",
+        "real": false,
+        "kind": "post",
+        "channel": "public",
+        "post": 17
+      }
+    }
+  },
+  "city_oracle_negative_controls": {
+    "control": {
+      "rejected": true,
+      "diagnostic": "city behaviour: public post in kyiv during closure: {'seq': 189, 'minute': 22459, 'actor': 9, 'city': 'kyiv', 'real': False, 'kind': 'post', 'channel': 'public', 'post': 8}",
+      "journal_sha256": "fb3da24bad43d32bd41a8fc8b5161c5e2431f6ede0f5b3c9eeee651f65b04654"
+    },
+    "major": {
+      "rejected": true,
+      "diagnostic": "city behaviour: policy denial beyond city/time scope: {'seq': 43, 'minute': 2331, 'actor': 13, 'city': 'warsaw', 'real': False, 'kind': 'post_denied', 'channel': 'public', 'post': None}",
+      "journal_sha256": "3a5da767138b03aac7e123de83f9f2ebb8cff006ed1e4c0fed8b9e1065310612"
+    }
+  }
+}
