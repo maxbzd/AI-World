@@ -3,6 +3,7 @@
 import argparse
 import contextlib
 import hashlib
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -56,10 +57,23 @@ def state(path,seed,pop,minute):
         digests={k:rows_hash(db.execute(f'SELECT * FROM {k} ORDER BY {v}')) for k,v in ORDERS.items()}
         return dict(minute=minute,events=n,kind_counts=counts,sha256=digests,schema_sha256=schema)
 
+NATIVE_LOCK = None
+
+@contextlib.contextmanager
+def admission():
+    if NATIVE_LOCK is None:
+        yield
+    else:
+        # Block only for this native process, releasing before the next reader or stage.
+        with open(NATIVE_LOCK,'a') as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX)
+            yield
+
 def native(binary,pack,db,cmd,*args,fail=False):
     env={k:v for k,v in os.environ.items() if not k.startswith('AIWORLD_')}
-    t=time.perf_counter()
-    p=subprocess.run([str(binary),cmd,'--db',str(db),'--pack',str(pack),*map(str,args)],
+    with admission():
+        t=time.perf_counter()
+        p=subprocess.run([str(binary),cmd,'--db',str(db),'--pack',str(pack),*map(str,args)],
                      env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=3600)
     if fail:
         require(p.returncode!=0,'native reader silently accepted damaged test copy')
@@ -83,7 +97,7 @@ def campaign(directory,binary,pack,seed,pop,parts,updates=()):
     sha=hfile(binary)
     binaries=[binary,*updates]
     cfg={'seed':seed,'founders':pop,'parts':parts,'primary_native_sha256':sha,
-         'update_native_sha256':[hfile(b) for b in updates],'pack_files':{p.name:hfile(p) for p in sorted(pack.iterdir()) if p.is_file()}}
+         'update_native_sha256':[hfile(b) for b in updates],'pack_files':{os.path.relpath(p,pack):hfile(p) for p in sorted([*pack.iterdir(),pack.parent/'migration.toml',pack.parent/'start_cities.toml']) if p.is_file()}}
     require(len({sha,*cfg['update_native_sha256']})==len(binaries),'update binaries must differ')
     write(directory/'inputs.json',cfg)
     native(binary,pack,old,'new','--seed',seed,'--residents',pop)
@@ -137,6 +151,6 @@ if __name__=='__main__':
     ap.add_argument('--update',action='append',default=[],type=Path);ap.add_argument('--pack',required=True,type=Path)
     ap.add_argument('--output',required=True,type=Path);ap.add_argument('--seed',type=int,required=True)
     ap.add_argument('--residents',type=int,required=True);ap.add_argument('--parts',nargs='+',type=int,required=True)
-    a=ap.parse_args()
+    ap.add_argument('--lock',help='Shared POSIX advisory lock for individual native stages'); a=ap.parse_args();NATIVE_LOCK=a.lock
     r=campaign(a.output,a.binary.resolve(),a.pack.resolve(),a.seed,a.residents,a.parts,[x.resolve() for x in a.update])
     print(json.dumps({k:r[k] for k in ('pass_all','seed','founders','days','continuous_digest','end_db_bytes')}))
