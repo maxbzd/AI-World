@@ -1,0 +1,678 @@
+{
+  "expected_years": 12,
+  "measured_years": 12,
+  "qualified_years": 0,
+  "missing_or_partial": [],
+  "long_arms": [
+    "A",
+    "B",
+    "C"
+  ],
+  "diffs": {
+    "posts": {
+      "B-A": {
+        "min": -21,
+        "median": 0.0,
+        "max": 21
+      },
+      "C-B": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      }
+    },
+    "starts": {
+      "B-A": {
+        "min": 0,
+        "median": 0.5,
+        "max": 2
+      },
+      "C-B": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      }
+    },
+    "ready": {
+      "B-A": {
+        "min": 0,
+        "median": 0.5,
+        "max": 2
+      },
+      "C-B": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      }
+    },
+    "purchases": {
+      "B-A": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "C-B": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      }
+    },
+    "salary_minor": {
+      "B-A": {
+        "min": -62012708,
+        "median": 0.0,
+        "max": 455019856
+      },
+      "C-B": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      }
+    },
+    "living_costs_minor": {
+      "B-A": {
+        "min": -3453219,
+        "median": 0.0,
+        "max": 39988930
+      },
+      "C-B": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      }
+    },
+    "action_minutes": {
+      "B-A": {
+        "min": -36437,
+        "median": 0.0,
+        "max": 12310
+      },
+      "C-B": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      }
+    },
+    "founding_minutes": {
+      "B-A": {
+        "min": 0,
+        "median": 57.5,
+        "max": 230
+      },
+      "C-B": {
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      }
+    }
+  },
+  "identical_empty_modern": 12,
+  "accountless_effect": null,
+  "november_accepted": false,
+  "annual_observed_only": {
+    "A": {
+      "worlds": 12,
+      "strict_passes": 0,
+      "posts": [
+        63,
+        115.0,
+        134
+      ],
+      "starts": 0,
+      "ready": 0,
+      "purchases": 0,
+      "worlds_with_live_catalog_apps": 0,
+      "founding_minutes": 0,
+      "reorders": 2290,
+      "records_beyond_horizon": 17,
+      "initial_never_posters_total": 1,
+      "never_poster_paydays_minor": 1233697,
+      "never_poster_living_minor": 0,
+      "sqlite_bytes": [
+        3555328,
+        3880960.0,
+        4145152
+      ],
+      "elapsed_s": [
+        3.165,
+        3.4555,
+        3.671
+      ]
+    },
+    "B": {
+      "worlds": 12,
+      "strict_passes": 0,
+      "posts": [
+        83,
+        115.5,
+        138
+      ],
+      "starts": 7,
+      "ready": 7,
+      "purchases": 0,
+      "worlds_with_live_catalog_apps": 0,
+      "founding_minutes": 805,
+      "reorders": 2209,
+      "records_beyond_horizon": 7,
+      "initial_never_posters_total": 1,
+      "never_poster_paydays_minor": 1233697,
+      "never_poster_living_minor": 0,
+      "sqlite_bytes": [
+        3596288,
+        3926016.0,
+        4145152
+      ],
+      "elapsed_s": [
+        47.203,
+        53.54,
+        59.714
+      ]
+    },
+    "C": {
+      "worlds": 12,
+      "strict_passes": 0,
+      "posts": [
+        83,
+        115.5,
+        138
+      ],
+      "starts": 7,
+      "ready": 7,
+      "purchases": 0,
+      "worlds_with_live_catalog_apps": 0,
+      "founding_minutes": 805,
+      "reorders": 2209,
+      "records_beyond_horizon": 7,
+      "initial_never_posters_total": 1,
+      "never_poster_paydays_minor": 1233697,
+      "never_poster_living_minor": 0,
+      "sqlite_bytes": [
+        3596288,
+        3926016.0,
+        4145152
+      ],
+      "elapsed_s": [
+        47.651,
+        53.4155,
+        56.202
+      ]
+    }
+  },
+  "holdout_reopen": {
+    "A": {
+      "matched": true,
+      "unequal": [],
+      "strict": {
+        "passed": false,
+        "reason": "event clock/sequence"
+      }
+    },
+    "B": {
+      "matched": true,
+      "unequal": [],
+      "strict": {
+        "passed": false,
+        "reason": "event clock/sequence"
+      }
+    },
+    "C": {
+      "matched": true,
+      "unequal": [],
+      "strict": {
+        "passed": false,
+        "reason": "event clock/sequence"
+      }
+    }
+  },
+  "seed_level": [
+    {
+      "seed": 179101,
+      "rows": {
+        "A": 3760,
+        "B": 3760,
+        "C": 3760
+      },
+      "applications": [
+        0,
+        0,
+        0
+      ],
+      "published": [
+        0,
+        0,
+        0
+      ],
+      "posts": [
+        115,
+        115,
+        115
+      ],
+      "identical_B_C": true,
+      "story": {
+        "type": "first_post",
+        "seq": 16,
+        "minute": 674,
+        "actor": 7
+      }
+    },
+    {
+      "seed": 179102,
+      "rows": {
+        "A": 4196,
+        "B": 4196,
+        "C": 4196
+      },
+      "applications": [
+        0,
+        0,
+        0
+      ],
+      "published": [
+        0,
+        0,
+        0
+      ],
+      "posts": [
+        94,
+        94,
+        94
+      ],
+      "identical_B_C": true,
+      "story": {
+        "type": "first_post",
+        "seq": 16,
+        "minute": 674,
+        "actor": 7
+      }
+    },
+    {
+      "seed": 179103,
+      "rows": {
+        "A": 4047,
+        "B": 4086,
+        "C": 4086
+      },
+      "applications": [
+        0,
+        1,
+        1
+      ],
+      "published": [
+        0,
+        1,
+        1
+      ],
+      "posts": [
+        63,
+        83,
+        83
+      ],
+      "identical_B_C": true,
+      "story": {
+        "type": "linked_ready",
+        "origin_seq": 14,
+        "origin_actor": 2,
+        "work_seq": 28,
+        "seq": 79,
+        "minute": 5760,
+        "actor": 2
+      }
+    },
+    {
+      "seed": 179104,
+      "rows": {
+        "A": 3947,
+        "B": 3952,
+        "C": 3952
+      },
+      "applications": [
+        0,
+        1,
+        1
+      ],
+      "published": [
+        0,
+        1,
+        1
+      ],
+      "posts": [
+        111,
+        132,
+        132
+      ],
+      "identical_B_C": true,
+      "story": {
+        "type": "linked_ready",
+        "origin_seq": 14,
+        "origin_actor": 7,
+        "work_seq": 28,
+        "seq": 66,
+        "minute": 5760,
+        "actor": 7
+      }
+    },
+    {
+      "seed": 179105,
+      "rows": {
+        "A": 3916,
+        "B": 3916,
+        "C": 3916
+      },
+      "applications": [
+        0,
+        0,
+        0
+      ],
+      "published": [
+        0,
+        0,
+        0
+      ],
+      "posts": [
+        134,
+        134,
+        134
+      ],
+      "identical_B_C": true,
+      "story": {
+        "type": "first_post",
+        "seq": 26,
+        "minute": 1306,
+        "actor": 2
+      }
+    },
+    {
+      "seed": 179106,
+      "rows": {
+        "A": 3838,
+        "B": 3821,
+        "C": 3821
+      },
+      "applications": [
+        0,
+        1,
+        1
+      ],
+      "published": [
+        0,
+        1,
+        1
+      ],
+      "posts": [
+        113,
+        116,
+        116
+      ],
+      "identical_B_C": true,
+      "story": {
+        "type": "linked_ready",
+        "origin_seq": 14,
+        "origin_actor": 3,
+        "work_seq": 28,
+        "seq": 67,
+        "minute": 5760,
+        "actor": 3
+      }
+    },
+    {
+      "seed": 179107,
+      "rows": {
+        "A": 3986,
+        "B": 4013,
+        "C": 4013
+      },
+      "applications": [
+        0,
+        1,
+        1
+      ],
+      "published": [
+        0,
+        1,
+        1
+      ],
+      "posts": [
+        132,
+        111,
+        111
+      ],
+      "identical_B_C": true,
+      "story": {
+        "type": "linked_ready",
+        "origin_seq": 14,
+        "origin_actor": 1,
+        "work_seq": 33,
+        "seq": 81,
+        "minute": 5760,
+        "actor": 1
+      }
+    },
+    {
+      "seed": 179108,
+      "rows": {
+        "A": 4121,
+        "B": 4121,
+        "C": 4121
+      },
+      "applications": [
+        0,
+        0,
+        0
+      ],
+      "published": [
+        0,
+        0,
+        0
+      ],
+      "posts": [
+        115,
+        115,
+        115
+      ],
+      "identical_B_C": true,
+      "story": {
+        "type": "first_post",
+        "seq": 29,
+        "minute": 2292,
+        "actor": 3
+      }
+    },
+    {
+      "seed": 179109,
+      "rows": {
+        "A": 4096,
+        "B": 4096,
+        "C": 4096
+      },
+      "applications": [
+        0,
+        0,
+        0
+      ],
+      "published": [
+        0,
+        0,
+        0
+      ],
+      "posts": [
+        127,
+        127,
+        127
+      ],
+      "identical_B_C": true,
+      "story": {
+        "type": "first_post",
+        "seq": 17,
+        "minute": 754,
+        "actor": 7
+      }
+    },
+    {
+      "seed": 179110,
+      "rows": {
+        "A": 4030,
+        "B": 4076,
+        "C": 4076
+      },
+      "applications": [
+        0,
+        2,
+        2
+      ],
+      "published": [
+        0,
+        2,
+        2
+      ],
+      "posts": [
+        118,
+        138,
+        138
+      ],
+      "identical_B_C": true,
+      "story": {
+        "type": "linked_ready",
+        "origin_seq": 14,
+        "origin_actor": 12,
+        "work_seq": 29,
+        "seq": 67,
+        "minute": 5760,
+        "actor": 12
+      }
+    },
+    {
+      "seed": 179111,
+      "rows": {
+        "A": 4102,
+        "B": 4029,
+        "C": 4029
+      },
+      "applications": [
+        0,
+        1,
+        1
+      ],
+      "published": [
+        0,
+        1,
+        1
+      ],
+      "posts": [
+        115,
+        119,
+        119
+      ],
+      "identical_B_C": true,
+      "story": {
+        "type": "linked_ready",
+        "origin_seq": 14,
+        "origin_actor": 8,
+        "work_seq": 28,
+        "seq": 67,
+        "minute": 5760,
+        "actor": 8
+      }
+    },
+    {
+      "seed": 179112,
+      "rows": {
+        "A": 3720,
+        "B": 3720,
+        "C": 3720
+      },
+      "applications": [
+        0,
+        0,
+        0
+      ],
+      "published": [
+        0,
+        0,
+        0
+      ],
+      "posts": [
+        104,
+        104,
+        104
+      ],
+      "identical_B_C": true,
+      "story": {
+        "type": "first_post",
+        "seq": 33,
+        "minute": 2304,
+        "actor": 9
+      }
+    }
+  ],
+  "long": {
+    "A": {
+      "observed": {
+        "posts": 304,
+        "action_minutes": 656274,
+        "creator_income_minor": 0,
+        "salary_minor": 950987111,
+        "living_costs_minor": 765714267,
+        "starts": 0,
+        "ready": 0,
+        "closed": 0,
+        "purchases": 0,
+        "founding_minutes": 0
+      },
+      "journal": "683490d9e5933f2e118f9bd5a34f264e8fd890fe46fabbf2fb72309a0c2a3e04",
+      "minutes": 1576800,
+      "native_state": "09e3f299b316d546",
+      "reorders": 721,
+      "beyond_horizon": 1,
+      "strict": {
+        "passed": false,
+        "reason": "event clock/sequence"
+      }
+    },
+    "B": {
+      "observed": {
+        "posts": 304,
+        "action_minutes": 656274,
+        "creator_income_minor": 0,
+        "salary_minor": 950987111,
+        "living_costs_minor": 765714267,
+        "starts": 0,
+        "ready": 0,
+        "closed": 0,
+        "purchases": 0,
+        "founding_minutes": 0
+      },
+      "journal": "683490d9e5933f2e118f9bd5a34f264e8fd890fe46fabbf2fb72309a0c2a3e04",
+      "minutes": 1576800,
+      "native_state": "09e3f299b316d546",
+      "reorders": 721,
+      "beyond_horizon": 1,
+      "strict": {
+        "passed": false,
+        "reason": "event clock/sequence"
+      }
+    },
+    "C": {
+      "observed": {
+        "posts": 304,
+        "action_minutes": 656274,
+        "creator_income_minor": 0,
+        "salary_minor": 950987111,
+        "living_costs_minor": 765714267,
+        "starts": 0,
+        "ready": 0,
+        "closed": 0,
+        "purchases": 0,
+        "founding_minutes": 0
+      },
+      "journal": "683490d9e5933f2e118f9bd5a34f264e8fd890fe46fabbf2fb72309a0c2a3e04",
+      "minutes": 1576800,
+      "native_state": "09e3f299b316d546",
+      "reorders": 721,
+      "beyond_horizon": 1,
+      "strict": {
+        "passed": false,
+        "reason": "event clock/sequence"
+      }
+    }
+  }
+}
