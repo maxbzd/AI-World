@@ -1,0 +1,85 @@
+{
+  "seed": 187913,
+  "binary_sha256": "1a7e349827c277d34bdbf1c16d77dcaeef20e47ebe515ef43ad5e876f99b5e5e",
+  "worlds": [
+    {
+      "kind": "worker",
+      "focus": 2,
+      "cases": [
+        "version",
+        "natural_sample",
+        "focus_zero",
+        "focus_nonfounder",
+        "focus_missing",
+        "unknown_kind",
+        "unsafe_seed",
+        "wrong_catalog",
+        "unrecognized_catalog",
+        "empty_ids",
+        "wrong_founder",
+        "duplicate_ids",
+        "extra_ids",
+        "out_of_range_id",
+        "different_focus",
+        "from_zero_kind"
+      ],
+      "valid_exact_and_reseeded_copies": true,
+      "recovered": true,
+      "events_before": 25,
+      "events_after": 39
+    },
+    {
+      "kind": "service",
+      "focus": 2,
+      "cases": [
+        "version",
+        "natural_sample",
+        "focus_zero",
+        "focus_nonfounder",
+        "focus_missing",
+        "unknown_kind",
+        "unsafe_seed",
+        "wrong_catalog",
+        "unrecognized_catalog",
+        "empty_ids",
+        "wrong_founder",
+        "duplicate_ids",
+        "extra_ids",
+        "out_of_range_id",
+        "different_focus",
+        "from_zero_kind"
+      ],
+      "valid_exact_and_reseeded_copies": true,
+      "recovered": true,
+      "events_before": 26,
+      "events_after": 38
+    },
+    {
+      "kind": "from_zero",
+      "focus": 2,
+      "cases": [
+        "version",
+        "natural_sample",
+        "focus_zero",
+        "focus_nonfounder",
+        "focus_missing",
+        "unknown_kind",
+        "unsafe_seed",
+        "wrong_catalog",
+        "unrecognized_catalog",
+        "nonempty_ids",
+        "worker_kind"
+      ],
+      "valid_exact_and_reseeded_copies": true,
+      "recovered": true,
+      "events_before": 25,
+      "events_after": 38
+    }
+  ],
+  "ui": {
+    "unknown_dossier_visible": true,
+    "no_demo_badge": true,
+    "no_advance_control": true
+  },
+  "ordinary_unmarked": true
+}
