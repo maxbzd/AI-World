@@ -65,7 +65,17 @@ def trial(binary,home,chrome,seed,width,out):
                 if after['minute']-first['minute']==1440:break
                 time.sleep(.05)
             require(after['minute']-first['minute']==1440 and after['events']>first['events'],'day not persisted')
-            p.goto(base+'/#/people?r='+str(world['residents'][0]['id']));p.locator('.rh-main h2').first.wait_for()
+            # Use actual player controls rather than a constructed dossier URL.
+            p.locator('#play-tabs [data-page="people"]').click()
+            p.locator('#pp-view [data-v="cards"]').click()
+            selected=world['residents'][0]
+            card=p.locator('[data-card="'+str(selected['id'])+'"]')
+            card.wait_for();require(selected['name'] in card.inner_text(),'wrong resident card')
+            shot(p,'residents')
+            card.click();heading=p.locator('.rh-main h2').first
+            heading.wait_for()
+            require(heading.inner_text()==selected['name'],'clicked card opened wrong dossier')
+            require('r='+str(selected['id']) in p.url.split('?')[-1].split('&'),'wrong selected resident route')
             shot(p,'dossier');require(after==facts(db),'opening dossier changed journal');ctx.close()
         with server(binary,home,d) as base:
             ctx,p=page_at(base);op=p.locator('button[data-go="worlds"]').first;op.focus();op.press('Enter')
@@ -73,7 +83,7 @@ def trial(binary,home,chrome,seed,width,out):
             shot(p,'reopen');row.locator('[data-a="play"]').click();p.wait_for_selector('#play-tabs')
             require(get(base,'/api/world')['world_id']==wid and after==facts(db),'wrong reload');ctx.close()
         version=b.version;b.close()
-        return dict(seed=seed,width=width,chromium=version,before=first,after=after,invalid_population_refused=True,roster=10,reopen_same=True)
+        return dict(seed=seed,width=width,chromium=version,before=first,after=after,invalid_population_refused=True,roster=10,resident_card_clicked=True,resident_id=selected["id"],resident_name=selected["name"],reopen_same=True)
 if __name__=='__main__':
     a=argparse.ArgumentParser()
     for k in ('binary','home','chrome','out'):a.add_argument('--'+k,type=Path,required=True)

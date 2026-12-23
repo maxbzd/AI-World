@@ -46,9 +46,14 @@ def main():
     elif v.verify:
         expected='\n'.join(lines(doc))+'\n'
         guard(expected==(HERE/'MAP.md').read_text(),'rendered map inconsistent');print('100 unique tasks; register renders exactly; annual candidate: not verified')
-    elif v.query:
-        q=v.query.strip().casefold().removeprefix('№');guard(q,'empty query')
-        selected=[r for r in rows if (r['id']==int(q) if q.isdecimal() else q in r['title'].casefold())]
+    elif v.query is not None:
+        q=v.query.strip().casefold().removeprefix('№').strip()
+        if not q:a.error('Введите номер или слово из карты.')
+        # The guide calls the fictional communities «клубы»; their registered
+        # title uses «скрытые сообщества». Keep the alias tied to that one task.
+        aliases={'клуб':164,'клубы':164}
+        selected=[r for r in rows if (r['id']==int(q) if q.isdecimal() else
+                   r['id']==aliases[q] if q in aliases else q in r['title'].casefold())]
         if not selected:raise SystemExit('Нет такого задания; ничего не запускается.')
         for r in selected: print(f'№{r["id"]}: {r["title"]}\n{r["status"]}. {r["checks"]}\nОграничение: {r["limits"]}\n'+(f'{ROOT}/commit/{r["sha"]}' if r['sha'] else 'Проверенной версии нет.'))
     else:a.print_help()

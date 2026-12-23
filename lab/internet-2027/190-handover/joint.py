@@ -1,9 +1,86 @@
 """Targeted integration of the reading switch, residents language, optional first day and read-only audit."""
 import argparse, hashlib, importlib.util,json,tempfile,os
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as BrowserTimeout, expect
 from journey import server,facts,require
 from urllib.request import Request,urlopen
+def settings(p):
+    p.locator('#play-open').click()
+    p.locator('#nav [data-nav="settings"]').click()
+    toggle=p.locator('#st-reading');toggle.wait_for()
+    return toggle
+
+def computed_scale(p):
+    return p.locator('body').evaluate("""el=>el.classList.contains('read182') ?
+        Number(getComputedStyle(el).getPropertyValue('--read-scale').trim()) : null""")
+
+def select_scale(p,n):
+    toggle=settings(p)
+    if toggle.get_attribute('aria-checked')=='false':
+        toggle.focus();toggle.press('Enter')
+    p.locator('[data-scale="'+str(n)+'"]').click()
+    require(computed_scale(p)==n/100,'computed scale mismatch')
+    expect(p.locator('[data-scale="'+str(n)+'"]')).to_have_attribute('aria-pressed','true')
+
+def tab(p,name):
+    p.locator('#play-tabs [data-page="'+name+'"]').click()
+
+def page_at(b,base):
+    p=b.new_page(viewport={'width':768,'height':850},locale='ru',reduced_motion='reduce')
+    p.set_default_timeout(12000)
+    p.route('**/*',lambda r:r.continue_() if r.request.url.startswith((base+'/','data:','blob:')) else r.abort())
+    p.goto(base+'/')
+    return p
+
+def reading_text(p, section, selector):
+    tab(p,section)
+    element=p.locator(selector).first
+    element.wait_for(timeout=3000)
+    return element
+
+def rendered(element):
+    element.scroll_into_view_if_needed()
+    expect(element).to_be_visible()
+    expect(element).to_be_in_viewport(ratio=0.05)
+    return element.evaluate("""el=>({font:parseFloat(getComputedStyle(el).fontSize),text:el.innerText})""")
+
+def inspect_reading(p,api,db,out):
+    # A from_zero world can honestly have neither publications nor messages
+    # on the first day. Extend only this disposable, already audited copy.
+    # Bound the additional time; never inject posts or a substitute DOM node.
+    for target in (1,14,60):
+        elapsed=facts(db)['minute']//1440
+        if target>elapsed:
+            api('/api/run',{'days':target-elapsed})
+        page_state=facts(db)
+        found=None
+        for section,selector in (('chats','.rd .bub'),('social','.rd .sx-text')):
+            try:
+                element=reading_text(p,section,selector)
+            except BrowserTimeout:
+                continue
+            found=(section,selector)
+            break
+        if found:break
+    require(found is not None,'no native readable text by day 60')
+    section,selector=found
+    select_scale(p,100)
+    element=reading_text(p,section,selector);p.reload()
+    baseline=rendered(p.locator(selector).first)
+    require(computed_scale(p)==1.0 and baseline['text'].strip(),'missing 100% control')
+    p.screenshot(path=out/'reading-100.jpg',type='jpeg',quality=65)
+    select_scale(p,150)
+    element=reading_text(p,section,selector);p.reload()
+    enlarged=rendered(p.locator(selector).first)
+    require(computed_scale(p)==1.5,'150% lost after page reload')
+    require(enlarged['text']==baseline['text'],'different reading sample')
+    require(abs(enlarged['font']-baseline['font']*1.5)<0.1,'rendered font not enlarged')
+    p.screenshot(path=out/'reading-150.jpg',type='jpeg',quality=65)
+    require(facts(db)==page_state,'reading text altered game journal')
+    return dict(days=target,section=section,font100_px=baseline['font'],font150_px=enlarged['font'],
+                text_sha256=hashlib.sha256(enlarged['text'].encode()).hexdigest(),journal=page_state,
+                persisted_scale=computed_scale(p))
+
 def check(home,binary,chrome,auditor,seed,out):
     require(hashlib.sha256(auditor.read_bytes()).hexdigest()=='fb9d18002ec5c426f9fedba981d02cf7896c7a15290b2385fd3bb50705c88ec2','wrong audit module')
     spec=importlib.util.spec_from_file_location('reader189',auditor);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
@@ -18,19 +95,34 @@ def check(home,binary,chrome,auditor,seed,out):
                 m.match_feed(m.journal(db),api('/api/events?limit=5000'))
             match()
             b=pw.chromium.launch(executable_path=str(chrome),args=['--no-sandbox','--disable-dev-shm-usage','--disable-background-networking','--disable-gpu'])
-            p=b.new_page(viewport={'width':768,'height':850},locale='ru',reduced_motion='reduce');p.set_default_timeout(12000)
-            p.route('**/*',lambda r:r.continue_() if r.request.url.startswith((base+'/','data:','blob:')) else r.abort())
-            p.goto(base+'/#/settings');toggle=p.locator('#st-reading');toggle.wait_for()
-            require(toggle.get_attribute('aria-checked')=='false','reading mode not default off');toggle.focus();toggle.press('Enter')
-            p.locator('[data-scale="150"]').click();p.goto(base+'/#/people');lang=p.locator('#pp-language');lang.select_option('uk')
+            p=page_at(b,base);toggle=settings(p)
+            require(toggle.get_attribute('aria-checked')=='false' and computed_scale(p) is None,'reading mode not default off')
+            toggle.focus();toggle.press('Enter')
+            # Negative control: actually select another size and reload.
+            p.locator('[data-scale="125"]').click();p.reload()
+            expect(p.locator('[data-scale="125"]')).to_have_attribute('aria-pressed','true')
+            scale_control=computed_scale(p)
+            require(scale_control==1.25,'125% control lost after reload')
+            p.locator('[data-scale="150"]').click();p.reload()
+            expect(p.locator('[data-scale="150"]')).to_have_attribute('aria-pressed','true')
+            require(computed_scale(p)==1.5,'150% control lost after reload')
+            p.screenshot(path=out/'settings-150.jpg',type='jpeg',quality=65)
+            tab(p,'people');lang=p.locator('#pp-language');lang.select_option('uk')
             p.reload();lang.wait_for()
-            require(lang.input_value()=='uk' and p.locator('body').evaluate("el=>el.classList.contains('read182')"),'reading or locale not persisted')
+            scale_persisted=computed_scale(p)
+            require(lang.input_value()=='uk' and scale_persisted==1.5,'reading or locale not persisted')
             require(facts(db)==before,'UI preferences altered game');p.screenshot(path=out/'joint.jpg',type='jpeg',quality=65);b.close()
             api('/app/api/firstday/'+wid+'/advance',{});after=facts(db);match();api('/app/api/firstday/'+wid+'/advance',{})
             require(before['minute']+1440==after['minute'] and before['events']<after['events'] and facts(db)==after,'bad advance or duplicate')
         with server(binary,home,d) as base:
             api('/app/api/worlds/'+wid+'/open',{});match();require(facts(db)==after,'restart changed world')
-        return dict(seed=seed,before=before,after=after,empty_preset=True,reading150=True,locale='uk',preferences_no_game_writes=True,persisted=True,audit189_matches=3,shared_month_accepted=False)
+            b=pw.chromium.launch(executable_path=str(chrome),args=['--no-sandbox','--disable-dev-shm-usage','--disable-background-networking','--disable-gpu'])
+            p=page_at(b,base)
+            visible=inspect_reading(p,api,db,out)
+            b.close()
+        return dict(seed=seed,before=before,after=after,empty_preset=True,reading150=scale_persisted==1.5,
+                    scale_control=scale_control,scale_persisted=scale_persisted,rendered_text=visible,
+                    locale='uk',preferences_no_game_writes=True,persisted=True,audit189_matches=3,shared_month_accepted=False)
 if __name__=='__main__':
     a=argparse.ArgumentParser()
     for k in ('home','binary','chrome','auditor','out'):a.add_argument('--'+k,type=Path,required=True)

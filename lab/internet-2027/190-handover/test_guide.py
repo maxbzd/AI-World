@@ -1,4 +1,4 @@
-import copy,json,unittest
+import copy,json,subprocess,sys,unittest
 from handover import HERE,BASE,LEDGER,validate,lines
 from freeze import freeze
 class Guide(unittest.TestCase):
@@ -22,4 +22,28 @@ class Guide(unittest.TestCase):
     def test_status_fiction(self):self.change(lambda d:d['rows'][0].update(status='Готов в общей игре'))
     def test_mismatched_claim(self):self.change(lambda d:d['rows'][1].update(checks=d['rows'][2]['checks']))
     def test_render(self):self.assertEqual((HERE/'MAP.md').read_text(),'\n'.join(lines(self.doc))+'\n')
+    def cli(self,*args):
+        return subprocess.run([sys.executable,'-B',str(HERE/'handover.py'),*args],capture_output=True,text=True,cwd=HERE)
+    def test_documented_queries(self):
+        for query in ('164','клуб','КЛУБЫ','СКРЫТЫЕ','№164','№ 164','  № 164  '):
+            with self.subTest(query=query):
+                r=self.cli(query)
+                self.assertEqual(r.returncode,0,r.stderr)
+                self.assertIn('№164:',r.stdout)
+                self.assertEqual(r.stdout.count('№164:'),1)
+                self.assertNotIn('Traceback',r.stderr)
+    def test_empty_and_unknown_queries(self):
+        for q in ('',' ','№','№  ','неттакогозадания','999'):
+            with self.subTest(query=q):
+                r=self.cli(q)
+                self.assertNotEqual(r.returncode,0)
+                self.assertEqual(r.stdout,'')
+                self.assertNotIn('Traceback',r.stderr)
+    def test_documented_map_commands(self):
+        r=self.cli('--verify')
+        self.assertEqual(r.returncode,0,r.stderr)
+        self.assertIn('100 unique tasks',r.stdout)
+        r=self.cli('--map')
+        self.assertEqual(r.returncode,0,r.stderr)
+        self.assertEqual(r.stdout,(HERE/'MAP.md').read_text())
 if __name__=='__main__':unittest.main()
