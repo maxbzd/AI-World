@@ -33,7 +33,7 @@ def desktop(binary,home,data):
             with urlopen(req,timeout=45) as res: status=res.status; raw=res.read()
         except HTTPError as e: status=e.code; raw=e.read()
         if want is None: return status
-        need(status==want,f'{path}: {status} != {want}'); return json.loads(raw) if status==200 else None
+        need(status==want,f'{path}: {status} != {want}'); return (decode_event_json(raw) if path.startswith('/api/events?') else json.loads(raw)) if status==200 else None
     try:
         for _ in range(150):
             try: fetch('/app/api/ping'); break
@@ -46,11 +46,88 @@ def desktop(binary,home,data):
         try: proc.wait(timeout=10)
         except subprocess.TimeoutExpired: proc.kill();proc.wait()
 
-def match_feed(entries,page):
-    need(entries and len(page['events'])==len(entries),'incomplete feed')
-    actual=[(e['seq'],e['t'],e['kind'],e['subject']) for e in page['events']]
-    need(actual==[r[:4] for r in entries],'feed row mismatch')
-    need(page['last_seq']==page['head_seq']==entries[-1][0],'cursor mismatch')
+def decode_event_json(raw):
+    """Keep exact JSON numbers; reject ambiguous duplicate keys and non-JSON constants."""
+    def obj(pairs):
+        out={}
+        for key,value in pairs:
+            need(key not in out,'duplicate key in event JSON')
+            out[key]=value
+        return out
+    def bad_constant(_):
+        raise ValueError('non-finite event JSON number')
+    return json.loads(raw,parse_float=Decimal,object_pairs_hook=obj,parse_constant=bad_constant)
+
+def public_payload(raw):
+    """Replay-private discovery.event is excluded by the public event contract.
+    Every other field remains authoritative, including the discovery type and actor.
+    Derive the projection only from the stored event, not from any client fields.
+    """
+    value=decode_event_json(raw)
+    count=0
+    actions=value.get('actions') if isinstance(value,dict) else None
+    records=[value]+(actions if isinstance(actions,list) else [])
+    for record in records:
+        effects=record.get('effects') if isinstance(record,dict) else None
+        if not isinstance(effects,list): continue
+        for pair in effects:
+            if not isinstance(pair,list) or len(pair)<2: continue
+            change=pair[1]
+            if isinstance(change,dict) and change.get('type')=='discovery' and 'event' in change:
+                del change['event']
+                count+=1
+    return value,count
+
+def same_json(expected,actual):
+    # Python's ordinary equality would regard booleans as integers and sometimes
+    # round distant integers to the same binary float. Compare exact JSON numbers
+    # as numbers (1 and 1.0 are equal), with bool/null/string distinguished.
+    if isinstance(expected,bool) or isinstance(actual,bool):
+        return type(expected) is type(actual) and expected==actual
+    if isinstance(expected,(int,float,Decimal)) and isinstance(actual,(int,float,Decimal)):
+        x,y=Decimal(str(expected)),Decimal(str(actual))
+        return x.is_finite() and y.is_finite() and x==y
+    if type(expected) is not type(actual): return False
+    if isinstance(expected,dict):
+        return expected.keys()==actual.keys() and all(same_json(v,actual[k]) for k,v in expected.items())
+    if isinstance(expected,list):
+        return len(expected)==len(actual) and all(same_json(x,y) for x,y in zip(expected,actual))
+    return expected==actual
+
+def match_feed(entries,page,*,head_seq=None,after=0):
+    need(isinstance(page,dict) and isinstance(page.get('events'),list),'malformed feed')
+    need(len(page['events'])==len(entries),'incomplete feed')
+    need(bool(entries) or (head_seq is not None and after==head_seq),'unexpected empty feed')
+    expected_head=entries[-1][0] if head_seq is None else head_seq
+    expected_last=entries[-1][0] if entries else after
+    need(type(page.get('head_seq')) is int and type(page.get('last_seq')) is int and
+         page['head_seq']==expected_head and page['last_seq']==expected_last,'cursor mismatch')
+    redactions=0
+    for row,event in zip(entries,page['events']):
+        need(isinstance(event,dict) and all(k in event for k in ('seq','t','kind','subject','payload')),
+             f'incomplete feed event at seq {row[0]}')
+        need(same_json(list(row[:4]),[event[k] for k in ('seq','t','kind','subject')]),
+             f'feed row mismatch at seq {row[0]}')
+        expected,count=public_payload(row[4])
+        need(same_json(expected,event['payload']),f'feed payload mismatch at seq {row[0]} ({row[2]})')
+        redactions+=count
+    return redactions
+
+def verify_feed(fetch,entries,limit=7):
+    need(bool(entries) and type(limit) is int and 1<=limit<=5000,'invalid feed verification')
+    head=entries[-1][0]
+    cursor=0
+    count=0
+    pages=0
+    for offset in range(0,len(entries),limit):
+        expected=entries[offset:offset+limit]
+        page=fetch(f'/api/events?after={cursor}&limit={limit}')
+        count+=match_feed(expected,page,head_seq=head,after=cursor)
+        cursor=expected[-1][0]
+        pages+=1
+    match_feed([],fetch(f'/api/events?after={cursor}&limit={limit}'),head_seq=head,after=cursor)
+    return {'events':len(entries),'pages':pages+1,'kinds':sorted({r[2] for r in entries}),
+            'replay_private_redactions':count}
 
 def cents(n):
     v=Decimal(str(n))*100
@@ -101,12 +178,17 @@ def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None,inputs=None):
     def cash(c):
         rs=c('/api/world')['residents']; return {r['id']:cents(r['cash_uah']) for r in rs}
     def openworld(c,w): c('/app/api/worlds/'+w+'/open',{})
+    out['full_feed_checks']={}
+    def full_feed(label,c,w,known):
+        need(journal(db(w))==known,f'{label}: pre-feed journal changed')
+        out['full_feed_checks'][label]=verify_feed(c,known)
+        need(journal(db(w))==known,f'{label}: feed changed journal')
     with desktop(binary,home,data) as (c,base):
         c('/app/api/worlds',{'residents':1,'name':'invalid'},400)
         need(not c('/app/api/worlds')['worlds'],'invalid world created')
         source=c('/app/api/worlds',{'name':'Audit source','seed':seed,'residents':10,'studio':False})['id']
         orig=journal(db(source)); need(orig and c('/api/world')['world_id']==source,'world mismatch')
-        match_feed(orig,c('/api/events?limit=5000'))
+        full_feed('fresh',c,source,orig)
         out['form_waitlist']={'read_status':c('/api/forms',want=None),'admission_tested':False,'positions_tested':False}
         wallets=cash(c)
         for candidate in wallets:
@@ -118,7 +200,7 @@ def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None,inputs=None):
         c('/app/api/worlds/'+source,want=400,method='DELETE');need(journal(db(source))==orig and c('/app/api/worlds')['current']==source,'refused active removal changed save')
         if out['form_waitlist']['read_status']!=200:
             out['violations'].append({'id':'waitlist-route-unavailable','http':out['form_waitlist']['read_status'],'owner':'component 104 not integrated'})
-        out['checks']+=['invalid refused','active removal refused','source world id','feed rows + cursor','read only']
+        out['checks']+=['invalid refused','active removal refused','source world id','full public feed + cursor','read only']
         opt=c('/app/api/worlds',{'name':'Audit deferred','seed':seed+1,'residents':10,'open':False})
         curr=c('/app/api/worlds')['current']
         if opt['opened']!=(curr==opt['id']):
@@ -143,7 +225,7 @@ def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None,inputs=None):
         need(cash(c)==after,'enqueuing charged before execution')
         after_queue=journal(db(copy));need(after_queue[:-1]==r and after_queue[-1][2]=='effects','missing turn source')
         check_turn(after_queue[-1],actor,pending)
-        need(c('/api/events?after='+str(r[-1][0]-1)+'&limit=1')['events'][0]['payload']==persisted,'cash event feed differs from local source')
+        full_feed('copy_queued',c,copy,after_queue)
         out['wallet']={'actor':actor,'before_minor':before[actor],'after_minor':after[actor],'source_seq':r[-1][0]}
         out['queue']={'queued_at':after_queue[-1][0],'requested':activity,'subject':'planning','immediate_charge':0}
         out['checks']+=['copy journal','wallet diff entire roster','money event target + amount','invalid target refused','queued not executed','invalid choice refused']
@@ -173,12 +255,15 @@ def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None,inputs=None):
     with desktop(binary,home,data) as (c,_):
         openworld(c,copy);need(cash(c)==after and journal(db(copy))==after_queue,'restart changed money or journal')
         need(c(f'/api/resident/{actor}')['personal']['pending']==pending,'restart lost pending choice')
+        full_feed('copy_restored',c,copy,after_queue)
         out['queue']['restart']=True
         out['queue']['queue_type']='next personal activity, not a marketplace waitlist'
         need(c(turn,{'choice':None})['personal']['pending'] is None,'cancel failed')
         need(cash(c)==after,'cancel charged')
         after_cancel=journal(db(copy));need(after_cancel[:-1]==after_queue,'cancel changed history');check_turn(after_cancel[-1],actor,None)
+        full_feed('copy_cancelled',c,copy,after_cancel)
         openworld(c,source);need(cash(c)==wallets and journal(db(source))==orig,'copy changed source')
+        full_feed('source_restored',c,source,orig)
         def fork(i):return c('/app/api/worlds/'+source+'/duplicate',{'name':f'Audit branch {i}','reseed':True})['id']
         with concurrent.futures.ThreadPoolExecutor(2) as pool: branches=list(pool.map(fork,(1,2)))
         need(len(set(branches))==2,'forks share ID')
@@ -188,6 +273,7 @@ def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None,inputs=None):
             seeds.append(json.loads(j[-1][4])['seed'])
             openworld(c,w);c('/api/run',{'days':7})
             later=journal(db(w));need(len(later)>len(j),'no later events')
+            full_feed(f'branch_{len(futures)+1}',c,w,later)
             futures.append(digest(later[len(j):]))
         comparison=c(f'/app/api/compare/{branches[0]}/{branches[1]}')
         need(comparison['shared']==len(wallets) and len(comparison['rows'])>=len(wallets),'incomplete matched cohort')
@@ -207,7 +293,7 @@ def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None,inputs=None):
         prior=journal(oldpath)
         with closing(sqlite3.connect(oldpath.resolve().as_uri()+'?mode=ro',uri=True)) as s, closing(sqlite3.connect(legacy)) as d:s.backup(d)
         with desktop(binary,home,data) as (c,_):
-            openworld(c,opt['id']);match_feed(prior,c('/api/events?limit=5000'));need(journal(legacy)==prior,'older journal changed on open')
+            openworld(c,opt['id']);full_feed('legacy_restored',c,opt['id'],prior)
             oldcash=cash(c);need(len(oldcash)==10,'older population')
         if inputs:out['dependency_checks']=readers(inputs,oldpath,seed)
         out['legacy']={'cli_sha256':sha(oldcli),'rows':len(prior),'digest':digest(prior),'reopened':True}
