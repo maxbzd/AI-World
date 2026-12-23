@@ -1,0 +1,19 @@
+{
+  "seed": 190073,
+  "width": 390,
+  "chromium": "158.0.8127.0",
+  "before": {
+    "minute": 0,
+    "events": 32,
+    "journal_sha256": "65a293e619ff65aac3e8f76982d26b21421d29eace13211c3183e08caeb97eee"
+  },
+  "after": {
+    "minute": 1440,
+    "events": 49,
+    "journal_sha256": "8fa212583fece398ef0795edf3fdc9bc4e31e3d5d40df09833f407f67943e325"
+  },
+  "invalid_population_refused": true,
+  "roster": 10,
+  "reopen_same": true,
+  "exe_sha256": "1a7e349827c277d34bdbf1c16d77dcaeef20e47ebe515ef43ad5e876f99b5e5e"
+}
