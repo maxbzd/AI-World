@@ -130,6 +130,27 @@ def check_uninstalled(install,shortcut,records,db,previous_hash):
     require(db.is_file() and filehash(db)==previous_hash,"uninstall changed save")
 
 
+def wait_for_removal(install, shortcut, db, previous_hash, *, timeout=30, interval=.25):
+    # Inno's temporary uninstall clone can delete a file between listdir and lstat.
+    # A raced scan is INCONCLUSIVE, never an empty tree. Only retry that specific
+    # exception while waiting; do not swallow access or inventory validation errors.
+    deadline=time.monotonic()+timeout
+    consecutive=0
+    while time.monotonic()<deadline:
+        try:
+            absent=not inventory(install) and not shortcut.exists() and not shortcut.is_symlink() and not windows_registration()
+            consecutive=consecutive+1 if absent else 0
+        except FileNotFoundError:
+            consecutive=0
+        if consecutive>=2:
+            break
+        time.sleep(interval)
+    else:
+        raise RuntimeError("uninstall did not produce a stable clean receipt before deadline")
+    # A final independent observation (including the save hash) stays strict.
+    check_uninstalled(install,shortcut,windows_registration(),db,previous_hash)
+
+
 def play(exe, portable, profile, sha, version, saved=None):
     port = 19189 if portable else 19188
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -224,12 +245,7 @@ def accept(folder,version,sha,pin):
         db=profile/"worlds"/saved[0]/"world.db"
         before=filehash(db)
         subprocess.run([str(install/"unins000.exe"),*params],check=True,timeout=120)
-        # The Inno clone deletes its original EXE asynchronously. Wait for the entire receipt.
-        deadline=time.monotonic()+30
-        while time.monotonic()<deadline:
-            if not inventory(install) and not shortcut.exists() and not windows_registration():break
-            time.sleep(.25)
-        check_uninstalled(install,shortcut,windows_registration(),db,before)
+        wait_for_removal(install,shortcut,db,before)
         unchanged()
         return dict(commit=sha,version=version,manifest_sha256=pin,portable=last,installed=saved,
                     unchanged_control_profiles=2,exact_install_inventory=True,clean_uninstall_receipt=True,
