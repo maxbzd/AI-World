@@ -160,6 +160,8 @@ pub enum WakeReason {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Primitive {
     Leisure { #[serde(flatten)] choice: crate::life::Choice },
+    /// Internal autonomous action; requires a matching innovation receipt.
+    LocalMethod { action: crate::innovation::Operation },
     Society {
         #[serde(flatten)]
         action: crate::society::Action,

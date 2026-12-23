@@ -219,6 +219,9 @@ impl Sim {
     }
 
     fn emit(&mut self, t: SimTime, ev: Event) -> Result<()> {
+        if let Event::ActionResolved { id, actions, .. } = &ev {
+            crate::innovation::check(&self.world, *id, t, actions)?;
+        }
         self.store.append(t, &ev)?;
         self.world.apply(t, &ev);
         if let Event::ActionResolved { id, actions, .. } = &ev {

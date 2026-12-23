@@ -60,9 +60,28 @@ fn public_effects(payload: &mut Value) {
             // Provenance minute pointers and recipe-user attribution are internal
             // replay evidence. Leave the ordinary action and its real costs.
             if let Some(obj)=action.as_object_mut() {
-                if let Some(receipt)=obj.remove("innovation")
-                    && receipt.get("op").and_then(Value::as_str)==Some("use") {
-                    obj.insert("note".into(),json!("Местная учебная методика"));
+                let receipt = obj.remove("innovation");
+                let mut used = receipt.as_ref().and_then(|r| r.get("op"))
+                    .and_then(Value::as_str) == Some("use");
+                if let Some(primitive) = obj.get("primitive")
+                    && primitive.get("kind").and_then(Value::as_str) == Some("local_method")
+                {
+                    let operation = &primitive["action"];
+                    let projected = match operation["op"].as_str() {
+                        Some("use") => {
+                            used = true;
+                            let choice = &operation["choice"];
+                            json!({"kind":"leisure", "activity":choice["activity"],
+                                "subject":choice["subject"], "who":choice["who"], "text":choice["text"]})
+                        }
+                        Some("build" | "steward") =>
+                            json!({"kind":"improvise", "wish":obj.get("note")}),
+                        _ => json!({"kind":"noop"}),
+                    };
+                    obj.insert("primitive".into(), projected);
+                }
+                if used {
+                    obj.insert("note".into(), json!("Местная учебная методика"));
                 }
             }
             redact(action);

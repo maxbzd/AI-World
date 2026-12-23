@@ -54,6 +54,15 @@ pub enum Receipt {
     Use { owner: u32, from: Format },
     Steward,
 }
+/// The kind of action is independent of its optional evidence field in the
+/// event envelope. Removing the receipt cannot silently turn this into leisure.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Operation {
+    Build,
+    Use { choice: Choice },
+    Steward,
+}
 #[derive(Default, Clone, Debug, Serialize)]
 struct Visits {
     last: Option<SimTime>,
@@ -191,24 +200,26 @@ fn new_method(w: &World, r: &Resident, t: SimTime) -> Option<(Method, [SimTime; 
     }
     None
 }
+const STEWARD_NOTE: &str = "Проверить работу востребованной местной методики";
+const BUILD_NOTE: &str = "Собрать местный инструмент: ";
+const USE_NOTE: &str = "Местная методика №";
+
 fn author_action(id: u32, receipt: Receipt) -> ResolvedAction {
-    let (text, minutes) = match &receipt {
+    let (text, minutes, op) = match &receipt {
         Receipt::Build { method, .. } => (
             format!(
-                "Собрать местный инструмент: {} ({} → {})",
+                "{BUILD_NOTE}{} ({} → {})",
                 title(&method.subject).unwrap_or("обучение"),
                 method.from.name(),
                 method.to.name()
             ),
             BUILD,
+            Operation::Build,
         ),
-        Receipt::Steward => (
-            "Проверить работу востребованной местной методики".to_string(),
-            STEWARD,
-        ),
+        Receipt::Steward => (STEWARD_NOTE.into(), STEWARD, Operation::Steward),
         Receipt::Use { .. } => unreachable!(),
     };
-    let mut a = ResolvedAction::new(Primitive::Improvise { wish: text.clone() });
+    let mut a = ResolvedAction::new(Primitive::LocalMethod { action: op });
     a.ok = true;
     a.note = text;
     a.minutes = minutes;
@@ -232,8 +243,10 @@ fn session<'a>(
     subject: &str,
     target: Format,
 ) -> Option<&'a Entry> {
-    let Primitive::Leisure { choice } = &a.primitive else {
-        return None;
+    let choice = match &a.primitive {
+        Primitive::Leisure { choice }
+        | Primitive::LocalMethod { action: Operation::Use { choice } } => choice,
+        _ => return None,
     };
     if !a.ok
         || choice.who != 0
@@ -369,17 +382,90 @@ pub fn choose(
             continue;
         }
         if let Some(owner) = owner {
-            a.innovation = Some(Receipt::Use { owner, from });
-            a.note = format!("Местная методика №{owner} · {}", a.note);
+            mark_use(&mut a, c, owner, from);
         }
         return Some(a);
     }
     None
 }
 
+fn mark_use(a: &mut ResolvedAction, choice: Choice, owner: u32, from: Format) {
+    a.primitive = Primitive::LocalMethod { action: Operation::Use { choice } };
+    a.innovation = Some(Receipt::Use { owner, from });
+    a.note = format!("{USE_NOTE}{owner} · {}", a.note);
+}
+
+// The earlier, unmerged experiment recorded the ordinary primitive together
+// with its receipt. The exact same effects and evidence are still required.
+// This conversion is validation-only; do not rewrite historical event rows.
+fn legacy(mut a: ResolvedAction) -> ResolvedAction {
+    match &a.primitive {
+        Primitive::LocalMethod { action: Operation::Build | Operation::Steward } => {
+            a.primitive = Primitive::Improvise { wish: a.note.clone() };
+        }
+        Primitive::LocalMethod { action: Operation::Use { choice } } => {
+            a.primitive = choice.primitive();
+        }
+        _ => {}
+    }
+    a
+}
+fn matches_action(a: &ResolvedAction, expected: ResolvedAction) -> bool {
+    if matches!(&a.primitive, Primitive::LocalMethod { .. }) {
+        a == &expected
+    } else {
+        a == &legacy(expected)
+    }
+}
+
+/// Recognize previous-format actions whose receipt disappeared. A name alone
+/// is not a marker: Improvise cannot produce the exact Busy/energy bundle,
+/// and ordinary book/video/practice sessions have no sourced-note prefix.
+/// Keep old worlds and self-help readable without making user text reserved.
+fn legacy_without_receipt(w: &World, id: u32, t: SimTime, a: &ResolvedAction) -> bool {
+    match &a.primitive {
+        Primitive::Improvise { wish } if a.ok && wish == &a.note => {
+            let minutes = if wish == STEWARD_NOTE {
+                STEWARD
+            } else if wish.starts_with(BUILD_NOTE)
+                && life::SUBJECTS.iter().any(|(_, name, ..)| {
+                    [Format::Book, Format::Video, Format::Practice]
+                        .into_iter().any(|from| [Format::Book, Format::Video, Format::Practice]
+                            .into_iter().any(|to| from != to && *wish ==
+                                format!("{BUILD_NOTE}{name} ({} → {})", from.name(), to.name())))
+                })
+            {
+                BUILD
+            } else {
+                return false;
+            };
+            a.minutes == minutes && a.price.is_none() && a.follow_origin.is_none()
+                && a.effects == vec![(id, life::delta(Change::Busy)),
+                    (id, Delta::Stat { stat: Stat::Energy, d: -2. })]
+        }
+        Primitive::Leisure { choice } if choice.who == 0 && choice.text.is_empty()
+            && Format::parse(&choice.activity).is_some() && title(&choice.subject).is_some() =>
+        {
+            let Some((raw_owner, _)) = a.note.strip_prefix(USE_NOTE)
+                .and_then(|s| s.split_once(" · ")) else { return false; };
+            let Ok(owner) = raw_owner.parse::<u32>() else { return false; };
+            let Some(r) = w.residents.get(&id) else { return false; };
+            let Some(format) = Format::parse(&choice.activity) else { return false; };
+            if session(a, id, t, &choice.subject, format).is_none() { return false; }
+            let mut expected = ResolvedAction::new(choice.primitive());
+            life::resolve(w, r, t, r.cash_minor, choice, &mut expected);
+            expected.note = format!("{USE_NOTE}{owner} · {}", expected.note);
+            a == &expected
+        }
+        _ => false,
+    }
+}
+
 pub fn check(w: &World, id: u32, t: SimTime, actions: &[ResolvedAction]) -> Result<()> {
     for a in actions {
         let Some(receipt) = &a.innovation else {
+            ensure!(!matches!(&a.primitive, Primitive::LocalMethod { .. })
+                && !legacy_without_receipt(w, id, t, a), "missing innovation receipt");
             continue;
         };
         ensure!(actions.len() == 1, "mixed innovation receipt");
@@ -394,7 +480,7 @@ pub fn check(w: &World, id: u32, t: SimTime, actions: &[ResolvedAction]) -> Resu
                     new_method(w, r, t).as_ref() == Some(&(method.clone(), *p)),
                     "duplicate or unsupported recipe"
                 );
-                ensure!(a == &author_action(id, receipt.clone()), "wrong setup cost");
+                ensure!(matches_action(a, author_action(id, receipt.clone())), "wrong setup cost or operation");
             }
             Receipt::Steward => {
                 let x = w
@@ -406,7 +492,7 @@ pub fn check(w: &World, id: u32, t: SimTime, actions: &[ResolvedAction]) -> Resu
                     x.city == r.city
                         && x.sustained(t)
                         && !x.stewardship.is_some_and(|s| t.0 - s.0 < 28 * MIN_PER_DAY)
-                        && a == &author_action(id, receipt.clone()),
+                        && matches_action(a, author_action(id, receipt.clone())),
                     "unsupported stewardship"
                 );
             }
@@ -432,9 +518,8 @@ pub fn check(w: &World, id: u32, t: SimTime, actions: &[ResolvedAction]) -> Resu
                 };
                 let mut expected = ResolvedAction::new(c.primitive());
                 life::resolve(w, r, t, r.cash_minor, &c, &mut expected);
-                expected.note = format!("Местная методика №{owner} · {}", expected.note);
-                expected.innovation = Some(receipt.clone());
-                ensure!(a == &expected, "changed result or effects");
+                mark_use(&mut expected, c, *owner, *from);
+                ensure!(matches_action(a, expected), "changed operation, result or effects");
                 ensure!(
                     !x.last_use.get(&id).is_some_and(|s| day(*s) >= day(t)),
                     "duplicate use"
