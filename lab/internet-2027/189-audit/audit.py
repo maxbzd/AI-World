@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Black-box audit of local fictional R6. Never pass an existing player profile."""
+import argparse, concurrent.futures, hashlib, json, os, socket, sqlite3, subprocess, tempfile, time
+from contextlib import contextmanager, closing
+from decimal import Decimal
+from pathlib import Path
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+
+def need(ok, name):
+    if not ok: raise ValueError(name)
+
+def digest(x):
+    return hashlib.sha256(json.dumps(x,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+
+def sha(p):
+    with p.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
+
+def journal(path):
+    with closing(sqlite3.connect(path.resolve().as_uri()+'?mode=ro',uri=True)) as db:
+        return db.execute('select seq,t,kind,subject,payload from events order by seq').fetchall()
+
+@contextmanager
+def desktop(binary,home,data):
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1',0)); port=sock.getsockname()[1]
+    base=f'http://127.0.0.1:{port}'
+    proc=subprocess.Popen([binary,'--no-browser','--data',data,'--port',str(port)],env={**os.environ,'AIWORLD_HOME':str(home),'TOKIO_WORKER_THREADS':'2'},cwd=home,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    def fetch(path,payload=None,want=200,method=None):
+        req=Request(base+path,method=method,data=json.dumps(payload).encode() if payload is not None else None,headers={'Content-Type':'application/json','X-AIWorld':'1'})
+        try:
+            with urlopen(req,timeout=45) as res: status=res.status; raw=res.read()
+        except HTTPError as e: status=e.code; raw=e.read()
+        need(status==want,f'{path}: {status} != {want}'); return json.loads(raw) if status==200 else None
+    try:
+        for _ in range(150):
+            try: fetch('/app/api/ping'); break
+            except URLError:
+                need(proc.poll() is None,'desktop exited'); time.sleep(.05)
+        else: raise TimeoutError('desktop startup')
+        yield fetch,base
+    finally:
+        proc.terminate()
+        try: proc.wait(timeout=10)
+        except subprocess.TimeoutExpired: proc.kill();proc.wait()
+
+def match_feed(entries,page):
+    need(entries and len(page['events'])==len(entries),'incomplete feed')
+    actual=[(e['seq'],e['t'],e['kind'],e['subject']) for e in page['events']]
+    need(actual==[r[:4] for r in entries],'feed row mismatch')
+    need(page['last_seq']==page['head_seq']==entries[-1][0],'cursor mismatch')
+
+def cents(n):
+    v=Decimal(str(n))*100
+    need(v==v.to_integral_value(),'fraction of kopeck')
+    return int(v)
+
+def check_wallet(before,after,actor,delta):
+    need(before.keys()==after.keys() and actor in before,'roster changed')
+    need(all(after[k]-before[k]==(delta if k==actor else 0) for k in before),'cash mismatch')
+
+def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None):
+    data=tmp/'data';data.mkdir()
+    (data/'settings.json').write_text('{"mode":"mock","check_updates":false}')
+    out={'seed':seed,'binary_sha256':sha(binary),'violations':[],'checks':[]}
+    def db(w): return data/'worlds'/w/'world.db'
+    def cash(c):
+        rs=c('/api/world')['residents']; return {r['id']:cents(r['cash_uah']) for r in rs}
+    def openworld(c,w): c('/app/api/worlds/'+w+'/open',{})
+    with desktop(binary,home,data) as (c,base):
+        c('/app/api/worlds',{'residents':1,'name':'invalid'},400)
+        need(not c('/app/api/worlds')['worlds'],'invalid world created')
+        source=c('/app/api/worlds',{'name':'Audit source','seed':seed,'residents':10,'studio':False})['id']
+        orig=journal(db(source)); need(orig and c('/api/world')['world_id']==source,'world mismatch')
+        match_feed(orig,c('/api/events?limit=5000'))
+        wallets=cash(c)
+        for candidate in wallets:
+            card=c(f'/api/resident/{candidate}')
+            if card['personal']['enabled']:break
+        else:raise ValueError('no available resident')
+        actor=candidate
+        need(journal(db(source))==orig,'view or dossier wrote events')
+        out['checks']+=['invalid refused','source world id','feed rows + cursor','read only']
+        opt=c('/app/api/worlds',{'name':'Audit deferred','seed':seed+1,'residents':10,'open':False})
+        curr=c('/app/api/worlds')['current']
+        if opt['opened']!=(curr==opt['id']):
+            out['violations'].append({'id':'opened-receipt','opened':opt['opened'],'selected_new':curr==opt['id']})
+        need(curr==source,'deferred creation switched worlds')
+        copy=c('/app/api/worlds/'+source+'/duplicate',{'name':'Audit copy','reseed':False})['id']
+        need(copy!=source and journal(db(copy))==orig,'copy is not an exact journal')
+        openworld(c,copy)
+        before=cash(c);need(before==wallets,'copy roster or balance differs')
+        pay={'targets':[actor],'ops':[{'op':'add_cash','uah':12.34}],'note':'fictional audit'}
+        receipt=c('/api/god',pay); after=cash(c)
+        check_wallet(before,after,actor,1234)
+        r=journal(db(copy)); need(r[:-1]==orig and r[-1][2]=='god' and receipt['touched']==1,'missing cash source')
+        persisted=json.loads(r[-1][4])
+        need(persisted['targets']==[actor] and cents(persisted['ops'][0]['uah'])==1234,'receipt mismatch')
+        c('/api/god',{**pay,'targets':[999999]},400);need(journal(db(copy))==r,'invalid target changed save')
+        card=c(f'/api/resident/{actor}');activity=next(x['id'] for x in card['personal']['activities'] if x['id']=='book')
+        action={'activity':activity,'subject':'planning'}
+        turn=f'/api/resident/{actor}/turn'
+        c(turn,{'choice':{'activity':'audit-nonexistent'}},400); need(journal(db(copy))==r,'invalid choice changed save')
+        pending=c(turn,{'choice':action})['personal']['pending'];need(pending['activity']==activity and pending['subject']=='planning','turn not pending')
+        need(cash(c)==after,'enqueuing charged before execution')
+        after_queue=journal(db(copy));need(after_queue[:-1]==r and after_queue[-1][2]=='effects','missing turn source')
+        out['wallet']={'actor':actor,'before_minor':before[actor],'after_minor':after[actor],'source_seq':r[-1][0]}
+        out['queue']={'queued_at':after_queue[-1][0],'requested':activity,'subject':'planning','immediate_charge':0}
+        out['checks']+=['copy journal','wallet diff entire roster','money event target + amount','invalid target refused','queued not executed','invalid choice refused']
+        if chromium:
+            from playwright.sync_api import sync_playwright
+            with sync_playwright() as p:
+                browser=p.chromium.launch(executable_path=str(chromium),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-background-networking'])
+                try:
+                    pg=browser.new_page(viewport={'width':width,'height':870});pg.set_default_timeout(15000)
+                    pg.route('**/*',lambda rt:rt.continue_() if rt.request.url.startswith((base+'/','data:','blob:')) else rt.abort())
+                    pg.goto(base+'/menu/'); button=pg.locator('button[data-go="worlds"]').first;button.focus();button.press('Enter')
+                    row=pg.locator(f'[data-id="{copy}"]').first;row.wait_for()
+                    need('Audit copy' in row.inner_text(),'UI world mismatch')
+                    pg.screenshot(path=str(tmp/f'worlds-{width}.png'))
+                    row.locator('[data-a="play"]').click();pg.wait_for_url(base+'/**');pg.wait_for_selector('#play-tabs')
+                    need(c('/api/world')['world_id']==copy and journal(db(copy))==after_queue,'UI open changed journal/world')
+                    out['checks'].append(f'Chromium keyboard menu + open {width}px')
+                finally: browser.close()
+    with desktop(binary,home,data) as (c,_):
+        openworld(c,copy);need(cash(c)==after and journal(db(copy))==after_queue,'restart changed money or journal')
+        need(c(f'/api/resident/{actor}')['personal']['pending']==pending,'restart lost pending choice')
+        out['queue']['restart']=True
+        need(c(turn,{'choice':None})['personal']['pending'] is None,'cancel failed')
+        need(cash(c)==after,'cancel charged')
+        after_cancel=journal(db(copy));need(after_cancel[:-1]==after_queue,'cancel changed history')
+        openworld(c,source);need(cash(c)==wallets and journal(db(source))==orig,'copy changed source')
+        def fork(i):return c('/app/api/worlds/'+source+'/duplicate',{'name':f'Audit branch {i}','reseed':True})['id']
+        with concurrent.futures.ThreadPoolExecutor(2) as pool: branches=list(pool.map(fork,(1,2)))
+        need(len(set(branches))==2,'forks share ID')
+        seeds=[];futures=[]
+        for w in branches:
+            j=journal(db(w));need(j[:-1]==orig and j[-1][2]=='reseeded','branch did not preserve history')
+            seeds.append(json.loads(j[-1][4])['seed'])
+            openworld(c,w);c('/api/run',{'days':7})
+            later=journal(db(w));need(len(later)>len(j),'no later events')
+            futures.append(digest(later[len(j):]))
+        out['branch']={'seeds':seeds,'future_digests':futures,'source_rows':len(orig)}
+        if seeds[0]==seeds[1] and futures[0]==futures[1]:out['violations'].append({'id':'same-future','different_destinations':True})
+        need(journal(db(source))==orig,'fork changed source')
+        out['checks']+=['restart pending + cash','cancel no charge','source unchanged','fork provenance + actual run']
+    if oldcli:
+        legacy=db(opt['id'])
+        # This synthetic envelope is closed. Make an independent *older engine* DB in scratch,
+        # then replace only its placeholder, never a player save. Preserve the original as control.
+        oldpath=tmp/'baseline.db';pack=home/'data/world/kyiv-2019'
+        for args in (['new','--seed',str(seed+1),'--residents','10'],['run','--days','7']):
+            subprocess.run([oldcli,*args,'--db',oldpath,'--pack',pack],cwd=home,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+        prior=journal(oldpath)
+        with closing(sqlite3.connect(oldpath.resolve().as_uri()+'?mode=ro',uri=True)) as s, closing(sqlite3.connect(legacy)) as d:s.backup(d)
+        with desktop(binary,home,data) as (c,_):
+            openworld(c,opt['id']);match_feed(prior,c('/api/events?limit=5000'));need(journal(legacy)==prior,'older journal changed on open')
+            oldcash=cash(c);need(len(oldcash)==10,'older population')
+        out['legacy']={'cli_sha256':sha(oldcli),'rows':len(prior),'digest':digest(prior),'reopened':True}
+    return out
+
+if __name__=='__main__':
+    a=argparse.ArgumentParser();a.add_argument('--binary',required=True,type=Path);a.add_argument('--home',required=True,type=Path);a.add_argument('--seed',required=True,type=int);a.add_argument('--oldcli',type=Path);a.add_argument('--chromium',type=Path);a.add_argument('--width',type=int,choices=[390,768,1440],default=390);a.add_argument('--out',required=True,type=Path)
+    x=a.parse_args();x.out.mkdir(parents=True,exist_ok=False)
+    import shutil
+    with tempfile.TemporaryDirectory(prefix='isolated-',dir=x.out) as tmp:
+        tmp=Path(tmp);result=run(x.binary.resolve(),x.home.resolve(),tmp,x.seed,x.chromium,x.width,x.oldcli)
+        for img in tmp.glob('worlds-*.png'):shutil.copyfile(img,x.out/img.name)
+    (x.out/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+    print(json.dumps(result,ensure_ascii=False));raise SystemExit(2 if result['violations'] else 0)
