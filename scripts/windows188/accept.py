@@ -1,5 +1,7 @@
 """Native acceptance only in Windows Sandbox or a disposable hosted Windows runner."""
 import argparse
+import configparser
+import stat
 import json
 import os
 from pathlib import Path
@@ -28,6 +30,104 @@ def check_binary(path, version):
     text=subprocess.check_output(["powershell.exe","-NoProfile","-NonInteractive","-Command",
         "(Get-Item -LiteralPath $env:LAB188_FILE).VersionInfo.FileVersion"],env=env,text=True).strip()
     require(text in (version,version+".0"),"PE file version mismatch: "+text)
+
+
+INNO_REQUIRED = {"Lab188Identity.ini","unins000.exe","unins000.dat"}
+INNO_OPTIONAL = {"unins000.msg"}
+REGKEY = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{CA937DA2-163E-44D5-A008-3FC580B2BA67}_is1"
+
+
+def inventory(path):
+    # Do not follow symlinks / directory junctions. The accepted tree is freshly staged.
+    def regular(p):
+        st=p.lstat()
+        require(not stat.S_ISLNK(st.st_mode) and
+                not getattr(st,"st_file_attributes",0)&0x400, "redirected inventory path")
+        return st
+    if not path.exists():
+        require(not path.is_symlink(),"dangling inventory root")
+        return set()
+    require(stat.S_ISDIR(regular(path).st_mode),"not a directory")
+    files=set()
+    def fail_walk(error):
+        raise error
+    for current, dirs, names in os.walk(path, followlinks=False,onerror=fail_walk):
+        for d in dirs:
+            require(stat.S_ISDIR(regular(Path(current)/d).st_mode),"invalid inventory directory")
+        for name in names:
+            p=Path(current)/name
+            require(stat.S_ISREG(regular(p).st_mode),"invalid inventory file")
+            files.add(p.relative_to(path).as_posix())
+    return files
+
+
+def check_inventory(path, members, portable):
+    names=inventory(path)
+    wanted=set(members)
+    if not portable:
+        wanted.discard("portable.flag")
+    required=wanted if portable else wanted|INNO_REQUIRED
+    optional=set() if portable else INNO_OPTIONAL
+    require(required<=names<=required|optional,
+            f"inventory mismatch missing={sorted(required-names)} unexpected={sorted(names-(required|optional))}")
+    for n in wanted:
+        require(filehash(path/n)==members[n],"staged bytes differ: "+n)
+    if not portable:
+        p=configparser.ConfigParser(interpolation=None)
+        raw=(path/"Lab188Identity.ini").read_bytes()
+        p.read_string(raw.decode("utf-16" if raw.startswith((b"\xff\xfe",b"\xfe\xff")) else "utf-8-sig"))
+        require(p.get("identity","app",fallback="")=="AIWorld-Lab188-CA937DA2","wrong owner marker")
+
+
+def windows_registration():
+    import winreg
+    found=[]
+    # Explicit views: allow duplicate reads of an HKCU shared key, not HKLM installs.
+    for label,hive in (("HKCU",winreg.HKEY_CURRENT_USER),("HKLM",winreg.HKEY_LOCAL_MACHINE)):
+        for view in (winreg.KEY_WOW64_32KEY,winreg.KEY_WOW64_64KEY):
+            try:key=winreg.OpenKey(hive,REGKEY,0,winreg.KEY_READ|view)
+            except FileNotFoundError:continue
+            with key:
+                def read(name):
+                    try:return str(winreg.QueryValueEx(key,name)[0])
+                    except FileNotFoundError:return ""
+                row=dict(hive=label,install=read("InstallLocation"),uninstall=read("UninstallString").strip('"'),
+                         name=read("DisplayName"),version=read("DisplayVersion"))
+                if row not in found:found.append(row)
+    return tuple(found)
+
+
+def shell_programs():
+    p=subprocess.check_output(["powershell.exe","-NoProfile","-NonInteractive","-Command",
+        "[Environment]::GetFolderPath('Programs')"],text=True).strip()
+    require(p,"cannot resolve current user's Programs folder")
+    return Path(p)
+
+
+def shortcut_target(shortcut):
+    require(shortcut.is_file(),"missing shortcut")
+    env=dict(os.environ,LAB188_SHORTCUT=str(shortcut))
+    out=subprocess.check_output(["powershell.exe","-NoProfile","-NonInteractive","-Command",
+        "(New-Object -ComObject WScript.Shell).CreateShortcut($env:LAB188_SHORTCUT).TargetPath"],env=env,text=True).strip()
+    require(out,"shortcut has no target");return Path(out)
+
+
+def check_registration(install,shortcut,target,records,version):
+    require(shortcut.is_file() and target.resolve()==(install/EXE).resolve(),"wrong Lab188 shortcut")
+    require(len(records)==1,"installation registration missing, duplicated, or in wrong hive")
+    r=records[0]
+    require(r["hive"]=="HKCU" and r["name"] in (PRODUCT+" version "+version, PRODUCT+" "+version) and r["version"]==version and
+            Path(r["install"]).resolve()==install.resolve() and
+            Path(r["uninstall"]).resolve()==(install/"unins000.exe").resolve(),
+            "registration does not identify Lab188 path and version")
+
+
+def check_uninstalled(install,shortcut,records,db,previous_hash):
+    residual=inventory(install)
+    require(not residual,"leftover files: "+str(sorted(residual)))
+    require(not shortcut.exists() and not shortcut.is_symlink(),"leftover shortcut")
+    require(not records,"leftover registration")
+    require(db.is_file() and filehash(db)==previous_hash,"uninstall changed save")
 
 
 def play(exe, portable, profile, sha, version, saved=None):
@@ -91,17 +191,19 @@ def accept(folder,version,sha,pin):
     def unchanged():
         require(all(list(d.iterdir())==[d/"sentinel.test"] and (d/"sentinel.test").read_bytes()==nonce
                     for d in controls),"another channel's profile changed")
-    def check_tree(path):
-        for n,h in m["files"].items():
-            if n!="portable.flag": require(filehash(path/n)==h,"staged bytes differ: "+n)
+    shortcut=shell_programs()/(PRODUCT+".lnk")
+    require(not shortcut.exists() and not windows_registration(),"Lab188 already registered")
+    def check_tree(path,portable):
+        check_inventory(path,m["files"],portable)
         check_binary(path/EXE,version)
     with tempfile.TemporaryDirectory(prefix="lab188-native-") as temp:
         root=Path(temp)
         with zipfile.ZipFile(folder/ZIP) as z: z.extractall(root)
-        home=root/PRODUCT;check_tree(home); require((home/"portable.flag").is_file(),"missing portable marker")
+        home=root/PRODUCT;check_tree(home,True); require((home/"portable.flag").is_file(),"missing portable marker")
         first=play(home/EXE,True,home/"Lab188Data",sha,version)
         last=play(home/EXE,True,home/"Lab188Data",sha,version,first)
         require(not profile.exists(),"portable wrote installed profile");unchanged()
+        require(not shortcut.exists() and not windows_registration(),"portable wrote installed shortcut/registration")
         check_binary(folder/SETUP,version)
         params=["/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART"]
         # Existing unrelated folder with a generic Inno-looking filename: do not adopt it.
@@ -110,23 +212,28 @@ def accept(folder,version,sha,pin):
         refused=subprocess.run([str(folder/SETUP),*params],timeout=120)
         require(refused.returncode!=0 and list(install.iterdir())==[control] and
                 control.read_bytes()==b"fixture only; not an executable", "installer adopted unmanaged directory")
+        require(not shortcut.exists() and not windows_registration(),"refused installer registered itself")
         control.unlink();install.rmdir()
         saved=None
         for _ in range(2):
             subprocess.run([str(folder/SETUP),*params],check=True,timeout=180)
-            check_tree(install);require(not (install/"portable.flag").exists(),"installer included portable marker")
+            check_tree(install,False)
+            check_registration(install,shortcut,shortcut_target(shortcut),windows_registration(),version)
             saved=play(install/EXE,False,profile,sha,version,saved)
             unchanged()
         db=profile/"worlds"/saved[0]/"world.db"
         before=filehash(db)
         subprocess.run([str(install/"unins000.exe"),*params],check=True,timeout=120)
-        for _ in range(50):
-            if not (install/EXE).exists(): break
-            time.sleep(.1)
-        require(not (install/EXE).exists() and filehash(db)==before,"uninstall lost save or left application")
+        # The Inno clone deletes its original EXE asynchronously. Wait for the entire receipt.
+        deadline=time.monotonic()+30
+        while time.monotonic()<deadline:
+            if not inventory(install) and not shortcut.exists() and not windows_registration():break
+            time.sleep(.25)
+        check_uninstalled(install,shortcut,windows_registration(),db,before)
         unchanged()
         return dict(commit=sha,version=version,manifest_sha256=pin,portable=last,installed=saved,
-                    unchanged_control_profiles=2,unmanaged_install_refused=refused.returncode,
+                    unchanged_control_profiles=2,exact_install_inventory=True,clean_uninstall_receipt=True,
+                    unmanaged_install_refused=refused.returncode,
                     bytes={n:(folder/n).stat().st_size for n in (ZIP,SETUP)},
                     artifacts=m["artifacts"],retained_synthetic_save_sha256=before)
 
