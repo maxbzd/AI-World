@@ -28,9 +28,19 @@ Compression=lzma2
 SolidCompression=yes
 [Files]
 Source: "{#Stage}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+[INI]
+Filename: "{app}\Lab188Identity.ini"; Section: "identity"; Key: "app"; String: "AIWorld-Lab188-CA937DA2"; Flags: uninsdeleteentry uninsdeletesectionifempty uninsdeletefileifempty
 [Icons]
 Name: "{userprograms}\AI World Lab 188"; Filename: "{app}\AIWorld-Lab188.exe"
 [Code]
+function GetFileAttributesW(path: String): Cardinal;
+  external 'GetFileAttributesW@kernel32.dll stdcall';
+
+function IsReparsePoint(path: String): Boolean;
+begin
+  Result := DirExists(path) and ((GetFileAttributesW(path) and $400) <> 0);
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var dest, fixedDir: String;
 begin
@@ -39,6 +49,10 @@ begin
   Result := '';
   if CompareText(dest, fixedDir) <> 0 then
     Result := 'Lab 188 only installs in its own fixed directory.'
-  else if DirExists(dest) and not FileExists(dest + '\unins000.exe') then
+  else if IsReparsePoint(dest) or IsReparsePoint(ExtractFileDir(dest)) then
+    Result := 'Lab 188 refuses a redirected application directory.'
+  else if DirExists(dest) and
+    ((GetIniString('identity', 'app', '', dest + '\Lab188Identity.ini') <> 'AIWorld-Lab188-CA937DA2') or
+     (not FileExists(dest + '\unins000.exe'))) then
     Result := 'Lab 188 refuses an unmanaged existing directory.';
 end;
