@@ -1,0 +1,36 @@
+test_budget_rejects_negative (test_batch.BatchTests.test_budget_rejects_negative) ... ok
+test_checkpoint_not_just_present (test_batch.BatchTests.test_checkpoint_not_just_present) ... ok
+test_partial_invalid_output_never_published (test_batch.BatchTests.test_partial_invalid_output_never_published) ... ok
+test_reject_swapped_checkpoint (test_batch.BatchTests.test_reject_swapped_checkpoint) ... ok
+test_stale_lease_requires_reconciliation (test_batch.BatchTests.test_stale_lease_requires_reconciliation) ... ok
+test_timeout_retries_charged_independently (test_batch.BatchTests.test_timeout_retries_charged_independently) ... ok
+test_all_48_records_match_the_frozen_source (test_evidence_boundary.EvidenceBoundaryTests.test_all_48_records_match_the_frozen_source) ... ok
+test_invented_story_bounds (test_evidence_boundary.EvidenceBoundaryTests.test_invented_story_bounds) ... ok
+test_negative_eligibility_cannot_manufacture_live_apps (test_evidence_boundary.EvidenceBoundaryTests.test_negative_eligibility_cannot_manufacture_live_apps) ... ok
+test_plausible_story_not_from_this_run (test_evidence_boundary.EvidenceBoundaryTests.test_plausible_story_not_from_this_run) ... ok
+test_relabel_same_triple_as_eleven_new_seeds (test_evidence_boundary.EvidenceBoundaryTests.test_relabel_same_triple_as_eleven_new_seeds) ... ok
+test_reopen_clock_counters_detected (test_evidence_boundary.EvidenceBoundaryTests.test_reopen_clock_counters_detected) ... ok
+test_timing_not_reproducible_but_cannot_be_published_as_original (test_evidence_boundary.EvidenceBoundaryTests.test_timing_not_reproducible_but_cannot_be_published_as_original) ... ok
+test_truncated_positive_schema_rejected (test_evidence_boundary.EvidenceBoundaryTests.test_truncated_positive_schema_rejected) ... ok
+test_wrong_seed_in_holdout (test_evidence_boundary.EvidenceBoundaryTests.test_wrong_seed_in_holdout) ... ok
+test_absent_disorder (test_gate.NegativeControls.test_absent_disorder) ... ok
+test_bad_time (test_gate.NegativeControls.test_bad_time) ... ok
+test_empty_study (test_gate.NegativeControls.test_empty_study) ... ok
+test_fake_release (test_gate.NegativeControls.test_fake_release) ... ok
+test_false_green (test_gate.NegativeControls.test_false_green) ... ok
+test_hash (test_gate.NegativeControls.test_hash) ... ok
+test_imagined_accounts (test_gate.NegativeControls.test_imagined_accounts) ... ok
+test_incomplete (test_gate.NegativeControls.test_incomplete) ... ok
+test_missing_birth (test_gate.NegativeControls.test_missing_birth) ... ok
+test_missing_clock_boundary (test_gate.NegativeControls.test_missing_clock_boundary) ... ok
+test_no_replay (test_gate.NegativeControls.test_no_replay) ... ok
+test_off_founder (test_gate.NegativeControls.test_off_founder) ... ok
+test_real_control (test_gate.NegativeControls.test_real_control) ... ok
+test_repeated_world (test_gate.NegativeControls.test_repeated_world) ... ok
+test_swapped_header (test_gate.NegativeControls.test_swapped_header) ... ok
+test_wrong_catalog (test_gate.NegativeControls.test_wrong_catalog) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 0.013s
+
+OK
