@@ -61,7 +61,25 @@ def measure(binary,pack,seed,days,work):
     if dup.returncode!=2 or journal(file)!=before: raise RuntimeError("duplicate run changed original")
     if reopened!={"world":candidate["world"],"reading":candidate["reading"]}: raise RuntimeError("restart mismatch")
     if before!=journal(stock): raise RuntimeError("stock/candidate event rows differ")
+    # Independently select the source row in SQL; do not merely compare two reports
+    # implemented by the same function. Native event sequence need not order game time.
+    import contextlib
+    with contextlib.closing(o.db_open(file)) as db:
+        expected=db.execute("""
+            SELECT seq,t FROM events
+            WHERE kind='action_resolved'
+              AND EXISTS(SELECT 1 FROM json_each(events.payload,'$.actions') a
+                         WHERE json_type(a.value,'$.ok')='true')
+            ORDER BY t DESC,seq DESC LIMIT 1
+        """).fetchone()
+    expected_last={"seq":expected[0],"at_minute":expected[1]} if expected else None
     w=candidate["world"]
+    if w["last_carried_out"]!=expected_last:
+        raise RuntimeError("wrong latest successful event: "+str((w["last_carried_out"],expected_last)))
+    if expected_last is not None:
+        marker=f"№{expected_last['seq']}, минута {expected_last['at_minute']}"
+        if not all(marker in candidate["reading"][k] for k in ("comment","retelling")):
+            raise RuntimeError("source row reference absent from owner reading")
     if not (candidate["hero"]["born_seq"]<candidate["hero"]["portrait_seq"] and
             candidate["new_events"]>0 and candidate["model_completions"]==0 and
             sum(w["reflection_sources"].values())==w["event_counts"].get("reflected",0)):
@@ -71,7 +89,8 @@ def measure(binary,pack,seed,days,work):
         "stock_native_day_ms":round(stock_day,2),"candidate_native_day_ms":round(candidate["native_day_ms"],2),
         "whole_session_ms":round(wall,2),"peak_single_process_kib_linux":usage.ru_maxrss,
         "hero":candidate["hero"],"actions":w["actions_carried_out"],"reflections":w["reflection_sources"],
-        "new_events":candidate["new_events"],"reading":candidate["reading"],"model_calls":0,
+        "new_events":candidate["new_events"],"reading":candidate["reading"],"latest_successful_event_sql":expected_last,
+        "latest_event_and_reading_verified":True,"model_calls":0,
         "external_api_cost":candidate["provider_charge"],"vram_bytes":None}
 
 

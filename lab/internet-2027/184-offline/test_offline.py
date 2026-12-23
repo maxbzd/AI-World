@@ -99,6 +99,31 @@ class Contracts(unittest.TestCase):
             self.assertEqual((val["actions_seen"],val["actions_carried_out"]),(2,1))
             self.assertNotIn("PRIVATE-CONTENT",json.dumps(val))
             self.assertEqual(o.snapshot(path),val)
+    def test_last_successful_action_is_chronological_then_seq(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"out_of_order.sqlite"
+            with contextlib.closing(sqlite3.connect(path)) as c:
+                c.executescript("CREATE TABLE events(seq INTEGER,t INTEGER,kind TEXT,payload TEXT);CREATE TABLE llm_calls(kind TEXT,model TEXT);CREATE TABLE meta(key TEXT,value TEXT);")
+                c.execute("INSERT INTO events VALUES(1,0,'world_created',?)",(json.dumps({"seed":2}),))
+                c.execute("INSERT INTO meta VALUES('now','30')")
+                # Last seq and latest attempted minute are both *wrong*; use latest successful
+                # minute and highest seq when more than one successful row shares that minute.
+                data=[(3,20,[True]),(4,7,[True]),(5,20,[False,True]),(6,25,[False]),(7,8,[True])]
+                for seq,at,oks in data:
+                    c.execute("INSERT INTO events VALUES(?,?,'action_resolved',?)",
+                              (seq,at,json.dumps({"actions":[{"ok":ok} for ok in oks]})))
+                c.commit()
+                original=c.execute("SELECT * FROM events ORDER BY seq").fetchall()
+            actual=o.snapshot(path)
+            self.assertEqual(actual["last_carried_out"],{"seq":5,"at_minute":20})
+            self.assertEqual((actual["actions_seen"],actual["actions_carried_out"]),(6,4))
+            reading=o.render_reading(actual)
+            self.assertIn("№5, минута 20",reading["comment"])
+            self.assertIn("№5, минута 20",reading["retelling"])
+            self.assertNotIn("№7",reading["retelling"])
+            with contextlib.closing(o.db_open(path)) as c:
+                self.assertEqual(c.execute("SELECT * FROM events ORDER BY seq").fetchall(),original)
+
     def test_snapshot_uses_one_read_transaction(self):
         # A game may be progressing between queries. All report fields share a SQLite snapshot.
         queries=[]

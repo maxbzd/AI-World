@@ -184,7 +184,9 @@ def snapshot(db):
                 attempts += 1
                 if action["ok"] is True:
                     carried += 1
-                    last = {"seq": seq, "at_minute": at}
+                    # Native events can be appended out of game-time order. Ties use journal seq.
+                    if last is None or (at, seq) > (last["at_minute"], last["seq"]):
+                        last = {"seq": seq, "at_minute": at}
         calls = [{"kind": k, "engine": m, "rows": n} for k, m, n in con.execute(
             "SELECT kind,model,count(*) FROM llm_calls GROUP BY kind,model ORDER BY kind,model")]
         source = dict(con.execute("SELECT coalesce(json_extract(payload,'$.source'), 'unknown'),count(*) "
