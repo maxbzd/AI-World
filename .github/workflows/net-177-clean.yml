@@ -1,0 +1,118 @@
+name: "№177 · clean Linux replay"
+on:
+  push:
+    branches: [ai/net-177-interventions]
+    paths: ['.github/workflows/net-177-clean.yml']
+permissions:
+  contents: read
+concurrency:
+  group: net177-clean
+  cancel-in-progress: true
+env:
+  CARGO_BUILD_JOBS: '1'
+  CARGO_INCREMENTAL: '0'
+  CARGO_PROFILE_DEV_DEBUG: '0'
+  CARGO_PROFILE_TEST_DEBUG: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+  GIT_TERMINAL_PROMPT: '0'
+jobs:
+  replay:
+    if: github.repository == 'maxbzd/AI-World' && github.ref == 'refs/heads/ai/net-177-interventions'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: "Exact public source pins (no credentials, no cache)"
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/net177"
+          mkdir -p "$d/results"
+          git init "$d/repo"
+          cd "$d/repo"
+          git config core.autocrlf false
+          git remote add origin https://github.com/maxbzd/AI-World.git
+          git -c credential.helper= fetch --no-tags --depth=1 origin 95703e82863815aa4512b1409a7af2b155c036df 5143c31beab789177bd81056f7c53e9bfb8a7b09
+          git checkout --detach 95703e82863815aa4512b1409a7af2b155c036df
+          test "$(git rev-parse HEAD)" = 95703e82863815aa4512b1409a7af2b155c036df
+          test "$(git rev-parse HEAD^{tree})" = ffef7983b0fa1963a4c8fed5916f6f772de6abd2
+          test -z "$(git status --porcelain)"
+          git worktree add --detach "$d/august" 5143c31beab789177bd81056f7c53e9bfb8a7b09
+          test "$(git -C "$d/august" rev-parse HEAD)" = 5143c31beab789177bd81056f7c53e9bfb8a7b09
+          a="$d/august/lab/internet-2027/155-productcheck"
+          pins=$(python3 -c 'import json,sys;m=json.load(open(sys.argv[1]));s=m["selected_recipe"];print(" ".join([m["base"],m["catalog97"]["sha"],s["reported_final"],s["founding_recipe_pin"],*[v["sha"] for v in m["cohort"].values()]]))' "$a/manifest.json")
+          # Manifest values are pinned SHA-1 from audited #155 revision; reject malformed input.
+          for pin in $pins; do [[ "$pin" =~ ^[a-f0-9]{40}$ ]]; done
+          git -c credential.helper= fetch --no-tags --depth=1 origin $pins
+          git worktree add --detach "$d/catalog" 185d2e669735f689c3be99d30d9b14a8d69ce14c
+          git worktree add --detach "$d/owner" d4628f2e9638c673bafafc94709094516fcf796f
+          test "$(git -C "$d/catalog" rev-parse HEAD)" = 185d2e669735f689c3be99d30d9b14a8d69ce14c
+          test "$(git -C "$d/owner" rev-parse HEAD)" = d4628f2e9638c673bafafc94709094516fcf796f
+          test "$(git -C "$d/catalog" rev-parse HEAD^{tree})" = 53b018df01f9b15f61790aa468a54836fee23e2f
+          (cd "$d/owner"; python3 lab/internet-2027/154-ownership/joint_stage.py "$d/selected")
+          (cd "$d/august"; python3 "$a/core_mix.py" "$d/selected" "$d/mix")
+          git show -s --format='%H %T' HEAD
+          free -m; df -h "$d"
+      - name: "Clean build and native regression tests"
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/net177"
+          rustup toolchain install 1.100.1 --profile minimal
+          rustc +1.100.1 -Vv
+          cd "$d/repo"
+          cargo +1.100.1 build --locked -p aiworld-core -p aiworld-app --target-dir "$d/current-target"
+          cargo +1.100.1 test --locked -p aiworld-core --test digital177 --target-dir "$d/current-target" -- --test-threads=1
+          sha256sum "$d/current-target/debug/aiworld" "$d/current-target/debug/AIWorld"
+          (cd "$d/catalog"; cargo +1.100.1 build --locked -p aiworld-core --bin aiworld --target-dir "$d/catalog-target")
+          (cd "$d/mix"; cargo +1.100.1 build --locked -p aiworld-core --bin aiworld --target-dir "$d/mix-target")
+          sha256sum "$d/catalog-target/debug/aiworld" "$d/mix-target/debug/aiworld"
+      - name: "Real dependency saves and repeated CLI worlds"
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/net177"
+          cd "$d/repo"
+          l=lab/internet-2027/177-interventions
+          b="$d/current-target/debug/aiworld"
+          rc=0
+          python3 "$l/dependencies.py" "$b" "$d/catalog-target/debug/aiworld" "$d/mix-target/debug/aiworld" "$d/results/dependencies.json" || rc=1
+          for seed in 17701 17702 17703; do
+            python3 "$l/verify.py" "$b" --seed "$seed" --output "$d/results/world-$seed.json" || rc=1
+          done
+          python3 "$l/sponsor_control.py" "$b" "$d/results/sponsor.json" || rc=1
+          exit "$rc"
+      - name: "Actual R6 browser, isolated synthetic profiles"
+        if: success() || failure()
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/net177"
+          cd "$d/repo"
+          test -x "$d/current-target/debug/AIWorld"
+          python3 -m venv "$d/venv"
+          "$d/venv/bin/python" -m pip install --disable-pip-version-check --no-cache-dir playwright==1.62.0
+          "$d/venv/bin/python" -m playwright install --with-deps chromium
+          "$d/venv/bin/python" lab/internet-2027/177-interventions/browser.py "$d/current-target/debug/AIWorld" "$d/results/screens"
+      - name: "Public synthetic evidence in free job logs (no artifacts)"
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/net177/results"
+          shopt -s nullglob
+          for p in "$d"/*.json "$d"/screens/browser.json; do
+            printf '\n=== %s ===\n' "$(basename "$p")"
+            cat "$p"
+          done
+          if [[ -d "$d/screens" ]]; then
+            for p in "$d"/screens/*.jpg; do sha256sum "$p"; done
+            # A real, synthetic 390px screenshot permits visual inspection through ordinary logs.
+            # Printing only these two screens bounds log volume; no user data, cache, paid artifact or release.
+            for p in "$d"/screens/{preview,created}-390.jpg; do
+              if [[ -f "$p" ]]; then
+                printf '\n=== BEGIN JPEG %s ===\n' "$(basename "$p")"
+                base64 -w 960 "$p"
+                printf '=== END JPEG %s ===\n' "$(basename "$p")"
+              fi
+            done
+          fi
