@@ -104,6 +104,13 @@ def accept(folder,version,sha,pin):
         require(not profile.exists(),"portable wrote installed profile");unchanged()
         check_binary(folder/SETUP,version)
         params=["/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART"]
+        # Existing unrelated folder with a generic Inno-looking filename: do not adopt it.
+        install.mkdir(parents=True)
+        control=install/"unins000.exe"; control.write_bytes(b"fixture only; not an executable")
+        refused=subprocess.run([str(folder/SETUP),*params],timeout=120)
+        require(refused.returncode!=0 and list(install.iterdir())==[control] and
+                control.read_bytes()==b"fixture only; not an executable", "installer adopted unmanaged directory")
+        control.unlink();install.rmdir()
         saved=None
         for _ in range(2):
             subprocess.run([str(folder/SETUP),*params],check=True,timeout=180)
@@ -119,7 +126,9 @@ def accept(folder,version,sha,pin):
         require(not (install/EXE).exists() and filehash(db)==before,"uninstall lost save or left application")
         unchanged()
         return dict(commit=sha,version=version,manifest_sha256=pin,portable=last,installed=saved,
-                    unchanged_control_profiles=2,retained_synthetic_save_sha256=before)
+                    unchanged_control_profiles=2,unmanaged_install_refused=refused.returncode,
+                    bytes={n:(folder/n).stat().st_size for n in (ZIP,SETUP)},
+                    artifacts=m["artifacts"],retained_synthetic_save_sha256=before)
 
 
 if __name__=="__main__":
