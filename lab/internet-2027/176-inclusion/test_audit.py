@@ -2,40 +2,43 @@ import json, sqlite3, unittest
 from audit import audit, PREFIX
 
 
+def busy(i):return [i,{"type":"life","record":{"change":"busy"}}]
+
+
 class Audit(unittest.TestCase):
     def setUp(self):
         self.db=sqlite3.connect(":memory:")
         self.db.executescript("CREATE TABLE events(seq integer primary key,t,kind,payload); CREATE TABLE meta(key,value); INSERT INTO meta VALUES('now',1440)")
-        self.add({"type":"world_created","seed":1,"start":0,"pack_hash":2})
+        self.add({"type":"world_created","seed":1,"start":0,"pack_hash":8264747651685679731})
         for i in (1,2): self.add({"type":"born","id":i,"born":-16000000,"real":False,"profession":"builder","cash_minor":1000})
 
     def tearDown(self): self.db.close()
     def add(self,e,t=0):
         self.db.execute("INSERT INTO events(t,kind,payload) VALUES(?,?,?)",(t,e["type"],json.dumps(e)))
     def act(self,p,fx,ok=True):
-        self.add({"type":"action_resolved","id":1,"intent":PREFIX+"test","actions":[{"primitive":p,"effects":fx,"minutes":60,"ok":ok,"price":{"minor":100}}]},600)
+        self.add({"type":"action_resolved","id":1,"intent":PREFIX+"test","actions":[{"primitive":p,"effects":fx,"minutes":60,"ok":ok,"price":{"minor":100,"category":"transit_pass_month","tier":"budget"}}]},600)
     def test_no_show_is_not_a_meeting(self):
-        self.act({"kind":"meet","who":2},[[1,{"type":"relation","with":2,"d":-.03}]])
+        self.act({"kind":"meet","who":2},[[1,{"type":"relation","with":2,"d":-.03}],busy(1)])
         r=audit(self.db); self.assertEqual(r["routes"],{"meet:missed":1}); self.assertEqual(r["groups"]["all"]["met"],0)
     def test_success_requires_effect_not_ok(self):
-        self.act({"kind":"buy","category":"transit_pass_month"},[])
+        self.act({"kind":"buy","category":"transit_pass_month","tier":"budget","seller":None},[])
         with self.assertRaisesRegex(ValueError,"unsupported"):audit(self.db)
     def test_duplicate_pass_rejected(self):
-        fx=[[1,{"type":"cash","amount":-100}],[1,{"type":"gain_item","category":"transit_pass_month","valid_days":30}]]
-        self.act({"kind":"buy","category":"transit_pass_month"},fx);self.act({"kind":"buy","category":"transit_pass_month"},fx)
+        fx=[[1,{"type":"cash","amount":-100}],[1,{"type":"gain_item","category":"transit_pass_month","tier":"budget","valid_days":30}]]
+        self.act({"kind":"buy","category":"transit_pass_month","tier":"budget","seller":None},fx);self.act({"kind":"buy","category":"transit_pass_month","tier":"budget","seller":None},fx)
         with self.assertRaisesRegex(ValueError,"already owned"):audit(self.db)
     def test_wrong_debit_rejected(self):
-        self.act({"kind":"buy","category":"transit_pass_month"},[[1,{"type":"cash","amount":-99}],[1,{"type":"gain_item","category":"transit_pass_month","valid_days":30}]])
+        self.act({"kind":"buy","category":"transit_pass_month","tier":"budget","seller":None},[[1,{"type":"cash","amount":-99}],[1,{"type":"gain_item","category":"transit_pass_month","tier":"budget","valid_days":30}]])
         with self.assertRaisesRegex(ValueError,"debit"):audit(self.db)
     def test_two_debits_with_matching_sum_rejected(self):
-        self.act({"kind":"buy","category":"transit_pass_month"},[[1,{"type":"cash","amount":-80}],[1,{"type":"cash","amount":-20}],
-            [1,{"type":"gain_item","category":"transit_pass_month","valid_days":30}]])
+        self.act({"kind":"buy","category":"transit_pass_month","tier":"budget","seller":None},[[1,{"type":"cash","amount":-80}],[1,{"type":"cash","amount":-20}],
+            [1,{"type":"gain_item","category":"transit_pass_month","tier":"budget","valid_days":30}]])
         with self.assertRaisesRegex(ValueError,"one debit"):audit(self.db)
     def test_one_sided_meeting_rejected(self):
         self.act({"kind":"meet","who":2},[[2,{"type":"relation","with":1,"d":.1}]])
         with self.assertRaisesRegex(ValueError,"reciprocal"):audit(self.db)
     def test_unsuccessful_sale_cannot_take_money(self):
-        self.act({"kind":"buy","category":"transit_pass_month"},[[1,{"type":"cash","amount":-100}]],False)
+        self.act({"kind":"buy","category":"transit_pass_month","tier":"budget","seller":None},[[1,{"type":"cash","amount":-100}]],False)
         with self.assertRaisesRegex(ValueError,"refusal changed"):audit(self.db)
     def test_refuse_private_world(self):
         self.add({"type":"born","id":3,"real":True})
@@ -44,8 +47,57 @@ class Audit(unittest.TestCase):
         self.db.execute("DELETE FROM events WHERE kind='born'")
         with self.assertRaisesRegex(ValueError,"empty"):audit(self.db)
     def test_two_participants_one_meeting(self):
-        self.act({"kind":"meet","who":2},[[1,{"type":"relation","with":2,"d":.1}],[2,{"type":"relation","with":1,"d":.1}]])
+        self.act({"kind":"meet","who":2},[[1,{"type":"relation","with":2,"d":.1}],[2,{"type":"relation","with":1,"d":.1}],busy(1),busy(2)])
         r=audit(self.db); self.assertEqual(r["routes"],{"meet:effect":1});self.assertEqual(r["groups"]["all"]["met"],2)
+
+    def test_cashier_rejects_foreign_debit_and_extra_entitlement(self):
+        p={"kind":"buy","category":"transit_pass_month","tier":"budget","seller":None}
+        gain={"type":"gain_item","category":p["category"],"tier":"budget","valid_days":30}
+        for extra in [[2,{"type":"cash","amount":-100}],[2,gain]]:
+            with self.subTest(extra=extra):
+                self.act(p,[[1,{"type":"cash","amount":-100}],[1,gain],extra])
+                with self.assertRaisesRegex(ValueError,"only for the buyer"):audit(self.db)
+                self.db.execute("delete from events where kind='action_resolved'")
+    def test_granted_pass_must_match_tier_and_term(self):
+        for tier,days in [("premium",30),("budget",1),("budget",31)]:
+            with self.subTest(tier=tier,days=days):
+                self.act({"kind":"buy","category":"transit_pass_month","tier":"budget","seller":None},
+                         [[1,{"type":"cash","amount":-100}],[1,{"type":"gain_item","category":"transit_pass_month","tier":tier,"valid_days":days}]])
+                with self.assertRaisesRegex(ValueError,"tier|validity"):audit(self.db)
+                self.db.execute("delete from events where kind='action_resolved'")
+    def test_all_meetings_checked_even_after_good_witness(self):
+        p={"kind":"meet","who":2}; pair=[[1,{"type":"relation","with":2,"d":.1}],[2,{"type":"relation","with":1,"d":.1}]]
+        self.act(p,pair+[busy(1),busy(2)]); self.act(p,pair+[busy(1)])
+        with self.assertRaisesRegex(ValueError,"participant busy"):audit(self.db)
+    def test_no_show_busy_only_initiator(self):
+        for effects in [[],[busy(2)],[busy(1),busy(2)]]:
+            self.act({"kind":"meet","who":2},[[1,{"type":"relation","with":2,"d":-.03}]]+effects)
+            with self.assertRaisesRegex(ValueError,"participant busy"):audit(self.db)
+            self.db.execute("delete from events where kind='action_resolved'")
+    def test_direct_is_distinct_from_emitted_per_effect_origin(self):
+        self.add({"type":"action_resolved","intent":"test","id":1,"actions":[{"primitive":{"kind":"leisure"},"ok":True,
+            "effects":[[2,{"type":"message","to":1}],[2,{"type":"message","to":1}],[1,{"type":"post"}]]}]})
+        self.add({"type":"effects","id":1,"effects":[[2,{"type":"message","to":1}]]})
+        gr=audit(self.db)["groups"]
+        self.assertEqual((gr["all"]["direct_messages"],gr["all"]["emitted_messages"],gr["all"]["posts"]),(0,3,1))
+        self.assertEqual((gr["direct_plus_posts:0-1"]["n"],gr["emitted_plus_posts:2+"]["n"]),(2,1))
+        self.assertEqual(gr["emitted_plus_posts:2+"]["posts"],0)
+    def test_legacy_provenance_checked_against_separate_exact_twin(self):
+        reference=sqlite3.connect(":memory:")
+        self.addCleanup(reference.close); self.db.commit(); self.db.backup(reference)
+        self.db.execute("update events set payload=json_remove(payload,'$.real') where kind='born'")
+        with self.assertRaisesRegex(ValueError,"unknown legacy provenance"):audit(self.db)
+        self.assertEqual(audit(self.db,reference)["groups"]["all"]["n"],2)
+        self.db.execute("update events set payload=json_set(payload,'$.cash_minor',1001) where seq=2")
+        with self.assertRaisesRegex(ValueError,"reference journal mismatch"):audit(self.db,reference)
+    def test_unmarked_twin_cannot_attest_to_legacy_birth(self):
+        self.db.execute("update events set payload=json_remove(payload,'$.real') where kind='born'")
+        with self.assertRaisesRegex(ValueError,"reference is not explicitly fictional"):audit(self.db,self.db)
+    def test_explicit_real_or_null_never_overridden(self):
+        for value in [True,None,0]:
+            self.add({"type":"born","id":3,"real":value})
+            with self.assertRaisesRegex(ValueError,"not an explicitly fictional"):audit(self.db,self.db)
+            self.db.execute("delete from events where seq=4")
 
 
 if __name__=="__main__": unittest.main()

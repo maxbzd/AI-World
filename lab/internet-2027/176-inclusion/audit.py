@@ -3,6 +3,7 @@ import argparse
 import collections
 import hashlib
 import json
+import itertools
 import sqlite3
 from pathlib import Path
 
@@ -10,7 +11,7 @@ PREFIX = "Без сети · "
 D = 1440
 KEYS = ("sleep_explicit_min", "work_label_days", "employee_pay_minor", "met", "book", "pass",
         "creator_income_minor", "dividends_minor", "creative_work_minor", "extra_pay_minor",
-        "try_meet", "try_book", "try_pass", "attempts", "missed", "refused", "minutes", "cost_minor", "posts", "outgoing_messages")
+        "try_meet", "try_book", "try_pass", "attempts", "missed", "refused", "minutes", "cost_minor", "posts", "direct_messages", "emitted_messages")
 
 
 def require(condition, reason):
@@ -18,18 +19,48 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
-def report(path):
+def open_closed(path):
     path = Path(path).resolve(strict=True)
     if any(Path(str(path)+s).exists() for s in ("-wal", "-journal")):
         raise ValueError("Close/checkpoint the profile before analysing it")
-    c = sqlite3.connect(path.as_uri()+"?mode=ro&immutable=1", uri=True)
+    return sqlite3.connect(path.as_uri()+"?mode=ro&immutable=1", uri=True)
+
+def report(path, synthetic_reference=None):
+    c = open_closed(path)
+    ref = None
     try:
-        return audit(c)
+        if synthetic_reference is not None:
+            ref = open_closed(synthetic_reference)
+        return audit(c, ref)
     finally:
+        if ref is not None: ref.close()
         c.close()
 
 
-def audit(c):
+def verify_fictional(c, reference):
+    """Missing legacy flag is unknown, never consent. Only accept an exact synthetic twin."""
+    missing = False
+    for (raw,) in c.execute("SELECT payload FROM events WHERE kind='born'"):
+        birth = json.loads(raw)
+        if 'real' not in birth: missing = True
+        else: require(birth['real'] is False, "excluded: not an explicitly fictional world")
+    if not missing and reference is None: return
+    require(reference is not None, "unknown legacy provenance: an explicitly fictional matching reference journal is required")
+    rows = "SELECT seq,t,kind,payload FROM events ORDER BY seq"
+    for a,b in itertools.zip_longest(c.execute(rows),reference.execute(rows)):
+        require(a is not None and b is not None and a[:3]==b[:3], "reference journal mismatch")
+        x,y=json.loads(a[3]),json.loads(b[3])
+        if a[2]=="born":
+            require(y.get("real") is False, "reference is not explicitly fictional")
+            x.setdefault("real",False)
+        require(json.dumps(x,sort_keys=True)==json.dumps(y,sort_keys=True), "reference journal mismatch")
+    q="SELECT value FROM meta WHERE key='now'"
+    require(c.execute(q).fetchone()==reference.execute(q).fetchone(), "reference time mismatch")
+
+
+
+def audit(c, reference=None):
+    verify_fictional(c, reference)
     end = int(c.execute("SELECT value FROM meta WHERE key='now'").fetchone()[0])
     people, journals, trace, seen = {}, hashlib.sha256(), [], collections.Counter()
     first = None
@@ -44,8 +75,6 @@ def audit(c):
                 raise ValueError("mixed roots")
             first = (e["seed"], e["start"], e["pack_hash"])
         elif k == "born":
-            if e["real"]:
-                raise ValueError("excluded: not an entirely fictional world")
             people[e["id"]] = dict(age=max(0,int((t-e["born"])/(365.25*D))), job=e["profession"],
                                    schedule=(e.get("occupation") or {}).get("schedule"), cash=e["cash_minor"],
                                    devices=collections.defaultdict(list), workdays=set(), founder=False,
@@ -79,8 +108,9 @@ def audit(c):
                 typ=delta["type"]; row=people[i]
                 if typ=="found_business" or (typ=="stake" and delta.get("pct",0)>0): row["founder"]=True
                 if typ=="post": row["keys"]["posts"]+=1
+                if typ=="message": row["keys"]["emitted_messages"]+=1
                 if typ=="message" and kind=="message" and a["ok"] and i==actor:
-                    row["keys"]["outgoing_messages"]+=1
+                    row["keys"]["direct_messages"]+=1
                 if typ=="life":
                     rec=delta["record"]
                     if rec["change"]=="week":
@@ -100,15 +130,28 @@ def audit(c):
                     if offline and delta["category"]=="transit_pass_month" and i==actor:
                         if any(b<=t and (days==0 or t-b<days*D) for b,days in row["devices"]["transit_pass_month"]):
                             raise ValueError("already owned pass")
-                        cash=[d["amount"] for j,d in fx if j==actor and d["type"]=="cash"]
+                        cash=[(j,d["amount"]) for j,d in fx if d["type"]=="cash"]
+                        gains=[j for j,d in fx if d["type"]=="gain_item"]
+                        require(p.get("seller") is None and len(cash)==1 and cash[0][0]==actor and gains==[actor],
+                                "cashier must produce one debit and one entitlement only for the buyer")
                         require(kind=="buy" and len(cash)==1 and delta["valid_days"]>0 and not completed,"pass requires one debit and one valid entitlement")
-                        charge=-cash[0]
+                        require(p.get("tier")==delta.get("tier")=="budget" and
+                                (a.get("price") or {}).get("tier")=="budget" and a["price"].get("category")==p["category"],
+                                "receipt or entitlement tier/category mismatch")
+                        # This experiment's only measured catalogue: pinned Kyiv R6, budget monthly pass.
+                        require(first[2]==8264747651685679731 and delta["valid_days"]==30,
+                                "unknown pack or invalid pass validity")
+                        charge=-cash[0][1]
                         require(charge>0 and charge==a["price"]["minor"] and a["ok"],"pass debit mismatches the receipt")
                         completed=True
                     row["devices"][delta["category"]].append((t,delta["valid_days"]))
                     if i==actor and delta["category"]=="transit_pass_month": keys["pass"]+=1
             if offline and kind=="meet" and a["ok"] and met is None:
                 require(any(i==actor and d.get("type")=="relation" and d.get("with")==p["who"] and d.get("d",0)<0 for i,d in fx),"no native evidence of a missed meeting")
+            if offline and kind=="meet" and a["ok"]:
+                busy=[j for j,d in fx if d.get("type")=="life" and d["record"]["change"]=="busy"]
+                expected=[actor] if met is None else [actor,met]
+                require(actor!=p["who"] and sorted(busy)==sorted(expected),"incorrect participant busy effects")
             if met is not None:
                 keys["met"]+=1; people[met]["keys"]["met"]+=1; completed=True
             if p.get("activity")=="sleep" and a["ok"] and kind in ("spend_time","leisure"):
@@ -138,7 +181,8 @@ def audit(c):
         for g in ["all", "age:"+("under18" if p["age"]<18 else "18-34" if p["age"]<35 else "35-59" if p["age"]<60 else "60+"),
                   "initial_schedule:"+s, "initial_cash:"+("lower" if p["cash"]<=cash[(len(cash)-1)//2] else "upper"),
                   "equipment_at_end:"+("device_and_plan" if connection else "device_no_plan" if device else "no_device"),
-                  "outgoing_in_window:"+("0-1" if p["keys"]["outgoing_messages"]+p["keys"]["posts"]<=1 else "2+")]:
+                  "direct_plus_posts:"+("0-1" if p["keys"]["direct_messages"]+p["keys"]["posts"]<=1 else "2+"),
+                  "emitted_plus_posts:"+("0-1" if p["keys"]["emitted_messages"]+p["keys"]["posts"]<=1 else "2+")]:
             groups[g].append(p)
     def summary(v):
         return {"n":len(v),"authors":sum(bool(p["keys"]["posts"]) for p in v),
@@ -152,5 +196,6 @@ def audit(c):
 
 
 if __name__=="__main__":
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("db"); x=ap.parse_args()
-    print(json.dumps(report(x.db),ensure_ascii=False,sort_keys=True,indent=2))
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("db"); ap.add_argument("--synthetic-reference",help="closed, known fictional, otherwise identical journal with explicit false on every birth"); x=ap.parse_args()
+    try: print(json.dumps(report(x.db, x.synthetic_reference),ensure_ascii=False,sort_keys=True,indent=2))
+    except ValueError as exc: ap.exit(2, f"Rejected: {exc}\n")
