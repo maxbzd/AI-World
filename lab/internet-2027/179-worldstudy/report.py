@@ -2,7 +2,7 @@
 Never re-label queued work as a completed arm. CLI expects one JSON record per run."""
 import collections,json,statistics,sys
 from pathlib import Path
-from audit import assemble,YEAR,envelope,need
+from audit import assemble,YEAR,envelope,need,authentic
 
 def statistics3(values):
     return [min(values), statistics.median(values), max(values)] if values else None
@@ -14,6 +14,7 @@ def report(paths):
         name=f"{r['seed']}{r['arm']}{'split' if r['split'] else ''}.json"
         need(p.name==name,"filename does not identify this run")
         rows.append(envelope(r))
+        authentic(r,include_time=True)  # published resource statistics require the original elapsed measurement
     overall=assemble(rows)
     groups=collections.defaultdict(dict)
     for x in rows:groups[(x["seed"],x["days"],x["split"])][x["arm"]]=x
@@ -34,7 +35,7 @@ def report(paths):
     overall["holdout_reopen"]={}
     for arm in "ABC":
         if arm not in first or arm not in second:continue
-        x,y=first[arm],second[arm];fields=("initial","journal","receipts","native_state","event_counts","observed","earliest_disorder","strict_gate","story","initial_never_posters","accountless")
+        x,y=first[arm],second[arm];fields=sorted((set(x)|set(y))-{"elapsed_s","split"})
         overall["holdout_reopen"][arm]=dict(matched=all(x[k]==y[k] for k in fields),unequal=[k for k in fields if x[k]!=y[k]],strict=x["strict_gate"])
     overall["seed_level"]=[dict(seed=v["A"]["seed"],rows={k:sum(v[k]["event_counts"].values()) for k in "ABC"},
         applications=[v[k]["observed"]["starts"] for k in "ABC"],published=[v[k]["observed"]["ready"] for k in "ABC"],posts=[v[k]["observed"]["posts"] for k in "ABC"],
