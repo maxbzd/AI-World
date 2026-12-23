@@ -18,8 +18,8 @@ def phase(root,binary,pack,seed,pop,parts,index):
          'pack_inputs':{os.path.relpath(p,pack):e.hfile(p) for p in sorted([*pack.iterdir(),pack.parent/'migration.toml',pack.parent/'start_cities.toml']) if p.is_file()}}
     marker=root/'configuration.json'
     if not root.exists():
-        root.mkdir(mode=0o700)
         if index!=0:raise ValueError('must begin with continuous run')
+        root.mkdir(mode=0o700)
         save(marker,cfg)
     e.require(read(marker)==cfg,'configuration mismatch')
     with open(root/'.study.lock','a') as lock:
