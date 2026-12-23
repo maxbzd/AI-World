@@ -1,0 +1,89 @@
+{
+  "seed": 189011,
+  "binary_sha256": "49c8efe2d84cde52a16444afc2bed3f1798b0f8d20d626937341e642a2f1cf7c",
+  "city_pack_sha256": "81b20a9a05ee8d623078fa89e1e5885efd7bbb5122d4aa12b1b18f869906f71a",
+  "violations": [
+    {
+      "id": "opened-receipt",
+      "opened": true,
+      "selected_new": false
+    },
+    {
+      "id": "same-future",
+      "different_destinations": true
+    }
+  ],
+  "checks": [
+    "invalid refused",
+    "active removal refused",
+    "source world id",
+    "feed rows + cursor",
+    "read only",
+    "copy journal",
+    "wallet diff entire roster",
+    "money event target + amount",
+    "invalid target refused",
+    "queued not executed",
+    "invalid choice refused",
+    "restart pending + cash",
+    "cancel no charge",
+    "source unchanged",
+    "fork provenance + actual run"
+  ],
+  "candidate_accepted": false,
+  "scope": "local desktop and read-only input readers",
+  "wallet": {
+    "actor": 1,
+    "before_minor": 103480351,
+    "after_minor": 103481585,
+    "source_seq": 12
+  },
+  "queue": {
+    "queued_at": 13,
+    "requested": "book",
+    "subject": "planning",
+    "immediate_charge": 0,
+    "restart": true,
+    "queue_type": "next personal activity, not a marketplace waitlist"
+  },
+  "branch": {
+    "compared_founders": 10,
+    "display_split": null,
+    "seeds": [
+      653824382,
+      653824382
+    ],
+    "future_digests": [
+      "aba84e61f6269955ca41b35502cd27512e0cfd2e0eebe42c7426d68fd54a114f",
+      "aba84e61f6269955ca41b35502cd27512e0cfd2e0eebe42c7426d68fd54a114f"
+    ],
+    "source_rows": 11
+  },
+  "dependency_checks": {
+    "blobs": {
+      "privacycheck.py": "f008eb08c557163cf3065266399a280f6eb79919",
+      "integrity185.py": "4b499c714ea9a1f6db7240bad10949092fc51eb3",
+      "observe.py": "4c910dbe1c11c3b1a2c01bbcbe17160139b439d0",
+      "endurance.py": "3de3c89b321380d91372c0e15819979f8fdbcf6d"
+    },
+    "synthetic_privacy_controls": 8,
+    "economic_observation": {
+      "licensing_rows": 0,
+      "reason": "independent_witness_required",
+      "rows": 65,
+      "status": "unverified"
+    },
+    "endurance_on_actual_save": {
+      "minute": 10080,
+      "initial_residents": 10,
+      "actual_posts": 2
+    },
+    "shared_month_accepted": false
+  },
+  "legacy": {
+    "cli_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+    "rows": 65,
+    "digest": "e831876cc6de4630442fbc5da0bcc41fec3440e81279c617f0f58a4d20fec83f",
+    "reopened": true
+  }
+}
