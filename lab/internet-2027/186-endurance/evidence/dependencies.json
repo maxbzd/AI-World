@@ -1,0 +1,119 @@
+{
+  "179_selected_155_runtime_only": {
+    "seed": 179001,
+    "events": 80,
+    "clock": 10080,
+    "transitions_going_back": [
+      [
+        [
+          18,
+          859
+        ],
+        [
+          19,
+          697
+        ]
+      ],
+      [
+        [
+          31,
+          2337
+        ],
+        [
+          32,
+          2224
+        ]
+      ],
+      [
+        [
+          45,
+          4253
+        ],
+        [
+          46,
+          4004
+        ]
+      ],
+      [
+        [
+          60,
+          5284
+        ],
+        [
+          61,
+          5256
+        ]
+      ]
+    ],
+    "native_read_exit": 0,
+    "tables": [
+      [
+        "meta"
+      ],
+      [
+        "events"
+      ],
+      [
+        "sqlite_sequence"
+      ],
+      [
+        "llm_calls"
+      ]
+    ],
+    "executable_sha256": "d5ab6783129c19cc0ca1d48699daa84a38ccc3982d43de2483bed2cbb709d94a",
+    "native_report_digest": "b13d98aa3b08ff45",
+    "selected_composition_source": "5143c31beab789177bd81056f7c53e9bfb8a7b09"
+  },
+  "180_real_reader": {
+    "version": "50acb3734b574c803a152250543b74733f487de5",
+    "now": 40320,
+    "events": "604ea01a2b8da85cdd680360f87645e4590243bf12297a1e11271578af981c67",
+    "decisions": "1435fba042839c9e9645f32725b27525ed0994a83772fe70f516adb784de8c41",
+    "kinds": {
+      "world_created": 1,
+      "born": 16,
+      "effects": 67,
+      "reflected": 83,
+      "action_resolved": 175,
+      "payday": 16
+    },
+    "source_seq": 20,
+    "checkpoint_equal": true,
+    "negative": "decision owner mismatch"
+  },
+  "181_archive": {
+    "version": "30b018922062b61c117ccb043cc24c8993473cf2",
+    "create": {
+      "archive_bytes": 68149,
+      "archive_sha256": "e320ee0a7e8e8884183ed66587a267287da7301bb285f6c48e0c848984df30be",
+      "replay": {
+        "calls": 0,
+        "clock": 40320,
+        "events": 358,
+        "history": null,
+        "residents": 16,
+        "seed": 186011,
+        "wallet_total": "257060606",
+        "world_digest": "28539cfa86b466f6"
+      },
+      "world_bytes": 376832
+    },
+    "restore": {
+      "archive_sha256": "e320ee0a7e8e8884183ed66587a267287da7301bb285f6c48e0c848984df30be",
+      "replay": {
+        "calls": 0,
+        "clock": 40320,
+        "events": 358,
+        "history": null,
+        "residents": 16,
+        "seed": 186011,
+        "wallet_total": "257060606",
+        "world_digest": "28539cfa86b466f6"
+      },
+      "restored_sha256": "b1ed674c9709c6baf465e4d0395198a9bbdff162b84e04c7294db29c553f3a0f"
+    },
+    "all_logical_tables_equal": true,
+    "wrong_checksum_refused_no_destination": true,
+    "checker_hash": "90fca91dad6a9dce44e2ef586ab9722424570b362cd308b07803ae2c696ec8fc"
+  }
+}
