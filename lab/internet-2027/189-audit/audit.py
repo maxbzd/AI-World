@@ -4,6 +4,7 @@ import sys
 import argparse, concurrent.futures, hashlib, json, os, socket, sqlite3, subprocess, tempfile, time
 from contextlib import contextmanager, closing
 from decimal import Decimal
+from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
@@ -94,8 +95,19 @@ def same_json(expected,actual):
         return len(expected)==len(actual) and all(same_json(x,y) for x,y in zip(expected,actual))
     return expected==actual
 
+def event_date(t):
+    """Expected public calendar date from SQLite minutes, not the server's date."""
+    need(type(t) is int,'invalid stored minute')
+    try:
+        moment=datetime(2019,1,1)+timedelta(minutes=t)
+    except OverflowError as exc:
+        raise ValueError('stored minute outside supported audit calendar') from exc
+    return (f'{moment.year:04}-{moment.month:02}-{moment.day:02} '
+            f'{moment.hour:02}:{moment.minute:02}')
+
 def match_feed(entries,page,*,head_seq=None,after=0):
-    need(isinstance(page,dict) and isinstance(page.get('events'),list),'malformed feed')
+    need(isinstance(page,dict) and set(page)=={'events','last_seq','head_seq'} and
+         isinstance(page['events'],list),'unexpected page envelope')
     need(len(page['events'])==len(entries),'incomplete feed')
     need(bool(entries) or (head_seq is not None and after==head_seq),'unexpected empty feed')
     expected_head=entries[-1][0] if head_seq is None else head_seq
@@ -104,10 +116,14 @@ def match_feed(entries,page,*,head_seq=None,after=0):
          page['head_seq']==expected_head and page['last_seq']==expected_last,'cursor mismatch')
     redactions=0
     for row,event in zip(entries,page['events']):
-        need(isinstance(event,dict) and all(k in event for k in ('seq','t','kind','subject','payload')),
-             f'incomplete feed event at seq {row[0]}')
+        need(isinstance(event,dict) and set(event)=={'seq','t','date','kind','subject','payload'},
+             f'unexpected event envelope at seq {row[0]}')
+        need(type(event['seq']) is int and type(event['t']) is int and type(event['kind']) is str and
+             (event['subject'] is None or type(event['subject']) is int),
+             f'event metadata type mismatch at seq {row[0]}')
         need(same_json(list(row[:4]),[event[k] for k in ('seq','t','kind','subject')]),
              f'feed row mismatch at seq {row[0]}')
+        need(event['date']==event_date(row[1]),f'feed calendar date mismatch at seq {row[0]}')
         expected,count=public_payload(row[4])
         need(same_json(expected,event['payload']),f'feed payload mismatch at seq {row[0]} ({row[2]})')
         redactions+=count
