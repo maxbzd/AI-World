@@ -9,7 +9,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{fs, sync::Arc};
 
-use aiworld_server::firstday_provenance::{KEY, Origin, Start, from_sim};
+use aiworld_server::firstday_provenance::{KEY, MAX_SEED, START_RESIDENTS, Origin, Start, from_sim};
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Request { kind: Start, token: String, seed: Option<u64> }
@@ -67,7 +67,7 @@ fn make(app:&App,id:&str,kind:Start,seed:u64)->Result<()>{
     if dest.exists() {
         let db=rusqlite::Connection::open_with_flags(dest.join("world.db"),rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
         let raw:String=db.query_row("SELECT value FROM meta WHERE key=?1",[KEY],|r|r.get(0))?;
-        let saved:Origin=serde_json::from_str(&raw)?;
+        let saved=Origin::parse(&raw)?;
         ensure!(app::read_meta(&dest).is_some() && saved.kind==kind && saved.seed==seed,"request token already used for different input");
         return Ok(());
     }
@@ -84,11 +84,11 @@ fn make(app:&App,id:&str,kind:Start,seed:u64)->Result<()>{
         for file in ["migration.toml","start_cities.toml"] {
             if let Some(p)=src.parent().map(|p|p.join(file)).filter(|p|p.is_file()){fs::copy(p,target.join(file))?;}
         }
-        let mut sim=Sim::create_studio(&stage.join("world.db"),Pack::load(&target)?,seed,12,Brain::new(Box::new(MockMind),CacheMode::Record))?;
+        let mut sim=Sim::create_studio(&stage.join("world.db"),Pack::load(&target)?,seed,START_RESIDENTS,Brain::new(Box::new(MockMind),CacheMode::Record))?;
         initialize(&mut sim,kind)?;
         drop(sim);
         let title=match kind { Start::Worker=>"Работа и хобби / After work",Start::Service=>"Молодой сервис / Young service",Start::FromZero=>"С нуля / From scratch"};
-        app::write_meta(&stage,&WorldMeta{id:id.into(),name:format!("Демо · {title}"),created:app::now_unix(),seed,residents:12,version:app::version(),parent:None,last_opened:0})?;
+        app::write_meta(&stage,&WorldMeta{id:id.into(),name:format!("Демо · {title}"),created:app::now_unix(),seed,residents:START_RESIDENTS,version:app::version(),parent:None,last_opened:0})?;
         fs::rename(&stage,&dest)?;
         Ok(())
     })();
@@ -99,7 +99,7 @@ pub async fn create(State(app):State<Arc<App>>,Json(input):Json<Request>)->Reply
     check(&app)?;
     let id=token_id(&input.token).map_err(|e|err(StatusCode::BAD_REQUEST,e))?;
     let seed=input.seed.unwrap_or_else(||u64::from_str_radix(&input.token[..12],16).unwrap_or_default());
-    if seed>9_007_199_254_740_991{return Err(err(StatusCode::BAD_REQUEST,"seed out of range"));}
+    if seed>MAX_SEED{return Err(err(StatusCode::BAD_REQUEST,"seed out of range"));}
     let app2=app.clone();let id2=id.clone();
     // Hold the lock in the worker: cancellation of the HTTP request cannot release the reservation early.
     tokio::task::spawn_blocking(move||{let _lock=app2.switch.blocking_lock();make(&app2,&id2,input.kind,seed)})

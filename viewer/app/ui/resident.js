@@ -308,7 +308,7 @@ function header(d, wr) {
     <div class="rh-av"><button class="rh-photo" data-act="photo" title="${hasPhoto(d.id) ? 'Заменить фото' : 'Добавить фото'} (можно перетащить файл сюда)" aria-label="Фото">${avatar(d.name, 84, alive, true)}<span class="rh-cam">${icon('camera')}</span></button></div>
     <div class="rh-main">
       <h2>${esc(d.name)}</h2>
-      ${d.demonstration === true ? '<span class="chip" data-firstday-demo>Демонстрационный персонаж · Demo</span>' : ''}
+      ${d.demonstration === true ? '<span class="chip" data-firstday-demo>Демонстрационный персонаж · Demo</span>' : d.demonstration_status === 'unknown' ? '<span class="chip" data-firstday-unknown>Происхождение не подтверждено · Unknown origin</span>' : ''}
       <div class="chips" style="margin:6px 0 8px">
         <span class="chip ${alive ? 'pos' : 'neg'}">${alive ? terms.alive : terms.dead + (d.died ? (terms.label ? ' ' : ' · ') + shortDate(d.died) : '')}</span>
         <span class="chip">${terms.label ? terms.label + ', ' : ''}${d.age} ${plural(d.age, 'год', 'года', 'лет')}</span>
