@@ -25,6 +25,32 @@ def open_closed(path):
         raise ValueError("Close/checkpoint the profile before analysing it")
     return sqlite3.connect(path.as_uri()+"?mode=ro&immutable=1", uri=True)
 
+UINT32_MAX = (1 << 32) - 1
+
+
+def replay_skill(row, rec, t):
+    """Path::apply replaces each session's resident/subject snapshot in journal order.
+    Only book sessions use the entry's full duration in lesson(); work, walks, etc.
+    may credit a different duration. Replay those snapshots, not their entry minutes.
+    """
+    entry, skill = rec["entry"], rec.get("skill")
+    if entry["activity"] == "book":
+        require(isinstance(skill, dict), "book lacks a skill snapshot")
+        minutes = entry["minutes"]
+        require(type(minutes) is int and 0 < minutes <= UINT32_MAX,
+                "invalid book duration")
+        subject = entry["subject"]
+        require(isinstance(subject, str) and bool(subject), "invalid book subject")
+        require(type(entry["at"]) is int and type(skill.get("at")) is int and
+                entry["at"] == skill["at"] == t, "book skill timestamp mismatch")
+        prior = row["skills"].get(subject, 0)
+        require(type(skill.get("minutes")) is int and skill["minutes"] == min(UINT32_MAX, prior + minutes),
+                "book skill minutes do not match prior snapshot + session")
+    if skill is not None:
+        require(isinstance(skill, dict) and type(skill.get("minutes")) is int and
+                0 <= skill["minutes"] <= UINT32_MAX, "invalid saved skill minutes")
+        row["skills"][entry["subject"]] = skill["minutes"]
+
 def report(path, synthetic_reference=None):
     c = open_closed(path)
     ref = None
@@ -78,7 +104,7 @@ def audit(c, reference=None):
             people[e["id"]] = dict(age=max(0,int((t-e["born"])/(365.25*D))), job=e["profession"],
                                    schedule=(e.get("occupation") or {}).get("schedule"), cash=e["cash_minor"],
                                    devices=collections.defaultdict(list), workdays=set(), founder=False,
-                                   keys=collections.Counter(), steps=[])
+                                   keys=collections.Counter(), skills={}, steps=[])
         if k in ("payday","business_monthly"):
             for i,amt in ([(e["id"],e["amount_minor"])] if k=="payday" else e["wages"]):
                 people[i]["keys"]["employee_pay_minor"] += amt
@@ -100,6 +126,12 @@ def audit(c, reference=None):
                 require(kind=="meet" or (kind=="leisure" and p.get("activity")=="book") or
                         (kind=="buy" and p.get("category")=="transit_pass_month"),"unexpected offline route")
                 if not a["ok"]: require(not fx, "refusal changed the world")
+                if kind=="leisure" and a["ok"]:
+                    sessions=[(i,d["record"]) for i,d in fx if d["type"]=="life" and d["record"]["change"]=="session"]
+                    require(len(sessions)==1 and sessions[0][0]==actor and
+                            sessions[0][1]["entry"]["activity"]=="book" and
+                            sessions[0][1]["entry"]["subject"]==p.get("subject"),
+                            "offline book requires exactly one session for the selected subject and resident")
                 keys["attempts"] += 1
                 route={"meet":"try_meet","leisure":"try_book","buy":"try_pass"}.get(kind)
                 if route: keys[route]+=1
@@ -119,6 +151,7 @@ def audit(c, reference=None):
                     if rec["change"]=="week":
                         for day,label in rec["days"]:
                             if label.startswith("Работа"): row["workdays"].add(day)
+                    if rec["change"]=="session": replay_skill(row, rec, t)
                     if i==actor and rec["change"]=="session" and rec["entry"]["activity"]=="book" and rec.get("skill") and a["ok"]:
                         if offline:
                             require(kind=="leisure" and rec["entry"]["at"]==t and rec["entry"]["minutes"]==a["minutes"] and

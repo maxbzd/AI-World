@@ -63,6 +63,8 @@ def main():
             (30,lambda a,i:a["effects"].append([i+1,{"type":"cash","amount":-32787}]),"only for the buyer"),
             (30,lambda a,i:next(d for _,d in a["effects"] if d["type"]=="gain_item").update(tier="premium"),"tier"),
             (30,lambda a,i:next(d for _,d in a["effects"] if d["type"]=="gain_item").update(valid_days=1),"validity"),
+            (35,lambda a,i:next(d["record"]["skill"] for _,d in a["effects"] if d.get("record",{}).get("change")=="session").update(minutes=0),"book skill minutes"),
+            (35,lambda a,i:next(d["record"]["skill"] for _,d in a["effects"] if d.get("record",{}).get("change")=="session").update(at=0),"book skill timestamp"),
             (61,lambda a,i:a.update(effects=[[j,d] for j,d in a["effects"] if not(j!=i and d.get("record",{}).get("change")=="busy")]),"participant busy"),
             (231,lambda a,i:a["effects"].append([a["primitive"]["who"],{"type":"life","record":{"change":"busy"}}]),"participant busy"),
         ]:
@@ -96,6 +98,7 @@ def main():
             require(same[0]==same[1],"stock and candidate disagree")
         print(json.dumps(dict(native_legacy_digest=same[0],legacy_requires_exact_reference=True,
               foreign_debit_wrong_tier_wrong_term_missing_peer_busy_extra_busy_rejected=5,
+              book_skill_minutes_and_timestamp_mutations_rejected=2,
               complete_studio_witnesses=n,omitted_witness_rejected=True,
               standalone_stock_and_candidate_attention="both rejected: corrupt event payload")))
 if __name__=="__main__":main()

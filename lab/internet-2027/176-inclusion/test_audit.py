@@ -1,5 +1,5 @@
 import json, sqlite3, unittest
-from audit import audit, PREFIX
+from audit import audit, PREFIX, UINT32_MAX
 
 
 def busy(i):return [i,{"type":"life","record":{"change":"busy"}}]
@@ -15,8 +15,8 @@ class Audit(unittest.TestCase):
     def tearDown(self): self.db.close()
     def add(self,e,t=0):
         self.db.execute("INSERT INTO events(t,kind,payload) VALUES(?,?,?)",(t,e["type"],json.dumps(e)))
-    def act(self,p,fx,ok=True):
-        self.add({"type":"action_resolved","id":1,"intent":PREFIX+"test","actions":[{"primitive":p,"effects":fx,"minutes":60,"ok":ok,"price":{"minor":100,"category":"transit_pass_month","tier":"budget"}}]},600)
+    def act(self,p,fx,ok=True,t=600):
+        self.add({"type":"action_resolved","id":1,"intent":PREFIX+"test","actions":[{"primitive":p,"effects":fx,"minutes":60,"ok":ok,"price":{"minor":100,"category":"transit_pass_month","tier":"budget"}}]},t)
     def test_no_show_is_not_a_meeting(self):
         self.act({"kind":"meet","who":2},[[1,{"type":"relation","with":2,"d":-.03}],busy(1)])
         r=audit(self.db); self.assertEqual(r["routes"],{"meet:missed":1}); self.assertEqual(r["groups"]["all"]["met"],0)
@@ -99,6 +99,62 @@ class Audit(unittest.TestCase):
             self.add({"type":"born","id":3,"real":value})
             with self.assertRaisesRegex(ValueError,"not an explicitly fictional"):audit(self.db,self.db)
             self.db.execute("delete from events where seq=4")
+
+    def session(self, who=1, subject="planning", activity="book", t=600, minutes=60, total=60, skill_at=None):
+        return [who, {"type":"life","record":{"change":"session","entry":{"activity":activity,
+                "subject":subject,"at":t,"minutes":minutes},
+                "skill":{"minutes":total,"at":t if skill_at is None else skill_at,"theory":0.0}}}]
+    def prior(self, **kwargs):
+        self.add({"type":"effects","id":1,"effects":[self.session(**kwargs)]},kwargs["t"])
+    def read(self, *sessions, t=600, subject="planning"):
+        self.act({"kind":"leisure","activity":"book","subject":subject},list(sessions),t=t)
+    def test_book_first_then_repeat_and_prior_work(self):
+        self.prior(activity="work",minutes=480,total=9,t=50)
+        self.prior(who=2,activity="experience",total=120,t=70)
+        self.prior(subject="finance",activity="practice",total=100,t=80)
+        self.read(self.session(total=69))
+        self.prior(activity="work",minutes=480,total=78,t=900)
+        self.read(self.session(t=2200,total=138),t=2200)
+        self.db.execute("update meta set value=3000 where key='now'")
+        self.assertEqual(audit(self.db)["routes"],{"leisure:effect":2})
+    def test_book_invalid_minutes_and_timestamp_are_independent(self):
+        for total,at in [(60,599),(0,600),(0,0),(61,600),(True,600)]:
+            with self.subTest(total=total,at=at):
+                self.read(self.session(total=total,skill_at=at))
+                with self.assertRaisesRegex(ValueError,"book skill timestamp|book skill minutes"):audit(self.db)
+                self.db.execute("delete from events where kind='action_resolved'")
+    def test_book_snapshot_must_include_prior_experience(self):
+        self.prior(activity="work",minutes=480,total=9,t=50)
+        self.read(self.session(total=60))
+        with self.assertRaisesRegex(ValueError,"prior snapshot"):audit(self.db)
+    def test_repeated_book_snapshot_rejected(self):
+        self.read(self.session())
+        self.read(self.session(t=2100,total=60),t=2100)
+        with self.assertRaisesRegex(ValueError,"prior snapshot"):audit(self.db)
+    def test_book_requires_selected_subject_resident_and_single_effect(self):
+        for fx in ([self.session(who=2)],[self.session(subject="finance")],
+                   [self.session(),self.session(activity="work",total=61)]):
+            with self.subTest(fx=fx):
+                self.read(*fx)
+                with self.assertRaisesRegex(ValueError,"selected subject and resident"):audit(self.db)
+                self.db.execute("delete from events where kind='action_resolved'")
+    def test_book_without_skill_or_wrong_entry_time_rejected(self):
+        for fx in [self.session(),self.session(t=599)]:
+            rec=fx[1]["record"]
+            if rec["entry"]["at"]==600:rec["skill"]=None
+            self.read(fx)
+            with self.assertRaisesRegex(ValueError,"lacks a skill|timestamp"):audit(self.db)
+            self.db.execute("delete from events where kind='action_resolved'")
+    def test_book_saturates_like_native_u32(self):
+        self.prior(activity="experience",total=UINT32_MAX-5,t=50)
+        self.read(self.session(total=UINT32_MAX))
+        self.assertEqual(audit(self.db)["routes"],{"leisure:effect":1})
+    def test_native_non_module_book_is_checked_against_saved_experience(self):
+        self.prior(activity="work",minutes=480,total=9,t=50)
+        self.add({"type":"action_resolved","id":1,"intent":"ordinary","actions":[
+            {"primitive":{"kind":"spend_time","activity":"learn"},"ok":True,"minutes":100,
+             "effects":[self.session(t=600,total=60)]}]},600)
+        with self.assertRaisesRegex(ValueError,"prior snapshot"):audit(self.db)
 
 
 if __name__=="__main__": unittest.main()
