@@ -187,3 +187,111 @@ fn preview_refuses_unimplemented_side_ledger_and_stale_catalog() {
             .contains("дополнительный игровой модуль")
     );
 }
+
+#[test]
+fn city_closure_is_local_half_open_and_replays_actual_public_posts() {
+    // Assigned actions, not a claim about natural posting frequency.
+    // The fixed generated seed has both Kyiv and foreign residents.
+    let dir = Temp::new();
+    let src = dir.0.join("source-city.db");
+    let seed = 17701;
+    let original = Sim::create(&src, pack(), seed, 14, brain()).unwrap();
+    let start = original.world.now;
+    let kyiv = original.world.residents.values()
+        .find(|r| r.city == "kyiv" && r.alive && !r.real && r.age(start) >= 18)
+        .expect("the control must have an adult in Kyiv").id;
+    let other = original.world.residents.values()
+        .find(|r| r.city != "kyiv" && r.alive && !r.real && r.age(start) >= 18)
+        .expect("the control must have an adult outside Kyiv").id;
+    let other_city = original.world.residents[&other].city.clone();
+    drop(original);
+    let source_bytes = std::fs::read(&src).unwrap();
+    let policy = Policy {
+        service: Service::Public,
+        open: false,
+        city: Some("kyiv".into()),
+        days: 30,
+        fee_minor: 0,
+        ads: false,
+        retention_days: 21,
+        recommendation_pct: 100,
+    };
+    let preview = q::preview(&src, "city-control", &policy).unwrap();
+    assert!(preview.affected > 0 && preview.affected < preview.residents);
+    assert!(preview.cities.contains(&other_city));
+    let dst = dir.0.join("city-child.db");
+    q::materialize(&src, &dst, "city-control", &policy, &preview.token).unwrap();
+    let end = start.plus_days(30);
+    assert_eq!(preview.end, end.0);
+
+    fn publish(s: &mut Sim, actor: u32, at: SimTime, expected: bool) {
+        let previous = s.world.posts.len();
+        let cash = s.world.residents[&actor].cash_minor;
+        let actions = s.act_now(actor, "назначенная проверка двух городов", vec![
+            Primitive::Post { text: "Контрольная запись".into(), topic: "контроль".into() }
+        ], at).unwrap();
+        assert_eq!(actions.len(), 1);
+        let a = &actions[0];
+        assert_eq!(a.ok, expected, "actor {actor} at {at}: {}", a.note);
+        let post_receipts: Vec<_> = a.effects.iter().filter_map(|(who, delta)| {
+            match delta { Delta::Post { id, .. } => Some((*who, *id)), _ => None }
+        }).collect();
+        assert_eq!(post_receipts.len(), (expected as usize));
+        assert_eq!(s.world.posts.len(), previous + (expected as usize));
+        assert_eq!(s.world.residents[&actor].cash_minor, cash);
+        assert!(a.digital_service.is_none() && a.digital_expiry.is_none());
+        if expected {
+            let p = s.world.posts.last().unwrap();
+            assert_eq!((p.author, p.id, p.at), (actor, post_receipts[0].1, at));
+            assert_eq!(post_receipts[0].0, actor);
+            assert!(!s.world.independent_posts.contains(&p.id));
+        } else {
+            assert!(a.note.starts_with("Публикация недоступна в этом городе"), "{}", a.note);
+            assert_eq!(a.minutes, 0);
+        }
+    }
+
+    // Both actors use the native judge and persisted ActionResolved events in
+    // the same copy at the same two times; reopen between sets of probes.
+    let mut s = Sim::open_saved(&dst, pack(), brain()).unwrap();
+    publish(&mut s, kyiv, start, false);
+    publish(&mut s, other, start, true);
+    drop(s);
+    let mut s = Sim::open_saved(&dst, pack(), brain()).unwrap();
+    assert_eq!(s.world.posts.len(), 1);
+    publish(&mut s, kyiv, end.plus_minutes(-1), false);
+    publish(&mut s, other, end.plus_minutes(-1), true);
+    drop(s);
+
+    let mut s = Sim::open_saved(&dst, pack(), brain()).unwrap();
+    assert_eq!(s.world.posts.len(), 2);
+    publish(&mut s, kyiv, end, true);
+    drop(s);
+    let mut s = Sim::open_saved(&dst, pack(), brain()).unwrap();
+    assert_eq!(s.world.posts.len(), 3);
+    publish(&mut s, kyiv, end.plus_days(1), true);
+    drop(s);
+
+    let s = Sim::open_saved(&dst, pack(), brain()).unwrap();
+    let actual: Vec<_> = s.world.posts.iter().map(|p| (p.author, p.at)).collect();
+    assert_eq!(actual, vec![(other, start), (other, end.plus_minutes(-1)),
+                            (kyiv, end), (kyiv, end.plus_days(1))]);
+    assert_eq!(s.world.residents[&kyiv].city, "kyiv");
+    assert_eq!(s.world.residents[&other].city, other_city);
+    assert!(s.world.independent_posts.is_empty());
+    drop(s);
+    // Verify the journal contains both attempted rejections, not only projection.
+    let db = rusqlite::Connection::open_with_flags(&dst, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
+    let mut stmt = db.prepare("SELECT t, payload FROM events WHERE kind='action_resolved' ORDER BY seq").unwrap();
+    let rows = stmt.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?))).unwrap();
+    let actual: Vec<_> = rows.map(|r| {
+        let (t, raw) = r.unwrap();
+        let e: serde_json::Value = serde_json::from_str(&raw).unwrap();
+        (e["id"].as_u64().unwrap() as u32, t, e["actions"][0]["ok"].as_bool().unwrap())
+    }).collect();
+    assert_eq!(actual, vec![(kyiv, start.0, false), (other, start.0, true),
+        (kyiv, end.0-1, false), (other, end.0-1, true), (kyiv, end.0, true),
+        (kyiv, end.plus_days(1).0, true)]);
+    assert_eq!(std::fs::read(&src).unwrap(), source_bytes);
+    println!("assigned city control: kyiv={kyiv}, other={other}:{other_city}, window=[{},{}), denied=2, public=4, journal=6, source unchanged", start.0, end.0);
+}
