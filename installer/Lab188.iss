@@ -29,9 +29,11 @@ SolidCompression=yes
 [Files]
 Source: "{#Stage}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 [INI]
-Filename: "{app}\Lab188Identity.ini"; Section: "identity"; Key: "app"; String: "AIWorld-Lab188-CA937DA2"; Flags: uninsdeleteentry uninsdeletesectionifempty uninsdeletefileifempty
+Filename: "{app}\Lab188Identity.ini"; Section: "identity"; Key: "app"; String: "AIWorld-Lab188-CA937DA2"; Flags: uninsdeleteentry uninsdeletesectionifempty
 [Icons]
 Name: "{userprograms}\AI World Lab 188"; Filename: "{app}\AIWorld-Lab188.exe"
+[UninstallDelete]
+Type: files; Name: "{app}\Lab188Identity.ini"
 [Code]
 function GetFileAttributesW(path: String): Cardinal;
   external 'GetFileAttributesW@kernel32.dll stdcall';
