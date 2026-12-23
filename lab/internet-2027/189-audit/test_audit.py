@@ -3,13 +3,13 @@ import copy
 from decimal import Decimal
 from urllib.parse import parse_qs, urlsplit
 import unittest
-from audit import check_turn, check_wallet, match_feed, cents, verify_feed, decode_event_json
+from audit import check_turn, check_wallet, match_feed, cents, verify_feed, decode_event_json, event_date
 
 
 class AuditTests(unittest.TestCase):
     def setUp(self):
         self.entry=(2,1440,'effects',3,'{}')
-        self.page={'head_seq':2,'last_seq':2,'events':[dict(seq=2,t=1440,kind='effects',subject=3,payload={})]}
+        self.page={'head_seq':2,'last_seq':2,'events':[dict(seq=2,t=1440,date='2019-01-02 00:00',kind='effects',subject=3,payload={})]}
         self.choice={'activity':'book','subject':'planning','text':'','who':0}
 
     def turn(self,actor=3,record=None,multiple=False):
@@ -49,7 +49,7 @@ class FullFeedTests(unittest.TestCase):
     def setUp(self):
         self.payload={'targets':[7],'ops':[{'op':'add_cash','uah':12.34}],'note':'source'}
         self.row=(5,41,'god',7,json.dumps(self.payload))
-        self.event={'seq':5,'t':41,'kind':'god','subject':7,'payload':copy.deepcopy(self.payload)}
+        self.event={'seq':5,'t':41,'date':'2019-01-01 00:41','kind':'god','subject':7,'payload':copy.deepcopy(self.payload)}
         self.page={'head_seq':5,'last_seq':5,'events':[self.event]}
 
     def reject(self):
@@ -160,7 +160,7 @@ class FullFeedTests(unittest.TestCase):
             q=parse_qs(urlsplit(url).query);after=int(q['after'][0]);limit=int(q['limit'][0])
             subset=[r for r in rows if r[0]>after][:limit]
             p={'head_seq':20,'last_seq':subset[-1][0] if subset else after,
-               'events':[dict(seq=r[0],t=r[1],kind=r[2],subject=r[3],payload=json.loads(r[4])) for r in subset]}
+               'events':[dict(seq=r[0],t=r[1],date='2019-01-01 00:41',kind=r[2],subject=r[3],payload=json.loads(r[4])) for r in subset]}
             if mutate: mutate(p,after)
             return p
         return verify_feed(fetch,rows)
@@ -182,3 +182,72 @@ class FullFeedTests(unittest.TestCase):
         def mutate(p,after):
             if after==20:p['events'].append(self.event)
         with self.assertRaises(ValueError):self.verify(mutate)
+
+
+    def test_wrong_date(self):
+        self.event['date']='2099-01-01 00:00'
+        self.reject()
+
+    def test_missing_date(self):
+        del self.event['date']
+        self.reject()
+
+    def test_event_envelope_leak(self):
+        self.event['event']={'truth':True}
+        self.reject()
+
+    def test_page_envelope_leak(self):
+        self.page['replay_private']={'event':{'truth':True}}
+        self.reject()
+
+    def test_empty_terminal_envelope_leak(self):
+        def mutate(p,after):
+            if after==20:p['replay_private']={'event':{'truth':True}}
+        with self.assertRaises(ValueError):self.verify(mutate)
+
+    def test_missing_header_key(self):
+        del self.page['last_seq']
+        self.reject()
+
+    def test_wrong_minute_with_matching_forged_date(self):
+        self.event.update(t=42,date='2019-01-01 00:42')
+        self.reject()
+
+    def test_metadata_integral_type(self):
+        for field in ('seq','t','subject'):
+            old=self.event[field]
+            self.event[field]=Decimal(old)
+            self.reject()
+            self.event[field]=old
+
+    def test_later_cursor_wrong(self):
+        def mutate(p,after):
+            if after==7:p['last_seq']=15
+        with self.assertRaises(ValueError):self.verify(mutate)
+
+    def test_terminal_cursor_wrong(self):
+        def mutate(p,after):
+            if after==20:p['last_seq']=99
+        with self.assertRaises(ValueError):self.verify(mutate)
+
+    def test_non_discovery_event_retained_in_action(self):
+        p={'actions':[{'effects':[[7,{'type':'cash','amount':12,'event':'observable'}]]}]}
+        self.row=(5,41,'action_resolved',7,json.dumps(p))
+        self.event.update(kind='action_resolved',payload=copy.deepcopy(p))
+        match_feed([self.row],self.page)
+        del self.event['payload']['actions'][0]['effects'][0][1]['event']
+        self.reject()
+
+    def test_calendar_epoch_and_negative(self):
+        self.assertEqual(event_date(0),'2019-01-01 00:00')
+        self.assertEqual(event_date(-1),'2018-12-31 23:59')
+        self.assertEqual(event_date(1439),'2019-01-01 23:59')
+        self.assertEqual(event_date(1440),'2019-01-02 00:00')
+
+    def test_calendar_rollover_leap_day(self):
+        self.assertEqual(event_date(365*1440),'2020-01-01 00:00')
+        self.assertEqual(event_date((365+31+28)*1440+61),'2020-02-29 01:01')
+        self.assertEqual(event_date((365+31+29)*1440),'2020-03-01 00:00')
+
+    def test_calendar_out_of_bounds_fails_closed(self):
+        with self.assertRaises(ValueError):event_date(2**63-1)
