@@ -1,0 +1,122 @@
+{
+  "directed_service": {
+    "binary": "d5ab6783129c19cc0ca1d48699daa84a38ccc3982d43de2483bed2cbb709d94a",
+    "branch_point_unchanged": true,
+    "buyer": 6,
+    "closure_persists_after_restore": true,
+    "founder": 1,
+    "live_distinct_result": 2,
+    "old_owner_cannot_close": true,
+    "paid_minor": 101,
+    "premature_founder_exit_blocks_release": true,
+    "product": 34,
+    "scope": "operator-directed local product, not a web page or natural site turnover",
+    "seed": 186214,
+    "seq_take_lead_ready_leave_buy_close": [
+      41,
+      42,
+      43,
+      44,
+      45
+    ],
+    "successor": 2
+  },
+  "year_observed": {
+    "minute": 525600,
+    "initial_residents": 150,
+    "surviving_founders_aged": 149,
+    "deaths": 1,
+    "deaths_after_ever_founding_business": 0,
+    "businesses_closed": 11,
+    "actual_posts": 934,
+    "unique_leader_transitions_by_post_count": 3,
+    "first_lead_and_last_changes": [
+      {
+        "seq": 154,
+        "t": 470,
+        "resident": 134,
+        "cumulative_posts": 1
+      },
+      {
+        "seq": 1226,
+        "t": 10986,
+        "resident": 27,
+        "cumulative_posts": 2
+      },
+      {
+        "seq": 11602,
+        "t": 120120,
+        "resident": 54,
+        "cumulative_posts": 7
+      },
+      {
+        "seq": 19171,
+        "t": 195273,
+        "resident": 114,
+        "cumulative_posts": 10
+      }
+    ],
+    "website_closures": null,
+    "current_ownership_at_death": null
+  },
+  "three_year_control": {
+    "bytes": 33005568,
+    "day": 1095,
+    "founders": 32,
+    "genesis": {
+      "events": 33,
+      "kind_counts": {
+        "born": 32,
+        "world_created": 1
+      },
+      "minute": 0,
+      "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+      "sha256": {
+        "events": "5bc1616391fd7f6c53f6320626b1618c1df66758243e03da9595e54265a6f216",
+        "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "meta": "4c7dbce6fd45883024ab0e4fa660dd0eba91a2da771564ecd16a8693aff8e7bd",
+        "sqlite_sequence": "7fbe0ff4354865335dc09b0176d3e8125bfc2fb5ecdb179123763764b6c56313"
+      }
+    },
+    "native_digest": "9fb2a59258db7a15",
+    "native_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+    "seconds_in_run": 18.833,
+    "seed": 186365,
+    "state": {
+      "events": 34360,
+      "kind_counts": {
+        "action_resolved": 13573,
+        "bank_monthly": 449,
+        "bequest": 1,
+        "born": 32,
+        "business_closed": 18,
+        "business_monthly": 516,
+        "case_decided": 31,
+        "consumption": 1013,
+        "couple_month": 42,
+        "died": 1,
+        "distress": 49,
+        "effects": 6849,
+        "estate": 1,
+        "group_monthly": 170,
+        "health_monthly": 307,
+        "living_costs": 1097,
+        "payday": 831,
+        "quotes": 35,
+        "reflected": 7267,
+        "status_lost": 1,
+        "study_monthly": 138,
+        "work_monthly": 1938,
+        "world_created": 1
+      },
+      "minute": 1576800,
+      "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+      "sha256": {
+        "events": "952c39395cb1b1e2e0d698e984024d6e80a68fd0dcabfb556a90146d1ff6ce27",
+        "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "meta": "b5622ceb55914cd3f316649e61c7cb132ef7b5f8c02beb435365983ab67f55ae",
+        "sqlite_sequence": "ed9553c95e3c4724fccad26f2932dfcac5f41c0203f89ce1dec5df9515815945"
+      }
+    }
+  }
+}

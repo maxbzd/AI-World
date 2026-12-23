@@ -1,0 +1,59 @@
+{
+  "create": {
+    "archive_bytes": 9585471,
+    "archive_sha256": "1df8c5e1c123f99cce216b2d59db12de7ebebbc27762d0fa734e60b4f0ff9f1d",
+    "replay": {
+      "calls": 0,
+      "clock": 525600,
+      "events": 52984,
+      "history": null,
+      "residents": 150,
+      "seed": 186150,
+      "wallet_total": "986442013",
+      "world_digest": "882c1891788f0c97"
+    },
+    "world_bytes": 50696192
+  },
+  "restore": {
+    "archive_sha256": "1df8c5e1c123f99cce216b2d59db12de7ebebbc27762d0fa734e60b4f0ff9f1d",
+    "replay": {
+      "calls": 0,
+      "clock": 525600,
+      "events": 52984,
+      "history": null,
+      "residents": 150,
+      "seed": 186150,
+      "wallet_total": "986442013",
+      "world_digest": "882c1891788f0c97"
+    },
+    "restored_sha256": "28776aacbad9395b43a37819702ff0a52d838d41223c91a805689b14ac7071ee"
+  },
+  "task180": {
+    "now": 525600,
+    "events": "f5ea69485aee2b5369e0361400e08fdb832d7fd1ea80b0d5b456cd9fb41e9871",
+    "decisions": "af93b4bda7824cea9848324648e5eaffbd7ab200c5ac79f36bb447de795d6286",
+    "kinds": {
+      "world_created": 1,
+      "born": 150,
+      "effects": 10331,
+      "reflected": 12587,
+      "action_resolved": 22780,
+      "payday": 1528,
+      "bank_monthly": 357,
+      "living_costs": 1794,
+      "distress": 130,
+      "business_monthly": 285,
+      "consumption": 1607,
+      "study_monthly": 124,
+      "health_monthly": 342,
+      "work_monthly": 628,
+      "group_monthly": 188,
+      "quotes": 12,
+      "business_closed": 11,
+      "couple_month": 112,
+      "case_decided": 16,
+      "died": 1
+    },
+    "restore_equal": true
+  }
+}

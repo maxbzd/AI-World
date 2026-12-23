@@ -1,0 +1,126 @@
+{
+  "phase-0": {
+    "bytes": 103337984,
+    "day": 365,
+    "founders": 300,
+    "genesis": {
+      "events": 301,
+      "kind_counts": {
+        "born": 300,
+        "world_created": 1
+      },
+      "minute": 0,
+      "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+      "sha256": {
+        "events": "e03d31f4026d5dc579cce723fd5cf0ff015e3c3cd0d6a19ee9e50a06f6929c8d",
+        "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "meta": "4c7dbce6fd45883024ab0e4fa660dd0eba91a2da771564ecd16a8693aff8e7bd",
+        "sqlite_sequence": "6df1c64c31327edb3e4f6708e5ae029dac1800fb1d20a1b26c5d6f2482d6e0f1"
+      }
+    },
+    "native_digest": "9c10ca4ab74aae1c",
+    "native_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+    "seconds_in_run": 68.974,
+    "seed": 186300,
+    "state": {
+      "events": 105881,
+      "kind_counts": {
+        "action_resolved": 45502,
+        "bank_monthly": 672,
+        "born": 300,
+        "business_closed": 9,
+        "business_monthly": 636,
+        "case_decided": 28,
+        "consumption": 3242,
+        "couple_month": 225,
+        "died": 5,
+        "distress": 217,
+        "effects": 20632,
+        "group_monthly": 261,
+        "health_monthly": 693,
+        "living_costs": 3566,
+        "payday": 3056,
+        "quotes": 12,
+        "reflected": 25443,
+        "status_lost": 2,
+        "study_monthly": 309,
+        "work_monthly": 1070,
+        "world_created": 1
+      },
+      "minute": 525600,
+      "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+      "sha256": {
+        "events": "ec0d1ddd97499b11477f7ce39089bd9f1624d0743fc4bdaa929d7bd3846a6f34",
+        "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "meta": "89749f3e9226490bead1c8ed03d916df419944a35fc417793989c98168637a77",
+        "sqlite_sequence": "67c124847b98fda8794909f8233e7621857c004c6bbde4cf5bb03f62b9a17cdb"
+      }
+    }
+  },
+  "phase-1": {
+    "bytes": 24420352,
+    "day": 91,
+    "founders": 300,
+    "native_digest": "c2dc8fd770e373df",
+    "native_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+    "seconds_in_run": 14.461,
+    "seed": 186300,
+    "state": {
+      "events": 26151,
+      "kind_counts": {
+        "action_resolved": 11430,
+        "bank_monthly": 54,
+        "born": 300,
+        "business_monthly": 72,
+        "case_decided": 3,
+        "consumption": 823,
+        "couple_month": 7,
+        "distress": 45,
+        "effects": 5100,
+        "group_monthly": 16,
+        "health_monthly": 176,
+        "living_costs": 900,
+        "payday": 844,
+        "quotes": 3,
+        "reflected": 6177,
+        "study_monthly": 74,
+        "work_monthly": 126,
+        "world_created": 1
+      },
+      "minute": 131040,
+      "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+      "sha256": {
+        "events": "42c4e80079dd47f79874230e8e6402c4059fadc20fd96b73edf9ed206269c48d",
+        "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "meta": "1cc2bdd1844638a1c3f092a93c0259bf826115a2cb416ad3f320c096fa03b620",
+        "sqlite_sequence": "ee47a495a7c4a21372d03d3d44745f39785507a03417832b01b13be9be20541f"
+      }
+    }
+  },
+  "configuration": {
+    "base_binary_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+    "days": [
+      91,
+      91,
+      91,
+      92
+    ],
+    "pack_inputs": {
+      "../migration.toml": "945b1a0d40d00bbae95dfbb26299980653cf4b38e387faf5b791e7cabf99d6cd",
+      "../start_cities.toml": "a3733fe859c0e9092651b9791af20361da63f52a90565226212c91ca0d803655",
+      "assets.toml": "e97d00043fad9d1fb45682545b8a71eac45eae72c5b05acac50463ad7301acae",
+      "business.toml": "205e64dd509ed59c3073d2dbc5b3a100c4ae34fef7b1788dc7af6382698ccea9",
+      "catalog.toml": "6374a4dad5b14cc0b91854c4ab55d9e4a80ac07940dc3eeb70d4a6b0a27b1aa8",
+      "city_catalog.json": "772d7e90bc6f39c5198e4da92e89d1c486efa37ab1c423f24fb04889b25c1887",
+      "consumption.toml": "ff17dafc64691320346b6cd1dff75b8114d020c9f67f68129a075f43593abe79",
+      "professions.toml": "7d27679c2551b6946b6dbab9bfea6c34e25d39116247ab7511c15a98e5a12262",
+      "taxonomy.toml": "495d1d4a55ca22a68b4c33b715f141b38c72c551d3721619ba986d0419057aab",
+      "world.toml": "8e937e56e9098514ecfab4ebd3fbe8d61bc06c96a3dca508be968032aad47109"
+    },
+    "residents": 300,
+    "seed": 186300
+  },
+  "status": "stopped before stage 2",
+  "resource_stop": "resource stop seed=186300 stage=2 MemAvailable_kib=1679536 tmpfs_free_kib=3826288 disk_free_kib=314124",
+  "paired_year_confirmed": false
+}

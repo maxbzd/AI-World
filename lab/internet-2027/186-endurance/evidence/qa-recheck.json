@@ -1,0 +1,429 @@
+{
+  "tested_code_sha": "fda97e95fc5a352a9f5f459ca8cca75e20631a4d",
+  "tests": {
+    "count": 33,
+    "passed": 33,
+    "clean_copy": true
+  },
+  "fresh_native_phases": {
+    "configuration": {
+      "base_binary_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+      "days": [
+        7,
+        7
+      ],
+      "pack_inputs": {
+        "../migration.toml": "945b1a0d40d00bbae95dfbb26299980653cf4b38e387faf5b791e7cabf99d6cd",
+        "../start_cities.toml": "a3733fe859c0e9092651b9791af20361da63f52a90565226212c91ca0d803655",
+        "assets.toml": "e97d00043fad9d1fb45682545b8a71eac45eae72c5b05acac50463ad7301acae",
+        "business.toml": "205e64dd509ed59c3073d2dbc5b3a100c4ae34fef7b1788dc7af6382698ccea9",
+        "catalog.toml": "6374a4dad5b14cc0b91854c4ab55d9e4a80ac07940dc3eeb70d4a6b0a27b1aa8",
+        "city_catalog.json": "772d7e90bc6f39c5198e4da92e89d1c486efa37ab1c423f24fb04889b25c1887",
+        "consumption.toml": "ff17dafc64691320346b6cd1dff75b8114d020c9f67f68129a075f43593abe79",
+        "professions.toml": "7d27679c2551b6946b6dbab9bfea6c34e25d39116247ab7511c15a98e5a12262",
+        "taxonomy.toml": "495d1d4a55ca22a68b4c33b715f141b38c72c551d3721619ba986d0419057aab",
+        "world.toml": "8e937e56e9098514ecfab4ebd3fbe8d61bc06c96a3dca508be968032aad47109"
+      },
+      "residents": 8,
+      "seed": 186911
+    },
+    "phase-0": {
+      "bytes": 110592,
+      "day": 14,
+      "founders": 8,
+      "genesis": {
+        "application_id": 0,
+        "events": 9,
+        "kind_counts": {
+          "born": 8,
+          "world_created": 1
+        },
+        "minute": 0,
+        "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+        "sha256": {
+          "events": "eb7f37505a2887cc8d7f4a8ff1f458593739b13456852e180a0bb2e5f0db80b6",
+          "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "meta": "4c7dbce6fd45883024ab0e4fa660dd0eba91a2da771564ecd16a8693aff8e7bd",
+          "sqlite_sequence": "085242b951addae4cdd0fbb9c97b883ddf30455ba57742ca271d3758b4ac1b64"
+        },
+        "user_version": 0
+      },
+      "native_digest": "dc6a6c5894d8a49a",
+      "native_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+      "seconds_in_run": 0.23,
+      "seed": 186911,
+      "state": {
+        "application_id": 0,
+        "events": 94,
+        "kind_counts": {
+          "action_resolved": 45,
+          "born": 8,
+          "effects": 16,
+          "payday": 7,
+          "reflected": 17,
+          "world_created": 1
+        },
+        "minute": 20160,
+        "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+        "sha256": {
+          "events": "0ba5ced31b9375b60c81d06b2e132e6325e1aa8393409e8fc826e3b49b3818c3",
+          "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "meta": "5cb0b09b6874cb4d8da4d1c556101be2aea4044dda5d4ef3adbca10c4cf99c56",
+          "sqlite_sequence": "b0df366f281dffc49084e7b1a6b9b6d5ddb29c6a09c002fbff8136e285a445f2"
+        },
+        "user_version": 0
+      }
+    },
+    "phase-1": {
+      "bytes": 73728,
+      "day": 7,
+      "founders": 8,
+      "native_digest": "0725a883496e5d4d",
+      "native_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+      "seconds_in_run": 0.242,
+      "seed": 186911,
+      "state": {
+        "application_id": 0,
+        "events": 56,
+        "kind_counts": {
+          "action_resolved": 24,
+          "born": 8,
+          "effects": 8,
+          "payday": 7,
+          "reflected": 8,
+          "world_created": 1
+        },
+        "minute": 10080,
+        "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+        "sha256": {
+          "events": "86c59186884183a1a99caea56e260b9e5906f54c8035611640eef7f88be44d3b",
+          "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "meta": "4e00af0bed7a7594553791cca76daef12e8e9d9b1150a437f919ccba6edd7a6d",
+          "sqlite_sequence": "52d8a4fb36f2f8f84f2c915e4efb5b57220b94a891795e6a7a700485a78bc673"
+        },
+        "user_version": 0
+      }
+    },
+    "phase-2": {
+      "bytes": 110592,
+      "control_revalidated": true,
+      "day": 14,
+      "equal": true,
+      "founders": 8,
+      "native_digest": "dc6a6c5894d8a49a",
+      "native_sha256": "afd987bde29818b5c8ed230717083658ca30a098056e0585aa23fa78d5740238",
+      "seconds_in_run": 0.227,
+      "seed": 186911,
+      "state": {
+        "application_id": 0,
+        "events": 94,
+        "kind_counts": {
+          "action_resolved": 45,
+          "born": 8,
+          "effects": 16,
+          "payday": 7,
+          "reflected": 17,
+          "world_created": 1
+        },
+        "minute": 20160,
+        "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+        "sha256": {
+          "events": "0ba5ced31b9375b60c81d06b2e132e6325e1aa8393409e8fc826e3b49b3818c3",
+          "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "meta": "5cb0b09b6874cb4d8da4d1c556101be2aea4044dda5d4ef3adbca10c4cf99c56",
+          "sqlite_sequence": "b0df366f281dffc49084e7b1a6b9b6d5ddb29c6a09c002fbff8136e285a445f2"
+        },
+        "user_version": 0
+      }
+    }
+  },
+  "historical_recheck": {
+    "kind": "re-read of saved synthetic checkpoints, not new years of simulation",
+    "guard": {
+      "memory_KiB": 1845908,
+      "disk_KiB": 312660
+    },
+    "year_150": {
+      "actual_continuous_and_final_revalidated": true,
+      "equal_including_header": true,
+      "states": [
+        {
+          "minute": 525600,
+          "events": 52984,
+          "kind_counts": {
+            "action_resolved": 22780,
+            "bank_monthly": 357,
+            "born": 150,
+            "business_closed": 11,
+            "business_monthly": 285,
+            "case_decided": 16,
+            "consumption": 1607,
+            "couple_month": 112,
+            "died": 1,
+            "distress": 130,
+            "effects": 10331,
+            "group_monthly": 188,
+            "health_monthly": 342,
+            "living_costs": 1794,
+            "payday": 1528,
+            "quotes": 12,
+            "reflected": 12587,
+            "study_monthly": 124,
+            "work_monthly": 628,
+            "world_created": 1
+          },
+          "sha256": {
+            "events": "5e50e982c69fec5b40995b21c2f0db1bbc8ba887c25d45077226a5e64894c042",
+            "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "meta": "89749f3e9226490bead1c8ed03d916df419944a35fc417793989c98168637a77",
+            "sqlite_sequence": "4874fab714d83981cd53b641d572a613807d7427a9dfdbf1489ad301acc5bb1c"
+          },
+          "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+          "user_version": 0,
+          "application_id": 0
+        },
+        {
+          "minute": 131040,
+          "events": 13072,
+          "kind_counts": {
+            "action_resolved": 5723,
+            "bank_monthly": 27,
+            "born": 150,
+            "business_closed": 1,
+            "business_monthly": 32,
+            "case_decided": 2,
+            "consumption": 410,
+            "couple_month": 4,
+            "distress": 22,
+            "effects": 2538,
+            "group_monthly": 7,
+            "health_monthly": 70,
+            "living_costs": 450,
+            "payday": 414,
+            "quotes": 3,
+            "reflected": 3103,
+            "study_monthly": 45,
+            "work_monthly": 70,
+            "world_created": 1
+          },
+          "sha256": {
+            "events": "4b3276aba090299e049e03a87bb4f5a0e18aaacc1d30a168180310439640f498",
+            "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "meta": "1cc2bdd1844638a1c3f092a93c0259bf826115a2cb416ad3f320c096fa03b620",
+            "sqlite_sequence": "f899715414357e135173d8be033ba909a63c7b32fd153a4266cc444e855fb77e"
+          },
+          "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+          "user_version": 0,
+          "application_id": 0
+        },
+        {
+          "minute": 262080,
+          "events": 26092,
+          "kind_counts": {
+            "action_resolved": 11327,
+            "bank_monthly": 114,
+            "born": 150,
+            "business_closed": 4,
+            "business_monthly": 100,
+            "case_decided": 7,
+            "consumption": 817,
+            "couple_month": 24,
+            "distress": 61,
+            "effects": 5108,
+            "group_monthly": 44,
+            "health_monthly": 147,
+            "living_costs": 900,
+            "payday": 805,
+            "quotes": 6,
+            "reflected": 6206,
+            "study_monthly": 78,
+            "work_monthly": 193,
+            "world_created": 1
+          },
+          "sha256": {
+            "events": "449b684fa5aa82f7c38b3ddc0ab0d0917b8ae03b6f7de3f44188c07ed6c4e860",
+            "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "meta": "906a1dcc31ebe5d29c0081647ffec979f7cea6cb9719e4394c19c4eb83c7a09a",
+            "sqlite_sequence": "f12eb06e79adf69327d6cbbb49b4b6ac08ce3a9403f0fbf7c6a1f388f6ef7ff5"
+          },
+          "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+          "user_version": 0,
+          "application_id": 0
+        },
+        {
+          "minute": 393120,
+          "events": 39415,
+          "kind_counts": {
+            "action_resolved": 17017,
+            "bank_monthly": 225,
+            "born": 150,
+            "business_closed": 7,
+            "business_monthly": 179,
+            "case_decided": 10,
+            "consumption": 1215,
+            "couple_month": 59,
+            "died": 1,
+            "distress": 93,
+            "effects": 7701,
+            "group_monthly": 108,
+            "health_monthly": 223,
+            "living_costs": 1347,
+            "payday": 1176,
+            "quotes": 9,
+            "reflected": 9417,
+            "study_monthly": 95,
+            "work_monthly": 382,
+            "world_created": 1
+          },
+          "sha256": {
+            "events": "f0bc4f6ae8f14bc12d4a60a222fed7998e6ea3dbe0446b954bf9ada2ddf4df46",
+            "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "meta": "0e58e73edcd6356ad71a76f79a1b75e8dbc8244689bd43dcda3f6df3ba92dbce",
+            "sqlite_sequence": "37841f33491f5b5226e792481a5cb628d4e3d0ad20f7399860d23b107c58e59a"
+          },
+          "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+          "user_version": 0,
+          "application_id": 0
+        },
+        {
+          "minute": 525600,
+          "events": 52984,
+          "kind_counts": {
+            "action_resolved": 22780,
+            "bank_monthly": 357,
+            "born": 150,
+            "business_closed": 11,
+            "business_monthly": 285,
+            "case_decided": 16,
+            "consumption": 1607,
+            "couple_month": 112,
+            "died": 1,
+            "distress": 130,
+            "effects": 10331,
+            "group_monthly": 188,
+            "health_monthly": 342,
+            "living_costs": 1794,
+            "payday": 1528,
+            "quotes": 12,
+            "reflected": 12587,
+            "study_monthly": 124,
+            "work_monthly": 628,
+            "world_created": 1
+          },
+          "sha256": {
+            "events": "5e50e982c69fec5b40995b21c2f0db1bbc8ba887c25d45077226a5e64894c042",
+            "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "meta": "89749f3e9226490bead1c8ed03d916df419944a35fc417793989c98168637a77",
+            "sqlite_sequence": "4874fab714d83981cd53b641d572a613807d7427a9dfdbf1489ad301acc5bb1c"
+          },
+          "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+          "user_version": 0,
+          "application_id": 0
+        }
+      ],
+      "native_digest": "882c1891788f0c97"
+    },
+    "three_years_32": {
+      "actual_final_revalidated": true,
+      "actual_continuous_available": false,
+      "historical_pair_state_equal": true,
+      "new_pair_comparison": false,
+      "final_state": {
+        "minute": 1576800,
+        "events": 34360,
+        "kind_counts": {
+          "action_resolved": 13573,
+          "bank_monthly": 449,
+          "bequest": 1,
+          "born": 32,
+          "business_closed": 18,
+          "business_monthly": 516,
+          "case_decided": 31,
+          "consumption": 1013,
+          "couple_month": 42,
+          "died": 1,
+          "distress": 49,
+          "effects": 6849,
+          "estate": 1,
+          "group_monthly": 170,
+          "health_monthly": 307,
+          "living_costs": 1097,
+          "payday": 831,
+          "quotes": 35,
+          "reflected": 7267,
+          "status_lost": 1,
+          "study_monthly": 138,
+          "work_monthly": 1938,
+          "world_created": 1
+        },
+        "sha256": {
+          "events": "952c39395cb1b1e2e0d698e984024d6e80a68fd0dcabfb556a90146d1ff6ce27",
+          "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "meta": "b5622ceb55914cd3f316649e61c7cb132ef7b5f8c02beb435365983ab67f55ae",
+          "sqlite_sequence": "ed9553c95e3c4724fccad26f2932dfcac5f41c0203f89ce1dec5df9515815945"
+        },
+        "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+        "user_version": 0,
+        "application_id": 0
+      }
+    },
+    "crash": {
+      "actual_pair_revalidated": true,
+      "equal_including_header": true,
+      "state": {
+        "minute": 50400,
+        "events": 1574,
+        "kind_counts": {
+          "action_resolved": 711,
+          "born": 48,
+          "business_monthly": 4,
+          "consumption": 44,
+          "distress": 5,
+          "effects": 298,
+          "group_monthly": 1,
+          "health_monthly": 9,
+          "living_costs": 48,
+          "payday": 40,
+          "quotes": 1,
+          "reflected": 353,
+          "study_monthly": 4,
+          "work_monthly": 7,
+          "world_created": 1
+        },
+        "sha256": {
+          "events": "b8fb7de4b664d425357ba7be41bab29867a86a84e867eb44c3b0c5b64a1caf54",
+          "llm_calls": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "meta": "9e6e52319c97937d6bf65c6f1519648df78275311c204e1aaaf738c4224da6ac",
+          "sqlite_sequence": "cfac3370c3a1dbe5c1feda059b1e1de281236e008349cbfa97b7fb26e6ac227b"
+        },
+        "schema_sha256": "07963a8d1d0bb168d4b82be59f8b614e1eedd8a7ecd58999390ce54e7638e179",
+        "user_version": 0,
+        "application_id": 0
+      },
+      "native_digests_historical": [
+        "c9af3f60df77e355",
+        "c9af3f60df77e355"
+      ]
+    },
+    "scale_300": {
+      "actual_files_no_longer_available": true,
+      "historical_continuous_days": 365,
+      "historical_paired_days": 91,
+      "paired_year_passed": false
+    }
+  },
+  "resource_refusals": [
+    {
+      "stage": "historical read attempt 1",
+      "available_KiB": 1749584,
+      "required_KiB": 1750000,
+      "result": "refused; later attempt passed at measured higher availability"
+    },
+    {
+      "stage": "native update/direct campaign follow-up",
+      "available_KiB": 1687492,
+      "required_KiB": 1750000,
+      "result": "refused before start"
+    }
+  ]
+}
