@@ -1,0 +1,180 @@
+{
+  "seed": 17412,
+  "residents": 32,
+  "days": 112,
+  "sha256": "811f973276eb8f63a9cecd61547ed0b153784a1d23825b8fd049acda8e33417e",
+  "cases": {
+    "off": {
+      "metrics": {
+        "events": 3323,
+        "learning_minutes": 12750,
+        "learning_sessions": 171,
+        "nonpositive": 112
+      },
+      "proficiency_change_sum": 18.83862,
+      "receipt_gains": [],
+      "first": null,
+      "refs": [],
+      "hash": "2526ace4681cdf24c0e20164169284779b8ac689e9cf1967fa6f8cee9e33127d",
+      "projection": [],
+      "seconds": 2.308
+    },
+    "renamed": {
+      "metrics": {
+        "events": 3323,
+        "learning_minutes": 12750,
+        "learning_sessions": 171,
+        "nonpositive": 112
+      },
+      "proficiency_change_sum": 18.83862,
+      "receipt_gains": [],
+      "first": null,
+      "refs": [],
+      "hash": "2526ace4681cdf24c0e20164169284779b8ac689e9cf1967fa6f8cee9e33127d",
+      "projection": [],
+      "seconds": 2.078
+    },
+    "self-help": {
+      "metrics": {
+        "events": 3309,
+        "learning_minutes": 13320,
+        "learning_sessions": 183,
+        "nonpositive": 124
+      },
+      "proficiency_change_sum": 12.52803,
+      "receipt_gains": [],
+      "first": null,
+      "refs": [],
+      "hash": "4562b26eb673c5c8a7665317cb95496d8491ec4b91046d9d4c87427acd67b63c",
+      "projection": [],
+      "seconds": 2.103
+    },
+    "tool": {
+      "metrics": {
+        "events": 3259,
+        "learning_minutes": 13560,
+        "learning_sessions": 185,
+        "nonpositive": 119,
+        "build": 1
+      },
+      "proficiency_change_sum": 16.41507,
+      "receipt_gains": [],
+      "first": [
+        1904,
+        90100,
+        28,
+        {
+          "op": "build",
+          "method": {
+            "subject": "teamwork",
+            "from": "book",
+            "to": "practice"
+          },
+          "proof": [
+            9450,
+            70060,
+            60460
+          ]
+        }
+      ],
+      "refs": [
+        [
+          1904,
+          90100,
+          28,
+          "build",
+          null
+        ]
+      ],
+      "hash": "b7f20d71635299d4d97397747c0eec418350d121ae428ae39f5f9af02a6a4aa6",
+      "projection": [
+        {
+          "active_sideline": false,
+          "author_minutes": 30,
+          "created": 90100,
+          "from": "book",
+          "owner": 28,
+          "recent_independent": 0,
+          "subject": "teamwork",
+          "sustained": false,
+          "to": "practice",
+          "use_minutes": 0,
+          "useful": 0,
+          "uses": 0
+        }
+      ],
+      "seconds": 2.388
+    },
+    "tool-restart": {
+      "metrics": {
+        "events": 3259,
+        "learning_minutes": 13560,
+        "learning_sessions": 185,
+        "nonpositive": 119,
+        "build": 1
+      },
+      "proficiency_change_sum": 16.41507,
+      "receipt_gains": [],
+      "first": [
+        1904,
+        90100,
+        28,
+        {
+          "op": "build",
+          "method": {
+            "subject": "teamwork",
+            "from": "book",
+            "to": "practice"
+          },
+          "proof": [
+            9450,
+            70060,
+            60460
+          ]
+        }
+      ],
+      "refs": [
+        [
+          1904,
+          90100,
+          28,
+          "build",
+          null
+        ]
+      ],
+      "hash": "b7f20d71635299d4d97397747c0eec418350d121ae428ae39f5f9af02a6a4aa6",
+      "projection": [
+        {
+          "active_sideline": false,
+          "author_minutes": 30,
+          "created": 90100,
+          "from": "book",
+          "owner": 28,
+          "recent_independent": 0,
+          "subject": "teamwork",
+          "sustained": false,
+          "to": "practice",
+          "use_minutes": 0,
+          "useful": 0,
+          "uses": 0
+        }
+      ],
+      "seconds": 2.556
+    },
+    "stock": {
+      "metrics": {
+        "events": 3323,
+        "learning_minutes": 12750,
+        "learning_sessions": 171,
+        "nonpositive": 112
+      },
+      "proficiency_change_sum": 18.83862,
+      "receipt_gains": [],
+      "first": null,
+      "refs": [],
+      "hash": "2526ace4681cdf24c0e20164169284779b8ac689e9cf1967fa6f8cee9e33127d",
+      "projection": [],
+      "seconds": 2.105
+    }
+  }
+}

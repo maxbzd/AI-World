@@ -169,6 +169,7 @@ impl Sim {
             }
             if let Event::ActionResolved { id, actions, .. } = &ev {
                 social::reading::check(&sim.world, *id, t, actions)?;
+                crate::innovation::check(&sim.world,*id,t,actions)?;
             }
             sim.world.apply(t, &ev);
             Ok(())
@@ -218,6 +219,9 @@ impl Sim {
     }
 
     fn emit(&mut self, t: SimTime, ev: Event) -> Result<()> {
+        if let Event::ActionResolved { id, actions, .. } = &ev {
+            crate::innovation::check(&self.world, *id, t, actions)?;
+        }
         self.store.append(t, &ev)?;
         self.world.apply(t, &ev);
         if let Event::ActionResolved { id, actions, .. } = &ev {
@@ -982,7 +986,10 @@ impl Sim {
         if allow_routine && clock < t.plus_days(1) {
             let me = &self.world.residents[&id];
             if let Some(mut action) = crate::life::free_time(&self.world, me, clock, t.plus_days(1)) {
-                let intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
+                let mut intent = crate::identity::routine(&self.store, &self.world, me, clock, offline, &mut action)?;
+                if offline && let Some(changed)=crate::innovation::choose(&self.world,me,clock,t.plus_days(1),&action,crate::innovation::Mode::env()) {
+                    intent="Местная проба в свободное время".into(); action=changed;
+                }
                 let minutes = action.minutes;
                 self.emit(clock, Event::ActionResolved { id, intent, actions: vec![action] })?;
                 clock = clock.plus_minutes(minutes);

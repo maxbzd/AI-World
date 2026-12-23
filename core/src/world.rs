@@ -379,6 +379,7 @@ pub struct PostRec {
 #[derive(Clone, Debug, Default)]
 pub struct World {
     pub pilots: crate::business::pilot::Ledger,
+    pub innovation: crate::innovation::Registry,
     pub paths: BTreeMap<ResidentId, crate::life::Path>,
     pub society: crate::society::Society,
     pub initiatives: crate::initiatives::Registry,
@@ -1126,7 +1127,8 @@ impl World {
             Event::ActionResolved { id, intent, actions } => {
                 // Raw projections can be built without SavedReplay. A repeated or
                 // mismatched sourced Follow must not credit another subscriber.
-                if crate::social::reading::check(self, *id, t, actions).is_err() { return; }
+                if crate::social::reading::check(self, *id, t, actions).is_err() || crate::innovation::check(self,*id,t,actions).is_err() { return; }
+                for a in actions { if a.innovation.is_some() { if let Some(r)=self.residents.get(id){ self.innovation.record(*id,&r.city,t,a); } } }
                 for a in actions {
                     if matches!(a.primitive, Primitive::Initiative { .. }) {
                         crate::intent_planner::IntentPlan::record(&mut self.initiative_plans, *id, a);
@@ -2121,6 +2123,7 @@ impl World {
             ))
             .expect("world serializes"),
         );
+        let original = if self.innovation.tools.is_empty() { original } else { mix(original,fnv1a(&serde_json::to_vec(&self.innovation).expect("innovation projection serializes"))) };
         if self.pilots.is_empty() { return original; }
         mix(original, fnv1a(&serde_json::to_vec(&self.pilots).expect("pilot ledger serializes")))
     }

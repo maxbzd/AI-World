@@ -125,6 +125,8 @@ impl Judge<'_> {
             .into_iter()
             .map(|p| match &p {
                 Primitive::Buy { category, tier, .. } if self.pack.item_or_standard(category, *tier).is_none() && self.pack.nearest_category(category).is_none() => Primitive::Improvise { wish: format!("buy {category}") },
+                // This internal operation is not available as a player/brain plan.
+                Primitive::LocalMethod { .. } => Primitive::Noop,
                 _ => p,
             })
             .collect();
@@ -416,6 +418,7 @@ impl Judge<'_> {
                         changed_plan = a.ok;
                     }
                 }
+                Primitive::LocalMethod { .. } => unreachable!("internal method normalized above"),
                 Primitive::Noop => a.note = "nothing to do".into(),
             }
             if a.ok {

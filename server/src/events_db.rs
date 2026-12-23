@@ -57,6 +57,33 @@ fn public_effects(payload: &mut Value) {
     redact(payload);
     if let Some(actions) = payload.get_mut("actions").and_then(Value::as_array_mut) {
         for action in actions {
+            // Provenance minute pointers and recipe-user attribution are internal
+            // replay evidence. Leave the ordinary action and its real costs.
+            if let Some(obj)=action.as_object_mut() {
+                let receipt = obj.remove("innovation");
+                let mut used = receipt.as_ref().and_then(|r| r.get("op"))
+                    .and_then(Value::as_str) == Some("use");
+                if let Some(primitive) = obj.get("primitive")
+                    && primitive.get("kind").and_then(Value::as_str) == Some("local_method")
+                {
+                    let operation = &primitive["action"];
+                    let projected = match operation["op"].as_str() {
+                        Some("use") => {
+                            used = true;
+                            let choice = &operation["choice"];
+                            json!({"kind":"leisure", "activity":choice["activity"],
+                                "subject":choice["subject"], "who":choice["who"], "text":choice["text"]})
+                        }
+                        Some("build" | "steward") =>
+                            json!({"kind":"improvise", "wish":obj.get("note")}),
+                        _ => json!({"kind":"noop"}),
+                    };
+                    obj.insert("primitive".into(), projected);
+                }
+                if used {
+                    obj.insert("note".into(), json!("Местная учебная методика"));
+                }
+            }
             redact(action);
         }
     }
@@ -65,6 +92,17 @@ fn public_effects(payload: &mut Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn local_method_evidence_is_private_to_replay() {
+        let mut data=json!({"actions":[{"innovation":{"op":"build","proof":[3,4,5]}},
+            {"innovation":{"op":"use","owner":17},"note":"Местная методика №17","minutes":45}]});
+        public_effects(&mut data);
+        assert!(data["actions"][0].get("innovation").is_none());
+        assert!(data["actions"][1].get("innovation").is_none());
+        assert!(!data["actions"][1]["note"].as_str().unwrap().contains("17"));
+        assert_eq!(data["actions"][1]["minutes"],45);
+    }
 
     #[test]
     fn replay_only_research_values_are_absent_from_public_events() {

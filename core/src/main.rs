@@ -287,6 +287,7 @@ fn main() -> Result<()> {
         Cmd::Report { db, pack, sample } => {
             let sim = Sim::open(&db, Pack::load(&pack)?, brain())?;
             let w = &sim.world;
+            if !w.innovation.tools.is_empty() { println!("Местные методики: {}", serde_json::to_string(&w.innovation.summaries(w.now))?); }
             let alive: Vec<_> = w.residents.values().filter(|r| r.alive).collect();
             println!("Дата мира: {}   Живых: {}   Умерших: {}   Слепок состояния: {:016x}", w.now.date_string(), alive.len(), w.residents.len() - alive.len(), w.digest());
             let mut cash: Vec<f64> = alive.iter().map(|r| r.cash_minor as f64 / 100.0).collect();

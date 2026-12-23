@@ -1,0 +1,14 @@
+[
+  {
+    "mode": "off",
+    "seconds": 2.24,
+    "max_rss_kib": 25964,
+    "sqlite_bytes": 3096576
+  },
+  {
+    "mode": "tool",
+    "seconds": 2.128,
+    "max_rss_kib": 25908,
+    "sqlite_bytes": 3055616
+  }
+]

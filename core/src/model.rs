@@ -160,6 +160,8 @@ pub enum WakeReason {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Primitive {
     Leisure { #[serde(flatten)] choice: crate::life::Choice },
+    /// Internal autonomous action; requires a matching innovation receipt.
+    LocalMethod { action: crate::innovation::Operation },
     Society {
         #[serde(flatten)]
         action: crate::society::Action,
@@ -577,12 +579,14 @@ pub struct ResolvedAction {
     pub price: Option<PriceInfo>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub follow_origin: Option<crate::social::reading::Origin>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub innovation: Option<crate::innovation::Receipt>,
     pub effects: Vec<(ResidentId, Delta)>,
 }
 
 impl ResolvedAction {
     pub fn new(primitive: Primitive) -> Self {
-        ResolvedAction { primitive, ok: false, note: String::new(), minutes: 0, price: None, follow_origin: None, effects: vec![] }
+        ResolvedAction { primitive, ok: false, note: String::new(), minutes: 0, price: None, follow_origin: None, innovation: None, effects: vec![] }
     }
 
     pub fn cash_delta_for(&self, who: ResidentId) -> i64 {

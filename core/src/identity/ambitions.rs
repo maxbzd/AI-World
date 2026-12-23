@@ -49,8 +49,10 @@ impl Experience {
 
     pub(crate) fn record(&mut self, at: SimTime, a: &ResolvedAction) {
         self.serial += 1;
-        let Primitive::Leisure { choice } = &a.primitive else {
-            return;
+        let choice = match &a.primitive {
+            Primitive::Leisure { choice }
+            | Primitive::LocalMethod { action: crate::innovation::Operation::Use { choice } } => choice,
+            _ => return,
         };
         let Some(form) = [
             "book",

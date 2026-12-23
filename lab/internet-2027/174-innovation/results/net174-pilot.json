@@ -1,0 +1,98 @@
+{
+  "seed": 17401,
+  "residents": 32,
+  "days": 112,
+  "sha256": "811f973276eb8f63a9cecd61547ed0b153784a1d23825b8fd049acda8e33417e",
+  "cases": {
+    "off": {
+      "metrics": {
+        "events": 3182,
+        "learning_minutes": 15390,
+        "learning_sessions": 207,
+        "nonpositive": 76
+      },
+      "proficiency_change_sum": 31.14931,
+      "receipt_gains": [],
+      "first": null,
+      "refs": [],
+      "hash": "fe487801fe71f6b81eecbfa3199a8784ad7d172fe6298137699a2ed7839a6008",
+      "projection": [],
+      "seconds": 2.324
+    },
+    "renamed": {
+      "metrics": {
+        "events": 3182,
+        "learning_minutes": 15390,
+        "learning_sessions": 207,
+        "nonpositive": 76
+      },
+      "proficiency_change_sum": 31.14931,
+      "receipt_gains": [],
+      "first": null,
+      "refs": [],
+      "hash": "fe487801fe71f6b81eecbfa3199a8784ad7d172fe6298137699a2ed7839a6008",
+      "projection": [],
+      "seconds": 2.6
+    },
+    "self-help": {
+      "metrics": {
+        "events": 3154,
+        "learning_minutes": 15000,
+        "learning_sessions": 202,
+        "nonpositive": 72
+      },
+      "proficiency_change_sum": 30.91022,
+      "receipt_gains": [],
+      "first": null,
+      "refs": [],
+      "hash": "4f931cbc86be6d48bd739e4b6ac8c173421eee7b1a62eb281be8357759de15f9",
+      "projection": [],
+      "seconds": 2.368
+    },
+    "tool": {
+      "metrics": {
+        "events": 3182,
+        "learning_minutes": 15390,
+        "learning_sessions": 207,
+        "nonpositive": 76
+      },
+      "proficiency_change_sum": 31.14931,
+      "receipt_gains": [],
+      "first": null,
+      "refs": [],
+      "hash": "fe487801fe71f6b81eecbfa3199a8784ad7d172fe6298137699a2ed7839a6008",
+      "projection": [],
+      "seconds": 3.081
+    },
+    "tool-restart": {
+      "metrics": {
+        "events": 3182,
+        "learning_minutes": 15390,
+        "learning_sessions": 207,
+        "nonpositive": 76
+      },
+      "proficiency_change_sum": 31.14931,
+      "receipt_gains": [],
+      "first": null,
+      "refs": [],
+      "hash": "fe487801fe71f6b81eecbfa3199a8784ad7d172fe6298137699a2ed7839a6008",
+      "projection": [],
+      "seconds": 2.613
+    },
+    "stock": {
+      "metrics": {
+        "events": 3182,
+        "learning_minutes": 15390,
+        "learning_sessions": 207,
+        "nonpositive": 76
+      },
+      "proficiency_change_sum": 31.14931,
+      "receipt_gains": [],
+      "first": null,
+      "refs": [],
+      "hash": "fe487801fe71f6b81eecbfa3199a8784ad7d172fe6298137699a2ed7839a6008",
+      "projection": [],
+      "seconds": 2.078
+    }
+  }
+}
