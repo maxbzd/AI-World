@@ -1,0 +1,20 @@
+{
+  "seed": 190119,
+  "before": {
+    "minute": 0,
+    "events": 25,
+    "journal_sha256": "c2badb1cb3ea2c2877886a0b85db5624eb2a4d5fa5ad8dfcbb3f949b165dd3f4"
+  },
+  "after": {
+    "minute": 1440,
+    "events": 38,
+    "journal_sha256": "ac7efc1bf91dd14048e5a47824810fd3395f8961d6c34df35d4c142f24955028"
+  },
+  "empty_preset": true,
+  "reading150": true,
+  "locale": "uk",
+  "preferences_no_game_writes": true,
+  "persisted": true,
+  "audit189_matches": 3,
+  "shared_month_accepted": false
+}

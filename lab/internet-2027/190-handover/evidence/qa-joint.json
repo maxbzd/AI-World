@@ -1,0 +1,35 @@
+{
+  "seed": 190117,
+  "before": {
+    "minute": 0,
+    "events": 25,
+    "journal_sha256": "188f21881cec7b85047d1960c6101849d3c858d54f34ebdfe9ef1b701fe8f9e1"
+  },
+  "after": {
+    "minute": 1440,
+    "events": 43,
+    "journal_sha256": "87df985f97d71ac1c571735af267726c12f5bcf6ecb07fabbf204200710bc841"
+  },
+  "empty_preset": true,
+  "reading150": true,
+  "scale_control": 1.25,
+  "scale_persisted": 1.5,
+  "rendered_text": {
+    "days": 1,
+    "section": "chats",
+    "font100_px": 15,
+    "font150_px": 22.5,
+    "text_sha256": "f2cab6f238dbd0ad22b38d7664ec646bac026a3ec5023545b56b8d92a9dcfe74",
+    "journal": {
+      "minute": 1440,
+      "events": 43,
+      "journal_sha256": "87df985f97d71ac1c571735af267726c12f5bcf6ecb07fabbf204200710bc841"
+    },
+    "persisted_scale": 1.5
+  },
+  "locale": "uk",
+  "preferences_no_game_writes": true,
+  "persisted": true,
+  "audit189_matches": 3,
+  "shared_month_accepted": false
+}
