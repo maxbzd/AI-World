@@ -1,0 +1,160 @@
+{
+  "base": "5f3e190d7498f94ad6a0635a7e2181822f46b224",
+  "source_sha": {
+    "171": "bfe8e90b1101acb19db31173533ec5cd70be460e",
+    "172": "49824d96bae8ec48cae41c4c6c6fdeeff316ff94",
+    "173": "16698ee89741024e5d5603ea506b794ae962342c",
+    "174": "6aaabd15fbf2dd935f50d809e5b78d9d6fb6f99c",
+    "175": "9c82314a8cbf37ccecace250f7cc3f4b86b16e3a",
+    "176": "b548b721704a7670335c838a7dfb32a6b786c31f",
+    "177": "5e6171e55597e24f035c02fb205746d086d9ffd4",
+    "178": "94f195249d2e2cc549219a101f1ddb2b08ef6e6b"
+  },
+  "changed_game_files": {
+    "171": 0,
+    "172": 5,
+    "173": 10,
+    "174": 9,
+    "175": 15,
+    "176": 5,
+    "177": 17,
+    "178": 7
+  },
+  "overlaps": {
+    "core/Cargo.toml": [
+      "173",
+      "176"
+    ],
+    "core/src/judge.rs": [
+      "177",
+      "178"
+    ],
+    "core/src/lib.rs": [
+      "172",
+      "173",
+      "174",
+      "175",
+      "176",
+      "177"
+    ],
+    "core/src/main.rs": [
+      "174",
+      "175",
+      "177"
+    ],
+    "core/src/model.rs": [
+      "174",
+      "175",
+      "177"
+    ],
+    "core/src/replay.rs": [
+      "174",
+      "175",
+      "177"
+    ],
+    "core/src/sim.rs": [
+      "172",
+      "174",
+      "175",
+      "176",
+      "177",
+      "178"
+    ],
+    "core/src/store.rs": [
+      "173",
+      "175",
+      "176",
+      "178"
+    ],
+    "core/src/world.rs": [
+      "174",
+      "175",
+      "177"
+    ],
+    "server/src/events_db.rs": [
+      "173",
+      "174",
+      "175"
+    ],
+    "server/src/lib.rs": [
+      "175",
+      "178"
+    ]
+  },
+  "conflicts": [
+    {
+      "path": "core/src/lib.rs",
+      "adding": "177",
+      "hunks": 1
+    },
+    {
+      "path": "core/src/main.rs",
+      "adding": "177",
+      "hunks": 1
+    },
+    {
+      "path": "core/src/model.rs",
+      "adding": "175",
+      "hunks": 2
+    },
+    {
+      "path": "core/src/replay.rs",
+      "adding": "177",
+      "hunks": 1
+    },
+    {
+      "path": "core/src/sim.rs",
+      "adding": "175",
+      "hunks": 3
+    },
+    {
+      "path": "core/src/world.rs",
+      "adding": "175",
+      "hunks": 1
+    },
+    {
+      "path": "server/src/events_db.rs",
+      "adding": "174",
+      "hunks": 1
+    }
+  ],
+  "clean_overlay_files": {
+    "Cargo.lock": "2571b2c71ddae17ff56f6289c29fe0deeaf5fcf78d9bc14b59afb202817dd8ea",
+    "app/src/api.rs": "e864b635eab13e316a1dcdd3f9b3985eaf520229d661bf9aa83fa8bb4780b953",
+    "app/src/interventions.rs": "c0adc6ef48132072c1192031456d635cb77b940f2261aad02ec6ae13c73491fe",
+    "app/src/main.rs": "0f0bdf0b4c948e0a7df4047376dfcd344d2c2e8184d4fa6b396fb20580c75460",
+    "app/ui/digital-fork.html": "17cfb6ef7b9da76ff436797061b745d2495c779c052606b209d8575b25f9bee7",
+    "app/ui/digital-fork.js": "4b59378f3032cab46a852544d38b4d40c580a38769229fdeff89044d5f5ccb62",
+    "app/ui/menu.js": "b9235df25ce08734ab083a7aa78818c72a4e7b109153ea74b9f855528eabee1e",
+    "core/Cargo.toml": "847b12fc618aefaebb1cdfabff713ba22a68ac1bb6ba74340e70bcd4ce2051f9",
+    "core/examples/choice172.rs": "7a746f6a2aca015977ea8ed70c33823c985834a87badcac3a8f3de1ce49ceb1a",
+    "core/examples/culture_trace.rs": "4a1b4c49741ac4010e3d48efe0fda78fa7119cae547d1e9aceb16bc814e72b6d",
+    "core/examples/learning173_slots.rs": "f4ea70885242bad82a62b2193e05c012ff22fbc4714613d6b5e34b2f6a59e8c7",
+    "core/src/bin/aiworld-learning.rs": "56f7d560470cd3f37813f9b5e06ff54c94d5f84867ff676a5431f3b57b4bdb0d",
+    "core/src/choice.rs": "15aeae13da53996875852184d01119e440bef46dc02eaf930494f9a87dbbde92",
+    "core/src/culture/mod.rs": "43751c51d2279fd0e452de5102569209665820ec56c9e21686ca15b39743b9ac",
+    "core/src/events.rs": "4c355df820c8d29a4b0ca168b2e0da4a65eb1912b3af70339265f6d77d1b6a70",
+    "core/src/inclusion.rs": "e77090105783a19166cb483e120b03df87f627c3ec106e7eef5492cb70cee306",
+    "core/src/innovation.rs": "b9744d517826f80af6d237a52968e452f1fe5d17a5af69931a31808df95220b5",
+    "core/src/interventions.rs": "f307777511fa59817d4deb09126d4ab5098e5f4e8bd074a5d02107e724462b8f",
+    "core/src/judge.rs": "913df4cb0121982cacee27eb2e2733c0544d7cccf49cad5fb5a9349c52a2a70e",
+    "core/src/learning/game.rs": "b8523c138ddc1aa482690e44c409ab763fc7208336d5bcafd8da164800cc2dce",
+    "core/src/learning/mod.rs": "ee7221b7b651d434148f6bd5b724130742a30463774aa467e6c8f60fee4b67e1",
+    "core/src/life.rs": "dc5fda93e505d26a84339861fd2bdcd8ee6b20ca150303e525d4bd78196651c0",
+    "core/src/sim/player.rs": "01df5732cf44ee36f69ccbc925d1351475d313869596ccd999336deae6674bd0",
+    "core/src/social/reading.rs": "5cb54fd5c7463bdc2bd130ede94db26029386f120db75b93ff32d41bfc83c5bf",
+    "core/src/society.rs": "5a521ebff94ca5d5e37a9a442bd572d53c19cc7c5f712e7d71c708610f688458",
+    "core/src/store.rs": "c79118e6184f27728ece7053830d7e14b1cda2dfc7b007ae1d48d304b1a9e34f",
+    "core/src/studio.rs": "7e436b43f94df4e2422ff76329512dd2f23f9f67ea5e285e711f5fd2e4141ddd",
+    "core/tests/digital177.rs": "7cc995bf938f887661900649fd40b785b46196bb3cc1c316c0ee26cd9c8ad97f",
+    "core/tests/innovation174.rs": "ebcee2f21455e331ee80828ee7359d810658662ade414794024c87e092178c2d",
+    "core/tests/learning173.rs": "641cfbd2b7adaff804acdbf123dc876d57e8b102762d9d9c259e7477ac368e0b",
+    "core/tests/player178.rs": "8d8279326bd854c3bec220e97a9be2578701e22b41a7f76ace7784536d39df2f",
+    "server/src/adapter.rs": "a13b64a1ac84e9edf5eb8d56ef29761c122da6abacd41a94e6680bf61f938861",
+    "server/src/culture_view.rs": "1504962614589628b2dd1b30c67615046bfa0fa805cf4545e7eb7d93b2299cd3",
+    "server/src/lib.rs": "5bee01982d1201002a4832e6bc6d5810ddd44d4d64e243e8f88f0042304fcae6",
+    "server/src/player.rs": "0cc185b9233bb568e000fbce873ef3f68aaa2bcefacd04cd55d64a143659b397"
+  },
+  "verdict": "source_conflicts",
+  "integrated_run": false
+}
