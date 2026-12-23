@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Black-box audit of local fictional R6. Never pass an existing player profile."""
+import sys
 import argparse, concurrent.futures, hashlib, json, os, socket, sqlite3, subprocess, tempfile, time
 from contextlib import contextmanager, closing
 from decimal import Decimal
@@ -59,7 +60,33 @@ def check_wallet(before,after,actor,delta):
     need(before.keys()==after.keys() and actor in before,'roster changed')
     need(all(after[k]-before[k]==(delta if k==actor else 0) for k in before),'cash mismatch')
 
-def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None):
+def check_turn(row,actor,choice):
+    data=json.loads(row[4])
+    need(row[2:4]==('effects',actor) and data['id']==actor,'turn anchor')
+    need(data['effects']==[[actor,{'type':'life','record':{'change':'turn','choice':choice}}]],'different turn/extra effects')
+
+def anchored_inputs(directory):
+    manifest={"privacycheck.py":"f008eb08c557163cf3065266399a280f6eb79919","integrity185.py":"4b499c714ea9a1f6db7240bad10949092fc51eb3","observe.py":"4c910dbe1c11c3b1a2c01bbcbe17160139b439d0","endurance.py":"3de3c89b321380d91372c0e15819979f8fdbcf6d"}
+    for name,want in manifest.items():
+        b=(directory/name).read_bytes()
+        need(hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==want,'wrong input '+name)
+    return manifest
+
+def readers(directory,save,seed):
+    blobs=anchored_inputs(directory)
+    def read(name,argv,rc):
+        p=subprocess.run([sys.executable,'-B',directory/name,*argv],capture_output=True,text=True)
+        need(p.returncode==rc,'dependency '+name+' exit '+str(p.returncode))
+        return json.loads(p.stdout)
+    a=read('privacycheck.py',['--seed',str(seed)],0)
+    need(a['passed'] and a['all_mutations_rejected'] and a['month_accepted'] is False,'privacy calibration')
+    b=read('integrity185.py',[save],2)
+    need(b['status']=='unverified' and b['reason']=='independent_witness_required' and b['rows']==len(journal(save)) and b['licensing_rows']==0,'empty economy falsely accepted')
+    c=read('observe.py',[save],0)
+    need(c['initial_residents']==10 and c['minute']==7*1440,'endurance counters')
+    return {'blobs':blobs,'synthetic_privacy_controls':len(a['mutations']),'economic_observation':b,'endurance_on_actual_save':{k:c[k] for k in ('minute','initial_residents','actual_posts')},'shared_month_accepted':False}
+
+def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None,inputs=None):
     data=tmp/'data';data.mkdir()
     (data/'settings.json').write_text('{"mode":"mock","check_updates":false}')
     out={'seed':seed,'binary_sha256':sha(binary),'violations':[],'checks':[]}
@@ -104,6 +131,7 @@ def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None):
         pending=c(turn,{'choice':action})['personal']['pending'];need(pending['activity']==activity and pending['subject']=='planning','turn not pending')
         need(cash(c)==after,'enqueuing charged before execution')
         after_queue=journal(db(copy));need(after_queue[:-1]==r and after_queue[-1][2]=='effects','missing turn source')
+        check_turn(after_queue[-1],actor,pending)
         out['wallet']={'actor':actor,'before_minor':before[actor],'after_minor':after[actor],'source_seq':r[-1][0]}
         out['queue']={'queued_at':after_queue[-1][0],'requested':activity,'subject':'planning','immediate_charge':0}
         out['checks']+=['copy journal','wallet diff entire roster','money event target + amount','invalid target refused','queued not executed','invalid choice refused']
@@ -128,7 +156,7 @@ def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None):
         out['queue']['restart']=True
         need(c(turn,{'choice':None})['personal']['pending'] is None,'cancel failed')
         need(cash(c)==after,'cancel charged')
-        after_cancel=journal(db(copy));need(after_cancel[:-1]==after_queue,'cancel changed history')
+        after_cancel=journal(db(copy));need(after_cancel[:-1]==after_queue,'cancel changed history');check_turn(after_cancel[-1],actor,None)
         openworld(c,source);need(cash(c)==wallets and journal(db(source))==orig,'copy changed source')
         def fork(i):return c('/app/api/worlds/'+source+'/duplicate',{'name':f'Audit branch {i}','reseed':True})['id']
         with concurrent.futures.ThreadPoolExecutor(2) as pool: branches=list(pool.map(fork,(1,2)))
@@ -156,15 +184,17 @@ def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None):
         with desktop(binary,home,data) as (c,_):
             openworld(c,opt['id']);match_feed(prior,c('/api/events?limit=5000'));need(journal(legacy)==prior,'older journal changed on open')
             oldcash=cash(c);need(len(oldcash)==10,'older population')
+        if inputs:out['dependency_checks']=readers(inputs,oldpath,seed)
         out['legacy']={'cli_sha256':sha(oldcli),'rows':len(prior),'digest':digest(prior),'reopened':True}
     return out
 
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--binary',required=True,type=Path);a.add_argument('--home',required=True,type=Path);a.add_argument('--seed',required=True,type=int);a.add_argument('--oldcli',type=Path);a.add_argument('--chromium',type=Path);a.add_argument('--width',type=int,choices=[390,768,1440],default=390);a.add_argument('--out',required=True,type=Path)
-    x=a.parse_args();x.out.mkdir(parents=True,exist_ok=False)
+    a.add_argument('--inputs',type=Path)
+    x=a.parse_args();need(not x.inputs or x.oldcli,'inputs need --oldcli');x.out.mkdir(parents=True,exist_ok=False)
     import shutil
     with tempfile.TemporaryDirectory(prefix='isolated-',dir=x.out) as tmp:
-        tmp=Path(tmp);result=run(x.binary.resolve(),x.home.resolve(),tmp,x.seed,x.chromium,x.width,x.oldcli)
+        tmp=Path(tmp);result=run(x.binary.resolve(),x.home.resolve(),tmp,x.seed,x.chromium,x.width,x.oldcli,x.inputs)
         for img in tmp.glob('worlds-*.png'):shutil.copyfile(img,x.out/img.name)
     (x.out/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps(result,ensure_ascii=False));raise SystemExit(2 if result['violations'] else 0)
