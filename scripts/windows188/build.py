@@ -17,7 +17,8 @@ EXE = "AIWorld-Lab188.exe"
 ZIP = "AIWorld-Lab188-portable.zip"
 SETUP = "AIWorld-Lab188-Setup.exe"
 MUST = {EXE, "providers.toml", "menu/menu.js", "menu/studio-cast.css",
-        "viewer/app/desktop.css", "viewer/app/pages/scene-lines.js", "ПРОЧТИ-МЕНЯ.txt"}
+        "viewer/app/desktop.css", "viewer/app/pages/scene-lines.js", "ПРОЧТИ-МЕНЯ.txt",
+        "data/world/kyiv-2019/world.toml", "data/world/kyiv-2019/catalog.toml"}
 SHA = re.compile(r"[0-9a-f]{40}\Z")
 VERSION = re.compile(r"(?:0|[1-9][0-9]{0,4})(?:\.(?:0|[1-9][0-9]{0,4})){2}\Z")
 
@@ -49,7 +50,7 @@ def resources(root, sha):
         meta, name = entry.split(b"\t", 1)
         path = name.decode("utf-8")
         parts = PurePosixPath(path).parts
-        if ("node_modules" in parts or path.startswith("data/research/") or
+        if ("node_modules" in parts or (parts[0] == "data" and "research" in parts) or
             parts[-1] in ("mock-server.mjs", "README.md") or path.endswith(".pyc")
             or path == "docs/PREVIEW-26-RU.txt"):
             continue
