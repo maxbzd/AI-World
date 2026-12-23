@@ -22,6 +22,9 @@ def validate(doc):
             guard(type(r['pr']) is int and r['pr']>0 and all(re.fullmatch('[a-f0-9]{40}',r[k]) for k in ['sha','head']),'invalid pin')
         guard(r['status']!=EXACT or r['checks']!='—','empty isolated evidence')
     guard(len(set(r['pr'] for r in rows))==len(rows),'duplicate PR')
+    # A valid-looking SHA/status can still be from a different row. Detect accidental edits to this frozen snapshot.
+    fingerprint=hashlib.sha256(json.dumps(rows,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    guard(fingerprint=='e712f8fdb9a95d5d1b5d0314a14d1ec4103d51ff91c671e14f0f7b1c424e8b19','snapshot drift: rebuild from the pinned ledger and independently check PR refs')
     return rows
 def lines(doc):
     rows=validate(doc)

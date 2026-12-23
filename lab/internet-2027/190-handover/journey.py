@@ -49,6 +49,8 @@ def trial(binary,home,chrome,seed,width,out):
             ctx,p=page_at(base);entry=p.locator('button[data-go="new"]').first;entry.focus();entry.press('Enter')
             p.locator('#nw-name').fill('Учебный мир '+str(seed));p.locator('#nw-n').fill('1')
             require(p.locator('#nw-n').get_attribute('aria-invalid')=='true','bad population not marked')
+            p.locator('#nw-go').click()
+            require(p.locator('#nw-n').evaluate('el=>el===document.activeElement'),'invalid submit did not return focus')
             require(get(base,'/app/api/worlds')['worlds']==[],'invalid population produced save')
             p.locator('#nw-n').fill('10');p.locator('#nw-origin summary').click();p.locator('#nw-seed').fill(str(seed))
             shot(p,'new');p.locator('#nw-go').click();start=p.locator('[data-do="start"]');start.wait_for()
