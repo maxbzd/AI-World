@@ -24,7 +24,7 @@ class Lifecycle(unittest.TestCase):
         (self.install/"Lab188Identity.ini").write_text("[identity]\napp=AIWorld-Lab188-CA937DA2\n")
         self.reg=({"hive":"HKCU","install":str(self.install),
                    "uninstall":str(self.install/"unins000.exe"),
-                   "name":a.PRODUCT,"version":"0.188.1"},)
+                   "name":a.PRODUCT+" version 0.188.1","version":"0.188.1"},)
     def test_control_installed(self):
         a.check_inventory(self.install,self.m,portable=False)
         a.check_registration(self.install,self.shortcut,self.install/a.EXE,self.reg,"0.188.1")
