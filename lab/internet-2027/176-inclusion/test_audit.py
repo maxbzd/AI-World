@@ -75,13 +75,14 @@ class Audit(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"participant busy"):audit(self.db)
             self.db.execute("delete from events where kind='action_resolved'")
     def test_direct_is_distinct_from_emitted_per_effect_origin(self):
-        self.add({"type":"action_resolved","intent":"test","id":1,"actions":[{"primitive":{"kind":"leisure"},"ok":True,
+        self.add({"type":"action_resolved","intent":"test","id":1,"actions":[{"primitive":{"kind":"leisure","activity":"invite"},"ok":True,
             "effects":[[2,{"type":"message","to":1}],[2,{"type":"message","to":1}],[1,{"type":"post"}]]}]})
         self.add({"type":"effects","id":1,"effects":[[2,{"type":"message","to":1}]]})
         gr=audit(self.db)["groups"]
         self.assertEqual((gr["all"]["direct_messages"],gr["all"]["emitted_messages"],gr["all"]["posts"]),(0,3,1))
         self.assertEqual((gr["direct_plus_posts:0-1"]["n"],gr["emitted_plus_posts:2+"]["n"]),(2,1))
         self.assertEqual(gr["emitted_plus_posts:2+"]["posts"],0)
+        self.assertEqual(gr["all"]["invite_messages"],2)
     def test_legacy_provenance_checked_against_separate_exact_twin(self):
         reference=sqlite3.connect(":memory:")
         self.addCleanup(reference.close); self.db.commit(); self.db.backup(reference)

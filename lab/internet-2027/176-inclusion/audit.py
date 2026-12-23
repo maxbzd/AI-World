@@ -11,7 +11,7 @@ PREFIX = "Без сети · "
 D = 1440
 KEYS = ("sleep_explicit_min", "work_label_days", "employee_pay_minor", "met", "book", "pass",
         "creator_income_minor", "dividends_minor", "creative_work_minor", "extra_pay_minor",
-        "try_meet", "try_book", "try_pass", "attempts", "missed", "refused", "minutes", "cost_minor", "posts", "direct_messages", "emitted_messages")
+        "try_meet", "try_book", "try_pass", "attempts", "missed", "refused", "minutes", "cost_minor", "posts", "direct_messages", "emitted_messages", "invite_messages")
 
 
 def require(condition, reason):
@@ -96,6 +96,7 @@ def audit(c, reference=None):
             kind=p.get("kind"); offline=e.get("intent","").startswith(PREFIX)
             completed=False; met=None
             if offline:
+                require(len(e.get("actions",[]))==1, "compound offline action")
                 require(kind=="meet" or (kind=="leisure" and p.get("activity")=="book") or
                         (kind=="buy" and p.get("category")=="transit_pass_month"),"unexpected offline route")
                 if not a["ok"]: require(not fx, "refusal changed the world")
@@ -108,7 +109,9 @@ def audit(c, reference=None):
                 typ=delta["type"]; row=people[i]
                 if typ=="found_business" or (typ=="stake" and delta.get("pct",0)>0): row["founder"]=True
                 if typ=="post": row["keys"]["posts"]+=1
-                if typ=="message": row["keys"]["emitted_messages"]+=1
+                if typ=="message":
+                    row["keys"]["emitted_messages"]+=1
+                    if kind=="leisure" and p.get("activity")=="invite": row["keys"]["invite_messages"]+=1
                 if typ=="message" and kind=="message" and a["ok"] and i==actor:
                     row["keys"]["direct_messages"]+=1
                 if typ=="life":
@@ -191,6 +194,9 @@ def audit(c, reference=None):
     ordinary.sort(key=lambda ip:(not ip[1]["steps"],ip[0]))
     return dict(seed=first[0],world_pack_hash=first[2],start=first[1],end=end,
                 events_seq_sha256=journals.hexdigest(),routes=dict(sorted(seen.items())),
+                band_changes=[dict(id=i,posts=p["keys"]["posts"],direct_messages=p["keys"]["direct_messages"],
+                                   emitted_messages=p["keys"]["emitted_messages"],invite_messages=p["keys"]["invite_messages"])
+                              for i,p in sorted(people.items()) if p["keys"]["posts"]+p["keys"]["direct_messages"]<=1<p["keys"]["posts"]+p["keys"]["emitted_messages"]],
                 groups={g:summary(v) for g,v in sorted(groups.items())},trace=trace,
                 ordinary=[dict(id=i,age_at_entry=p["age"],job_at_entry=p["job"],**summary([p]),steps=p["steps"]) for i,p in ordinary[:3]])
 
