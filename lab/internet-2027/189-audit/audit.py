@@ -153,10 +153,18 @@ def run(binary,home,tmp,seed,chromium=None,width=390,oldcli=None,inputs=None):
                     pg.goto(base+'/menu/'); button=pg.locator('button[data-go="worlds"]').first;button.focus();button.press('Enter')
                     row=pg.locator(f'[data-id="{copy}"]').first;row.wait_for()
                     need('Audit copy' in row.inner_text(),'UI world mismatch')
-                    pg.screenshot(path=str(tmp/f'worlds-{width}.png'))
+                    pg.screenshot(path=str(tmp/f'worlds-{width}.jpg'),type='jpeg',quality=70)
                     row.locator('[data-a="play"]').click();pg.wait_for_url(base+'/**');pg.wait_for_selector('#play-tabs')
                     need(c('/api/world')['world_id']==copy and journal(db(copy))==after_queue,'UI open changed journal/world')
-                    out['checks'].append(f'Chromium keyboard menu + open {width}px')
+                    pg.goto(base+'/#/people?r='+str(actor))
+                    pg.locator('button[data-tab="turn"]').first.click()
+                    marker=pg.locator('.turn-note').filter(has=pg.locator('[data-turn="cancel"]'))
+                    need('Запланировано' in marker.inner_text() and 'Почитать книгу' in marker.inner_text(),'actual UI does not show queued book')
+                    need(pg.locator('[data-pick="subject"]').input_value()=='planning','wrong queued subject in UI')
+                    marker.scroll_into_view_if_needed()
+                    pg.screenshot(path=str(tmp/f'turn-{width}.jpg'),type='jpeg',quality=70)
+                    need(journal(db(copy))==after_queue,'turn UI view appended action')
+                    out['checks'].append(f'Chromium keyboard menu, open + queued book {width}px')
                 finally: browser.close()
     with desktop(binary,home,data) as (c,_):
         openworld(c,copy);need(cash(c)==after and journal(db(copy))==after_queue,'restart changed money or journal')
@@ -208,6 +216,6 @@ if __name__=='__main__':
     import shutil
     with tempfile.TemporaryDirectory(prefix='isolated-',dir=x.out) as tmp:
         tmp=Path(tmp);result=run(x.binary.resolve(),x.home.resolve(),tmp,x.seed,x.chromium,x.width,x.oldcli,x.inputs)
-        for img in tmp.glob('worlds-*.png'):shutil.copyfile(img,x.out/img.name)
+        for img in tmp.glob('*.jpg'):shutil.copyfile(img,x.out/img.name)
     (x.out/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps(result,ensure_ascii=False));raise SystemExit(2 if result['violations'] else 0)
