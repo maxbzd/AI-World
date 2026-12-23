@@ -1,0 +1,72 @@
+name: "№177 · independent city scope regression"
+on:
+  push:
+    branches: [ai/net-177-interventions]
+    paths: ['.github/workflows/net-177-city.yml']
+permissions:
+  contents: read
+concurrency:
+  group: net177-city
+  cancel-in-progress: true
+env:
+  CARGO_BUILD_JOBS: '1'
+  CARGO_INCREMENTAL: '0'
+  CARGO_PROFILE_DEV_DEBUG: '0'
+  CARGO_PROFILE_TEST_DEBUG: '0'
+  GIT_TERMINAL_PROMPT: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  city:
+    if: github.repository == 'maxbzd/AI-World' && github.ref == 'refs/heads/ai/net-177-interventions'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: "Exact source, unchanged engine"
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/net177-city"
+          mkdir -p "$d/results"
+          git init "$d/repo"
+          cd "$d/repo"
+          git config core.autocrlf false
+          git remote add origin https://github.com/maxbzd/AI-World.git
+          git -c credential.helper= fetch --no-tags --depth=1 origin cac17ad984e4280251236bae9941124ac8571a35 95703e82863815aa4512b1409a7af2b155c036df
+          git checkout --detach cac17ad984e4280251236bae9941124ac8571a35
+          test "$(git rev-parse HEAD)" = cac17ad984e4280251236bae9941124ac8571a35
+          test "$(git rev-parse HEAD^{tree})" = 49ee005159ce297e75ecee7b4925f80b45062f1a
+          test -z "$(git status --porcelain)"
+          git diff --exit-code 95703e82863815aa4512b1409a7af2b155c036df HEAD -- Cargo.toml Cargo.lock .cargo core app server data viewer ':(exclude)core/tests/digital177.rs'
+          git show -s --format='%H %T' HEAD
+      - name: "Native assigned two-city and all previous regressions"
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/net177-city"
+          cd "$d/repo"
+          rustup toolchain install 1.100.1 --profile minimal
+          rustc +1.100.1 -Vv
+          cargo +1.100.1 build --locked -p aiworld-core --bin aiworld --target-dir "$d/target"
+          cargo +1.100.1 test --locked -p aiworld-core --test digital177 --target-dir "$d/target" -- --test-threads=1 --nocapture
+          sha256sum "$d/target/debug/aiworld"
+      - name: "Real CLI journals, 3 seeds and both rejected substitutions"
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/net177-city"
+          cd "$d/repo"
+          rc=0
+          for seed in 17701 17702 17703; do
+            python3 lab/internet-2027/177-interventions/verify.py "$d/target/debug/aiworld" --seed "$seed" --output "$d/results/world-$seed.json" || rc=1
+          done
+          exit "$rc"
+      - name: "Synthetic public JSON evidence in free job logs"
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for p in "$RUNNER_TEMP/net177-city/results/"*.json; do
+            printf '\n=== %s ===\n' "$(basename "$p")"
+            cat "$p"
+          done
