@@ -1,0 +1,113 @@
+{
+  "seed": 18741,
+  "binary_sha256": "49c8efe2d84cde52a16444afc2bed3f1798b0f8d20d626937341e642a2f1cf7c",
+  "native": {
+    "worker": {
+      "seed": 18741,
+      "initial": {
+        "events": 25,
+        "now": "0",
+        "origin": {
+          "version": 1,
+          "kind": "worker",
+          "seed": 18741,
+          "focus": 1,
+          "demonstration_ids": [
+            1
+          ],
+          "natural_sample": false,
+          "initial_catalog": "base"
+        },
+        "hash": "5d886899b519ccd1cf6561105e693300d5f0fc7c181eb45b77fcf7d9c49457f1"
+      },
+      "after": {
+        "events": 38,
+        "now": "1440",
+        "origin": {
+          "version": 1,
+          "kind": "worker",
+          "seed": 18741,
+          "focus": 1,
+          "demonstration_ids": [
+            1
+          ],
+          "natural_sample": false,
+          "initial_catalog": "base"
+        },
+        "hash": "40d0313a577089006efb10732ff7d7ac6b13b419ee894182536074b3a2b2acd3"
+      },
+      "elapsed_ms": 1515.0,
+      "repeat_and_twin": true
+    },
+    "service": {
+      "seed": 18742,
+      "initial": {
+        "events": 26,
+        "now": "0",
+        "origin": {
+          "version": 1,
+          "kind": "service",
+          "seed": 18742,
+          "focus": 1,
+          "demonstration_ids": [
+            1
+          ],
+          "natural_sample": false,
+          "initial_catalog": "base"
+        },
+        "hash": "281e281df1d7dcbc1f7ad6adcb91c651cd8f2acb39683eb57984438ba31e6cee"
+      },
+      "after": {
+        "events": 39,
+        "now": "1440",
+        "origin": {
+          "version": 1,
+          "kind": "service",
+          "seed": 18742,
+          "focus": 1,
+          "demonstration_ids": [
+            1
+          ],
+          "natural_sample": false,
+          "initial_catalog": "base"
+        },
+        "hash": "a5d1afed01866cb1600361163727aa9241c0f148fbcd0256d7da8b9df80529b2"
+      },
+      "elapsed_ms": 1519.2,
+      "repeat_and_twin": true
+    },
+    "from_zero": {
+      "seed": 18743,
+      "initial": {
+        "events": 25,
+        "now": "0",
+        "origin": {
+          "version": 1,
+          "kind": "from_zero",
+          "seed": 18743,
+          "focus": 1,
+          "demonstration_ids": [],
+          "natural_sample": false,
+          "initial_catalog": "empty"
+        },
+        "hash": "4aa2d7f707a6b835a2fec3031d154bb5a3239abd66f4d4855e468d21d636259f"
+      },
+      "after": {
+        "events": 41,
+        "now": "1440",
+        "origin": {
+          "version": 1,
+          "kind": "from_zero",
+          "seed": 18743,
+          "focus": 1,
+          "demonstration_ids": [],
+          "natural_sample": false,
+          "initial_catalog": "empty"
+        },
+        "hash": "bf589eed0f49a710419321f45866f372bcdbe9caaae1a30135271cab7d2cb5fc"
+      },
+      "elapsed_ms": 1515.3,
+      "repeat_and_twin": true
+    }
+  }
+}
