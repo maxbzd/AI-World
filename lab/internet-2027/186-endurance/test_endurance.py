@@ -1,4 +1,4 @@
-import json,sqlite3,tempfile,unittest
+import json,sqlite3,tempfile,unittest,subprocess,sys,signal
 from pathlib import Path
 from contextlib import closing
 from unittest.mock import patch,Mock
@@ -20,6 +20,61 @@ class Endurance(unittest.TestCase):
         q=self.root/'copy.sqlite';self.change("insert into llm_calls values ('memo','a')");copy_db(self.p,q)
         self.assertEqual(self.inspect(),self.inspect(q));self.change("update llm_calls set request='b'")
         self.assertNotEqual(self.inspect()['sha256']['llm_calls'],self.inspect(q)['sha256']['llm_calls'])
+    def test_headers_are_logical_inputs(self):
+        before=self.inspect()
+        self.change('PRAGMA user_version=1997')
+        after=self.inspect()
+        self.assertEqual(after['user_version'],1997)
+        self.assertNotEqual(before,after)
+        self.change('PRAGMA application_id=13631488')
+        newer=self.inspect()
+        self.assertEqual(newer['application_id'],13631488)
+        self.assertNotEqual(after,newer)
+        q=self.root/'copy.sqlite';copy_db(self.p,q)
+        self.assertEqual(newer,self.inspect(q))
+    def test_interrupted_backup_has_no_target_and_retry_works(self):
+        q=self.root/'copy.sqlite'
+        def interrupted(src,temp):
+            self.assertTrue(temp.is_file())
+            self.assertFalse(q.exists())
+            raise InterruptedError('during backup')
+        before=self.inspect()
+        with patch('endurance.backup_into',side_effect=interrupted),self.assertRaises(InterruptedError):
+            copy_db(self.p,q)
+        self.assertFalse(q.exists())
+        self.assertEqual(self.inspect(),before)
+        copy_db(self.p,q)
+        self.assertEqual(self.inspect(q),before)
+    def test_sigkill_during_backup_allocation_retries(self):
+        q=self.root/'copy.sqlite';before=self.inspect()
+        child="""import os,signal,sys
+from pathlib import Path
+import endurance as e
+def stop(src,temp):
+    os.kill(os.getpid(),signal.SIGKILL)
+e.backup_into=stop
+e.copy_db(Path(sys.argv[1]),Path(sys.argv[2]))
+"""
+        r=subprocess.run([sys.executable,'-B','-c',child,str(self.p),str(q)],cwd=Path(__file__).resolve().parent,timeout=20)
+        self.assertEqual(r.returncode,-signal.SIGKILL)
+        self.assertFalse(q.exists())
+        self.assertTrue(list(self.root.glob('.backup-*'))) # isolated abandoned temp
+        copy_db(self.p,q)
+        self.assertEqual(self.inspect(q),before)
+        self.assertEqual(self.inspect(),before)
+    def test_validation_failure_not_published(self):
+        q=self.root/'copy.sqlite'
+        def reject(temp):
+            self.assertEqual(self.inspect(temp),self.inspect())
+            self.assertFalse(q.exists())
+            raise ValueError('validation failed')
+        with self.assertRaisesRegex(ValueError,'validation failed'):copy_db(self.p,q,reject)
+        self.assertFalse(q.exists())
+    def test_publish_race_retains_existing_target(self):
+        q=self.root/'copy.sqlite'
+        def competitor(temp):q.write_bytes(b'other file')
+        with self.assertRaises(FileExistsError):copy_db(self.p,q,competitor)
+        self.assertEqual(q.read_bytes(),b'other file')
     def test_no_overwrite(self):
         with self.assertRaises(FileExistsError):copy_db(self.p,self.p)
     def test_row_time_inversion_is_valid(self):self.assertEqual(self.inspect()['events'],4)

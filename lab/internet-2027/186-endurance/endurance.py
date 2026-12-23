@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import sqlite3
 import subprocess
+import tempfile
 import time
 
 ORDERS = {"events":"seq", "llm_calls":"key", "meta":"key", "sqlite_sequence":"name"}
@@ -26,11 +27,48 @@ def reader(path):
         db.execute('BEGIN')
         yield db
 
-def copy_db(source, target):
-    # Exclusive allocation before SQLite opens it; never overwrite.
-    with target.open('xb'): pass
-    with reader(source) as src, contextlib.closing(sqlite3.connect(target)) as dst:
+def fsync_dir(path):
+    fd=os.open(path,os.O_RDONLY|os.O_DIRECTORY)
+    try: os.fsync(fd)
+    finally: os.close(fd)
+
+def backup_into(source, temporary):
+    with reader(source) as src, contextlib.closing(sqlite3.connect(temporary)) as dst:
         src.backup(dst)
+
+def copy_db(source,target,validate=None):
+    """Publish a complete standalone backup, or leave no new target.
+
+    A dead process can leave a unique private .backup-* directory; it cannot
+    expose a half-written checkpoint. No-replace also protects against races.
+    Optional format/native validation runs on the private file before publication.
+    """
+    if target.exists() or target.is_symlink(): raise FileExistsError(target)
+    with tempfile.TemporaryDirectory(prefix='.backup-',dir=target.parent) as work:
+        temporary=Path(work)/'copy.sqlite'
+        with temporary.open('xb'): pass
+        os.chmod(temporary,0o600)
+        backup_into(source,temporary)
+        if validate is not None: validate(temporary)
+        with reader(temporary) as db:
+            require(db.execute('PRAGMA quick_check').fetchall()==[('ok',)],'backup database check')
+        # A WAL-backed source is supported, but no live WAL/rollback contents
+        # can be hidden in an unpublished sidecar when only the main file links.
+        for suffix in ('-wal','-journal'):
+            side=Path(str(temporary)+suffix)
+            require(not side.exists() or side.stat().st_size==0,'backup has live sidecar')
+        for suffix in ('-wal','-shm','-journal'):
+            side=Path(str(target)+suffix)
+            require(not side.exists() and not side.is_symlink(),'unexpected target sidecar')
+        with temporary.open('rb') as fd: os.fsync(fd.fileno())
+        os.link(temporary,target)
+        fsync_dir(target.parent)
+
+def pack_manifest(pack):
+    # Pack content and the two shared inputs resolved by R6 Pack::load.
+    require(pack.is_dir(),'pack directory missing')
+    paths=[*pack.rglob('*'),pack.parent/'migration.toml',pack.parent/'start_cities.toml']
+    return {os.path.relpath(p,pack):hfile(p) for p in sorted(paths) if p.is_file()}
 
 def rows_hash(rows):
     h=hashlib.sha256()
@@ -62,7 +100,9 @@ def state(path,seed,pop,minute):
         require(counts.get('world_created')==1 and counts.get('born',0)>=pop and (minute==0 or counts.get('action_resolved',0)>0),'missing lives or activity')
         schema=rows_hash(db.execute('select type,name,tbl_name,sql from sqlite_master order by type,name'))
         digests={k:rows_hash(db.execute(f'SELECT * FROM {k} ORDER BY {v}')) for k,v in ORDERS.items()}
-        return dict(minute=minute,events=n,kind_counts=counts,sha256=digests,schema_sha256=schema)
+        return dict(minute=minute,events=n,kind_counts=counts,sha256=digests,schema_sha256=schema,
+                    user_version=db.execute('PRAGMA user_version').fetchone()[0],
+                    application_id=db.execute('PRAGMA application_id').fetchone()[0])
 
 NATIVE_LOCK = None
 
@@ -107,7 +147,7 @@ def campaign(directory,binary,pack,seed,pop,parts,updates=()):
     sha=hfile(binary)
     binaries=[binary,*updates]
     cfg={'seed':seed,'founders':pop,'parts':parts,'primary_native_sha256':sha,
-         'update_native_sha256':[hfile(b) for b in updates],'pack_files':{os.path.relpath(p,pack):hfile(p) for p in sorted([*pack.iterdir(),pack.parent/'migration.toml',pack.parent/'start_cities.toml']) if p.is_file()}}
+         'update_native_sha256':[hfile(b) for b in updates],'pack_files':pack_manifest(pack)}
     require(len({sha,*cfg['update_native_sha256']})==len(binaries),'update binaries must differ')
     write(directory/'inputs.json',cfg)
     native(binary,pack,old,'new','--seed',seed,'--residents',pop)
@@ -134,12 +174,13 @@ def campaign(directory,binary,pack,seed,pop,parts,updates=()):
         seconds=native(exe,pack,b,'run',*runargs,n);day+=n
         snap=state(b,seed,pop,day*1440); digest=native(exe,pack,b,'report','--sample',0)
         clone=directory/f'checkpoint-{day}.sqlite'
-        copy_db(b,clone)
-        require(state(clone,seed,pop,day*1440)==snap,'snapshot changed data')
         next_exe=binaries[min(i+1,len(binaries)-1)]
-        require(native(next_exe,pack,clone,'report','--sample',0)==digest,'checkpoint replay mismatch')
-        # report must not alter any logical content (including cache).
-        require(state(clone,seed,pop,day*1440)==snap,'reader changed data')
+        def verify_clone(p):
+            require(state(p,seed,pop,day*1440)==snap,'snapshot changed data')
+            require(native(next_exe,pack,p,'report','--sample',0)==digest,'checkpoint replay mismatch')
+            # report must not alter any logical content (including cache).
+            require(state(p,seed,pop,day*1440)==snap,'reader changed data')
+        copy_db(b,clone,verify_clone)
         point=dict(**snap,day=day,native_digest=digest,bytes=clone.stat().st_size,run_seconds=seconds,
                    native_sha256=hfile(exe),reopen_native_sha256=hfile(next_exe))
         write(directory/f'day-{day}.json',point);stops.append(point)
@@ -147,6 +188,8 @@ def campaign(directory,binary,pack,seed,pop,parts,updates=()):
         if i+1<len(parts):
             b=directory/f'working-{day}.sqlite';copy_db(clone,b)
     final=state(clone,seed,pop,day*1440)
+    require(pack_manifest(pack)==cfg['pack_files'],'pack changed during campaign')
+    require(state(a,seed,pop,day*1440)==expected and native(binary,pack,a,'report','--sample',0)==ed and state(a,seed,pop,day*1440)==expected,'control changed')
     result=dict(**cfg,days=day,continuous_seconds=continuous_s,split_run_seconds=sum(s['run_seconds'] for s in stops),
                 continuous=expected,segmented=final,checkpoints=[{k:v for k,v in s.items() if k!='kind_counts'} for s in stops],
                 negative_reader_exit=refused,initial_digest=good,continuous_digest=ed,segmented_digest=digest,
