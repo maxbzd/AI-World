@@ -1,5 +1,6 @@
 //! AI World network server: exposes one simulation to viewers over HTTP and WebSocket (localhost only).
 
+pub mod firstday_provenance;
 pub mod adapter;
 mod events_db;
 mod overview;

@@ -83,6 +83,9 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/ping", get(ping))
         .route("/heartbeat", post(heartbeat))
         .route("/state", get(state))
+        .route("/firstday", post(crate::firstday::create))
+        .route("/firstday/{id}", get(crate::firstday::view))
+        .route("/firstday/{id}/advance", post(crate::firstday::advance))
         .route("/settings", get(get_settings).post(post_settings))
         .route("/settings/import-preview", post(preview_import))
         .route("/settings/test", post(test_model))
@@ -181,6 +184,7 @@ async fn state(State(app): S) -> R {
         "portable": app.portable,
         "preview": crate::PREVIEW,
         "commit": option_env!("AIWORLD_COMMIT"),
+        "firstday_enabled":crate::firstday::available(),
         "max_founders": aiworld_core::studio::MAX_FOUNDERS,
         "session_settings": app.session_settings,
         "port": app.port,

@@ -279,7 +279,15 @@ pub fn stats(sim: &Sim) -> Value {
 
 pub fn dossier(sim: &Sim, id: u32) -> Result<Value, String> {
     let events = sim.store.events_of(id, true, 120).map_err(|e| format!("{e:#}"))?;
-    aiworld_core::dossier::dossier(&sim.world, &sim.pack, id, &events).ok_or_else(|| format!("no resident {id}"))
+    let mut card = aiworld_core::dossier::dossier(&sim.world, &sim.pack, id, &events).ok_or_else(|| format!("no resident {id}"))?;
+    match crate::firstday_provenance::from_sim(sim) {
+        Ok(Some(o)) => card["demonstration"] = json!(o.demonstration_ids.contains(&id)),
+        Ok(None) => (),
+        // Optional onboarding must not deny access to the underlying resident.
+        // Unknown is not an ordinary sample. The onboarding action itself fails closed.
+        Err(_) => card["demonstration_status"] = json!("unknown"),
+    }
+    Ok(card)
 }
 
 /// Applies the player's operations. The body is `{"targets": [ids] | "all", "ops": [...], "note": ""}`.

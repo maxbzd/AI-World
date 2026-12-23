@@ -214,6 +214,7 @@ async function home(host) {
   const menu = [
     have ? item('play', 'Продолжить', 'play', IC.caret, 'main') : item('new', 'Новая игра', 'plus', IC.caret, 'main'),
     have ? item('new', 'Новая игра', 'plus') : '',
+    ST.firstday_enabled ? '<button data-firstday><span>Демонстрационные миры · Demo worlds</span></button>' : '',
     item('worlds', 'Мои миры', 'worlds', ST.n_worlds ? String(ST.n_worlds) : ''),
     item('settings', 'Настройки', 'gear', ST.mode === 'models' ? (ST.n_minds ? 'ИИ: ' + ST.n_minds : '<span style="color:var(--neg)">нет моделей</span>') : 'без ИИ'),
     item('export', 'Выгрузка данных', 'export'),
@@ -242,6 +243,7 @@ async function home(host) {
     <div class="side-cards">${cards.join('')}</div></section>
     <div class="title-foot"><span>AI World${ST.preview ? ' Preview' : ''} · ${esc(ST.version)}</span><button class="link" id="bg-sw" title="Сменить фон меню">Сменить фон</button></div>
     <div class="hint"><kbd>↑</kbd> <kbd>↓</kbd> Выбрать　 <kbd>Enter</kbd> Открыть</div>`;
+  host.querySelector('[data-firstday]')?.addEventListener('click', () => location.assign('/menu/firstday.html'));
   $('#bg-sw').onclick = () => { try { localStorage.setItem('aw-bg', backdrop() === '2' ? '1' : '2'); } catch { toast('Сохранение фона недоступно.'); } applyBg(); };
   $('.menu button')?.focus({ preventScroll: true });
   $('#h-close')?.addEventListener('click', e => act(e.currentTarget, async () => { await api('/world/close', 'POST', {}); await render(); }));
@@ -260,12 +262,13 @@ async function worlds(host) {
     <div class="caption"><div class="row" style="gap:8px"><div class="when">${esc(w.name)}</div>${w.open ? '<span class="chip ok">в игре</span>' : ''}${w.parent ? `<span class="chip info">Ветка: ${esc(list.find(x=>x.id===w.parent)?.name||'Исходный мир удалён')}</span>` : ''}</div>
     <div class="slot-date">${esc(ruDate(w.date))}</div>
     <div class="muted small" style="margin-top:4px">${w.residents ?? '?'} ${plural(w.residents || 0, 'житель', 'жителя', 'жителей')}${w.alive != null && w.alive !== w.residents ? ` (живых ${w.alive})` : ''} · ${(w.events || 0).toLocaleString('ru')} ${plural(w.events || 0, 'событие', 'события', 'событий')} · ${w.size_mb} МБ · создан ${esc(w.created_text)} UTC${!w.parent && Number.isSafeInteger(w.seed) && w.seed >= 0 ? ` · Код состава: ${w.seed}` : ''}</div></div>
-    <div class="acts"><button class="primary sm" data-a="play">${IC.play} Играть</button><button class="sm" data-a="add-resident">Добавить жителя</button><button class="sm" data-a="export">Выгрузить</button><details class="extras"><summary>Ещё действия</summary><div><button class="sm" data-a="dup">Копия</button><button class="sm" data-a="fork" title="Те же люди и прошлое, другая случайность дальше">Ветка</button><button class="sm" data-a="cast" title="Каждому жителю модель пишет характер и биографию">Характеры</button><button class="sm" data-a="ren">Имя</button><button class="sm danger" data-a="del">Удалить</button></div></details></div></div>`).join('');
+    <div class="acts">${w.demonstration && ST.firstday_enabled ? '<button class="sm" data-a="firstday">Демо · First day</button>' : ''}<button class="primary sm" data-a="play">${IC.play} Играть</button><button class="sm" data-a="add-resident">Добавить жителя</button><button class="sm" data-a="export">Выгрузить</button><details class="extras"><summary>Ещё действия</summary><div><button class="sm" data-a="dup">Копия</button><button class="sm" data-a="fork" title="Те же люди и прошлое, другая случайность дальше">Ветка</button><button class="sm" data-a="cast" title="Каждому жителю модель пишет характер и биографию">Характеры</button><button class="sm" data-a="ren">Имя</button><button class="sm danger" data-a="del">Удалить</button></div></details></div></div>`).join('');
   timelines(list,wl,api,ruDate);
   wl.onclick = async e => {
     const b = e.target.closest('button[data-a]'); if (!b) return;
     const id = b.closest('[data-id]').dataset.id, w = list.find(x => x.id === id);
     const a = b.dataset.a;
+    if (a === 'firstday') { location.assign('/menu/firstday.html?world='+encodeURIComponent(id)); return; }
     if (a === 'play') return act(b, async () => { await api(`/worlds/${id}/open`, 'POST', {}); window.location.href = '/'; });
     if (a === 'add-resident') return act(b, async () => {
       if (ST.world?.running) return toast('Дождитесь окончания расчёта мира.', 'warn');

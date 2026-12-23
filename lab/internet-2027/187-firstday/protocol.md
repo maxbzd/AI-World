@@ -1,0 +1,9 @@
+# First 15 minutes: protocol before implementation
+
+Base ai/internet-2027: 5f3e190d7498f94ad6a0635a7e2181822f46b224. No existing firstday branch/PR when checked. Base R6 offers New game → population → Studio; no optional worker, young service or network-free starters. Applications have no universal product/catalogue backend at this SHA. Do not claim one.
+
+Compare (A) recorded world/event slideshow, (B) mutate the current player's world, (C) opt-in fresh studio world with ordinary engine-owned generated residents, explicit initial conditions, then normal events. Reject A: scripted future. Reject B: safety and repeatability. Choose C; no writes to an existing save when browsing choices. All people fictional, no external APIs. The generation and diversity controls must never draw from demo saves without explicit opt-in. Ordinary new-game flow must remain available unchanged.
+
+Pilot 18701–18703; held out 18741–18743. Negative controls: ordinary world, invalid choice, offline/error, Back, repeat, interrupted creation/open, disabled module, wrong world. Test clean profiles RU/EN, admitted data vs UI-only fixtures, real SQLite save/reopen, Chromium 390/768/1440 keyboard paths. Count user gestures from main menu to a genuine resident profile, working search and confirmed world action; record timing separately from clicks. Compare repeated initial inputs, changed seed, and unadvanced control. No preset wins, future posts, market share or audience invented for onboarding.
+
+Joint inputs checked on GitHub: [№98 #67](https://github.com/maxbzd/AI-World/pull/67) b3779cda835413c33c195e8c1937992ba5e9a599, [№155 #237](https://github.com/maxbzd/AI-World/pull/237) 5143c31beab789177bd81056f7c53e9bfb8a7b09 (August not accepted), [№178 #230](https://github.com/maxbzd/AI-World/pull/230) 94f195249d2e2cc549219a101f1ddb2b08ef6e6b. Independent PRs, not merged. Joint operation requires evidence, not just these pins. No release or integration gate.

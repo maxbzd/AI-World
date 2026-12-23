@@ -162,6 +162,7 @@ impl App {
                 json!({
                     "id": id,
                     "name": meta.name,
+                    "demonstration":info.demonstration,
                     "created": meta.created,
                     "created_text": stamp(meta.created),
                     "seed": meta.seed,
@@ -267,6 +268,7 @@ pub fn file_size_with_wal(db: &Path) -> u64 {
 
 #[derive(Default)]
 pub struct Peek {
+    pub demonstration: Option<bool>,
     pub date: String,
     pub events: i64,
     pub residents: Option<u32>,
@@ -282,7 +284,8 @@ pub fn peek_world(db: &Path) -> Peek {
     let events: i64 = c.query_row("SELECT COALESCE(MAX(seq),0) FROM events", [], |r| r.get(0)).unwrap_or(0);
     let born: Option<u32> = c.query_row("SELECT COUNT(*) FROM events WHERE kind='born'", [], |r| r.get(0)).ok();
     let died: u32 = c.query_row("SELECT COUNT(*) FROM events WHERE kind='died'", [], |r| r.get(0)).unwrap_or(0);
-    Peek { date: now.map(|t| aiworld_core::time::SimTime(t).date_string()).unwrap_or_default(), events, residents: born, alive: born.map(|b| b.saturating_sub(died)) }
+    let demonstration = c.query_row("SELECT EXISTS(SELECT 1 FROM meta WHERE key='firstday.v1')", [], |r| r.get(0)).ok();
+    Peek { demonstration, date: now.map(|t| aiworld_core::time::SimTime(t).date_string()).unwrap_or_default(), events, residents: born, alive: born.map(|b| b.saturating_sub(died)) }
 }
 
 pub fn copy_dir(from: &Path, to: &Path) -> Result<()> {
