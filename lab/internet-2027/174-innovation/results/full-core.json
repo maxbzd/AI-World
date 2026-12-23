@@ -1,0 +1,118 @@
+{
+  "functional_sha": "e51e840cb9d11a987f49a48dda46676f9f52dd42",
+  "tested_tree": "5f1f28d6ba4cdc7f8f8192af3dad9a3ef7f2c2da",
+  "groups": {
+    "lib": {
+      "passed": 111,
+      "failed": 0,
+      "ignored": 2,
+      "seconds": 50.63,
+      "ignored_tests": [
+        "business::tests::print_economics",
+        "identity::trials::paired_worlds"
+      ]
+    },
+    "main": {
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 0.0,
+      "ignored_tests": []
+    },
+    "discovery": {
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 2.77,
+      "ignored_tests": []
+    },
+    "engine": {
+      "passed": 46,
+      "failed": 0,
+      "ignored": 3,
+      "seconds": 1231.48,
+      "ignored_tests": [
+        "debug_bisect_replay",
+        "debug_replay_error",
+        "debug_two_fresh_runs"
+      ]
+    },
+    "evidence_chain": {
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 0.45,
+      "ignored_tests": [],
+      "runner_sha256": "c01da8ff265ce92e91d26ca9211a31928f0b6102d6b7e3540d7e714e565d5aa2"
+    },
+    "initiative_integration": {
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 2.3,
+      "ignored_tests": [],
+      "runner_sha256": "11c84116f6b837609f88a440816e5fbac1bb87fdb58dd5d35d31422b45199a3e"
+    },
+    "initiatives": {
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 1.46,
+      "ignored_tests": [],
+      "runner_sha256": "9f44ef5eeecd7940005431b0fa8468e0c92de671ac9f28274a3865762565affe"
+    },
+    "innovation174": {
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 0.61,
+      "ignored_tests": [],
+      "runner_sha256": "e0ec48926ae494d02b86d4647a5d6d871e9810ee1e4db9fdce5f2cf795a60e42"
+    },
+    "intent_planner": {
+      "passed": 24,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 9.29,
+      "ignored_tests": [],
+      "runner_sha256": "fd448efb92c79c62434124f3185affa557354384b4c7ed41031655a67d137557"
+    },
+    "personal": {
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 2.64,
+      "ignored_tests": [],
+      "runner_sha256": "1a689827d7f22ae85f2d96d063aa5788d1a7af39078b8efefba290cd81bc6538"
+    },
+    "review_balance": {
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 65.13,
+      "ignored_tests": [],
+      "runner_sha256": "c6a52650bec679080c842e6bc1aff9f11962586e9bf0d26bc9a13feb3f8e7f7a"
+    },
+    "scale_replay": {
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 3.22,
+      "ignored_tests": [],
+      "runner_sha256": "941268e904cd7d641d135732e6666e4a56b95ed25168499a8ed2ebef8bc03538"
+    },
+    "studio_next": {
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 2.28,
+      "ignored_tests": [],
+      "runner_sha256": "6f8dc16255f6af5d5e82ee2437263b80134990cf629802c2e1cdd7136cb4a490"
+    }
+  },
+  "total": {
+    "passed": 241,
+    "failed": 0,
+    "ignored": 5
+  }
+}
